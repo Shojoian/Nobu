@@ -228,7 +228,7 @@ final class ExtensionAvailabilityModel {
             // The main name first; another name only when the first finds nothing close.
             for name in names.prefix(2) where (best?.score ?? 0) < Self.threshold {
                 do {
-                    let page = try await store.browse(source, mode: .search, query: name, page: 1)
+                    let page = try await store.browse(source, mode: .search, query: name, page: 1, passesChallenges: false)
                     for entry in page.entries.prefix(20) {
                         let score = Self.similarity(entry.title, names)
                         if score > (best?.score ?? 0) { best = (entry, score) }

@@ -182,7 +182,9 @@ final class GlobalSearchModel {
                 var entries: [ExtensionEntry] = []
                 var failure: String?
                 do {
-                    entries = try await store.browse(source, mode: .search, query: trimmed, page: 1).entries
+                    entries = try await store.browse(
+                        source, mode: .search, query: trimmed, page: 1, passesChallenges: false
+                    ).entries
                 } catch is CancellationError {
                     return
                 } catch {

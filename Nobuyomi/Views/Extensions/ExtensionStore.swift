@@ -127,6 +127,14 @@ final class ExtensionStore {
         for cookie in cookies { HTTPCookieStorage.shared.setCookie(cookie) }
     }
 
+    /// Forgets the site's old clearance, so a new one shows that the check passed.
+    func removeClearance(for url: URL) async {
+        let cookieStore = WKWebsiteDataStore.default().httpCookieStore
+        for cookie in await webViewCookies(for: url) where cookie.name == "cf_clearance" {
+            await cookieStore.deleteCookie(cookie)
+        }
+    }
+
     /// A cookie as the extension host takes it.
     static func json(for cookie: HTTPCookie) -> [String: Any] {
         var item: [String: Any] = [
@@ -228,7 +236,8 @@ final class ExtensionStore {
     // MARK: - Sources
 
     func browse(
-        _ source: ExtensionSource, mode: BrowseMode, query: String, page: Int, filters: [ExtensionFilter] = []
+        _ source: ExtensionSource, mode: BrowseMode, query: String, page: Int, filters: [ExtensionFilter] = [],
+        passesChallenges: Bool = true
     ) async throws -> ExtensionEntriesPage {
         if source.isLocal { return LocalLibrary.browse(source, query: mode == .search ? query : "") }
         var params = ["source": source.id, "page": String(page)]
@@ -243,15 +252,13 @@ final class ExtensionStore {
                 params["filters"] = String(bytes: data, encoding: .utf8)
             }
         }
-        try await ready()
-        return try await runtime.call(method, params)
+        return try await sourceCall(method, params, passesChallenges: passesChallenges)
     }
 
     /// The source's search filters, with their default values.
     func filters(_ source: ExtensionSource) async throws -> [ExtensionFilter] {
         if source.isLocal { return [] }
-        try await ready()
-        return try await runtime.call("filters", ["source": source.id])
+        return try await sourceCall("filters", ["source": source.id])
     }
 
     /// Starts the runtime the way Browse does (user agent, installed sources) before a call from
@@ -261,17 +268,30 @@ final class ExtensionStore {
         if case .failed(let message) = status { throw ExtensionRuntime.RuntimeError.host(message: message, type: nil) }
     }
 
+    /// Calls a source. When its site shows a Cloudflare check, passes that in a hidden web view and
+    /// tries once more.
+    private func sourceCall<Value: Decodable & Sendable>(
+        _ method: String, _ params: [String: String], passesChallenges: Bool = true
+    ) async throws -> Value {
+        try await ready()
+        do {
+            return try await runtime.call(method, params)
+        } catch let ExtensionRuntime.RuntimeError.cloudflare(url, message) {
+            guard passesChallenges, await CloudflareSolver.shared.solve(url) else {
+                throw ExtensionRuntime.RuntimeError.cloudflare(url: url, message: message)
+            }
+            return try await runtime.call(method, params)
+        }
+    }
+
     func details(_ source: ExtensionSource, entry: ExtensionEntry) async throws -> ExtensionEntry {
         if source.isLocal { return LocalLibrary.details(source, entry: entry) }
-        try await ready()
-        return try await runtime.call("details", entryParams(source, entry))
+        return try await sourceCall("details", entryParams(source, entry))
     }
 
     func items(_ source: ExtensionSource, entry: ExtensionEntry) async throws -> [ExtensionItem] {
         if source.isLocal { return LocalLibrary.items(source, entry: entry) }
-        try await ready()
-        let method = source.kind == .manga ? "chapters" : "episodes"
-        return try await runtime.call(method, entryParams(source, entry))
+        return try await sourceCall(source.kind == .manga ? "chapters" : "episodes", entryParams(source, entry))
     }
 
     private func entryParams(_ source: ExtensionSource, _ entry: ExtensionEntry) -> [String: String] {
@@ -281,7 +301,6 @@ final class ExtensionStore {
     }
 
     func pages(_ source: ExtensionSource, chapter: ExtensionItem) async throws -> [ExtensionPage] {
-        try await ready()
         // The whole chapter, as Mihon passes it: sources read its name, scanlator and memo.
         var params = [
             "source": source.id,
@@ -293,19 +312,17 @@ final class ExtensionStore {
         if let scanlator = chapter.scanlator { params["scanlator"] = scanlator }
         // Some sources keep data they need in the chapter's memo.
         if let memo = chapter.memo { params["memo"] = memo }
-        return try await runtime.call("pages", params)
+        return try await sourceCall("pages", params)
     }
 
     func image(_ source: ExtensionSource, page: ExtensionPage) async throws -> ExtensionImage {
-        try await ready()
         var params = ["source": source.id, "index": String(page.index), "url": page.url]
         if let imageUrl = page.imageUrl { params["imageUrl"] = imageUrl }
-        return try await runtime.call("image", params)
+        return try await sourceCall("image", params)
     }
 
     func videos(_ source: ExtensionSource, episode: ExtensionItem) async throws -> [ExtensionHoster] {
-        try await ready()
-        return try await runtime.call("videos", ["source": source.id, "url": episode.url, "name": episode.name])
+        try await sourceCall("videos", ["source": source.id, "url": episode.url, "name": episode.name])
     }
 
     // MARK: - Settings
