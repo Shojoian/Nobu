@@ -72,6 +72,12 @@
 	</array>
 	<key>UIFileSharingEnabled</key>
 	<true/>
+	<key>LSSupportsOpeningDocumentsInPlace</key>
+	<true/>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Unlocks Nobuyomi when you turn on App Lock.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Saves pages you choose from the reader.</string>
 	<key>UTExportedTypeDeclarations</key>
 	<array>
 		<dict>

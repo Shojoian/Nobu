@@ -2,6 +2,7 @@ package nobuyomi.host.api
 
 import eu.kanade.tachiyomi.animesource.AnimeCatalogueSource
 import eu.kanade.tachiyomi.animesource.AnimeSource
+import eu.kanade.tachiyomi.animesource.model.AnimeFilter
 import eu.kanade.tachiyomi.animesource.model.AnimeFilterList
 import eu.kanade.tachiyomi.animesource.model.Hoster
 import eu.kanade.tachiyomi.animesource.model.SAnime
@@ -20,6 +21,7 @@ import androidx.preference.TwoStatePreference
 import eu.kanade.tachiyomi.animesource.ConfigurableAnimeSource
 import eu.kanade.tachiyomi.source.CatalogueSource
 import eu.kanade.tachiyomi.source.ConfigurableSource
+import eu.kanade.tachiyomi.source.model.Filter
 import eu.kanade.tachiyomi.source.model.FilterList
 import eu.kanade.tachiyomi.source.model.Page
 import eu.kanade.tachiyomi.source.model.SChapter
@@ -29,18 +31,26 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.encodeToJsonElement
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.put
 import eu.kanade.tachiyomi.util.chapter.ChapterRecognition
 import kotlinx.serialization.json.jsonPrimitive
 import nobuyomi.host.ExtensionRegistry
 import nobuyomi.host.HostRuntime
 import nobuyomi.host.LoadedSource
+import nobuyomi.host.NativeServices
 import nobuyomi.host.RepoIndex
+import nobuyomi.host.web.HostWebViews
 import eu.kanade.tachiyomi.network.interceptor.CloudflareChallengeException
 import eu.kanade.tachiyomi.network.interceptor.CloudflareInterceptor
 import okhttp3.Cookie
 import okhttp3.Headers
 import okhttp3.HttpUrl.Companion.toHttpUrl
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
+import okhttp3.OkHttpClient
+import okhttp3.Request
 import java.io.File
 import java.security.MessageDigest
 import uy.kohesive.injekt.Injekt
@@ -51,7 +61,8 @@ import uy.kohesive.injekt.api.get
  * call [call] through JNI (one function, so the native bridge stays tiny).
  *
  * Methods: repo, installed, install, uninstall, sources, popular, latest, search, details,
- * chapters, pages, image, episodes, videos.
+ * chapters, pages, image, cover, episodes, videos, filters, preferences, setPreference, userAgent,
+ * setUserAgent, setCookies, webViewEvent, selfTest.
  */
 object HostApi {
     /** Shared with extensions: reads parameters and repo files. */
@@ -128,7 +139,8 @@ object HostApi {
             }
             "popular" -> encode(browse(p.source(), p.page(), BrowseKind.POPULAR))
             "latest" -> encode(browse(p.source(), p.page(), BrowseKind.LATEST))
-            "search" -> encode(browse(p.source(), p.page(), BrowseKind.SEARCH, p.string("query")))
+            "search" -> encode(browse(p.source(), p.page(), BrowseKind.SEARCH, p.stringOrNull("query").orEmpty(), p.filters()))
+            "filters" -> encode(filters(p.source()))
             "details" -> encode(details(p.source(), p.string("url"), p.stringOrNull("title").orEmpty(), p.stringOrNull("memo")))
             "chapters" -> encode(
                 chapters(p.mangaSource(), p.string("url"), p.stringOrNull("title").orEmpty(), p.stringOrNull("memo")),
@@ -140,10 +152,13 @@ object HostApi {
                     Page(p.int("index"), p.stringOrNull("url").orEmpty(), p.stringOrNull("imageUrl")),
                 ),
             )
+            "cover" -> encode(cover(p.source(), p.string("url")))
             "episodes" -> encode(episodes(p.animeSource(), p.string("url"), p.stringOrNull("title").orEmpty()))
             "videos" -> encode(videos(p.animeSource(), p.string("url"), p.stringOrNull("name").orEmpty()))
             "preferences" -> encode(preferences(p.source()))
             "setPreference" -> encode(setPreference(p.source(), p.string("key"), p.string("value")))
+            "webViewEvent" -> HostWebViews.event(p.string("id"), p.string("type"), json.parseToJsonElement(p.string("data")).jsonObject)
+            "selfTest" -> selfTest()
             else -> error("Unknown method '$method'.")
         }
 
@@ -162,7 +177,8 @@ object HostApi {
                     kind = nobuyomi.host.ExtensionKind.MANGA,
                     packageName = loaded.packageName,
                     supportsLatest = loaded.source.supportsLatest,
-                    baseUrl = (loaded.source as? HttpSource)?.baseUrl,
+                    baseUrl = (loaded.source as? HttpSource)?.let { runCatching { it.baseUrl }.getOrNull() },
+                    headers = imageHeaders(loaded),
                 )
                 is LoadedSource.Anime -> SourceDto(
                     id = loaded.id.toString(),
@@ -171,7 +187,8 @@ object HostApi {
                     kind = nobuyomi.host.ExtensionKind.ANIME,
                     packageName = loaded.packageName,
                     supportsLatest = (loaded.source as? AnimeCatalogueSource)?.supportsLatest ?: false,
-                    baseUrl = (loaded.source as? AnimeHttpSource)?.baseUrl,
+                    baseUrl = (loaded.source as? AnimeHttpSource)?.let { runCatching { it.baseUrl }.getOrNull() },
+                    headers = imageHeaders(loaded),
                 )
             }
         }
@@ -179,14 +196,14 @@ object HostApi {
 
     private enum class BrowseKind { POPULAR, LATEST, SEARCH }
 
-    private suspend fun browse(loaded: LoadedSource, page: Int, kind: BrowseKind, query: String = ""): EntriesPageDto =
+    private suspend fun browse(loaded: LoadedSource, page: Int, kind: BrowseKind, query: String = "", filters: List<FilterDto> = emptyList()): EntriesPageDto =
         when (loaded) {
             is LoadedSource.Manga -> {
                 val source = loaded.source as? CatalogueSource ?: error("${loaded.name} can't be browsed.")
                 val result = when (kind) {
                     BrowseKind.POPULAR -> source.getPopularManga(page)
                     BrowseKind.LATEST -> source.getLatestUpdates(page)
-                    BrowseKind.SEARCH -> source.getSearchManga(page, query, FilterList())
+                    BrowseKind.SEARCH -> source.getSearchManga(page, query, source.getFilterList().also { apply(filters, it) })
                 }
                 EntriesPageDto(result.mangas.map { it.toDto() }, result.hasNextPage)
             }
@@ -195,7 +212,7 @@ object HostApi {
                 val result = when (kind) {
                     BrowseKind.POPULAR -> source.getPopularAnime(page)
                     BrowseKind.LATEST -> source.getLatestUpdates(page)
-                    BrowseKind.SEARCH -> source.getSearchAnime(page, query, AnimeFilterList())
+                    BrowseKind.SEARCH -> source.getSearchAnime(page, query, source.getFilterList().also { applyAnime(filters, it) })
                 }
                 EntriesPageDto(result.animes.map { it.toDto() }, result.hasNextPage)
             }
@@ -204,7 +221,6 @@ object HostApi {
     // Extensions expect the entry the app already has, with at least url and title set, and may
     // only fill in what changed (as Mihon and Aniyomi do).
     // Extension-lib 1.6 sources keep data in `memo` (an entry's or chapter's) and expect it back:
-    // Asura Scans, for one, fails with "Refresh Chapter List" without it.
     private fun manga(url: String, title: String, memo: String? = null) = SManga.create().also {
         it.url = url
         it.title = title
@@ -259,7 +275,7 @@ object HostApi {
 
     /**
      * Downloads one page image through the extension (its client, interceptors and image request),
-     * which many sources require: MangaDex picks a server and reports back, others decrypt or
+     * which many sources require: some pick a server and report back, others decrypt or
      * unscramble images in an interceptor. Writes it to the image cache and returns the file.
      */
     private suspend fun image(loaded: LoadedSource.Manga, page: Page): ImageDto {
@@ -276,6 +292,174 @@ object HostApi {
     }
 
     private fun sha1(s: String) = MessageDigest.getInstance("SHA-1").digest(s.toByteArray()).joinToString("") { "%02x".format(it) }
+
+    /**
+     * Headers a cover request needs (Referer, user agent), so the app can load covers itself. Sites
+     * that still refuse (hotlink checks, cookies) are loaded through the extension with [cover].
+     */
+    private fun imageHeaders(loaded: LoadedSource): Map<String, String> =
+        runCatching {
+            when (loaded) {
+                is LoadedSource.Manga -> (loaded.source as? HttpSource)?.headers
+                is LoadedSource.Anime -> (loaded.source as? AnimeHttpSource)?.headers
+            }?.toMap()
+        }.getOrNull().orEmpty()
+
+    /** Downloads a cover with the extension's client and headers, as Mihon does. */
+    private fun cover(loaded: LoadedSource, url: String): ImageDto {
+        val client: OkHttpClient
+        val headers: Headers
+        val base: String
+        when (loaded) {
+            is LoadedSource.Manga -> {
+                val source = loaded.source as? HttpSource ?: error("${loaded.name} has no covers.")
+                client = source.client
+                headers = source.headers
+                base = source.baseUrl
+            }
+            is LoadedSource.Anime -> {
+                val source = loaded.source as? AnimeHttpSource ?: error("${loaded.name} has no covers.")
+                client = source.client
+                headers = source.headers
+                base = source.baseUrl
+            }
+        }
+        val address = url.toHttpUrlOrNull() ?: base.toHttpUrl().resolve(url) ?: error("Not an address: $url")
+        val dir = File(HostRuntime.dataDir, "cache/images").also { it.mkdirs() }
+        client.newCall(Request.Builder().url(address).headers(headers).build()).execute().use { response ->
+            if (!response.isSuccessful) error("The cover returned HTTP ${response.code}.")
+            val type = response.body.contentType()
+            val file = File(dir, "cover-${sha1(loaded.id.toString() + url)}.${type?.subtype ?: "img"}")
+            file.outputStream().use { response.body.byteStream().copyTo(it) }
+            return ImageDto(file.absolutePath, type?.toString(), file.length())
+        }
+    }
+
+    // ---- search filters ----
+
+    private fun filters(loaded: LoadedSource): List<FilterDto> =
+        when (loaded) {
+            is LoadedSource.Manga -> (loaded.source as? CatalogueSource)?.getFilterList().orEmpty().map { it.toDto() }
+            is LoadedSource.Anime -> (loaded.source as? AnimeCatalogueSource)?.getFilterList().orEmpty().map { it.toDto() }
+        }
+
+    private fun Filter<*>.toDto(): FilterDto =
+        when (this) {
+            is Filter.Header -> FilterDto("header", name)
+            is Filter.Separator -> FilterDto("separator", name)
+            is Filter.Select<*> -> FilterDto("select", name, values = values.map { it.toString() }, index = state)
+            is Filter.Text -> FilterDto("text", name, text = state)
+            is Filter.CheckBox -> FilterDto("checkbox", name, checked = state)
+            is Filter.TriState -> FilterDto("tristate", name, index = state)
+            is Filter.Sort -> FilterDto("sort", name, values = values.toList(), index = state?.index, checked = state?.ascending)
+            is Filter.Group<*> -> FilterDto("group", name, children = state.filterIsInstance<Filter<*>>().map { it.toDto() })
+            else -> FilterDto("header", name)
+        }
+
+    private fun AnimeFilter<*>.toDto(): FilterDto =
+        when (this) {
+            is AnimeFilter.Header -> FilterDto("header", name)
+            is AnimeFilter.Separator -> FilterDto("separator", name)
+            is AnimeFilter.Select<*> -> FilterDto("select", name, values = values.map { it.toString() }, index = state)
+            is AnimeFilter.Text -> FilterDto("text", name, text = state)
+            is AnimeFilter.CheckBox -> FilterDto("checkbox", name, checked = state)
+            is AnimeFilter.TriState -> FilterDto("tristate", name, index = state)
+            is AnimeFilter.Sort -> FilterDto("sort", name, values = values.toList(), index = state?.index, checked = state?.ascending)
+            is AnimeFilter.Group<*> -> FilterDto("group", name, children = state.filterIsInstance<AnimeFilter<*>>().map { it.toDto() })
+        }
+
+    /**
+     * Puts the chosen values into a fresh filter list. Sources build the list themselves, and some
+     * load parts of it later, so a value is only used where the same filter is still in its place.
+     */
+    private fun apply(chosen: List<FilterDto>, filters: List<*>) {
+        chosen.zip(filters.filterIsInstance<Filter<*>>()).forEach { (dto, filter) ->
+            if (dto.name != filter.name) return@forEach
+            when (filter) {
+                is Filter.Select<*> -> dto.index?.let { if (it in filter.values.indices) filter.state = it }
+                is Filter.Text -> dto.text?.let { filter.state = it }
+                is Filter.CheckBox -> dto.checked?.let { filter.state = it }
+                is Filter.TriState -> dto.index?.let { if (it in 0..2) filter.state = it }
+                is Filter.Sort -> filter.state =
+                    dto.index?.takeIf { it in filter.values.indices }?.let { Filter.Sort.Selection(it, dto.checked ?: false) }
+                is Filter.Group<*> -> apply(dto.children, filter.state)
+            }
+        }
+    }
+
+    private fun applyAnime(chosen: List<FilterDto>, filters: List<*>) {
+        chosen.zip(filters.filterIsInstance<AnimeFilter<*>>()).forEach { (dto, filter) ->
+            if (dto.name != filter.name) return@forEach
+            when (filter) {
+                is AnimeFilter.Select<*> -> dto.index?.let { if (it in filter.values.indices) filter.state = it }
+                is AnimeFilter.Text -> dto.text?.let { filter.state = it }
+                is AnimeFilter.CheckBox -> dto.checked?.let { filter.state = it }
+                is AnimeFilter.TriState -> dto.index?.let { if (it in 0..2) filter.state = it }
+                is AnimeFilter.Sort -> filter.state =
+                    dto.index?.takeIf { it in filter.values.indices }?.let { AnimeFilter.Sort.Selection(it, dto.checked ?: false) }
+                is AnimeFilter.Group<*> -> applyAnime(dto.children, filter.state)
+                else -> Unit
+            }
+        }
+    }
+
+    // ---- self-test ----
+
+    /**
+     * Checks the parts extensions stand on, without an extension: JavaScript, HTML parsing, JSON and
+     * an HTTPS request. Fails with every check that didn't pass.
+     */
+    private fun selfTest(): JsonElement {
+        val failures = mutableListOf<String>()
+        val results = buildJsonObject {
+            fun check(name: String, expected: Any?, value: () -> Any?) {
+                val actual = runCatching { value() }.getOrElse { "${it.javaClass.simpleName}: ${it.message}" }
+                val ok = actual == expected
+                put(name, if (ok) "ok" else "got $actual")
+                if (!ok) failures += "$name: got $actual, expected $expected"
+            }
+            fun js(script: String): Any? = app.cash.quickjs.QuickJs.create().use { it.evaluate(script) }
+
+            put("javaScript", if (NativeServices.hasJavaScript) "JavaScriptCore" else "Rhino")
+            put("webView", NativeServices.hasWebView)
+            check("js string", "a\u00e9\u6f22\ud83d\ude00") { js("'a\\u00e9\\u6f22\\ud83d\\ude00'") }
+            check("js int", 42) { js("40 + 2") }
+            check("js double", 0.25) { js("1 / 4") }
+            check("js bool", true) { js("1 < 2") }
+            check("js undefined", null) { js("undefined") }
+            check("js arrow", "v3") { js("const f = (x) => `v\${x}`; f(3)") }
+            check("js array", listOf("x", "y")) { (js("['x','y']") as Array<*>).toList() }
+            check("js error", true) { runCatching { js("throw new Error('no')") }.isFailure }
+            check("js binding", "HELLO 3") {
+                app.cash.quickjs.QuickJs.create().use {
+                    it.set("host", SelfTestApi::class.java, object : SelfTestApi {
+                        override fun shout(text: String, times: Int) = text.uppercase() + " " + times
+                    })
+                    it.evaluate("host.shout('hello', 3)")
+                }
+            }
+            if (NativeServices.hasJavaScript) {
+                check("js class", 7) { js("class A { #v = 7; get v() { return this.#v } } new A().v") }
+                check("js spread", 9) { js("Math.max(...[1, 9, 4])") }
+                check("js async", "function") { js("async function h() { return 1 } typeof h") }
+            }
+            check("html", "two") { org.jsoup.Jsoup.parse("<p>one<p class=a>two").selectFirst("p.a")?.text() }
+            // The network may be unavailable where this runs, so it is reported but doesn't fail the test.
+            put(
+                "https",
+                runCatching {
+                    network.client.newCall(Request.Builder().url("https://example.com/").build()).execute().use { it.code.toString() }
+                }.getOrElse { "failed: ${it.message}" },
+            )
+        }
+        if (failures.isNotEmpty()) error("Self-test failed: " + failures.joinToString("; "))
+        return results
+    }
+
+    /** What the self-test binds into JavaScript. */
+    interface SelfTestApi {
+        fun shout(text: String, times: Int): String
+    }
 
     // ---- settings ----
 
@@ -379,7 +563,15 @@ object HostApi {
     // ---- anime ----
 
     private suspend fun episodes(loaded: LoadedSource.Anime, url: String, title: String): List<ItemDto> =
-        loaded.source.getEpisodeList(anime(url, title)).map { it.toDto() }
+        loaded.source.getEpisodeList(anime(url, title)).map { episode ->
+            // Sources may leave the number unset (-1); work it out from the name as Aniyomi does.
+            val dto = episode.toDto()
+            if (dto.number >= 0) {
+                dto
+            } else {
+                dto.copy(number = ChapterRecognition.parseChapterNumber(title, dto.name, dto.number.toDouble()).toFloat())
+            }
+        }
 
     /** Mirrors Nekoyomi's EpisodeLoader: hosters when the extension implements them, plain videos otherwise. */
     private suspend fun videos(loaded: LoadedSource.Anime, episodeUrl: String, name: String): List<HosterDto> {
@@ -475,6 +667,8 @@ object HostApi {
         fun boolean(key: String): Boolean = stringOrNull(key)?.toBooleanStrictOrNull() ?: false
         fun int(key: String): Int = string(key).toInt()
         fun page(): Int = stringOrNull("page")?.toInt() ?: 1
+        fun filters(): List<FilterDto> =
+            stringOrNull("filters")?.let { json.decodeFromString<List<FilterDto>>(it) }.orEmpty()
         fun source(): LoadedSource = ExtensionRegistry.source(string("source").toLong())
         fun mangaSource(): LoadedSource.Manga = source() as? LoadedSource.Manga ?: error("Not a manga source.")
         /**

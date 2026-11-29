@@ -19,6 +19,8 @@ struct ReadingAndWatchingSettingsView: View {
                 Text("A mode picked inside the reader is kept for that series and comes first.")
             }
 
+            ReaderDisplaySections()
+
             Section {
                 Toggle("Force Landscape", isOn: $preferences.forcesLandscape)
             } header: {

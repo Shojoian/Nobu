@@ -54,6 +54,7 @@ object HostRuntime {
         AndroidCompatInitializer().init()
         AndroidCompat().startApp(app)
         startMainLooper()
+        nobuyomi.host.web.HostWebViews.install()
 
         ExtensionRegistry.init(File(this.dataDir, "extensions"))
         started = true

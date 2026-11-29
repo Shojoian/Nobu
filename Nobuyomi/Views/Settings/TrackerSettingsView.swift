@@ -24,6 +24,8 @@ struct TrackerSettingsView: View {
                 }
             }
 
+            TrackerClientIDsSection()
+
             Section(
                 header: Text("Preferences"),
                 footer: Text("When updating or tracking a series, automatically mark all previous chapters or episodes as read/watched in your local library.")

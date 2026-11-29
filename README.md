@@ -3,39 +3,103 @@
 
   <h1>Nobuyomi</h1>
 
-  <p><strong>Anime and manga in one native iOS app, powered by Mihon and Aniyomi extensions.</strong></p>
-  <p>For iPhone and iPad. Free and open source.</p>
+  <p><strong>Anime and manga in one native iOS app, with the extensions you add.</strong></p>
+  <p>For iPhone and iPad on iOS 17 or later. Free and open source.</p>
 </div>
 
 ---
 
 ## What it is
 
-Nobuyomi is a native SwiftUI app for reading manga and watching anime. Its sources are the same
-extensions Mihon (manga) and Aniyomi (anime) use on Android: add an extension repository, install
-extensions, and browse, read and watch from them on iOS.
+Nobuyomi is a native SwiftUI app for reading manga and watching anime. It is a reader and player
+only: it comes with **no extensions, no repositories and no content**. You add the repositories you
+choose, in the formats Mihon (manga) and Aniyomi (anime) use, or put your own files on the device.
 
-The extensions run **on the device**. Nobuyomi carries a small Java runtime (OpenJDK's iOS port,
+Extensions run **on the device**. Nobuyomi carries a small Java runtime (OpenJDK's iOS port,
 interpreter only) and an extension host that loads each extension, so no server is needed. See
 [ExtensionHost/README.md](ExtensionHost/README.md) for how that works.
 
+Nobuyomi isn't affiliated with Mihon, Aniyomi, any extension or repository, or any site an extension
+reads, and it hosts no content.
+
 ## Features
 
-* Manga reader with right-to-left, left-to-right, vertical and webtoon modes.
-* Video player with subtitles, picture in picture, AirPlay, speed, skip intro and forced landscape.
-* Mihon/Tachiyomi and Aniyomi extension repositories, with each extension's own settings and
-  language filters.
-* Global: browse anime and manga, and see which of your extensions have a title.
-* A library, history, and downloads for reading and watching offline.
+### Library
+
+* Save manga and anime with the heart, in categories you name.
+* Filter by unread, downloaded, started, bookmarked, completed or tracked; six orders; grids or a list.
+* Select several titles to mark, download, move between categories or remove.
+* New chapters and episodes in **Updates**, checked by hand, when the app opens or while it is closed,
+  with notifications.
+* History with resume, and an Incognito Mode that leaves none.
+* Your own covers, from Photos or a page in the reader.
+
+### Extensions
+
+* Any repository you add, with each extension's signature checked against the repository's key.
+* Popular, latest and search, with each source's own search filters.
+* One search across every extension, and **Global**, which shows which of your extensions have a title.
+* Each extension's own settings, language filters, pinned sources, and updates one by one or all at once.
+* Moving a title to another extension, with its read marks, bookmarks, categories and trackers.
+* Cloudflare checks passed in a hidden web view, with a visible one when a tap is needed.
+* Local Manga and Local Anime: folders, `.cbz`, `.zip` and videos you put in the app's folder in Files.
+
+### Reading
+
+* Right to left, left to right, vertical and webtoon, remembered for each title.
+* Crop borders, two pages in landscape, taps to turn pages, color filters, dimming and a warm tint.
+* Save or share a page, or use it as the title's cover.
+* Read marks and bookmarks, by chapter or many at once, and filters by translation group.
+
+### Watching
+
+* Subtitles (VTT, SRT, ASS), audio tracks, qualities, speed, picture in picture and AirPlay.
+* Skip intro, exact when the extension gives times, and forced landscape.
+
+### Downloads
+
+* Chapters and episodes for offline use, with a queue you can pause and reorder.
+* Automatic downloads of new chapters, downloading ahead while reading, and deleting after reading.
+* Only on the networks you allow.
+
+### Your data
+
+* One backup file with everything, a copy every day, and restoring from Mihon and Aniyomi (`.tachibk`).
 * Progress tracking with AniList, MyAnimeList and MangaBaka.
+* App lock with Face ID, Touch ID or the passcode.
 
 ## Install
 
 Nobuyomi is distributed as an unsigned IPA for sideloading (AltStore, SideStore, Feather or
-TrollStore). Builds are produced by GitHub Actions; download the latest from this repository's
-Actions or Releases page.
+TrollStore). Download the latest from the [Releases](https://github.com/Shojoian/Nobu/releases) page;
+GitHub Actions builds every release from this repository.
 
 Apple's App Store doesn't allow apps that download and run code, which is what extensions do.
+
+## Getting started
+
+1. **Browse > Extensions**: type the address of a repository you trust and add it.
+2. Open the repository and install extensions. Installing one runs its code on your device.
+3. Open a source in Browse, and tap the heart on a title to keep it in the Library.
+
+To use your own files, put them in Files under *On My iPhone > Nobuyomi*:
+
+```
+Local Manga/<Series>/<Chapter folder, .cbz or .zip>
+Local Anime/<Series>/<Episode>.mp4
+```
+
+### Trackers
+
+Trackers only let registered apps sign in, and Nobuyomi has no registration of its own. **Settings >
+Trackers** lists where to register one (free), the redirect address to give, and a field for its client
+ID. Reopen the app after filling it in. Discord Rich Presence works the same way.
+
+## What doesn't work
+
+* Torrent extensions.
+* Video offered only as DASH, since iOS plays HLS and MP4.
+* Extensions that replace a web page's responses with their own.
 
 ## Build from source
 
@@ -46,26 +110,22 @@ git clone --recurse-submodules https://github.com/Shojoian/Nobu.git
 open Nobu/Nobuyomi.xcodeproj
 ```
 
-The Java runtime and the extension host are built by the `iOS` workflow in `.github/workflows`;
-see the workflow for the steps to reproduce them locally.
-
-### Tracker and Discord sign-in
-
-AniList, MyAnimeList, MangaBaka and Discord need app IDs you register yourself (free). Put them in
-`Nobuyomi/Core/AppCredentials.swift`; that file lists where to register each one.
+A build from Xcode has everything but extensions. The Java runtime and the extension host are built by
+the `iOS` workflow in `.github/workflows`; see it for the steps to reproduce them locally.
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) describes how the parts fit together, and
+[CONTRIBUTING.md](CONTRIBUTING.md) how to set up.
 
 ## License
 
 Nobuyomi is licensed under the [Mozilla Public License 2.0](LICENSE). It includes code under
-MPL-2.0 and Apache-2.0 from other open-source projects, whose license notices are kept with that
+MPL-2.0, Apache-2.0 and MIT from other open-source projects, whose license notices are kept with that
 code (the extension host's sources are listed in [ExtensionHost/README.md](ExtensionHost/README.md)).
 
 ## Content notice
 
 > [!WARNING]
-> Nobuyomi is a client and does not include or host any content. You are responsible for the
-> repositories and extensions you install and for complying with applicable laws, licenses and
-> service terms.
+> Nobuyomi is a client and does not include, host or link to any content, extension or repository. You
+> are responsible for what you add and for complying with applicable laws, licenses and service terms.
 
 Series data from [MangaBaka](https://mangabaka.org) is licensed
 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).

@@ -14,6 +14,7 @@
 #include <sys/stat.h>
 #include <sys/time.h>
 #include <jni.h>
+#include "NobuHostServicesJNI.h"
 
 static long long now_ms(void) {
     struct timeval tv;
@@ -73,10 +74,13 @@ static void *run_vm(void *arg) {
     snprintf(tmpdir, sizeof(tmpdir), "%s/tmp", r->argv[1]);
     mkdir(r->argv[1], 0755);
     mkdir(tmpdir, 0755);
+    char errorfile[PATH_MAX + 32];
+    snprintf(errorfile, sizeof(errorfile), "-XX:ErrorFile=%s/hs_err.log", r->argv[1]);
 
     JavaVMOption options[] = {
         { .optionString = cp },
         { .optionString = tmp },
+        { .optionString = errorfile },
         { .optionString = "-Xmx768m" },
         { .optionString = "-Xss2m" },
         { .optionString = "-Dfile.encoding=UTF-8" },
@@ -90,6 +94,7 @@ static void *run_vm(void *arg) {
     if (rc != JNI_OK) { fprintf(stderr, "JNI_CreateJavaVM failed: %d\n", rc); r->status = 3; return NULL; }
     fprintf(stderr, "JVM created in %lld ms\n", now_ms() - t);
 
+    nobu_register_host_services(env);
     jclass bridge = (*env)->FindClass(env, "nobuyomi/host/NativeBridge");
     if (check_exception(env, "FindClass") || !bridge) { r->status = 4; return NULL; }
     jmethodID start = (*env)->GetStaticMethodID(env, bridge, "start", "(Ljava/lang/String;)Ljava/lang/String;");

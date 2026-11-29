@@ -231,6 +231,127 @@ public final class ReadProgressManager: ObservableObject, PluginCompletionScopeC
             lastReadChapter[media] = chapterId
         }
         onCompletionQueued?()
+        ExtensionReadingEvents.finished(media: media, itemURL: chapterId)
+    }
+
+    /// Marks chapters or episodes read or unread by hand, without moving the reading place.
+    func setRead(_ read: Bool, media: MediaIdentity, chapters: [(key: String, number: Float?)]) async throws {
+        let now = Date()
+        try await dbPool.write { db in
+            for chapter in chapters {
+                if read {
+                    try ReadProgressKeyRecord(
+                        pluginId: media.pluginId,
+                        canonicalMediaId: media.canonicalMediaId,
+                        mediaKind: media.mediaKind,
+                        chapterKey: chapter.key,
+                        markedAt: now,
+                        provenance: .runtime
+                    ).save(db)
+                    if let number = chapter.number {
+                        try ReadProgressNumberRecord(
+                            pluginId: media.pluginId,
+                            canonicalMediaId: media.canonicalMediaId,
+                            mediaKind: media.mediaKind,
+                            chapterNumber: Double(number),
+                            markedAt: now,
+                            provenance: .runtime
+                        ).save(db)
+                    }
+                } else {
+                    _ = try ReadProgressKeyRecord
+                        .filter(Column("pluginId") == media.pluginId)
+                        .filter(Column("canonicalMediaId") == media.canonicalMediaId)
+                        .filter(Column("mediaKind") == media.mediaKind.rawValue)
+                        .filter(Column("chapterKey") == chapter.key)
+                        .deleteAll(db)
+                    if let number = chapter.number {
+                        _ = try ReadProgressNumberRecord
+                            .filter(Column("pluginId") == media.pluginId)
+                            .filter(Column("canonicalMediaId") == media.canonicalMediaId)
+                            .filter(Column("mediaKind") == media.mediaKind.rawValue)
+                            .filter(Column("chapterNumber") == Double(number))
+                            .deleteAll(db)
+                    }
+                }
+            }
+        }
+        for chapter in chapters {
+            if read {
+                readChapters[media, default: []].insert(chapter.key)
+                if let number = chapter.number { readChapterNumbers[media, default: []].insert(number) }
+            } else {
+                readChapters[media]?.remove(chapter.key)
+                if let number = chapter.number { readChapterNumbers[media]?.remove(number) }
+            }
+        }
+    }
+
+    /// Everything known about the reading of titles whose plugin ID starts with `pluginPrefix`, for a backup.
+    func export(pluginPrefix: String) async throws -> [ExportedReadProgress] {
+        let snapshot = try await dbPool.read { db in
+            (
+                try ReadProgressKeyRecord.fetchAll(db),
+                try ReadProgressNumberRecord.fetchAll(db),
+                try MediaReadProgressRecord.fetchAll(db)
+            )
+        }
+        var result: [MediaIdentity: ExportedReadProgress] = [:]
+        func entry(_ media: MediaIdentity) -> ExportedReadProgress {
+            result[media] ?? ExportedReadProgress(
+                pluginId: media.pluginId, mediaId: media.canonicalMediaId, kind: media.mediaKind, keys: [], numbers: []
+            )
+        }
+        for record in snapshot.0 where record.pluginId.hasPrefix(pluginPrefix) {
+            let media = MediaIdentity(pluginId: record.pluginId, canonicalMediaId: record.canonicalMediaId, mediaKind: record.mediaKind)
+            var value = entry(media)
+            value.keys.append(record.chapterKey)
+            result[media] = value
+        }
+        for record in snapshot.1 where record.pluginId.hasPrefix(pluginPrefix) {
+            let media = MediaIdentity(pluginId: record.pluginId, canonicalMediaId: record.canonicalMediaId, mediaKind: record.mediaKind)
+            var value = entry(media)
+            value.numbers.append(record.chapterNumber)
+            result[media] = value
+        }
+        for record in snapshot.2 where record.pluginId.hasPrefix(pluginPrefix) {
+            let media = MediaIdentity(pluginId: record.pluginId, canonicalMediaId: record.canonicalMediaId, mediaKind: record.mediaKind)
+            var value = entry(media)
+            value.lastKey = record.lastReadChapterKey
+            value.position = record.lastReadPosition
+            value.viewer = record.readerViewer
+            result[media] = value
+        }
+        return Array(result.values)
+    }
+
+    /// Adds a backup's reading marks to what is already known.
+    func restore(_ list: [ExportedReadProgress]) async throws {
+        let now = Date()
+        try await dbPool.write { db in
+            for item in list {
+                for key in item.keys {
+                    try ReadProgressKeyRecord(
+                        pluginId: item.pluginId, canonicalMediaId: item.mediaId, mediaKind: item.kind,
+                        chapterKey: key, markedAt: now, provenance: .runtime
+                    ).save(db)
+                }
+                for number in item.numbers {
+                    try ReadProgressNumberRecord(
+                        pluginId: item.pluginId, canonicalMediaId: item.mediaId, mediaKind: item.kind,
+                        chapterNumber: number, markedAt: now, provenance: .runtime
+                    ).save(db)
+                }
+                if let lastKey = item.lastKey {
+                    try MediaReadProgressRecord(
+                        pluginId: item.pluginId, canonicalMediaId: item.mediaId, mediaKind: item.kind,
+                        lastReadChapterKey: lastKey, updatedAt: now, provenance: .runtime,
+                        lastReadPosition: item.position, readerViewer: item.viewer
+                    ).save(db)
+                }
+            }
+        }
+        try await reload()
     }
 
     func markAsWatched(
@@ -297,4 +418,16 @@ public final class ReadProgressManager: ObservableObject, PluginCompletionScopeC
     public func readChapterNumbers(for media: MediaIdentity) -> Set<Float> {
         readChapterNumbers[media] ?? []
     }
+}
+
+/// One title's reading marks, as a backup keeps them.
+nonisolated struct ExportedReadProgress: Codable, Sendable {
+    let pluginId: String
+    let mediaId: String
+    let kind: MediaKind
+    var keys: [String]
+    var numbers: [Double]
+    var lastKey: String?
+    var position: Double?
+    var viewer: Int?
 }

@@ -15,6 +15,8 @@ data class SourceDto(
     val packageName: String,
     val supportsLatest: Boolean,
     val baseUrl: String? = null,
+    /** Headers for loading covers (Referer, user agent). */
+    val headers: Map<String, String> = emptyMap(),
 )
 
 /** A manga or anime as listed in browse/search. `url` is the source-relative key used in later calls. */
@@ -125,4 +127,21 @@ data class PreferenceDto(
     val value: String? = null,
     val checked: Boolean? = null,
     val values: List<String> = emptyList(),
+)
+
+/**
+ * One of a source's search filters (Mihon's Filter). `type` is "header", "separator", "select", "text",
+ * "checkbox", "tristate", "sort" or "group"; the value is in `index` (select, sort; tristate as 0
+ * ignored, 1 included, 2 excluded), `text`, `checked` (checkbox; for a sort, ascending) or `children`.
+ * The app sends the list back with the chosen values.
+ */
+@Serializable
+data class FilterDto(
+    val type: String,
+    val name: String,
+    val values: List<String> = emptyList(),
+    val index: Int? = null,
+    val text: String? = null,
+    val checked: Boolean? = null,
+    val children: List<FilterDto> = emptyList(),
 )

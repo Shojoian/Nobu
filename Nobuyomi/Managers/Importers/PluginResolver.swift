@@ -16,14 +16,6 @@ public struct PluginResolution: Sendable {
 
 @MainActor
 public final class PluginResolver: ObservableObject {
-    private static let builtInAliases = [
-        "mangasee": "mangasee123",
-        "manganato": "manganato",
-        "bato": "bato",
-        "comick": "comick",
-        "mangadex": "mangadex"
-    ]
-
     private let dbPool: DatabasePool
     private let repoManager: RepoManager
     private let installedPluginIds: () -> Set<String>
@@ -61,7 +53,7 @@ public final class PluginResolver: ObservableObject {
         let components = foreignId.split(separator: ".")
         let langTag = components.count > 1 ? String(components[0]).lowercased() : nil
         let cleanedBase = Self.cleanedBase(foreignId)
-        let aliases = Self.builtInAliases.merging(userAliases) { _, user in user }
+        let aliases = userAliases
         let targetName = aliases[cleanedBase] ?? cleanedBase
         let installed = installedPluginIds()
 

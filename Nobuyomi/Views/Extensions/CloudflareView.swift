@@ -37,6 +37,7 @@ struct CloudflareView: View {
         }
         .task {
             if let userAgent = store.userAgent { webView.customUserAgent = userAgent }
+            await store.removeClearance(for: url)
             webView.load(URLRequest(url: url))
             // Cloudflare sets cf_clearance once the check passes; look for it every second.
             while !Task.isCancelled {

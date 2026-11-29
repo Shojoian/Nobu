@@ -1,0 +1,177 @@
+#include "NobuHostServices.h"
+#include "NobuHostServicesJNI.h"
+
+#include <JavaScriptCore/JavaScriptCore.h>
+#include <math.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+static JavaVM *services_vm;
+static jclass services_class;
+static jmethodID js_call_method;
+static nobu_web_handler web_handler;
+
+void nobu_set_web_handler(nobu_web_handler handler) {
+    web_handler = handler;
+}
+
+// ---- strings ----
+
+static JSStringRef js_from_java(JNIEnv *env, jstring s) {
+    if (!s) return JSStringCreateWithUTF8CString("");
+    jsize length = (*env)->GetStringLength(env, s);
+    const jchar *chars = (*env)->GetStringChars(env, s, NULL);
+    JSStringRef result = JSStringCreateWithCharacters((const JSChar *)chars, (size_t)length);
+    (*env)->ReleaseStringChars(env, s, chars);
+    return result;
+}
+
+/// A Java string of `tag` followed by `s`.
+static jstring java_tagged(JNIEnv *env, char tag, JSStringRef s) {
+    size_t length = s ? JSStringGetLength(s) : 0;
+    jchar *buffer = malloc((length + 1) * sizeof(jchar));
+    buffer[0] = (jchar)tag;
+    if (length) memcpy(buffer + 1, JSStringGetCharactersPtr(s), length * sizeof(jchar));
+    jstring result = (*env)->NewString(env, buffer, (jsize)(length + 1));
+    free(buffer);
+    return result;
+}
+
+static jstring java_tagged_value(JNIEnv *env, JSContextRef context, char tag, JSValueRef value) {
+    JSValueRef ignored = NULL;
+    JSStringRef s = JSValueToStringCopy(context, value, &ignored);
+    jstring result = java_tagged(env, tag, s);
+    if (s) JSStringRelease(s);
+    return result;
+}
+
+// ---- JavaScriptCore ----
+
+/// `__nobuCall(binding, method, argumentsJSON)`: calls a Java object bound with QuickJs.set.
+static JSValueRef call_java(JSContextRef context, JSObjectRef function, JSObjectRef self, size_t count,
+                            const JSValueRef arguments[], JSValueRef *exception) {
+    JNIEnv *env = NULL;
+    if (count < 3 || (*services_vm)->GetEnv(services_vm, (void **)&env, JNI_VERSION_21) != JNI_OK) {
+        return JSValueMakeUndefined(context);
+    }
+    (*env)->PushLocalFrame(env, 8);
+    jint binding = (jint)JSValueToNumber(context, arguments[0], NULL);
+    JSStringRef name = JSValueToStringCopy(context, arguments[1], NULL);
+    JSStringRef args = JSValueToStringCopy(context, arguments[2], NULL);
+    jstring java_name = (*env)->NewString(env, (const jchar *)JSStringGetCharactersPtr(name), (jsize)JSStringGetLength(name));
+    jstring java_args = (*env)->NewString(env, (const jchar *)JSStringGetCharactersPtr(args), (jsize)JSStringGetLength(args));
+    JSStringRelease(name);
+    JSStringRelease(args);
+
+    JSValueRef result = JSValueMakeUndefined(context);
+    jstring answer = (jstring)(*env)->CallStaticObjectMethod(env, services_class, js_call_method, binding, java_name, java_args);
+    if ((*env)->ExceptionCheck(env)) {
+        (*env)->ExceptionClear(env);
+    } else if (answer) {
+        JSStringRef text = js_from_java(env, answer);
+        result = JSValueMakeString(context, text);
+        JSStringRelease(text);
+    }
+    (*env)->PopLocalFrame(env, NULL);
+    return result;
+}
+
+static jlong JNICALL js_create(JNIEnv *env, jclass cls) {
+    JSGlobalContextRef context = JSGlobalContextCreate(NULL);
+    JSStringRef name = JSStringCreateWithUTF8CString("__nobuCall");
+    JSObjectRef function = JSObjectMakeFunctionWithCallback(context, name, call_java);
+    JSObjectSetProperty(context, JSContextGetGlobalObject(context), name, function, kJSPropertyAttributeDontEnum, NULL);
+    JSStringRelease(name);
+    return (jlong)(intptr_t)context;
+}
+
+static jstring JNICALL js_evaluate(JNIEnv *env, jclass cls, jlong handle, jstring script, jstring file) {
+    JSGlobalContextRef context = (JSGlobalContextRef)(intptr_t)handle;
+    if (!context) return java_tagged(env, 'u', NULL);
+    JSStringRef source = js_from_java(env, script);
+    JSStringRef name = js_from_java(env, file);
+    JSValueRef exception = NULL;
+    JSValueRef value = JSEvaluateScript(context, source, NULL, name, 1, &exception);
+    JSStringRelease(source);
+    JSStringRelease(name);
+
+    if (exception || !value) {
+        if (!exception) return java_tagged(env, 'e', NULL);
+        return java_tagged_value(env, context, 'e', exception);
+    }
+    switch (JSValueGetType(context, value)) {
+        case kJSTypeUndefined:
+        case kJSTypeNull:
+            return java_tagged(env, 'u', NULL);
+        case kJSTypeBoolean: {
+            JSStringRef text = JSStringCreateWithUTF8CString(JSValueToBoolean(context, value) ? "1" : "0");
+            jstring result = java_tagged(env, 'b', text);
+            JSStringRelease(text);
+            return result;
+        }
+        case kJSTypeNumber: {
+            double number = JSValueToNumber(context, value, NULL);
+            char buffer[40];
+            if (isnan(number)) snprintf(buffer, sizeof(buffer), "NaN");
+            else if (isinf(number)) snprintf(buffer, sizeof(buffer), number > 0 ? "Infinity" : "-Infinity");
+            else snprintf(buffer, sizeof(buffer), "%.17g", number);
+            JSStringRef text = JSStringCreateWithUTF8CString(buffer);
+            jstring result = java_tagged(env, 'n', text);
+            JSStringRelease(text);
+            return result;
+        }
+        case kJSTypeString:
+            return java_tagged_value(env, context, 's', value);
+        default: {
+            JSValueRef error = NULL;
+            JSStringRef json = JSValueCreateJSONString(context, value, 0, &error);
+            if (!json) return java_tagged(env, 'u', NULL);
+            jstring result = java_tagged(env, 'j', json);
+            JSStringRelease(json);
+            return result;
+        }
+    }
+}
+
+static void JNICALL js_destroy(JNIEnv *env, jclass cls, jlong handle) {
+    if (handle) JSGlobalContextRelease((JSGlobalContextRef)(intptr_t)handle);
+}
+
+// ---- web views ----
+
+static void JNICALL web_view(JNIEnv *env, jclass cls, jstring command, jstring params) {
+    if (!web_handler) return;
+    const char *c = (*env)->GetStringUTFChars(env, command, NULL);
+    const char *p = (*env)->GetStringUTFChars(env, params, NULL);
+    web_handler(c, p);
+    (*env)->ReleaseStringUTFChars(env, command, c);
+    (*env)->ReleaseStringUTFChars(env, params, p);
+}
+
+// ---- registration ----
+
+void nobu_register_host_services(JNIEnv *env) {
+    (*env)->GetJavaVM(env, &services_vm);
+    jclass local = (*env)->FindClass(env, "nobuyomi/host/NativeServices");
+    if (!local) { (*env)->ExceptionClear(env); return; }
+    services_class = (jclass)(*env)->NewGlobalRef(env, local);
+    (*env)->DeleteLocalRef(env, local);
+    js_call_method = (*env)->GetStaticMethodID(env, services_class, "jsCall", "(ILjava/lang/String;Ljava/lang/String;)Ljava/lang/String;");
+    jmethodID registered = (*env)->GetStaticMethodID(env, services_class, "registered", "(Z)V");
+    if (!js_call_method || !registered) { (*env)->ExceptionClear(env); return; }
+
+    JNINativeMethod natives[] = {
+        { "jsCreate", "()J", (void *)js_create },
+        { "jsEvaluate", "(JLjava/lang/String;Ljava/lang/String;)Ljava/lang/String;", (void *)js_evaluate },
+        { "jsDestroy", "(J)V", (void *)js_destroy },
+        { "webView", "(Ljava/lang/String;Ljava/lang/String;)V", (void *)web_view },
+    };
+    if ((*env)->RegisterNatives(env, services_class, natives, sizeof(natives) / sizeof(natives[0])) != JNI_OK) {
+        (*env)->ExceptionClear(env);
+        return;
+    }
+    (*env)->CallStaticVoidMethod(env, services_class, registered, (jboolean)(web_handler != NULL));
+    (*env)->ExceptionClear(env);
+}

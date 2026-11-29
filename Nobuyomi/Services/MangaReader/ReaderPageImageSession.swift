@@ -183,7 +183,10 @@ final class ReaderPageImageSession {
     func knownPixelSize(for descriptor: ReaderPageImageDescriptor) -> CGSize? {
         if let size = entries[descriptor.key]?.pixelSize { return size }
         guard let pipeline = imagePipeline(for: descriptor.request) else { return nil }
-        let request = ImageRequest(urlRequest: boundRequest(descriptor.request, purpose: .foregroundReading))
+        let request = ImageRequest(
+            urlRequest: boundRequest(descriptor.request, purpose: .foregroundReading),
+            processors: ReaderImageProcessing.processors
+        )
         guard let image = pipeline.cache.cachedImage(for: request, caches: [.memory])?.image else { return nil }
         return CGSize(width: image.size.width * image.scale, height: image.size.height * image.scale)
     }
@@ -338,7 +341,10 @@ final class ReaderPageImageSession {
         // otherwise it is a prefetch. The mark is in memory only; it never changes the key or the cache identity.
         let countsAsPrefetch = !entry.leases.values.contains(where: { $0 == .visible })
         let purpose: ImageRequestPurpose = countsAsPrefetch ? .prefetch : .foregroundReading
-        var imageRequest = ImageRequest(urlRequest: boundRequest(request, purpose: purpose))
+        var imageRequest = ImageRequest(
+            urlRequest: boundRequest(request, purpose: purpose),
+            processors: ReaderImageProcessing.processors
+        )
         imageRequest.priority = countsAsPrefetch ? .low : .high
         // An image still in memory needs no request: a page shown again appears at once, and a
         // prefetch that precedes the page's view does not turn that into a spinner.

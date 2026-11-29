@@ -265,6 +265,11 @@ public final class TrackerManager: ObservableObject {
         trackerMappings[media]?[providerId]
     }
 
+    /// Tracker links of titles whose plugin ID starts with `pluginPrefix`, provider to remote id, for a backup.
+    func links(pluginPrefix: String) -> [MediaIdentity: [String: String]] {
+        trackerMappings.filter { $0.key.pluginId.hasPrefix(pluginPrefix) && !$0.value.isEmpty }
+    }
+
     /// Every series' tracker links, provider to remote id; emits the current links on subscription.
     var trackerLinksPublisher: AnyPublisher<[MediaIdentity: [String: String]], Never> {
         $trackerMappings.eraseToAnyPublisher()

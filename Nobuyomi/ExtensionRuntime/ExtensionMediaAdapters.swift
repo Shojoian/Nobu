@@ -10,6 +10,11 @@ nonisolated enum ExtensionPluginID {
     static let prefix = "nobuext."
 
     static func make(_ source: ExtensionSource) -> String { prefix + source.id }
+
+    /// The extension source behind a plugin ID, if it is one.
+    static func sourceID(_ pluginID: String) -> String? {
+        pluginID.hasPrefix(prefix) ? String(pluginID.dropFirst(prefix.count)) : nil
+    }
 }
 
 extension ExtensionEntry {
@@ -105,6 +110,11 @@ final class ExtensionMangaPageLoader: MangaPageLoading {
             url: chapter.key, name: chapter.title ?? "", number: Float(chapter.chapter ?? -1),
             dateUpload: 0, scanlator: chapter.scanlator, summary: nil, previewUrl: nil, filler: false, memo: nil
         )
+        if source.isLocal {
+            return LocalLibrary.pages(of: item).enumerated().map { index, url in
+                Page(index: Int32(index), content: .url(url.absoluteString))
+            }
+        }
         let pages = try await ExtensionStore.shared.pages(source, chapter: item)
         return pages.map { page in
             Page(index: Int32(page.index), content: .url(ExtensionImageURL.make(source: source, page: page).absoluteString))
@@ -139,6 +149,7 @@ final class ExtensionVideoStreamLoader: VideoStreamLoading {
             url: episode.key, name: episode.title ?? "", number: episode.episode ?? -1,
             dateUpload: 0, scanlator: nil, summary: nil, previewUrl: nil, filler: false, memo: nil
         )
+        if source.isLocal { return LocalLibrary.videos(of: item) }
         let hosters = try await ExtensionStore.shared.videos(source, episode: item)
         return hosters.flatMap { hoster in
             hoster.videos.map { video in
@@ -159,7 +170,7 @@ final class ExtensionVideoStreamLoader: VideoStreamLoading {
         }
     }
 
-    private static func subtitleFormat(_ url: String) -> String {
+    static func subtitleFormat(_ url: String) -> String {
         let ext = URL(string: url)?.pathExtension.lowercased() ?? ""
         return ["vtt", "srt", "ass", "ssa"].contains(ext) ? ext : "vtt"
     }
@@ -177,6 +188,15 @@ nonisolated enum ExtensionImageURL {
         components.host = "page"
         components.queryItems = [URLQueryItem(name: "file", value: file.path)]
         return components.url ?? URL(string: "\(scheme)://page")!
+    }
+
+    /// A title's cover, loaded with the extension's headers or through the extension.
+    static func cover(sourceID: String, url: String) -> URL {
+        var components = URLComponents()
+        components.scheme = scheme
+        components.host = "cover"
+        components.queryItems = [URLQueryItem(name: "source", value: sourceID), URLQueryItem(name: "url", value: url)]
+        return components.url ?? URL(string: "\(scheme)://cover")!
     }
 
     static func make(source: ExtensionSource, page: ExtensionPage) -> URL {
@@ -205,17 +225,22 @@ nonisolated enum ExtensionImageURL {
                 for item in items {
                     if let value = item.value { params[item.name] = value }
                 }
-                let path: String
+                let data: Data
                 let mimeType: String?
                 if let file = params["file"] {
-                    path = file
+                    data = try Data(contentsOf: URL(fileURLWithPath: file))
+                    mimeType = nil
+                } else if url.host() == "cover" {
+                    data = try await ExtensionCovers.load(sourceID: params["source"] ?? "", url: params["url"] ?? "")
+                    mimeType = nil
+                } else if let entry = params["archive"] {
+                    data = try LocalLibrary.page(archive: entry, name: params["name"] ?? "")
                     mimeType = nil
                 } else {
                     let image: ExtensionImage = try await ExtensionRuntime.shared.call("image", params)
-                    path = image.path
+                    data = try Data(contentsOf: URL(fileURLWithPath: image.path))
                     mimeType = image.contentType
                 }
-                let data = try Data(contentsOf: URL(fileURLWithPath: path))
                 try Task.checkCancellation()
                 let response = URLResponse(
                     url: url,

@@ -90,7 +90,7 @@ object ApkConverter {
         }
 
     /**
-     * Reads the AndroidManifest.xml a prebuilt extension JAR carries (keiyoushi publishes these).
+     * Reads the AndroidManifest.xml a prebuilt extension JAR carries.
      * A JAR has no Android signature, so [ApkInfo.signerSha256] is null; the installer checks the
      * matching APK's signature instead.
      */

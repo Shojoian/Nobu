@@ -20,18 +20,18 @@ public enum ContentKind: String, Codable, Hashable, Sendable {
 
 /// Where a series stands. The case names are shown and stored as text, the raw values are stored in payloads.
 public enum PublicationStatus: Int32, Codable, Hashable, Sendable {
-    case Unknown = 0
-    case Ongoing = 1
-    case Completed = 2
-    case Cancelled = 3
-    case Hiatus = 4
+    case Unknown = 0 // swiftlint:disable:this identifier_name
+    case Ongoing = 1 // swiftlint:disable:this identifier_name
+    case Completed = 2 // swiftlint:disable:this identifier_name
+    case Cancelled = 3 // swiftlint:disable:this identifier_name
+    case Hiatus = 4 // swiftlint:disable:this identifier_name
 }
 
 /// How mature a title's content is.
 public enum ContentRating: Int32, Codable, Hashable, Sendable {
-    case Safe = 0
-    case Suggestive = 1
-    case Explicit = 2
+    case Safe = 0 // swiftlint:disable:this identifier_name
+    case Suggestive = 1 // swiftlint:disable:this identifier_name
+    case Explicit = 2 // swiftlint:disable:this identifier_name
 }
 
 extension KeyedDecodingContainer {

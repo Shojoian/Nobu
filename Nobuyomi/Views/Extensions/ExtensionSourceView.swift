@@ -18,11 +18,24 @@ struct ExtensionSourceView: View {
     @State private var error: String?
     @State private var challenge: URL?
     @State private var showingSettings = false
+    @State private var showingFilters = false
+    @State private var filters: [ExtensionFilter] = []
+    @State private var pins = SourcePins.shared
 
     private let columns = [GridItem(.adaptive(minimum: 108), spacing: 12)]
 
     var body: some View {
         ScrollView {
+            if mode == .search, !filters.isEmpty {
+                Button {
+                    filters = []
+                    if query.isEmpty { mode = .popular } else { Task { await reload() } }
+                } label: {
+                    Label("Clear Filters", systemImage: "xmark.circle.fill")
+                        .font(.subheadline)
+                }
+                .buttonStyle(.bordered)
+            }
             if source.supportsLatest && mode != .search {
                 Picker("Listing", selection: $mode) {
                     Text("Popular").tag(ExtensionStore.BrowseMode.popular)
@@ -37,7 +50,7 @@ struct ExtensionSourceView: View {
                     NavigationLink {
                         ExtensionEntryView(source: source, entry: entry, readerFactory: readerFactory)
                     } label: {
-                        EntryCover(entry: entry)
+                        EntryCover(entry: entry, source: source)
                             .overlay(alignment: .topTrailing) {
                                 if library.contains(source, entry) {
                                     Image(systemName: "heart.fill")
@@ -89,12 +102,40 @@ struct ExtensionSourceView: View {
         }
         .navigationTitle(source.name)
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Button {
-                    showingSettings = true
-                } label: {
-                    Label("Source Settings", systemImage: "gearshape")
+            ToolbarItemGroup(placement: .topBarTrailing) {
+                if !source.isLocal {
+                    Button {
+                        showingFilters = true
+                    } label: {
+                        Label("Filters", systemImage: filters.isEmpty
+                              ? "line.3.horizontal.decrease.circle" : "line.3.horizontal.decrease.circle.fill")
+                    }
                 }
+                Menu {
+                    Button {
+                        pins.toggle(source)
+                    } label: {
+                        Label(pins.isPinned(source) ? "Unpin" : "Pin to Top", systemImage: pins.isPinned(source) ? "pin.slash" : "pin")
+                    }
+                    if !source.isLocal {
+                        Button {
+                            showingSettings = true
+                        } label: {
+                            Label("Source Settings", systemImage: "gearshape")
+                        }
+                    }
+                    if let base = source.baseUrl, let url = URL(string: base) {
+                        Link(destination: url) { Label("Open Website", systemImage: "safari") }
+                    }
+                } label: {
+                    Label("More", systemImage: "ellipsis.circle")
+                }
+            }
+        }
+        .sheet(isPresented: $showingFilters) {
+            ExtensionFilterView(source: source, applied: $filters) {
+                mode = .search
+                Task { await reload() }
             }
         }
         .sheet(isPresented: $showingSettings, onDismiss: { Task { await reload() } }) {
@@ -106,14 +147,17 @@ struct ExtensionSourceView: View {
             Task { await reload() }
         }
         .onChange(of: query) { _, newValue in
-            if newValue.isEmpty && mode == .search {
+            if newValue.isEmpty && mode == .search && filters.isEmpty {
                 mode = .popular
             }
         }
         .onChange(of: mode) { _, _ in
             Task { await reload() }
         }
-        .task { if entries.isEmpty { await reload() } }
+        .task {
+            pins.markUsed(source)
+            if entries.isEmpty { await reload() }
+        }
         .refreshable { await reload() }
     }
 
@@ -130,7 +174,7 @@ struct ExtensionSourceView: View {
         loading = true
         defer { loading = false }
         do {
-            let result = try await store.browse(source, mode: mode, query: query, page: page)
+            let result = try await store.browse(source, mode: mode, query: query, page: page, filters: mode == .search ? filters : [])
             let known = Set(entries.map(\.id))
             entries.append(contentsOf: result.entries.filter { !known.contains($0.id) })
             hasNextPage = result.hasNextPage && !result.entries.isEmpty
@@ -147,9 +191,10 @@ struct ExtensionSourceView: View {
 /// A cover with its title drawn over its lower edge.
 struct EntryCover: View {
     let entry: ExtensionEntry
+    let source: ExtensionSource
 
     var body: some View {
-        CoverImage(url: entry.thumbnailUrl)
+        CoverImage(url: entry.thumbnailUrl, source: source, entryURL: entry.url)
             .aspectRatio(2 / 3, contentMode: .fit)
             .overlay(alignment: .bottomLeading) {
                 Text(entry.title)
@@ -170,15 +215,32 @@ struct EntryCover: View {
     }
 }
 
+/// A title's cover: the one the person chose for it, or the source's.
 struct CoverImage: View {
     let url: String?
+    let source: ExtensionSource
+    var entryURL: String?
+
+    @State private var library = ExtensionLibrary.shared
+
+    private var address: URL? {
+        if let entryURL, let name = library.title(source, entryURL)?.customCover, let file = ExtensionCovers.customFile(name) {
+            return ExtensionImageURL.local(file)
+        }
+        guard let url, !url.isEmpty else { return nil }
+        return ExtensionImageURL.cover(sourceID: source.id, url: url)
+    }
 
     var body: some View {
         Color.gray.opacity(0.25)
             .overlay {
-                LazyImage(url: url.flatMap { URL(string: $0) }) { state in
+                LazyImage(url: address) { state in
                     if let image = state.image {
                         image.resizable().scaledToFill()
+                    } else if state.error != nil || address == nil {
+                        Image(systemName: source.kind == .anime ? "play.rectangle" : "book.closed")
+                            .font(.title2)
+                            .foregroundStyle(.secondary)
                     }
                 }
             }

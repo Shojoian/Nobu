@@ -24,6 +24,51 @@ nonisolated struct DownloadedSubtitle: Codable, Sendable, Hashable {
     var language: String
 }
 
+/// A download waiting its turn, kept so the queue goes on after the app was closed.
+nonisolated struct QueuedDownload: Codable, Sendable {
+    var source: ExtensionSource
+    var entry: ExtensionEntry
+    var item: ExtensionItem
+}
+
+/// How downloads behave, set in Settings > Downloads.
+@Observable
+final class DownloadPreferences {
+    static let shared = DownloadPreferences()
+
+    /// Downloads new chapters of saved titles when a check finds them.
+    var downloadsNew: Bool {
+        didSet { defaults.set(downloadsNew, forKey: Keys.new) }
+    }
+    /// Chapters downloaded ahead of the one being read.
+    var downloadAhead: Int {
+        didSet { defaults.set(downloadAhead, forKey: Keys.ahead) }
+    }
+    var deletesAfterReading: Bool {
+        didSet { defaults.set(deletesAfterReading, forKey: Keys.delete) }
+    }
+    var deletesBookmarked: Bool {
+        didSet { defaults.set(deletesBookmarked, forKey: Keys.deleteBookmarked) }
+    }
+
+    private let defaults: UserDefaults
+
+    private enum Keys {
+        static let new = "nobu_downloads_new"
+        static let ahead = "nobu_downloads_ahead"
+        static let delete = "nobu_downloads_delete_after_reading"
+        static let deleteBookmarked = "nobu_downloads_delete_bookmarked"
+    }
+
+    init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
+        downloadsNew = defaults.bool(forKey: Keys.new)
+        downloadAhead = defaults.integer(forKey: Keys.ahead)
+        deletesAfterReading = defaults.bool(forKey: Keys.delete)
+        deletesBookmarked = defaults.bool(forKey: Keys.deleteBookmarked)
+    }
+}
+
 /// Where a chapter or episode stands with downloading.
 enum ItemDownloadState: Equatable {
     case none
@@ -54,12 +99,22 @@ final class ExtensionDownloads {
 
     private(set) var completed: [String: DownloadedItem]
     private(set) var queue: [Job] = []
+    /// Waiting for a network the person allows downloads on (Settings > Network).
+    private(set) var isWaitingForNetwork = false
+    private(set) var isPaused = false
     private var worker: Task<Void, Never>?
+    /// Finished chapters to delete once nothing shows them.
+    private var finishedKeys: Set<String>
 
     private static let file = "downloads.json"
+    private static let queueFile = "download-queue.json"
+    private static let finishedKey = "nobu_downloads_finished"
 
     private init() {
         completed = ExtensionDataFile.load([String: DownloadedItem].self, from: Self.file) ?? [:]
+        finishedKeys = Set(UserDefaults.standard.stringArray(forKey: Self.finishedKey) ?? [])
+        let waiting = ExtensionDataFile.load([QueuedDownload].self, from: Self.queueFile) ?? []
+        queue = waiting.map { Job(source: $0.source, entry: $0.entry, item: $0.item) }.filter { completed[$0.id] == nil }
     }
 
     nonisolated static func key(_ source: ExtensionSource, _ url: String) -> String { source.id + "|" + url }
@@ -87,6 +142,7 @@ final class ExtensionDownloads {
     // MARK: - Queue
 
     func enqueue(_ source: ExtensionSource, entry: ExtensionEntry, items: [ExtensionItem]) {
+        guard !source.isLocal else { return }
         for item in items {
             let key = Self.key(source, item.url)
             if completed[key] != nil { continue }
@@ -96,6 +152,7 @@ final class ExtensionDownloads {
                 queue.append(Job(source: source, entry: entry, item: item))
             }
         }
+        saveQueue()
         startIfNeeded()
     }
 
@@ -104,11 +161,72 @@ final class ExtensionDownloads {
             worker?.cancel()
         }
         queue.removeAll { $0.id == id }
+        saveQueue()
     }
 
     func cancelAll() {
         worker?.cancel()
         queue.removeAll()
+        saveQueue()
+    }
+
+    func pause() {
+        isPaused = true
+        worker?.cancel()
+    }
+
+    /// Goes on with the queue: after a pause, or one left from the last time the app ran.
+    func resume() {
+        isPaused = false
+        startIfNeeded()
+    }
+
+    func move(_ offsets: IndexSet, to destination: Int) {
+        var moved = queue
+        let items = offsets.map { moved[$0] }
+        let before = offsets.filter { $0 < destination }.count
+        for offset in offsets.sorted(by: >) { moved.remove(at: offset) }
+        moved.insert(contentsOf: items, at: destination - before)
+        queue = moved
+        saveQueue()
+    }
+
+    // MARK: - Reading
+
+    /// A chapter was read to its end: queues the next ones and, if the person asked for that, deletes
+    /// its download once the reader closes.
+    func finished(sourceID: String, entryURL: String, itemURL: String) {
+        let preferences = DownloadPreferences.shared
+        let key = sourceID + "|" + itemURL
+        if preferences.deletesAfterReading, let item = completed[key],
+           preferences.deletesBookmarked || !ExtensionBookmarks.shared.contains(item.source, entryURL, item.item) {
+            finishedKeys.insert(key)
+            UserDefaults.standard.set(Array(finishedKeys), forKey: Self.finishedKey)
+        }
+        guard preferences.downloadAhead > 0,
+              let title = ExtensionLibrary.shared.titles.first(where: { $0.source.id == sourceID && $0.entry.url == entryURL }),
+              let items = ExtensionItemCache.load(title.source, entryURL: entryURL) else { return }
+        let filter = ItemFilter.load(source: title.source, entryURL: entryURL)
+        let ordered = ItemOrder(field: .number, descending: false).sorted(items.filter { filter.admitsGroup($0) })
+        guard let position = ordered.firstIndex(where: { $0.url == itemURL }) else { return }
+        let next = ordered.dropFirst(position + 1)
+            .filter { !ExtensionReadState.isRead(title.source, entryURL, $0) }
+            .prefix(preferences.downloadAhead)
+        enqueue(title.source, entry: title.entry, items: Array(next))
+    }
+
+    /// Deletes the downloads of finished chapters. Called when no reader or player is open.
+    func deleteFinished() {
+        guard !finishedKeys.isEmpty else { return }
+        for key in finishedKeys { delete(key) }
+        finishedKeys = []
+        UserDefaults.standard.removeObject(forKey: Self.finishedKey)
+    }
+
+    /// Deletes every download and empties the queue.
+    func deleteEverything() {
+        cancelAll()
+        for id in Array(completed.keys) { delete(id) }
     }
 
     func retryFailed() {
@@ -130,18 +248,27 @@ final class ExtensionDownloads {
     }
 
     private func startIfNeeded() {
-        guard worker == nil else { return }
+        guard worker == nil, !isPaused, queue.contains(where: { $0.failure == nil }) else { return }
         worker = Task { [weak self] in
             await self?.work()
             self?.worker = nil
             // Cancelling one download ends the worker; the rest of the queue goes on.
-            if self?.queue.contains(where: { $0.failure == nil }) == true { self?.startIfNeeded() }
+            self?.startIfNeeded()
         }
     }
 
     private func work() async {
         while let job = queue.first(where: { $0.failure == nil }) {
             if Task.isCancelled { return }
+            while !ExtensionServices.allowsDownloads {
+                isWaitingForNetwork = true
+                try? await Task.sleep(for: .seconds(4))
+                if Task.isCancelled {
+                    isWaitingForNetwork = false
+                    return
+                }
+            }
+            isWaitingForNetwork = false
             // The job being worked on goes first, so the state reads "downloading".
             if let index = queue.firstIndex(where: { $0.id == job.id }), index != 0 {
                 queue.swapAt(0, index)
@@ -151,7 +278,10 @@ final class ExtensionDownloads {
                 completed[result.id] = result
                 save()
                 queue.removeAll { $0.id == job.id }
+                saveQueue()
             } catch is CancellationError {
+                return
+            } catch let error as URLError where error.code == .cancelled {
                 return
             } catch {
                 if let index = queue.firstIndex(where: { $0.id == job.id }) {
@@ -326,6 +456,12 @@ final class ExtensionDownloads {
 
     private func save() {
         ExtensionDataFile.save(completed, to: Self.file)
+    }
+
+    private func saveQueue() {
+        ExtensionDataFile.save(
+            queue.map { QueuedDownload(source: $0.source, entry: $0.entry, item: $0.item) }, to: Self.queueFile
+        )
     }
 
     enum DownloadError: LocalizedError {

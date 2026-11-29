@@ -11,7 +11,14 @@ Xcode fetches the Swift packages pinned in `Package.resolved`. A paid Apple Deve
 membership isn't needed for simulator development or the unsigned CI builds.
 
 The extension host (`ExtensionHost/`) is a Kotlin/JVM project; build and test it with any JDK 21+
-(`./gradlew :host:installDist`). See `ExtensionHost/README.md`.
+(`./gradlew :host:installDist`). See `ExtensionHost/README.md`, and `docs/ARCHITECTURE.md` for how the
+parts fit together.
+
+### No extensions or repositories
+
+Nothing in this repository names, links to, bundles or downloads an extension, an extension repository
+or a site extensions read: not in code, comments, tests, docs, workflows or release notes. Test with
+extensions you installed yourself; `ExtensionHost/host-data` is ignored by git.
 
 ### Linting
 

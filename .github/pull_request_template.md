@@ -18,6 +18,7 @@
 - [ ] Unit tests pass
 - [ ] UI behavior was checked on an iPhone simulator when relevant
 - [ ] No signing certificates, provisioning profiles, Apple IDs, or secrets were committed
+- [ ] No extension, extension repository or source site is named, linked or bundled
 - [ ] Dependency changes are pinned and explained
 
 ## Screenshots or recording

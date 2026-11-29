@@ -128,7 +128,7 @@ private struct AvailabilityRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            CoverImage(url: hit.entry.thumbnailUrl)
+            CoverImage(url: hit.entry.thumbnailUrl, source: hit.source)
                 .frame(width: 46, height: 66)
                 .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
             VStack(alignment: .leading, spacing: 3) {
@@ -212,7 +212,7 @@ final class ExtensionAvailabilityModel {
         let names = Self.distinctNames(titles)
         guard let primary = names.first else { return }
         let preferences = ContentLanguagePreferences.shared
-        let sources = store.sources.filter { $0.kind == kind && preferences.isEnabled($0.lang) }
+        let sources = store.sources.filter { $0.kind == kind && !$0.isLocal && preferences.isEnabled($0.lang) }
 
         hits = []
         misses = []
@@ -228,7 +228,7 @@ final class ExtensionAvailabilityModel {
             // The main name first; another name only when the first finds nothing close.
             for name in names.prefix(2) where (best?.score ?? 0) < Self.threshold {
                 do {
-                    let page = try await store.browse(source, mode: .search, query: name, page: 1)
+                    let page = try await store.browse(source, mode: .search, query: name, page: 1, passesChallenges: false)
                     for entry in page.entries.prefix(20) {
                         let score = Self.similarity(entry.title, names)
                         if score > (best?.score ?? 0) { best = (entry, score) }

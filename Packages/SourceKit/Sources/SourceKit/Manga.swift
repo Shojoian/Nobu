@@ -7,11 +7,11 @@ public struct Manga: Codable, Hashable, Identifiable, Sendable {
 
     /// How the pages are laid out.
     public enum Viewer: Int32, Codable, Hashable, Sendable {
-        case Default = 0
-        case Rtl = 1
-        case Ltr = 2
-        case Vertical = 3
-        case Webtoon = 4
+        case Default = 0 // swiftlint:disable:this identifier_name
+        case Rtl = 1 // swiftlint:disable:this identifier_name
+        case Ltr = 2 // swiftlint:disable:this identifier_name
+        case Vertical = 3 // swiftlint:disable:this identifier_name
+        case Webtoon = 4 // swiftlint:disable:this identifier_name
     }
 
     public var key: String

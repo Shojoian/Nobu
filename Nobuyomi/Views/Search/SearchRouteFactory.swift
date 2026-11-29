@@ -523,7 +523,7 @@ struct AppViewFactory {
         case .trackers:
             makeTrackerSettingsView()
         case .backup:
-            makeBackupSettingsView()
+            ExtensionBackupView(olderBackups: makeBackupSettingsView())
         case .storage:
             makeStorageSettingsView()
         case .network:

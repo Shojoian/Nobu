@@ -112,6 +112,9 @@ final class NobuyomiUITests: XCTestCase {
         let backupLink = app.staticTexts["Backup & Restore"]
         XCTAssertTrue(backupLink.waitForExistence(timeout: 20))
         backupLink.tap()
+        let olderBackups = app.staticTexts["Older Backups (.nobubackup)"]
+        XCTAssertTrue(olderBackups.waitForExistence(timeout: 20))
+        olderBackups.tap()
 
         let fixtureState = app.staticTexts["backup-fixture-state"]
         XCTAssertTrue(fixtureState.waitForExistence(timeout: 30))

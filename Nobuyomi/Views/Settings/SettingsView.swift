@@ -43,6 +43,9 @@ struct SettingsView: View {
                 }
 
                 Section(header: Text("Data")) {
+                    NavigationLink(destination: DownloadsSettingsView()) {
+                        Label("Downloads", systemImage: "arrow.down.circle")
+                    }
                     NavigationLink(destination: viewFactory.makeSettingsDestination(for: .storage)) {
                         Label("Storage", systemImage: "internaldrive")
                     }

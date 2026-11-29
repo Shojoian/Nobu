@@ -1,4 +1,5 @@
 #include "NobuJVM.h"
+#include "NobuHostServicesJNI.h"
 
 #include <dlfcn.h>
 #include <pthread.h>
@@ -97,14 +98,16 @@ char *nobu_jvm_start(const char *class_path, const char *data_dir, const char *t
     size_t cp_size = strlen(class_path) + 32;
     char *cp = malloc(cp_size);
     snprintf(cp, cp_size, "-Djava.class.path=%s", class_path);
-    char tmp[2048], heap[64];
+    char tmp[2048], heap[64], errors[2048];
     snprintf(tmp, sizeof(tmp), "-Djava.io.tmpdir=%s", tmp_dir);
     snprintf(heap, sizeof(heap), "-Xmx%dm", max_heap_mb);
+    snprintf(errors, sizeof(errors), "-XX:ErrorFile=%s/hs_err.log", data_dir);
 
     JavaVMOption options[] = {
         { .optionString = cp },
         { .optionString = tmp },
         { .optionString = heap },
+        { .optionString = errors },
         { .optionString = "-Xss2m" },
         { .optionString = "-Dfile.encoding=UTF-8" },
         { .optionString = "-Dsun.stdout.encoding=UTF-8" },
@@ -126,6 +129,7 @@ char *nobu_jvm_start(const char *class_path, const char *data_dir, const char *t
         goto done;
     }
 
+    nobu_register_host_services(env);
     jclass local = (*env)->FindClass(env, "nobuyomi/host/NativeBridge");
     if (!local) { result = exception_json(env, "FindClass"); goto done; }
     bridge = (jclass)(*env)->NewGlobalRef(env, local);

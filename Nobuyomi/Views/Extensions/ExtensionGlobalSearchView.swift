@@ -114,7 +114,7 @@ private struct SourceResultsRow: View {
                             NavigationLink {
                                 ExtensionEntryView(source: result.source, entry: entry, readerFactory: readerFactory)
                             } label: {
-                                EntryCover(entry: entry)
+                                EntryCover(entry: entry, source: result.source)
                                     .frame(width: 112)
                             }
                             .buttonStyle(.plain)
@@ -182,7 +182,9 @@ final class GlobalSearchModel {
                 var entries: [ExtensionEntry] = []
                 var failure: String?
                 do {
-                    entries = try await store.browse(source, mode: .search, query: trimmed, page: 1).entries
+                    entries = try await store.browse(
+                        source, mode: .search, query: trimmed, page: 1, passesChallenges: false
+                    ).entries
                 } catch is CancellationError {
                     return
                 } catch {

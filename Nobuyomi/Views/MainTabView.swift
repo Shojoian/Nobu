@@ -17,6 +17,8 @@ private struct MainTabContentView: View {
     let appScope: AppScope
     @ObservedObject var router: AppRouter
     @ObservedObject var messageCenter: AppMessageCenter
+    @State private var extensionStore = ExtensionStore.shared
+    @State private var updates = ExtensionUpdates.shared
 
     var body: some View {
         ZStack {
@@ -28,12 +30,12 @@ private struct MainTabContentView: View {
                     }
                     .tag(AppRootTab.library)
 
-                // Browse is the installed Mihon/Aniyomi extensions, read and watched in the app's
-                // own reader and player.
+                // Browse is the installed extensions, read and watched in the app's own reader and player.
                 ExtensionsView(readerFactory: appScope.viewFactory.mediaDetailViewFactory?.readerViewFactory)
                     .tabItem {
                         Label("Browse", systemImage: "puzzlepiece.extension")
                     }
+                    .badge(extensionStore.availableUpdates.count)
                     .tag(AppRootTab.browse)
 
                 appScope.viewFactory.makeDiscoverView()
@@ -47,6 +49,7 @@ private struct MainTabContentView: View {
                     .tabItem {
                         Label("History", systemImage: "clock.arrow.circlepath")
                     }
+                    .badge(updates.newCount)
                     .tag(AppRootTab.search)
 
                 appScope.viewFactory.makeSettingsView()

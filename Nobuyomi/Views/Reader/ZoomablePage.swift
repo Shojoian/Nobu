@@ -10,11 +10,13 @@ struct NativeReaderImageZoom: UIViewControllerRepresentable {
     func makeUIViewController(context: Context) -> NativeReaderImageZoomController {
         let controller = NativeReaderImageZoomController()
         controller.update(image: image, onTap: onTap, imageLabel: imageLabel)
+        controller.onTapZone = context.environment.readerTapZone
         return controller
     }
 
     func updateUIViewController(_ controller: NativeReaderImageZoomController, context: Context) {
         controller.update(image: image, onTap: onTap, imageLabel: imageLabel)
+        controller.onTapZone = context.environment.readerTapZone
     }
 }
 
@@ -40,6 +42,8 @@ final class NativeReaderImageZoomController: UIViewController, UIScrollViewDeleg
     let doubleTap = UITapGestureRecognizer()
     private var viewportSize: CGSize = .zero
     private var onTap: () -> Void = {}
+    /// Offered a tap first, as a fraction of the page's width, while the page isn't zoomed.
+    var onTapZone: ((CGFloat) -> Bool)?
     private var layingOutImage = false
 
     override func loadView() {
@@ -58,7 +62,7 @@ final class NativeReaderImageZoomController: UIViewController, UIScrollViewDeleg
         imageView.accessibilityTraits = .image
         scrollView.addSubview(imageView)
 
-        singleTap.addTarget(self, action: #selector(singleTapped))
+        singleTap.addTarget(self, action: #selector(singleTapped(_:)))
         doubleTap.addTarget(self, action: #selector(doubleTapped))
         doubleTap.numberOfTapsRequired = 2
         singleTap.require(toFail: doubleTap)
@@ -142,7 +146,13 @@ final class NativeReaderImageZoomController: UIViewController, UIScrollViewDeleg
         centerImage()
     }
 
-    @objc private func singleTapped() { onTap() }
+    @objc private func singleTapped(_ recognizer: UITapGestureRecognizer) {
+        if scrollView.zoomScale <= scrollView.minimumZoomScale, scrollView.bounds.width > 0, let onTapZone {
+            let x = recognizer.location(in: scrollView).x - scrollView.bounds.minX
+            if onTapZone(x / scrollView.bounds.width) { return }
+        }
+        onTap()
+    }
 
     @objc private func doubleTapped(_ recognizer: UITapGestureRecognizer) {
         zoom(at: recognizer.location(in: scrollView), animated: true)

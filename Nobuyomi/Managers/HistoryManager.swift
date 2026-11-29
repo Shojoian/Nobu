@@ -236,6 +236,7 @@ public class HistoryManager: ObservableObject {
         pluginId: String
     ) -> Task<Void, Never>? {
         guard settingsStore?.incognitoMode == false else { return nil }
+        ExtensionReadingEvents.opened(pluginID: pluginId, entryURL: mediaKey, itemURL: chapter.key)
         let record = ReadingHistoryRecord(
             libraryItemId: libraryManager.savedItemID(
                 media: MediaIdentity(pluginId: pluginId, canonicalMediaId: mediaKey, mediaKind: mediaKind)

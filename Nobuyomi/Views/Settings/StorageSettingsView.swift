@@ -13,6 +13,7 @@ struct StorageSettingsView: View {
 
     var body: some View {
         Form {
+            ExtensionDownloadsStorageSection()
             // Its own section, outside the downloads one, so presets can be set up before the first download.
             if let viewFactory, let presets = viewFactory.makeDownloadPresetsView() {
                 Section {
@@ -41,7 +42,7 @@ struct StorageSettingsView: View {
                     }
                     .disabled(viewModel.isClearingDownloads || viewModel.downloadBytes == nil || viewModel.downloadBytes == 0)
                 } header: {
-                    Text("Downloads", comment: "Storage settings offline downloads section")
+                    Text("Older Downloads", comment: "Storage settings: downloads made by sources of earlier versions")
                 } footer: {
                     Text("Clearing the cache doesn't remove downloaded chapters.",
                          comment: "Offline chapters are durable data, separate from the image and network cache")

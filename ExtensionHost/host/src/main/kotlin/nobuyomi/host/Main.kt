@@ -24,14 +24,17 @@ Methods and their parameters:
   sources    [package=<pkg>]                         sources and their ids
   popular    source=<id> [page=1]
   latest     source=<id> [page=1]
-  search     source=<id> query=<text> [page=1]
+  search     source=<id> query=<text> [page=1] [filters=<JSON from filters>]
+  filters    source=<id>                             the source's search filters
   details    source=<id> url=<entry url> [title=<title>]
   chapters   source=<id> url=<manga url> [title=<title>]   manga only
   pages      source=<id> url=<chapter url>           manga only
   image      source=<id> index=<n> url=<page url> [imageUrl=<page imageUrl>]
                                                      downloads one page image into the cache
+  cover      source=<id> url=<thumbnail URL>         downloads a cover through the extension
   episodes   source=<id> url=<anime url>             anime only
   videos     source=<id> url=<episode url>           anime only
+  selfTest                                           checks the host without any extension
 
 Data (installed extensions, emulated app files) goes in ./host-data unless --data is given.
 """
