@@ -1,0 +1,260 @@
+import Foundation
+import Observation
+import WebKit
+
+/// The app's view of the extension host: repositories, installed extensions and their sources.
+@Observable
+final class ExtensionStore {
+    static let shared = ExtensionStore()
+
+    nonisolated enum Status: Equatable {
+        case idle
+        case starting
+        case ready
+        case notBundled
+        case failed(String)
+    }
+
+    private(set) var status: Status = .idle
+    private(set) var installed: [InstalledExtension] = []
+    private(set) var sources: [ExtensionSource] = []
+    private(set) var repos: [String: ExtensionRepo] = [:]
+    private(set) var repoURLs: [String]
+    /// The user agent the host and the Cloudflare web view share (WebKit's own).
+    private(set) var userAgent: String?
+
+    /// Repositories offered for one-tap adding when none are added yet.
+    static let suggestedRepos: [(name: String, url: String)] = [
+        ("Keiyoushi (manga)", "https://github.com/keiyoushi/extensions/raw/repo/index.pb"),
+        ("Yūzōnō (anime)", "https://raw.githubusercontent.com/yuzono/anime-repo/repo/index.min.json")
+    ]
+
+    private let runtime = ExtensionRuntime.shared
+    private static let repoURLsKey = "extensionRepoURLs"
+
+    private init() {
+        repoURLs = UserDefaults.standard.stringArray(forKey: Self.repoURLsKey) ?? []
+    }
+
+    // MARK: - Runtime
+
+    /// Starts the runtime the first time, and again after a failure.
+    func bootstrap() async {
+        switch status {
+        case .idle, .failed: break
+        case .starting, .ready, .notBundled: return
+        }
+        guard runtime.isBundled else {
+            status = .notBundled
+            return
+        }
+        status = .starting
+        do {
+            try await runtime.start()
+            status = .ready
+            await syncUserAgent()
+            await refreshInstalled()
+            // The indexes give Browse its extension icons and the language filter its languages.
+            Task { await loadAllRepos() }
+        } catch {
+            status = .failed(error.localizedDescription)
+        }
+    }
+
+    func refreshInstalled() async {
+        guard status == .ready else { return }
+        do {
+            installed = try await runtime.call("installed")
+            sources = try await runtime.call("sources")
+        } catch {
+            status = .failed(error.localizedDescription)
+        }
+    }
+
+    // MARK: - Cloudflare
+
+    /// Gives the host WebKit's user agent. Cloudflare ties a clearance to the browser that earned it,
+    /// so the host's requests and the challenge web view must present the same one.
+    private func syncUserAgent() async {
+        let probe = WKWebView(frame: .zero)
+        guard let agent = try? await probe.evaluateJavaScript("navigator.userAgent") as? String, !agent.isEmpty else { return }
+        do {
+            let _: String = try await runtime.call("setUserAgent", ["userAgent": agent])
+            userAgent = agent
+        } catch {
+            // The host keeps its default; challenges may then need solving more often.
+        }
+    }
+
+    /// The web view's cookies for the site of `url` (including its parent domains).
+    func webViewCookies(for url: URL) async -> [HTTPCookie] {
+        guard let host = url.host()?.lowercased() else { return [] }
+        let all = await WKWebsiteDataStore.default().httpCookieStore.allCookies()
+        return all.filter { cookie in
+            let domain = cookie.domain.lowercased().trimmingCharacters(in: CharacterSet(charactersIn: "."))
+            return host == domain || host.hasSuffix("." + domain)
+        }
+    }
+
+    /// Passes cookies (Cloudflare's clearance among them) to the host's requests.
+    func passCookiesToHost(_ cookies: [HTTPCookie], for url: URL) async throws {
+        let payload: [[String: Any]] = cookies.map { cookie in
+            var item: [String: Any] = [
+                "name": cookie.name,
+                "value": cookie.value,
+                "domain": cookie.domain,
+                "path": cookie.path,
+                "secure": cookie.isSecure,
+                "httpOnly": cookie.isHTTPOnly
+            ]
+            if let expires = cookie.expiresDate { item["expiresAt"] = Int64(expires.timeIntervalSince1970 * 1000) }
+            return item
+        }
+        let data = try JSONSerialization.data(withJSONObject: payload)
+        let json = String(bytes: data, encoding: .utf8) ?? "[]"
+        let _: Int = try await runtime.call("setCookies", ["url": url.absoluteString, "cookies": json])
+        // Cover images load through the app's own URL sessions, which read the shared storage.
+        for cookie in cookies { HTTPCookieStorage.shared.setCookie(cookie) }
+    }
+
+    // MARK: - Repositories
+
+    func addRepo(_ url: String) {
+        let trimmed = url.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty, !repoURLs.contains(trimmed) else { return }
+        repoURLs.append(trimmed)
+        UserDefaults.standard.set(repoURLs, forKey: Self.repoURLsKey)
+    }
+
+    func removeRepo(_ url: String) {
+        repoURLs.removeAll { $0 == url }
+        repos[url] = nil
+        UserDefaults.standard.set(repoURLs, forKey: Self.repoURLsKey)
+    }
+
+    @discardableResult
+    func loadRepo(_ url: String) async throws -> ExtensionRepo {
+        let repo: ExtensionRepo = try await runtime.call("repo", ["url": url])
+        repos[url] = repo
+        return repo
+    }
+
+    /// Loads every added repository's index, skipping ones that fail.
+    func loadAllRepos() async {
+        for url in repoURLs where repos[url] == nil {
+            _ = try? await loadRepo(url)
+        }
+    }
+
+    // MARK: - Extensions
+
+    func installedVersion(of packageName: String) -> InstalledExtension? {
+        installed.first { $0.packageName == packageName }
+    }
+
+    /// The icon of the extension `packageName`, from any loaded repository index.
+    func iconURL(for packageName: String) -> URL? {
+        for repo in repos.values {
+            if let ext = repo.extensions.first(where: { $0.packageName == packageName }),
+               let icon = ext.iconUrl {
+                return URL(string: icon)
+            }
+        }
+        return nil
+    }
+
+    /// Every source language the installed sources and loaded repositories cover.
+    var knownLanguages: [String] {
+        var languages = Set(sources.map(\.lang))
+        for repo in repos.values {
+            for ext in repo.extensions {
+                languages.formUnion(ext.sources.map(\.lang))
+            }
+        }
+        return ContentLanguagePreferences.sorted(languages)
+    }
+
+    func install(_ ext: RepoExtension, from repoURL: String) async throws {
+        let _: InstalledExtension = try await runtime.call("install", ["repo": repoURL, "package": ext.packageName])
+        await refreshInstalled()
+    }
+
+    func uninstall(_ packageName: String) async throws {
+        let _: Bool = try await runtime.call("uninstall", ["package": packageName])
+        await refreshInstalled()
+    }
+
+    // MARK: - Sources
+
+    func browse(_ source: ExtensionSource, mode: BrowseMode, query: String, page: Int) async throws -> ExtensionEntriesPage {
+        var params = ["source": source.id, "page": String(page)]
+        let method: String
+        switch mode {
+        case .popular: method = "popular"
+        case .latest: method = "latest"
+        case .search:
+            method = "search"
+            params["query"] = query
+        }
+        return try await runtime.call(method, params)
+    }
+
+    func details(_ source: ExtensionSource, entry: ExtensionEntry) async throws -> ExtensionEntry {
+        try await runtime.call("details", entryParams(source, entry))
+    }
+
+    func items(_ source: ExtensionSource, entry: ExtensionEntry) async throws -> [ExtensionItem] {
+        let method = source.kind == .manga ? "chapters" : "episodes"
+        return try await runtime.call(method, entryParams(source, entry))
+    }
+
+    private func entryParams(_ source: ExtensionSource, _ entry: ExtensionEntry) -> [String: String] {
+        var params = ["source": source.id, "url": entry.url, "title": entry.title]
+        if let memo = entry.memo { params["memo"] = memo }
+        return params
+    }
+
+    func pages(_ source: ExtensionSource, chapter: ExtensionItem) async throws -> [ExtensionPage] {
+        // The whole chapter, as Mihon passes it: sources read its name, scanlator and memo.
+        var params = [
+            "source": source.id,
+            "url": chapter.url,
+            "name": chapter.name,
+            "number": String(chapter.number),
+            "dateUpload": String(chapter.dateUpload)
+        ]
+        if let scanlator = chapter.scanlator { params["scanlator"] = scanlator }
+        // Sources such as Asura Scans need the chapter's memo back ("Refresh Chapter List" otherwise).
+        if let memo = chapter.memo { params["memo"] = memo }
+        return try await runtime.call("pages", params)
+    }
+
+    func image(_ source: ExtensionSource, page: ExtensionPage) async throws -> ExtensionImage {
+        var params = ["source": source.id, "index": String(page.index), "url": page.url]
+        if let imageUrl = page.imageUrl { params["imageUrl"] = imageUrl }
+        return try await runtime.call("image", params)
+    }
+
+    func videos(_ source: ExtensionSource, episode: ExtensionItem) async throws -> [ExtensionHoster] {
+        try await runtime.call("videos", ["source": source.id, "url": episode.url, "name": episode.name])
+    }
+
+    // MARK: - Settings
+
+    /// The source's settings, empty when it has none.
+    func preferences(_ source: ExtensionSource) async throws -> [ExtensionPreference] {
+        try await runtime.call("preferences", ["source": source.id])
+    }
+
+    /// Saves one setting; `value` is the text, "true"/"false", or a JSON array for a multi-select.
+    /// Returns the settings as they are now.
+    func setPreference(_ source: ExtensionSource, key: String, value: String) async throws -> [ExtensionPreference] {
+        try await runtime.call("setPreference", ["source": source.id, "key": key, "value": value])
+    }
+
+    nonisolated enum BrowseMode: Hashable {
+        case popular
+        case latest
+        case search
+    }
+}

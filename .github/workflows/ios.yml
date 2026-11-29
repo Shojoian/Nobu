@@ -1,0 +1,366 @@
+name: iOS
+
+# Builds the parts that let Nobuyomi run Mihon/Aniyomi extensions on iOS, tests them on the
+# Simulator, and packages the unsigned IPA:
+#   jvm    OpenJDK's iOS port (Zero interpreter) as static libraries + java.home, cached per version
+#   host   the extension host's JARs (ExtensionHost/)
+#   smoke  boots the runtime on the Simulator and runs real extensions through it
+on:
+  push:
+    branches:
+      - main
+      # Work in progress: built and checked like main, but never published as a release.
+      - next
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # NucleusFramework/openjdk-mobile's recipe, at a reviewed commit, and the OpenJDK release it builds.
+  RECIPE_COMMIT: 3419b7a39841edbccdf58ba0a301340d76e73f6d
+  JDK_TAG: jdk-27.0.1.1-ga
+  JVM_MODULES: java.base java.logging java.management jdk.unsupported java.xml jdk.zipfs jdk.charsets jdk.localedata
+  # SHA-256 of the two downloads the recipe makes (empty prints the actual hash as a warning).
+  SUPPORT_SHA256: 5793dd8700612fe0c5a1cbbfb280464167aea5944b3c01f32b340542976e9440
+  LIBFFI_SHA256: f3a3082a23b37c293a4fcd1053147b371f2ff91fa7ea1b2a52e335676bac82dc
+
+jobs:
+  jvm:
+    name: Java runtime (${{ matrix.target }})
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [ios-device, ios-simulator]
+    runs-on: macos-15
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Cache key
+        id: key
+        run: |
+          set -euo pipefail
+          script=$(shasum -a 256 .github/ios/build-jvm.sh | cut -c1-16)
+          modules=$(echo "$JVM_MODULES" | shasum -a 256 | cut -c1-16)
+          echo "key=jvm-${{ matrix.target }}-$JDK_TAG-${RECIPE_COMMIT:0:12}-$modules-$script" >> "$GITHUB_OUTPUT"
+
+      - name: Restore runtime
+        id: cache
+        uses: actions/cache@v6
+        with:
+          path: jvm-out
+          key: ${{ steps.key.outputs.key }}
+
+      - name: Boot JDK
+        if: steps.cache.outputs.cache-hit != 'true'
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '27'
+
+      - name: Build runtime
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          brew install autoconf
+          xcodebuild -version
+          BOOT_JDK="$JAVA_HOME" .github/ios/build-jvm.sh ${{ matrix.target }} jvm-out 2>&1 | tee jvm-build.log
+
+      - name: Report failure
+        if: failure()
+        run: |
+          # Annotations are readable through GitHub's public API, unlike job logs.
+          [ -f jvm-build.log ] || exit 0
+          { grep -nE "error|Error|ERROR|FAILED|fail|No such|not found|Undefined symbols" jvm-build.log | tail -8; tail -4 jvm-build.log; }             | while IFS= read -r line; do echo "::error title=jvm ${{ matrix.target }}::${line:0:1000}"; done
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: jvm-${{ matrix.target }}
+          path: jvm-out/jvm-${{ matrix.target }}.tar.gz
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+
+  host:
+    name: Extension host
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: true
+          persist-credentials: false
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Build
+        working-directory: ExtensionHost
+        run: |
+          set -o pipefail
+          ./gradlew :host:iosRuntimeJars --no-daemon --console=plain 2>&1 | tee ../host-build.log
+
+      - name: Report failure
+        if: failure()
+        run: |
+          # Annotations are readable through GitHub's public API, unlike job logs.
+          [ -f host-build.log ] || exit 0
+          { grep -nE "error|Error|ERROR|FAILED|fail|No such|not found|Undefined symbols" host-build.log | tail -8; tail -4 host-build.log; }             | while IFS= read -r line; do echo "::error title=host::${line:0:1000}"; done
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: host-jars
+          path: ExtensionHost/host/build/ios-runtime/*.jar
+          if-no-files-found: error
+          retention-days: 7
+
+  smoke:
+    name: Extensions on the Simulator
+    needs: [jvm, host]
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@v7
+        with:
+          name: jvm-ios-simulator
+          path: artifacts
+
+      - uses: actions/download-artifact@v7
+        with:
+          name: host-jars
+          path: artifacts/host-jars
+
+      - name: Build the launcher
+        run: |
+          set -euo pipefail
+          mkdir -p jvm smoke/lib/app smoke-home
+          tar xzf artifacts/jvm-ios-simulator.tar.gz -C jvm
+          # java.home outside the launcher's folder, found through JAVA_HOME as in the app.
+          cp -R jvm/lib/. smoke-home/
+          cp artifacts/host-jars/*.jar smoke/lib/app/
+          s=jvm/static
+          xcrun --sdk iphonesimulator clang -target arm64-apple-ios17.0-simulator -O1 \
+            -I jvm/include .github/ios/smoke/launcher.c -o smoke/launcher \
+            $(for f in $s/*.a; do echo "-Wl,-force_load,$f"; done) \
+            -Wl,-export_dynamic -lz -lc++ \
+            -framework Foundation -framework CoreFoundation -framework Security -framework SystemConfiguration \
+            2>&1 | tee link.log
+          ls -la smoke smoke/lib
+
+      - name: Report link failure
+        if: failure()
+        run: |
+          # Annotations are readable through GitHub's public API, unlike job logs.
+          [ -f link.log ] || exit 0
+          { grep -nE "error|Error|ERROR|FAILED|fail|No such|not found|Undefined symbols" link.log | tail -8; tail -4 link.log; }             | while IFS= read -r line; do echo "::error title=link::${line:0:1000}"; done
+
+      - name: Boot a Simulator
+        id: sim
+        run: |
+          set -euo pipefail
+          udid=$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          devices = json.load(sys.stdin)["devices"]
+          for runtime in sorted(devices, reverse=True):
+              if "iOS" in runtime:
+                  for d in devices[runtime]:
+                      if d["name"].startswith("iPhone"):
+                          print(d["udid"]); sys.exit()
+          sys.exit("no iPhone simulator")')
+          xcrun simctl boot "$udid" || true
+          xcrun simctl bootstatus "$udid" -b
+          echo "udid=$udid" >> "$GITHUB_OUTPUT"
+
+      - name: Run extensions through the runtime
+        env:
+          UDID: ${{ steps.sim.outputs.udid }}
+        run: |
+          set -euo pipefail
+          data="$RUNNER_TEMP/host-data"
+          keiyoushi=https://github.com/keiyoushi/extensions/raw/repo/index.pb
+          yuzono=https://raw.githubusercontent.com/yuzono/anime-repo/repo/index.min.json
+          SIMCTL_CHILD_JAVA_HOME="$PWD/smoke-home" xcrun simctl spawn "$UDID" "$PWD/smoke/launcher" "$data" \
+            repo "{\"url\":\"$yuzono\"}" \
+            install "{\"repo\":\"$keiyoushi\",\"package\":\"eu.kanade.tachiyomi.extension.all.mangadex\"}" \
+            popular '{"source":"2499283573021220255"}' \
+            install "{\"repo\":\"$yuzono\",\"package\":\"eu.kanade.tachiyomi.animeextension.all.animeonsen\"}" \
+            search '{"source":"8542735178285060053","query":"frieren"}' \
+            2>&1 | tee smoke.log
+
+      - name: Report results
+        if: always()
+        run: |
+          [ -f smoke.log ] || exit 0
+          grep -E '^(start|repo|install|popular|search|JVM created|Class path|exit status)|error|Exception|Error' smoke.log | head -30             | while IFS= read -r line; do echo "::warning title=smoke::${line:0:1000}"; done
+
+      - name: Upload log
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: smoke-log
+          path: smoke.log
+          if-no-files-found: ignore
+
+  ipa:
+    name: Unsigned IPA
+    needs: [jvm, host]
+    runs-on: macos-26
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/download-artifact@v7
+        with:
+          name: jvm-ios-device
+          path: artifacts
+
+      - uses: actions/download-artifact@v7
+        with:
+          name: host-jars
+          path: artifacts/host-jars
+
+      - name: Prepare the runtime
+        run: |
+          set -euo pipefail
+          jvm="$RUNNER_TEMP/jvm"
+          mkdir -p "$jvm" runtime/app
+          tar xzf artifacts/jvm-ios-device.tar.gz -C "$jvm"
+          # java.home (~12,000 files) ships as one Apple Archive that the app unpacks on first
+          # launch: on-device signers such as LiveContainer sign every file in the app and crash on
+          # that many. The host's JARs stay as files in Nobuyomi.app/Runtime/app.
+          aa archive -d "$jvm/lib" -o runtime/java-home.aar
+          mkdir -p "$RUNNER_TEMP/aar-check"
+          aa extract -i runtime/java-home.aar -d "$RUNNER_TEMP/aar-check"
+          diff -rq "$jvm/lib" "$RUNNER_TEMP/aar-check" && echo "java-home.aar round-trips"
+          cp artifacts/host-jars/*.jar runtime/app/
+          # Links the VM into the app. -export_dynamic keeps its symbols findable with dlsym (the
+          # app looks up JNI_CreateJavaVM; the VM looks up its natives), so they mustn't be stripped.
+          s="$jvm/static"
+          {
+            # Every static library the runtime ships: the VM, the JDK's natives and libffi.
+            printf 'OTHER_LDFLAGS = $(inherited)'
+            for f in "$s"/*.a; do printf ' -force_load %s' "$f"; done
+            printf ' -Wl,-export_dynamic -lz -lc++ -framework Security -framework SystemConfiguration\n'
+            echo 'STRIP_STYLE = non-global'
+            echo 'DEAD_CODE_STRIPPING = NO'
+          } > "$RUNNER_TEMP/runtime.xcconfig"
+          cat "$RUNNER_TEMP/runtime.xcconfig"
+          du -sh runtime
+
+      - name: Build the IPA
+        id: ipa
+        env:
+          RUNTIME_XCCONFIG: ${{ runner.temp }}/runtime.xcconfig
+          RUNTIME_DIR: ${{ github.workspace }}/runtime
+          CHANNEL: dev
+        run: |
+          set -euo pipefail
+          xcodebuild -version
+          version=$(awk -F' = ' '/^MARKETING_VERSION/ {print $2}' Configuration/Version.xcconfig)
+          build=$(git rev-list --count HEAD)
+          export MARKETING_VERSION="$version" BUILD_NUMBER="$build" ARTIFACT_VERSION="$version-$build"
+          echo "version=$version-$build" >> "$GITHUB_OUTPUT"
+          echo "marketing=$version" >> "$GITHUB_OUTPUT"
+          echo "build=$build" >> "$GITHUB_OUTPUT"
+          .github/scripts/build_unsigned_ipa.sh build/ipa 2>&1 | tee ipa-build.log
+
+      - name: Report failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [ -f ipa-build.log ] || exit 0
+          # Compiler and linker errors first (they come before the long command lines that follow).
+          grep -E "^/.*: error: |^ld: |Undefined symbols|duplicate symbol" ipa-build.log | sort -u > build-errors.txt || true
+          { head -12 build-errors.txt; tail -2 ipa-build.log; } \
+            | while IFS= read -r line; do echo "::error title=ipa::${line:0:1000}"; done
+          # Annotations stop at a few errors; the whole list goes to the build-errors pre-release, which
+          # can be read without signing in to GitHub.
+          [ -s build-errors.txt ] || exit 0
+          sed -i '' "s|$GITHUB_WORKSPACE/||" build-errors.txt
+          if ! gh release view build-errors >/dev/null 2>&1; then
+            gh release create build-errors --prerelease --target "$GITHUB_SHA" --title "Build errors" \
+              --notes "Compiler errors from the latest failed IPA build."
+          fi
+          gh release upload build-errors build-errors.txt --clobber
+          echo "::notice title=ipa::$(wc -l < build-errors.txt | tr -d ' ') errors listed in the build-errors release"
+
+      # Sideloading tools re-sign the app on install; check the build can be signed and that the
+      # signature verifies, with Apple's codesign and with ldid (which several sideloaders use).
+      - name: Check the app signs
+        run: |
+          set -uo pipefail
+          check="$RUNNER_TEMP/sign-check"
+          rm -rf "$check" && mkdir -p "$check"
+          unzip -q build/ipa/*.ipa -d "$check"
+          app="$check/Payload/Nobuyomi.app"
+          note() { echo "::warning title=sign-check::$1"; }
+          note "executable $(stat -f %z "$app/Nobuyomi") bytes, $(nm -gU "$app/Nobuyomi" | wc -l | tr -d ' ') exported symbols, $(find "$app" -type f | wc -l | tr -d ' ') files"
+          note "load commands: $(otool -l "$app/Nobuyomi" | grep -c '^Load command')"
+          if codesign --force --deep --sign - "$app" 2> codesign.log && codesign --verify --strict --deep --verbose=2 "$app" 2>> codesign.log; then
+            note "codesign: signed and verified"
+          else
+            echo "::error title=sign-check::codesign: $(tail -3 codesign.log | tr '\n' ' ' | cut -c1-900)"
+          fi
+          brew install ldid > /dev/null 2>&1 || true
+          if command -v ldid > /dev/null; then
+            cp "$app/Nobuyomi" "$check/ldid-test"
+            if ldid -S "$check/ldid-test" 2> ldid.log && codesign --verify --strict --verbose=2 "$check/ldid-test" 2>> ldid.log; then
+              note "ldid: signed and verified"
+            else
+              echo "::error title=sign-check::ldid: $(tail -3 ldid.log | tr '\n' ' ' | cut -c1-900)"
+            fi
+          fi
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Nobuyomi-${{ steps.ipa.outputs.version }}-unsigned
+          path: |
+            build/ipa/*.ipa
+            build/ipa/*.tipa
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
+
+      # One release per app version (MARKETING_VERSION in Configuration/Version.xcconfig), which
+      # can be downloaded without signing in to GitHub. Rebuilding the same version replaces its files.
+      - name: Publish the release
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.ipa.outputs.marketing }}
+          BUILD: ${{ steps.ipa.outputs.build }}
+        run: |
+          set -euo pipefail
+          tag="v$VERSION"
+          title="Nobuyomi $VERSION"
+          notes="Unsigned build $BUILD (${GITHUB_SHA:0:7}). Sideload with AltStore, SideStore or Feather (.ipa), or TrollStore (.tipa). Includes the extension runtime for Mihon and Aniyomi extensions."
+          # The previous build's files have other names (they carry the build number).
+          if gh release view "$tag" >/dev/null 2>&1; then
+            for old in $(gh release view "$tag" --json assets --jq '.assets[].name'); do
+              gh release delete-asset "$tag" "$old" --yes
+            done
+            gh release upload "$tag" build/ipa/*.ipa build/ipa/*.tipa build/ipa/*.sha256
+            gh release edit "$tag" --title "$title" --notes "$notes"
+          else
+            gh release create "$tag" build/ipa/*.ipa build/ipa/*.tipa build/ipa/*.sha256 \
+              --target "$GITHUB_SHA" --title "$title" --notes "$notes"
+          fi

@@ -1,0 +1,139 @@
+import SwiftUI
+import SourceKit
+
+public struct ChapterRowView<C: ChapterDisplayable>: View {
+    let chapter: C
+    let isRead: Bool
+    let onTap: () -> Void
+    /// Marks a text chapter in a series that also has page chapters: it opens in the text reader.
+    let marksText: Bool
+    /// The chapter's download state. Nil shows nothing, as for a chapter that was never downloaded.
+    let downloadState: ChapterDownloadState?
+    /// A saved edition the source's current list does not have: it stays readable from this device.
+    let isSavedOnly: Bool
+
+    @State private var isPressed = false
+
+    public init(chapter: C, isRead: Bool, marksText: Bool = false, onTap: @escaping () -> Void) {
+        self.init(chapter: chapter, isRead: isRead, marksText: marksText, downloadState: nil, onTap: onTap)
+    }
+
+    init(
+        chapter: C,
+        isRead: Bool,
+        marksText: Bool = false,
+        downloadState: ChapterDownloadState?,
+        isSavedOnly: Bool = false,
+        onTap: @escaping () -> Void
+    ) {
+        self.chapter = chapter
+        self.isRead = isRead
+        self.marksText = marksText
+        self.downloadState = downloadState
+        self.isSavedOnly = isSavedOnly
+        self.onTap = onTap
+    }
+
+    public var body: some View {
+        Button(action: onTap) {
+            HStack(alignment: .center, spacing: 12) {
+                VStack(alignment: .leading, spacing: 3) {
+                    chapterTitle
+                    chapterSubtitle
+                    if isSavedOnly {
+                        Text(
+                            "Saved only · not in current list",
+                            comment: "Caption on a chapter row: this saved copy is not in the source's current chapter list, but it can still be read from this device."
+                        )
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                    }
+                }
+                Spacer()
+                trailingIcon
+                if let downloadState {
+                    ChapterDownloadIndicator(state: downloadState)
+                }
+            }
+            .padding(.horizontal, 16).padding(.vertical, 12)
+            .background(isPressed ? Color(.systemFill) : Color.clear)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(PressRecordingButtonStyle(isPressed: $isPressed))
+        .disabled(chapter.isPaywalled)
+        .accessibilityValue(downloadState?.progressValue ?? Text(verbatim: ""))
+    }
+
+    /// The foreground color for the chapter title, respecting paywalled, read, and default states.
+    private var titleColor: Color {
+        if chapter.isPaywalled { return .secondary }
+        return isRead ? .secondary : .primary
+    }
+
+    /// The foreground color for subtitle elements like date and scanlator.
+    private var subtitleColor: Color {
+        if chapter.isPaywalled { return Color(.tertiaryLabel) }
+        return .secondary
+    }
+
+    @ViewBuilder
+    private var chapterTitle: some View {
+        if let title = chapter.title, !title.isEmpty {
+            Text(title).font(.subheadline)
+                .fontWeight(chapter.isPaywalled ? .regular : (isRead ? .regular : .semibold))
+                .foregroundStyle(titleColor)
+                .lineLimit(2)
+        } else if let num = chapter.chapterNumber {
+            let isWhole = num.truncatingRemainder(dividingBy: 1) == 0
+            Text("\(chapter is Anime.Episode ? "Episode" : "Chapter") \(isWhole ? String(Int(num)) : String(num))")
+                .font(.subheadline)
+                .fontWeight(chapter.isPaywalled ? .regular : (isRead ? .regular : .semibold))
+                .foregroundStyle(titleColor)
+                .lineLimit(1)
+        } else {
+            Text("\(chapter is Anime.Episode ? "Episode" : "Chapter") —").font(.subheadline).fontWeight(.regular).foregroundStyle(titleColor)
+        }
+    }
+
+    @ViewBuilder
+    private var chapterSubtitle: some View {
+        HStack(spacing: 4) {
+            if marksText {
+                Text("Text")
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(subtitleColor)
+                    .padding(.horizontal, 5)
+                    .padding(.vertical, 1)
+                    .overlay(Capsule().stroke(subtitleColor, lineWidth: 0.5))
+            }
+            if let dateUpload = chapter.dateUpload {
+                Text(dateUpload)
+                    .font(.caption).foregroundStyle(subtitleColor)
+            }
+            if let scanlator = chapter.scanlator, !scanlator.isEmpty {
+                if chapter.dateUpload != nil {
+                    Text("·").font(.caption).foregroundStyle(subtitleColor)
+                }
+                Text(scanlator)
+                    .font(chapter is Anime.Episode ? .caption2.weight(.semibold) : .caption)
+                    .foregroundStyle(subtitleColor)
+                    .lineLimit(1)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var trailingIcon: some View {
+        if chapter.isPaywalled {
+            Image(systemName: "lock.fill")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+        } else if isRead {
+            Image(systemName: "checkmark.circle.fill").font(chapter is Anime.Episode ? .title3 : .subheadline).foregroundStyle(Color.secondary)
+        } else if chapter is Anime.Episode {
+             Image(systemName: "play.circle.fill")
+                        .font(.title3)
+                        .foregroundStyle(Color.accentColor)
+        }
+    }
+}

@@ -1,0 +1,187 @@
+import NukeUI
+import SourceKit
+import SwiftUI
+
+/// Browses one extension source: popular, latest, or search, with more pages loaded on scroll.
+struct ExtensionSourceView: View {
+    let source: ExtensionSource
+    /// The app's reader and player; nil falls back to the simple ones here.
+    var readerFactory: MediaDetailReaderViewFactory?
+    @State private var store = ExtensionStore.shared
+    @State private var library = ExtensionLibrary.shared
+    @State private var mode: ExtensionStore.BrowseMode = .popular
+    @State private var query = ""
+    @State private var entries: [ExtensionEntry] = []
+    @State private var page = 1
+    @State private var hasNextPage = true
+    @State private var loading = false
+    @State private var error: String?
+    @State private var challenge: URL?
+    @State private var showingSettings = false
+
+    private let columns = [GridItem(.adaptive(minimum: 108), spacing: 12)]
+
+    var body: some View {
+        ScrollView {
+            if source.supportsLatest && mode != .search {
+                Picker("Listing", selection: $mode) {
+                    Text("Popular").tag(ExtensionStore.BrowseMode.popular)
+                    Text("Latest").tag(ExtensionStore.BrowseMode.latest)
+                }
+                .pickerStyle(.segmented)
+                .padding(.horizontal)
+            }
+
+            LazyVGrid(columns: columns, spacing: 16) {
+                ForEach(entries) { entry in
+                    NavigationLink {
+                        ExtensionEntryView(source: source, entry: entry, readerFactory: readerFactory)
+                    } label: {
+                        EntryCover(entry: entry)
+                            .overlay(alignment: .topTrailing) {
+                                if library.contains(source, entry) {
+                                    Image(systemName: "heart.fill")
+                                        .font(.caption.weight(.bold))
+                                        .foregroundStyle(.red)
+                                        .padding(5)
+                                        .background(.black.opacity(0.45), in: Circle())
+                                        .padding(5)
+                                }
+                            }
+                    }
+                    .buttonStyle(.plain)
+                    .contextMenu {
+                        let saved = library.contains(source, entry)
+                        Button {
+                            library.toggle(source, entry)
+                        } label: {
+                            Label(saved ? "Remove from Library" : "Add to Library", systemImage: saved ? "heart.slash" : "heart")
+                        }
+                    }
+                    .onAppear {
+                        if entry.id == entries.last?.id { Task { await loadMore() } }
+                    }
+                }
+            }
+            .padding()
+
+            if loading {
+                ProgressView().padding()
+            } else if let error {
+                VStack(spacing: 8) {
+                    Text(error)
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
+                        .textSelection(.enabled)
+                    if let challenge {
+                        CloudflareChallengeButton(url: challenge) { Task { await reload() } }
+                    } else {
+                        Button("Try Again") { Task { await loadMore() } }
+                    }
+                }
+                .padding()
+            } else if entries.isEmpty {
+                Text("Nothing here.")
+                    .foregroundStyle(.secondary)
+                    .padding()
+            }
+        }
+        .navigationTitle(source.name)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button {
+                    showingSettings = true
+                } label: {
+                    Label("Source Settings", systemImage: "gearshape")
+                }
+            }
+        }
+        .sheet(isPresented: $showingSettings, onDismiss: { Task { await reload() } }) {
+            ExtensionSettingsView(source: source)
+        }
+        .searchable(text: $query, prompt: Text("Search \(source.name)"))
+        .onSubmit(of: .search) {
+            mode = .search
+            Task { await reload() }
+        }
+        .onChange(of: query) { _, newValue in
+            if newValue.isEmpty && mode == .search {
+                mode = .popular
+            }
+        }
+        .onChange(of: mode) { _, _ in
+            Task { await reload() }
+        }
+        .task { if entries.isEmpty { await reload() } }
+        .refreshable { await reload() }
+    }
+
+    private func reload() async {
+        entries = []
+        page = 1
+        hasNextPage = true
+        error = nil
+        await loadMore()
+    }
+
+    private func loadMore() async {
+        guard hasNextPage, !loading else { return }
+        loading = true
+        defer { loading = false }
+        do {
+            let result = try await store.browse(source, mode: mode, query: query, page: page)
+            let known = Set(entries.map(\.id))
+            entries.append(contentsOf: result.entries.filter { !known.contains($0.id) })
+            hasNextPage = result.hasNextPage && !result.entries.isEmpty
+            page += 1
+            error = nil
+            challenge = nil
+        } catch {
+            self.error = error.localizedDescription
+            challenge = CloudflareChallengeButton.url(from: error)
+        }
+    }
+}
+
+/// A cover with its title drawn over its lower edge.
+struct EntryCover: View {
+    let entry: ExtensionEntry
+
+    var body: some View {
+        CoverImage(url: entry.thumbnailUrl)
+            .aspectRatio(2 / 3, contentMode: .fit)
+            .overlay(alignment: .bottomLeading) {
+                Text(entry.title)
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.white)
+                    .lineLimit(2)
+                    .multilineTextAlignment(.leading)
+                    .padding(.horizontal, 8)
+                    .padding(.top, 18)
+                    .padding(.bottom, 8)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(
+                        LinearGradient(colors: [.clear, .black.opacity(0.85)], startPoint: .top, endPoint: .bottom)
+                    )
+            }
+            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .shadow(color: .black.opacity(0.12), radius: 4, y: 2)
+    }
+}
+
+struct CoverImage: View {
+    let url: String?
+
+    var body: some View {
+        Color.gray.opacity(0.25)
+            .overlay {
+                LazyImage(url: url.flatMap { URL(string: $0) }) { state in
+                    if let image = state.image {
+                        image.resizable().scaledToFill()
+                    }
+                }
+            }
+            .clipped()
+    }
+}

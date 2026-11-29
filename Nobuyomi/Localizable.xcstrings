@@ -1,0 +1,4335 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "0" : {},
+    "" : {},
+    "%@ %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ %2$@"
+          }
+        }
+      }
+    },
+    "%@ (Hardsub)" : {
+      "comment" : "Subtitle track: language, burned into the video"
+    },
+    "%@ (Softsub)" : {
+      "comment" : "Subtitle track: language, separate track"
+    },
+    "%@ Settings" : {},
+    "%@ already contains state for destination media \"%@\"." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ already contains state for destination media \"%2$@\"."
+          }
+        }
+      }
+    },
+    "%@ available" : {
+      "comment" : "Download preview: free space on this device. The placeholder is a size such as 4.2 GB."
+    },
+    "%@ has %lld new editions." : {
+      "comment" : "Manga/novel update-count heuristic: exact uploads, possibly alternate translations, not unique logical chapters.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%@ has %lld new edition."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%@ has %lld new editions."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%@ has %lld new episodes." : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%@ has %lld new episode."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%@ has %lld new episodes."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%@ is also removed from your lists. Reading history and progress are kept." : {
+      "comment" : "Confirm removing a series from the Library. The placeholder is the series title."
+    },
+    "%@ is also removed from your lists. Reading history and progress are kept. Remove from Library keeps its %lld downloaded chapters." : {
+      "comment" : "Confirm removing a series that has saved chapters. The dialog also has a Remove Library and Downloads button that deletes them, so the keeping is tied to the Remove from Library button. The first placeholder is the series title, the second the number of saved chapters.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$@ is also removed from your lists. Reading history and progress are kept. Remove from Library keeps its %2$lld downloaded chapter."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$@ is also removed from your lists. Reading history and progress are kept. Remove from Library keeps its %2$lld downloaded chapters."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%@ is also removed from your lists. Reading history and progress are kept. Remove from Library keeps its downloads." : {
+      "comment" : "Confirm removing a series whose downloads are damaged or still queued. The dialog also has a Remove Library and Downloads button that deletes them, so the keeping is tied to the Remove from Library button. The placeholder is the series title."
+    },
+    "%@ is not a library state MangaBaka supports." : {},
+    "%@ is not a list status MyAnimeList supports." : {},
+    "%@ progress only moves forward from Nobuyomi. Choose Repeating to start over, or change it on %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ progress only moves forward from Nobuyomi. Choose Repeating to start over, or change it on %2$@."
+          }
+        }
+      }
+    },
+    "%@ theme" : {},
+    "%@ —" : {},
+    "%@ • %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ • %2$@"
+          }
+        }
+      }
+    },
+    "%@, %@" : {
+      "comment" : "Accessibility label of a custom download preset: the user's name for it, then what it downloads.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@"
+          }
+        }
+      }
+    },
+    "%@, maximum" : {},
+    "%@, minimum" : {},
+    "%lld" : {},
+    "%lld / %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld / %2$lld"
+          }
+        }
+      }
+    },
+    "%lld Earlier Chapters" : {
+      "comment" : "History: expand a series' earlier chapters",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Earlier Chapter"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Earlier Chapters"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld Earlier Episodes" : {
+      "comment" : "History: expand a series' earlier episodes",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Earlier Episode"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Earlier Episodes"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld GB" : {},
+    "%lld Hours" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Hour"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Hours"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld More Chapters" : {
+      "comment" : "Custom download preset summary: download N more chapters that are not saved or queued yet. The placeholder is the number of chapters, which needs plural forms.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld More Chapter"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld More Chapters"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld Series in %lld Categories" : {
+      "comment" : "Discord status: library size",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld Series in %2$lld Categories"
+          }
+        }
+      }
+    },
+    "%lld already queued" : {
+      "comment" : "Download preview: how many chapters in range are already queued. The placeholder is a number, which needs plural forms.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld already queued"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld already queued"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld already saved" : {
+      "comment" : "Download preview: how many chapters in range are already saved on this device. The placeholder is a number, which needs plural forms.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld already saved"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld already saved"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld already saved or queued" : {
+      "comment" : "Series details: how many chapters of a download preset's range were already saved or queued. The placeholder is a number, which needs plural forms.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld already saved or queued"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld already saved or queued"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld chapters" : {
+      "comment" : "Scanlator choice: how many chapters of the series this scanlator has. The placeholder is a number, which needs plural forms.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld chapter"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld chapters"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld chapters saved" : {
+      "comment" : "Accessibility label for a count of chapters saved on this device, on a Library card and in a series' details header. The placeholder is the number of saved chapters.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld chapter saved"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld chapters saved"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld chapters · %@" : {
+      "comment" : "Downloaded series storage summary\nDownloads manager series: stored edition count and bytes, including damaged copies",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld chapter · %2$@"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld chapters · %2$@"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld damaged" : {
+      "comment" : "Downloads manager damaged edition count\nSeries details: how many saved chapters of the series failed verification and need deleting. The placeholder is a number, which needs plural forms.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld damaged"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld damaged"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld edition updates" : {
+      "comment" : "Library manga/novel badge counts exact uploads, including alternate translations, not logical chapters.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld edition update"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld edition updates"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld episode updates" : {
+      "comment" : "Library update badge for anime; preserves numbered episode counting.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld episode update"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld episode updates"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld episodes" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld episode"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld episodes"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld failed" : {
+      "comment" : "Series details: how many chapters of the series failed to download. The placeholder is a number, which needs plural forms.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld failed"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld failed"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld failed · retry from the chapter menu" : {
+      "comment" : "Download preview: how many chapters in range have a failed download, which is not queued again. The placeholder is a number, which needs plural forms. Retry is in each chapter's menu.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld failed · retry from the chapter menu"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld failed · retry from the chapter menu"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld history entries" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld history entry"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld history entries"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld images" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld image"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld images"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld items affected" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld item affected"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld items affected"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld items imported" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld item imported"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld items imported"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld marked read, skipped" : {
+      "comment" : "Download preview: how many chapters in range are marked read and so are not downloaded. The placeholder is a number, which needs plural forms.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld marked read, skipped"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld marked read, skipped"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld more uploads found" : {
+      "comment" : "Scanlator sheet: how many uploads the source listed that the chapter list does not show. The placeholder is a number, which needs plural forms.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld more upload found"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld more uploads found"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld packages" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld package"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld packages"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld paused" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld paused"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld paused"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld percent" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld percent"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld percent"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld queued" : {
+      "comment" : "Series details: how many chapters of the series are queued or downloading. The placeholder is a number, which needs plural forms.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld queued"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld queued"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld queued downloads were cancelled. Download them again from the new source." : {
+      "comment" : "Notice on a series after it was linked to another source. The number of downloads that were still waiting to download when the link was made; they were cancelled, and chapters already saved on this device were kept. Plural-ready.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld queued download was cancelled. Download it again from the new source."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld queued downloads were cancelled. Download them again from the new source."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld saved" : {
+      "comment" : "Library card chip: how many chapters of the series are saved on this device. The count is the number of saved chapters.\nSeries details: how many chapters of the series are saved on this device. The placeholder is a number, which needs plural forms.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld saved"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld saved"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld saved or queued in the meantime" : {
+      "comment" : "Series details: chapters of a Download More request became saved or queued before it was committed. The placeholder is a number, which needs plural forms.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld saved or queued in the meantime"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld saved or queued in the meantime"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld selected positions need another edition or will be skipped." : {
+      "comment" : "Aggregate unresolved download positions; count needs plural forms. Does not claim source deletion.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld selected position needs another edition or will be skipped."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld selected positions need another edition or will be skipped."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld sources need attention" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld source needs attention"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld sources need attention"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld titles have new updates, including %@" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld title has new updates, including %@"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld titles have new updates, including %@"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld waiting to sync" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld waiting to sync"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld waiting to sync"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld%%" : {
+      "comment" : "History: percentage of a novel chapter read"
+    },
+    "(%lld)" : {},
+    "/ %lld" : {},
+    "/ ?" : {},
+    "A library item already exists at the destination \"%@\"." : {},
+    "A series in the backup belongs to a list that could not be found, so nothing was merged." : {},
+    "A series in the backup belongs to a list the backup does not include." : {},
+    "A series in the backup could not be given a place in your library, so nothing was merged." : {},
+    "A series in the backup has no source." : {},
+    "A series in the backup matches more than one series in your library, so nothing was merged." : {},
+    "A setting in the backup is damaged or from an unsupported version." : {},
+    "A source in the backup matches more than one installed source." : {},
+    "A web view is not available during settings diagnostics." : {},
+    "A web view is not available while syncing read progress." : {},
+    "About" : {},
+    "Acknowledge" : {},
+    "Acknowledgment Failed" : {},
+    "Action completed successfully." : {},
+    "Add" : {},
+    "Add Preset" : {
+      "comment" : "Download presets settings: add a custom preset."
+    },
+    "Add Repository" : {},
+    "Add a preset to download a set number of chapters from a series' download menu." : {
+      "comment" : "Download presets settings empty state: what a preset is for."
+    },
+    "Add a repository URL to discover and install plugins." : {},
+    "Add to List" : {},
+    "Add to List..." : {},
+    "Added" : {},
+    "Adds this series to the list" : {},
+    "Adjacent Chapters" : {
+      "comment" : "Number of neighbor manga chapter manifests to prefetch"
+    },
+    "Adjacent prefetch is off while Image Preload is off." : {
+      "comment" : "Explains effective restriction without changing configured adjacent amount"
+    },
+    "All" : {
+      "comment" : "Filter chip: show every list\nHistory filter: every kind of media"
+    },
+    "All Chapters" : {
+      "comment" : "Download menu item: download every chapter, including those already read."
+    },
+    "All Series" : {
+      "comment" : "Library filter: every series in the Library, whether or not any of its chapters is saved."
+    },
+    "All Unread Chapters" : {
+      "comment" : "Download menu item: download every unread chapter."
+    },
+    "All saved chapters are deleted and all queued downloads are cancelled. Chapters still held by an open reader are removed when the reader closes." : {
+      "comment" : "Storage settings warns that deleting downloads removes saved chapters, cancels the download queue, and waits for open readers"
+    },
+    "All sources resolved" : {},
+    "All-Time Popular" : {},
+    "Already Saved or Queued" : {
+      "comment" : "Download preview section header for Download More: chapters already stored, which are not counted."
+    },
+    "Allow Metered Networks" : {
+      "comment" : "Download mode permitting cellular and hotspots"
+    },
+    "Already added" : {},
+    "Already queued" : {
+      "comment" : "Upload row: this upload is already queued for download."
+    },
+    "Already saved" : {
+      "comment" : "Upload row: this upload is already saved on this device."
+    },
+    "Also read on %@" : {
+      "comment" : "History: other sources the same series was read on"
+    },
+    "An HTTP header name contains invalid characters." : {},
+    "An HTTP header value contains invalid newline characters." : {},
+    "An unknown error occurred while running the diagnostic." : {},
+    "AniList Service Unavailable" : {},
+    "AniList couldn't complete this request: %@" : {},
+    "Anime" : {
+      "comment" : "History filter\nHistory: kind of media"
+    },
+    "Any available group" : {
+      "comment" : "Advanced explicit permission to use any eligible visible group.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Any available group"
+          }
+        }
+      }
+    },
+    "App preferences" : {},
+    "Appearance" : {
+      "comment" : "Reader settings tab: colors and brightness"
+    },
+    "Apply" : {},
+    "Archived" : {},
+    "Archived Plugin" : {},
+    "Archived plugins cannot be installed or updated." : {},
+    "Are you sure you want to reject this match?" : {},
+    "Ask before switching" : {
+      "comment" : "Require batch consent before using another group.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ask before switching"
+          }
+        }
+      }
+    },
+    "Ask before switching groups" : {
+      "comment" : "Reader setting, off by default: require confirmation before Next, Previous or Resume opens another translation group's upload"
+    },
+    "Asks the source to list every upload it has for this series. Nothing is downloaded until you choose uploads." : {
+      "comment" : "Footer under Find All Uploads: it only lists uploads; the user picks which to download afterwards."
+    },
+    "Ask on Metered Networks" : {
+      "comment" : "Download mode requiring batch confirmation on cellular"
+    },
+    "Audio" : {
+      "comment" : "Audio track button when no track is selected"
+    },
+    "Authentication failed. Please try again." : {},
+    "Automatic" : {
+      "comment" : "Reading mode: follow the series' default direction"
+    },
+    "Automatic Updates" : {},
+    "Automatic download rules" : {
+      "comment" : "Backup restore report: the component holding automatic download rules, restored paused."
+    },
+    "Automatic progress updates are off while this entry is %@. Set it to %@ to resume them." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Automatic progress updates are off while this entry is %1$@. Set it to %2$@ to resume them."
+          }
+        }
+      }
+    },
+    "Automatic reads right to left, since this series does not specify a mode." : {},
+    "Automatic update checks are skipped on cellular data and personal hotspots. Refreshing the library by hand always checks." : {},
+    "Automatic uses this series' mode: %@." : {},
+    "Automatically fetch and append the next chapter as you approach the end of the current one." : {},
+    "Available Plugins" : {},
+    "Available on this network" : {
+      "comment" : "Effective network policy status"
+    },
+    "A⁺" : {
+      "shouldTranslate" : false
+    },
+    "A⁻" : {
+      "shouldTranslate" : false
+    },
+    "Back" : {},
+    "Background Updates" : {},
+    "Backup & Restore" : {},
+    "Backup & Restore is unavailable." : {},
+    "Backup Error" : {},
+    "Backup State" : {},
+    "Best Match" : {},
+    "Brightness" : {},
+    "Browse" : {},
+    "Browse Discover" : {},
+    "Browse Repositories" : {},
+    "BrowseView requires a prepared runtime" : {},
+    "Browsing %@" : {
+      "comment" : "Discord status: the library list being viewed"
+    },
+    "Browsing Collection" : {
+      "comment" : "Discord status"
+    },
+    "Browsing Library" : {
+      "comment" : "Discord status"
+    },
+    "Browsing at %@" : {
+      "comment" : "Discord status: source name"
+    },
+    "Built for an older Nobuyomi" : {
+      "comment" : "Label under a source that is offered only in a build for an older version of Nobuyomi, which this version can't run. It is a status, not a button."
+    },
+    "Cache Limit" : {},
+    "Cached images and pages are removed and downloaded again when needed. Downloaded chapters are kept." : {
+      "comment" : "Clear Cache confirmation: offline chapters are not cache data"
+    },
+    "Calculating…" : {
+      "comment" : "Offline storage total is being measured"
+    },
+    "Cancel" : {},
+    "Cancel Action" : {},
+    "Cancel All" : {
+      "comment" : "Downloads manager: cancel all queued jobs, keeping saved copies"
+    },
+    "Cancel Download" : {
+      "comment" : "Chapter menu: remove this chapter from the download queue\nDownloads queue: cancel one job"
+    },
+    "Cancel Downloads" : {
+      "comment" : "Downloads manager: cancel the selected queued or running downloads"
+    },
+    "Cancel Replacement" : {
+      "comment" : "Chapter menu: stop a replacement of this saved chapter, or dismiss its ended record. The saved copy stays."
+    },
+    "Cancelled" : {
+      "comment" : "Series status"
+    },
+    "Certificate Fingerprint (SHA-256)" : {},
+    "Chapter %@" : {
+      "comment" : "Review row: the chapter number. The placeholder is the number."
+    },
+    "Chapter %@ - %@" : {
+      "comment" : "Novel chapter heading: number, then chapter title",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Chapter %1$@ - %2$@"
+          }
+        }
+      }
+    },
+    "Chapter locked" : {},
+    "Chapter no longer listed" : {},
+    "Chapters" : {
+      "comment" : "Download More prompt: section header for the number of chapters.\nDownload More prompt: the field for the number of chapters.\nDownload preset editor: the count field."
+    },
+    "Chapters marked read are skipped, including other editions with the same chapter number." : {
+      "comment" : "Compatibility key-or-number read markers, not offline coverage.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chapters marked read are skipped, including other editions with the same chapter number."
+          }
+        }
+      }
+    },
+    "Check AniList Discord Status" : {},
+    "Check for Updates" : {},
+    "Check in Background" : {},
+    "Check on Wi-Fi Only" : {},
+    "Check your internet connection or try again later." : {},
+    "Checking existing progress..." : {},
+    "Checking for updates... %lld/%lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Checking for updates... %1$lld/%2$lld"
+          }
+        }
+      }
+    },
+    "Checking saved credentials…" : {},
+    "Checking…" : {},
+    "China" : {
+      "comment" : "Country of origin"
+    },
+    "Choose Downloaded Version…" : {
+      "comment" : "Chapter menu: list the saved uploads of this chapter's reading position and open one of them, for this reading only"
+    },
+    "Choose List on Save" : {},
+    "Choose a library status before adding this series to MangaBaka." : {},
+    "Choose a list status before adding this entry to MyAnimeList." : {},
+    "Choose a preferred group" : {
+      "comment" : "Choose the translation group normally used for this series.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a preferred group"
+          }
+        }
+      }
+    },
+    "Choose a valid score for your scoring format." : {},
+    "Choose the Nobuyomi plugin that matches \"%@\". This mapping will be remembered for future imports." : {},
+    "Clear" : {
+      "comment" : "Button: clear all history entries"
+    },
+    "Clear All History?" : {},
+    "Clear Cache" : {},
+    "Clear Cache?" : {},
+    "Clear Cookies and Site Data" : {},
+    "Clear History" : {},
+    "Clear Score" : {},
+    "Clear selection" : {},
+    "Clearing the cache doesn't remove downloaded chapters." : {
+      "comment" : "Offline chapters are durable data, separate from the image and network cache"
+    },
+    "Close" : {
+      "comment" : "Backfill sheet: close\nRule sheet: close without changing anything"
+    },
+    "Close Reader" : {},
+    "Close Settings" : {},
+    "Community" : {},
+    "Compatibility unknown" : {
+      "comment" : "Status under a source that can't run here, when its repository listing does not state the ABI it was built for. The app cannot tell whether installing it helps, so it does not claim that it will."
+    },
+    "Compatible build v%@ available" : {
+      "comment" : "Subtitle of an update row for a compatible build of a source this version of Nobuyomi can't run. Installing it replaces the installed file. The version is substituted."
+    },
+    "Completed" : {},
+    "Completed and cancelled series are not checked for new chapters, in the background or when you refresh the library." : {},
+    "Components" : {},
+    "Confirm" : {},
+    "Confirm Merge" : {},
+    "Confirm Source?" : {},
+    "Connected" : {},
+    "Connecting..." : {},
+    "Connection unexpectedly closed" : {},
+    "Content Not Found" : {},
+    "Continue" : {
+      "comment" : "Download More prompt: continue to the preview with the entered count.\nHistory: resume reading or watching a series"
+    },
+    "Continue %@" : {
+      "comment" : "History: resume button, with the series title"
+    },
+    "Continue Watching?" : {},
+    "Continue from %@" : {},
+    "Continue to %@ from %@ for this reading only?" : {
+      "comment" : "Reader consent alert message. %1$@ is the chapter title and %2$@ the translation group name, both untranslated source content ('Unnamed group' stands in when the source names none). Opening is for this reading only: no saved preference or history link changes.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Continue to %1$@ from %2$@ for this reading only?"
+          }
+        }
+      }
+    },
+    "Continue to Chapter %@ from %@ for this reading only?" : {
+      "comment" : "Reader consent alert message for a chapter without a title. %1$@ is the chapter number and %2$@ the translation group name, untranslated source content ('Unnamed group' stands in when the source names none). Opening is for this reading only: no saved preference or history link changes.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Continue to Chapter %1$@ from %2$@ for this reading only?"
+          }
+        }
+      }
+    },
+    "Continue to an unnamed chapter from %@ for this reading only?" : {
+      "comment" : "Reader consent alert message for a chapter with neither title nor number. %1$@ is the translation group name, untranslated source content ('Unnamed group' stands in when the source names none). Opening is for this reading only: no saved preference or history link changes."
+    },
+    "Cookies, website data and Cloudflare clearance were removed." : {},
+    "Copied to clipboard" : {},
+    "Copy Logs" : {},
+    "Could not install \"%@\" : %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Could not install \"%1$@\" : %2$@"
+          }
+        }
+      }
+    },
+    "Could not read installed plugin metadata for %@: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Could not read installed plugin metadata for %1$@: %2$@"
+          }
+        }
+      }
+    },
+    "Couldn't Load Plugin" : {},
+    "Couldn't Load Saved Item" : {},
+    "Couldn't load download presets." : {
+      "comment" : "Download presets settings: the stored presets cannot be read, so none are shown."
+    },
+    "Couldn't load popular titles: %@" : {},
+    "Couldn't load the next chapter" : {},
+    "Couldn't load the next chapter. Tap to try again." : {},
+    "Couldn't load the previous chapter. Tap to try again." : {},
+    "Couldn't load this chapter" : {},
+    "Couldn't load this page" : {},
+    "Couldn't load this season's anime: %@" : {},
+    "Couldn't load top-rated titles: %@" : {},
+    "Couldn't load trending titles: %@" : {},
+    "Couldn't open the next chapter." : {
+      "comment" : "Reader: the next chapter, made for the other reader, could not be opened; the current chapter stays"
+    },
+    "Couldn't open the previous chapter." : {
+      "comment" : "Reader: the previous chapter, made for the other reader, could not be opened; the current chapter stays"
+    },
+    "Couldn't read the saved scanlator choice" : {
+      "comment" : "Series details: reading the scanlators remembered for this series failed this time. The choice itself may be fine."
+    },
+    "Couldn't save the preset. Try again." : {
+      "comment" : "Download presets settings: a preset could not be saved, reordered or deleted. The draft is kept."
+    },
+    "Couldn't update the download" : {
+      "comment" : "Series details: a Download, Cancel, Retry or Delete Download action did not take effect."
+    },
+    "Couldn’t prepare your library" : {},
+    "Couldn’t start the app" : {},
+    "Country" : {},
+    "Cream" : {
+      "comment" : "Reader background theme"
+    },
+    "Create" : {},
+    "Create Backup" : {},
+    "Create a Personal Access Token in your %@ settings, then paste it here." : {},
+    "Create a Token on %@" : {},
+    "Create a list below to organize your library." : {},
+    "Credentials or user information are not allowed in image URLs." : {},
+    "Cross-origin redirects are blocked for plugin image requests." : {},
+    "Current Usage" : {},
+    "Damaged download" : {
+      "comment" : "Upload row: the saved copy of this upload failed verification and must be deleted before downloading again."
+    },
+    "Damaged downloads" : {
+      "comment" : "Download preview section: chapters whose saved copy failed verification."
+    },
+    "Dark" : {
+      "comment" : "Reader background theme"
+    },
+    "Data" : {},
+    "Dates" : {},
+    "Dates come from %@. Change them on %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Dates come from %1$@. Change them on %2$@."
+          }
+        }
+      }
+    },
+    "Debug Logs" : {},
+    "Debug logs could not be copied. Please try again." : {},
+    "Debug logs could not be loaded. Please try again." : {},
+    "Delete" : {
+      "comment" : "Delete selected downloaded chapters\nDownloads manager: delete selected series"
+    },
+    "Delete %@?" : {},
+    "Delete %lld downloaded chapters (%@)?" : {
+      "comment" : "Confirm deletion of selected offline editions and their stored bytes",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Delete %1$lld downloaded chapter (%2$@)?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Delete %1$lld downloaded chapters (%2$@)?"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Delete All Presets" : {
+      "comment" : "Confirmation button: delete every custom download preset.\nConfirmation title: delete every custom download preset.\nDownload presets settings: remove every stored custom preset after the presets cannot be read."
+    },
+    "Delete Download" : {
+      "comment" : "Chapter menu: remove the saved copy of this chapter"
+    },
+    "Delete Downloaded Chapters" : {
+      "comment" : "Confirm deleting offline chapters, not image cache\nStorage settings: delete every stored chapter, separate from Clear Cache"
+    },
+    "Delete Downloaded Chapters?" : {
+      "comment" : "Storage settings confirm offline data deletion"
+    },
+    "Delete Downloads" : {
+      "comment" : "Confirm deletion of selected offline chapters\nConfirm permanent deletion of selected downloads"
+    },
+    "Delete List" : {},
+    "Delete damaged downloads to download them again." : {
+      "comment" : "Download preview footer: a damaged copy must be deleted before the chapter can be downloaded again."
+    },
+    "Delete the saved copy and download the chapter again." : {
+      "comment" : "Series details: what to do when a saved chapter cannot be replaced."
+    },
+    "Deleted downloads for %lld series. Deletion couldn't be completed for: %@. Check the list; some downloads may already have been removed." : {
+      "comment" : "Downloads manager partial delete result. Names identify the failed series; successful deletions are not rolled back.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Deleted downloads for %1$lld series. Deletion couldn't be completed for: %2$@. Check the list; some downloads may already have been removed."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Deleted downloads for %1$lld series. Deletion couldn't be completed for: %2$@. Check the list; some downloads may already have been removed."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Deleting presets doesn't remove downloaded chapters." : {
+      "comment" : "Download presets settings footer: deleting presets never removes downloaded chapters."
+    },
+    "Deletion couldn't be completed for: %@. Check the list; some downloads may already have been removed." : {
+      "comment" : "Downloads manager deletion failed or its cleanup failed after removing inventory. Never claims rollback."
+    },
+    "Dependency repaired" : {},
+    "Details unavailable" : {},
+    "Developer" : {},
+    "Diagnostics & Actions" : {},
+    "Discard" : {},
+    "Discard Paused Progress…" : {},
+    "Discard paused progress?" : {},
+    "Disconnected" : {},
+    "Discord Integration" : {},
+    "Discord Rich Presence" : {},
+    "Discover" : {
+      "comment" : "Header label for a title without a format"
+    },
+    "DiscoverView requires a prepared runtime" : {},
+    "Dismiss" : {
+      "comment" : "Accessibility label of the button that closes the notice about downloads that were cancelled when a series was linked to another source.\nReview sheet: decide not to download these chapters"
+    },
+    "Done" : {
+      "comment" : "Review sheet: close"
+    },
+    "Download" : {
+      "comment" : "Backfill sheet: queue the ticked chapters\nChapter menu: save this chapter for offline reading"
+    },
+    "Download %lld Chapters" : {
+      "comment" : "Button on the download preview: queue the listed chapters. The placeholder is the number of chapters, which needs plural forms.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Download %lld Chapter"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Download %lld Chapters"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Download %lld Uploads" : {
+      "comment" : "Button on the scanlator sheet: queue the ticked uploads exactly as listed. The placeholder is the number ticked, which needs plural forms.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Download %lld Upload"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Download %lld Uploads"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Download More" : {
+      "comment" : "Download More prompt: title of the count prompt."
+    },
+    "Download More…" : {
+      "comment" : "Download menu item: ask for a count and download that many missing chapters after the last read one."
+    },
+    "Download Presets" : {
+      "comment" : "Navigation title of the custom download presets editor.\nStorage settings: open the editor for custom download presets, such as Next 3 Chapters."
+    },
+    "Download Network" : {
+      "comment" : "Configured bulk download network mode"
+    },
+    "Download again" : {
+      "comment" : "Manual refresh; source revision is unchanged or unknown"
+    },
+    "Download all editions" : {
+      "comment" : "Advanced action: download every exact upload, including multiple translations of one chapter.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Download all editions"
+          }
+        }
+      }
+    },
+    "Download chapters" : {
+      "comment" : "Accessibility label of the menu that queues several chapters for offline reading."
+    },
+    "Download damaged" : {
+      "comment" : "Chapter download status: the saved copy no longer matches what was downloaded"
+    },
+    "Download failed" : {
+      "comment" : "Chapter download status"
+    },
+    "Download failed · retry in Downloads" : {
+      "comment" : "Upload row: a download of this upload failed. The Downloads queue, named Downloads, has a Retry for it."
+    },
+    "Download presets" : {
+      "comment" : "Backup restore report: the component holding the user's custom download presets."
+    },
+    "Download storage couldn't be measured. Try opening Storage again." : {
+      "comment" : "Storage settings failed to read offline inventory totals"
+    },
+    "Downloaded" : {
+      "comment" : "Chapter download status\nDownloads manager stored inventory section"
+    },
+    "Downloaded Chapters" : {
+      "comment" : "Storage settings: offline chapters disk usage"
+    },
+    "Downloaded Versions" : {
+      "comment" : "Title of the sheet that lists the saved copies of a chapter's reading position"
+    },
+    "Downloading" : {
+      "comment" : "Chapter download status"
+    },
+    "Downloads" : {
+      "comment" : "Downloads action error alert title\nDownloads manager title\nEmpty downloaded series title\nLibrary toolbar: open the downloads manager\nStorage settings offline downloads section"
+    },
+    "Downloads chapters after your last read one that aren't saved or queued yet. Saved and queued chapters don't count." : {
+      "comment" : "Download More prompt footer: what counts toward the number."
+    },
+    "Downloads couldn't be cancelled. Check the list before trying again." : {
+      "comment" : "Downloads manager bulk Cancel failure"
+    },
+    "Downloads couldn't be deleted. Open Manage Downloads to review them." : {
+      "comment" : "Storage settings could not read downloads before deletion"
+    },
+    "Downloads couldn't be fully deleted for %lld series. Other deletions were kept. Review the remaining downloads in Manage Downloads." : {
+      "comment" : "Storage settings reports partial download deletion, never rollback",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Downloads couldn't be fully deleted for %lld series. Other deletions were kept. Review the remaining downloads in Manage Downloads."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Downloads couldn't be fully deleted for %lld series. Other deletions were kept. Review the remaining downloads in Manage Downloads."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Downloads couldn't be loaded. Open Downloads again to retry." : {
+      "comment" : "Downloads manager: inventory observation failed"
+    },
+    "Downloads couldn't be retried. Check the list before trying again." : {
+      "comment" : "Downloads manager bulk Retry failure"
+    },
+    "Downloads every upload, including several translations of the same chapter." : {
+      "comment" : "Footer under the Download all editions choice."
+    },
+    "Downloads not deleted" : {
+      "comment" : "Library: a series was removed from the Library, but its saved chapters could not be deleted."
+    },
+    "Downloads use %@" : {
+      "comment" : "Downloads storage usage when free space could not be read"
+    },
+    "Downloads use %@ · %@ available" : {
+      "comment" : "Downloads storage usage and volume free space",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Downloads use %1$@ · %2$@ available"
+          }
+        }
+      }
+    },
+    "Drop a .nobusrc plugin file here, or browse repositories to find and install plugins." : {},
+    "Dropped" : {},
+    "Edit" : {},
+    "Edit List" : {},
+    "Edit Preset" : {
+      "comment" : "Download preset editor title when editing a preset."
+    },
+    "Edit fallback order" : {
+      "comment" : "Open the explicit ordered fallback policy editor, with optional Remember.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit fallback order"
+          }
+        }
+      }
+    },
+    "Edition choice changed" : {
+      "comment" : "Series details: a download choice or preview was made under a source, chapter list or edition policy that has since changed, so nothing was saved or queued."
+    },
+    "Empty source label" : {
+      "comment" : "Distinguishes an explicitly empty source-provided group name from no group name."
+    },
+    "Enter a name for your new list." : {},
+    "Enter a new value to replace it" : {},
+    "Enter a number from %lld to %lld." : {
+      "comment" : "Download More prompt: the count must be a whole number in the range. The placeholders are the bounds.\nDownload preset editor: the count must be a whole number in the range. The placeholders are the bounds.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a number from %1$lld to %2$lld."
+          }
+        }
+      }
+    },
+    "Enter a number from 0 to 100." : {
+      "comment" : "Validation for a personal tracker rating"
+    },
+    "Enter a whole number between %@ and %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Enter a whole number between %1$@ and %2$@."
+          }
+        }
+      }
+    },
+    "Enter a ws:// or wss:// address, such as ws://127.0.0.1:3000." : {},
+    "Enter at least 3 characters to search MyAnimeList." : {},
+    "Enter the full URL to the repository. The app will fetch index.json from this address." : {},
+    "Enter values between %@ and %@, with minimum no greater than maximum." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Enter values between %1$@ and %2$@, with minimum no greater than maximum."
+          }
+        }
+      }
+    },
+    "Entire Series Offline" : {
+      "comment" : "Library filter: series whose every chapter is saved on this device, and the source recently confirmed its chapter list is complete."
+    },
+    "Entire series offline" : {
+      "comment" : "Series details: every chapter of the series is saved on this device, and the source confirmed its chapter list is complete."
+    },
+    "Episode %@" : {
+      "comment" : "Discord status: episode number\nHistory: an episode without a title"
+    },
+    "Episode locked" : {},
+    "Episode no longer listed" : {},
+    "Episodes" : {},
+    "Error" : {},
+    "Error Loading Video" : {},
+    "Error: %@" : {},
+    "Exact Alt Match" : {
+      "comment" : "Source match: exact match on an alternative title"
+    },
+    "Exact Match" : {
+      "comment" : "Source match: exact title match"
+    },
+    "Exclude" : {},
+    "Existing tracker progress could not be checked. Please retry before saving." : {},
+    "Explore" : {},
+    "Export" : {},
+    "Export Failed" : {},
+    "Export Library" : {},
+    "Extension Incompatible" : {},
+    "Extension Not Found" : {},
+    "Extension Required" : {},
+    "Extension Type Mismatch" : {},
+    "Extracting Video Streams..." : {},
+    "Failed to access plugins directory." : {},
+    "Failed to add repository. Please check the URL and try again." : {},
+    "Failed to add repository. Please try again." : {},
+    "Failed to install package. Please try again." : {},
+    "Failed to load details" : {},
+    "Failed to load details. Please try again." : {},
+    "Failed to load dropped file." : {},
+    "Failed to load source" : {},
+    "Failed to refresh %@: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Failed to refresh %1$@: %2$@"
+          }
+        }
+      }
+    },
+    "Failed to refresh %lld repositories." : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Failed to refresh %lld repository."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Failed to refresh %lld repositories."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Failed to remove plugin" : {},
+    "Failed to remove plugin. Please try again." : {},
+    "Failed to remove repository. Please try again." : {},
+    "Fall" : {
+      "comment" : "Anime season: autumn"
+    },
+    "Fetching Logs..." : {},
+    "Fewer chapters match the selected scanlators than you asked for." : {
+      "comment" : "Download preview warning: the selected scanlators do not have enough chapters to fill the preset."
+    },
+    "File copy error: The plugin could not be imported." : {},
+    "Filter" : {
+      "comment" : "History: filter button"
+    },
+    "Filter Library" : {
+      "comment" : "More Options menu: submenu that filters the Library by saved chapters."
+    },
+    "Filtered" : {},
+    "Filters" : {
+      "comment" : "Filter button"
+    },
+    "Filters are only available without search text." : {},
+    "Filters, active" : {
+      "comment" : "Filter button when filters are applied"
+    },
+    "Find All Uploads" : {
+      "comment" : "Button on the scanlator sheet: ask the source to list every upload of this series, including other groups' translations."
+    },
+    "Find Manga, Anime, and Novels across all your plugins." : {},
+    "Finding uploads…" : {
+      "comment" : "Scanlator sheet: the source is being asked to list every upload of the series."
+    },
+    "Finished" : {
+      "comment" : "Series status: complete"
+    },
+    "Follow the source's preferred edition" : {
+      "comment" : "Let the source choose which visible upload to download. Uploads form one reading position only when the source supplies a shared logical-unit ID; otherwise each listed upload is separate.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Follow the source's preferred edition"
+          }
+        }
+      }
+    },
+    "Format" : {},
+    "Full details could not be refreshed." : {},
+    "Full media details could not be refreshed. The available summary is still shown." : {},
+    "Fuzzy (%.0f%%)" : {
+      "comment" : "Source match: approximate match, score as percent"
+    },
+    "General" : {},
+    "Genres" : {},
+    "Get Help or Report a Bug" : {},
+    "Go to Settings > Trackers and sign in to AniList or MyAnimeList to track anime." : {},
+    "Go to Settings > Trackers and sign in to AniList, MyAnimeList or MangaBaka before tracking." : {},
+    "Group ID %@" : {
+      "comment" : "Accessibility label for the untranslated source-provided group ID.\nDownloaded versions sheet: the source's identifier of a translation group. The placeholder is that identifier, shown as the source wrote it."
+    },
+    "HTTPS to HTTP redirect downgrades are prohibited." : {},
+    "Has Saved Chapters" : {
+      "comment" : "Library filter: series with at least one chapter saved on this device."
+    },
+    "Hiatus" : {
+      "comment" : "Series status: paused"
+    },
+    "Hide Earlier" : {
+      "comment" : "History: collapse a series' earlier chapters"
+    },
+    "High to Low" : {},
+    "History" : {},
+    "History Change Failed" : {},
+    "History Item Not Deleted" : {},
+    "History Not Cleared" : {},
+    "History item not deleted" : {},
+    "History not cleared" : {},
+    "Host" : {},
+    "How would you like to restore?" : {},
+    "ID: %@" : {
+      "comment" : "Raw source-provided group ID shown when chooser labels collide."
+    },
+    "Illustration" : {
+      "comment" : "Accessibility label of a manga page image"
+    },
+    "Image & Network Cache" : {},
+    "Image Preload" : {
+      "comment" : "Configured number of speculative reader images"
+    },
+    "Import" : {},
+    "Import Failed" : {},
+    "Import Results" : {},
+    "Importer aliases" : {},
+    "In Progress" : {
+      "comment" : "Downloads manager queue section"
+    },
+    "Include" : {},
+    "Incognito Mode" : {},
+    "Index Unavailable" : {},
+    "Inserted" : {},
+    "Install" : {
+      "comment" : "Button that installs a source package."
+    },
+    "Install a source in Browse to check your library for updates." : {},
+    "Install missing extensions, remap them to an existing Nobuyomi plugin, or skip to handle later from your library." : {},
+    "Install plugins from the Browse tab to source content." : {},
+    "Installation Failed" : {},
+    "Installed" : {},
+    "Installed plugins changed during removal. Refresh and try again." : {},
+    "Installing extension…" : {},
+    "Invalid Server Address" : {},
+    "Invalid URL" : {},
+    "Items only in this list move to %@. Nothing is removed from your library." : {},
+    "Items you read or watch\nwill appear here." : {},
+    "Nobuyomi could not open the device Settings app. Please try again." : {},
+    "Nobuyomi couldn't read the browser identity that site verification needs. Try again in a moment." : {
+      "comment" : "Error: the app could not read WebKit's user agent, so a site's verification cannot finish. Shown where the source's screen reports a failed load."
+    },
+    "Nobuyomi is still preparing your library. Try again in a moment." : {},
+    "Nobuyomi keeps the token in the Keychain on this device. Revoke it on %@ when you no longer need it." : {},
+    "Nobuyomi marks this entry %@ when you start chapter 1." : {},
+    "Nobuyomi marks this entry %@ when you start episode 1." : {},
+    "Nobuyomi syncs progress for series you are watching or reading on MyAnimeList. Automatic sync only moves progress forward and leaves ratings unchanged; you can edit your rating in the tracker sheet. Nobuyomi never deletes entries or changes dates, tags or comments." : {},
+    "Nobuyomi updates chapter progress for manga and novels you are reading on MangaBaka. Automatic sync leaves ratings unchanged; you can edit your rating in the tracker sheet. Dates and notes are left as they are. Series data from MangaBaka is licensed CC BY-NC-SA 4.0." : {},
+    "Japan" : {
+      "comment" : "Country of origin"
+    },
+    "Keep All Backup" : {},
+    "Keep All Local" : {},
+    "Keep selection" : {
+      "comment" : "Confirm only the permitted available chapters and leave missing positions unresolved.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep selection"
+          }
+        }
+      }
+    },
+    "Key: %@" : {},
+    "Keychain %@ failed (status %@)." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Keychain %1$@ failed (status %2$@)."
+          }
+        }
+      }
+    },
+    "Keychain access was denied (status %@)." : {},
+    "Keychain configuration failed (status %@)." : {},
+    "Keychain credential data is invalid." : {},
+    "Keychain protected data is unavailable (status %@)." : {},
+    "Labels unavailable" : {},
+    "Labels unavailable." : {},
+    "Larger Text" : {},
+    "Layout not saved" : {},
+    "Left to Right" : {
+      "comment" : "Reading mode"
+    },
+    "Legacy archive" : {},
+    "Legacy credential cleanup could not be verified." : {},
+    "Legacy credential removal could not be verified." : {},
+    "Less Line Spacing" : {},
+    "Library" : {
+      "comment" : "Backup component name for library entries"
+    },
+    "Library Updates" : {},
+    "Library item \"%@\" belongs to \"%@\", not \"%@\"." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Library item \"%1$@\" belongs to \"%2$@\", not \"%3$@\"."
+          }
+        }
+      }
+    },
+    "Library items were remapped, but this mapping could not be remembered for future imports." : {},
+    "Light" : {},
+    "Line Spacing" : {},
+    "Line spacing %lld" : {},
+    "Link to Source" : {},
+    "Linking…" : {},
+    "List" : {},
+    "List Assignment Not Saved" : {},
+    "List Change Failed" : {},
+    "List Name" : {},
+    "List Not Created" : {},
+    "List Not Deleted" : {},
+    "List Not Renamed" : {},
+    "List assignment not saved" : {},
+    "List not created" : {},
+    "List not deleted" : {},
+    "List not renamed" : {},
+    "Lists Not Reordered" : {},
+    "Lists not reordered" : {},
+    "Load Next Page" : {},
+    "Load more" : {},
+    "Loading %@..." : {},
+    "Loading Chapter..." : {},
+    "Loading Next Chapter..." : {},
+    "Loading Previous Chapter..." : {},
+    "Loading Source..." : {},
+    "Loading label…" : {},
+    "Loading more sources..." : {},
+    "Loading source settings…" : {},
+    "Loading was cancelled." : {},
+    "Loading..." : {},
+    "Loading…" : {
+      "comment" : "Automatic downloads screen: the rules are being read"
+    },
+    "Local State" : {},
+    "Local progress not updated" : {},
+    "Locked" : {
+      "comment" : "Review row: the chapter is locked behind a paywall\nUpload row: the source marks this upload locked for the account, so it cannot be downloaded."
+    },
+    "Locked chapters are skipped. Reading still stops at them." : {
+      "comment" : "Download preview footer: locked chapters are not downloaded and the reader stops at them."
+    },
+    "Locked uploads can't be downloaded. Your remembered scanlator choice doesn't change." : {
+      "comment" : "Footer under the Download uploads button: locked uploads stay blocked and downloading chosen uploads does not remember a group choice."
+    },
+    "Logged in" : {},
+    "Logged in as %@" : {},
+    "Logout failed. Please try again." : {},
+    "Looking for saved copies…" : {
+      "comment" : "Downloaded versions sheet: reading the list of saved copies"
+    },
+    "Low Match" : {},
+    "Low to High" : {},
+    "MainTabView requires a prepared runtime" : {},
+    "Manage Downloads" : {
+      "comment" : "Storage settings: open the downloads manager"
+    },
+    "Manage Lists" : {},
+    "Manage plugin repositories" : {},
+    "Managing Library" : {
+      "comment" : "Discord status"
+    },
+    "Manga" : {
+      "comment" : "History filter\nHistory: kind of media\nManga format"
+    },
+    "Manga, Anime, and Novels" : {},
+    "Manga, anime, and novels you save\nwill appear here." : {},
+    "MangaBaka could not be reached." : {},
+    "MangaBaka merged this series into series %@. Stop tracking it and link it again." : {},
+    "MangaBaka no longer accepts the saved token. Sign in again." : {},
+    "MangaBaka reports the library state %@, which Nobuyomi does not support yet." : {},
+    "MangaBaka returned an incomplete or mismatched library entry. Try again." : {},
+    "Maximum" : {},
+    "Media details are unavailable." : {},
+    "Merge" : {},
+    "Merge Check Failed" : {},
+    "Merge Conflicts (%lld)" : {},
+    "Merge with Current Library" : {},
+    "Merging adds missing items and lets you choose which version to keep when an item differs. Wiping deletes your current library and replaces it with the backup." : {},
+    "Migration details" : {},
+    "Migration remediation is unavailable." : {},
+    "Minimum" : {},
+    "Mint" : {
+      "comment" : "Reader background theme"
+    },
+    "Mode" : {},
+    "Monospace" : {
+      "comment" : "Reading font: generic monospaced face"
+    },
+    "More Chapters" : {
+      "comment" : "Download preset editor: the More type."
+    },
+    "More Like This" : {},
+    "More Line Spacing" : {},
+    "More Options" : {},
+    "More options could not be loaded." : {},
+    "More uploads" : {
+      "comment" : "Scanlator sheet section: asks the source to list every upload of the series, including other groups' translations."
+    },
+    "Move" : {},
+    "Move earlier" : {
+      "comment" : "Move an approved fallback group earlier in priority order.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move earlier"
+          }
+        }
+      }
+    },
+    "Movie" : {
+      "comment" : "Anime format: movie"
+    },
+    "Multiple imported items would map to \"%@\"." : {},
+    "Music" : {
+      "comment" : "Anime format: music video"
+    },
+    "MyAnimeList did not confirm the saved changes. Reload the entry before trying again." : {},
+    "MyAnimeList reports the list status %@, which Nobuyomi does not support yet." : {},
+    "MyAnimeList returned an incomplete list entry. Reopen this entry before saving." : {},
+    "Name" : {
+      "comment" : "Download preset editor: section header for the optional name."
+    },
+    "Name is too long." : {
+      "comment" : "Download preset editor: the name is longer than 40 characters or 256 bytes."
+    },
+    "Names can't contain control characters." : {
+      "comment" : "Download preset editor: the name contains an unsupported control character, such as a tab."
+    },
+    "Names can't contain line breaks." : {
+      "comment" : "Download preset editor: the name contains a line break, which is not allowed."
+    },
+    "Network" : {},
+    "Network settings changed. Try again." : {
+      "comment" : "A request was stopped because its captured network policy is no longer current."
+    },
+    "New List" : {},
+    "New Preset" : {
+      "comment" : "Download preset editor title when adding a preset."
+    },
+    "New Update" : {},
+    "Newest" : {},
+    "Newest First" : {},
+    "Next %lld Chapters" : {
+      "comment" : "Custom download preset summary: download the next N chapters from the last read one. The placeholder is the number of chapters, which needs plural forms.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Next %lld Chapter"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Next %lld Chapters"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Next 10 Chapters" : {
+      "comment" : "Download menu item: download the next ten unread chapters."
+    },
+    "Next 5 Chapters" : {
+      "comment" : "Download menu item: download the next five unread chapters."
+    },
+    "Next Chapter" : {},
+    "Next Chapters" : {
+      "comment" : "Download preset editor: the Next type."
+    },
+    "Next Chapter Only" : {
+      "comment" : "Adjacent chapter prefetch picker value: only the following chapter is prefetched. The picker is in Settings, under the reader's chapter prefetch."
+    },
+    "Next Page" : {},
+    "Next Unread Chapter" : {
+      "comment" : "Download menu item: download the next unread chapter."
+    },
+    "Next and Previous" : {
+      "comment" : "Adjacent chapter prefetch: the following and the preceding chapter are prefetched"
+    },
+    "Next chapter is from another group. Tap to continue" : {
+      "comment" : "Reader boundary: the next chapter belongs to a different translation group; tapping asks to open that one upload"
+    },
+    "Next chapter is locked" : {
+      "comment" : "Reader: shown after the last page when the next chapter needs an unlock"
+    },
+    "Next chapter isn't downloaded" : {
+      "comment" : "Reader: the next chapter has no saved copy and the source cannot be reached"
+    },
+    "Next chapter opens in the page reader. Tap to continue" : {
+      "comment" : "Reader boundary: the next chapter is made of pages; tapping opens it in the page reader without leaving the series"
+    },
+    "Next chapter opens in the text reader. Tap to continue" : {
+      "comment" : "Reader boundary: the next chapter is text; tapping opens it in the text reader without leaving the series"
+    },
+    "No Custom Presets" : {
+      "comment" : "Download presets settings empty state title."
+    },
+    "No Adjacent Chapters" : {
+      "comment" : "Adjacent chapter prefetch picker value: no neighbouring chapter is prefetched. The picker is in Settings, under the reader's chapter prefetch."
+    },
+    "No History" : {},
+    "No Match" : {
+      "comment" : "Source match: no match found"
+    },
+    "No Plugins Installed" : {},
+    "No Repositories" : {},
+    "No Results" : {},
+    "No Saved Chapters" : {
+      "comment" : "Library filter: series with no chapter saved on this device. Series whose downloads are only queued, damaged or failed count here."
+    },
+    "No Trackers Authenticated" : {},
+    "No chapters in the current list" : {
+      "comment" : "Scanlator choice: a remembered scanlator that the source's current list has no chapters from."
+    },
+    "No compatible build in this repository yet." : {
+      "comment" : "Shown on a source's row when this repository lists no build this version of Nobuyomi can run, though the installed file cannot run. Other repositories may list one, so the text names this repository only. Refreshing the sources may bring a build."
+    },
+    "No compatible source update is available yet." : {
+      "comment" : "Shown where a source was built for an older version of Nobuyomi and no repository offers a compatible version: a source package's status label, and a saved series' failure message. The source's publisher must release an update."
+    },
+    "No content found." : {},
+    "No custom lists yet" : {},
+    "No downloaded chapters" : {
+      "comment" : "Downloaded series is empty after deletion\nDownloads manager empty inventory"
+    },
+    "No group listed" : {
+      "comment" : "Downloaded versions sheet: the source named no translation group for this upload\nScanlator choice: the chapters whose source names no scanlator."
+    },
+    "No internet connection. Try again when connected." : {
+      "comment" : "A request was not sent because the device is offline."
+    },
+    "No items in %@." : {},
+    "No last-read chapter is available, so these begin with the first unread chapters." : {
+      "comment" : "Download preview warning: without a last-read anchor, Download More traverses unread chapters from the beginning, skipping saved or queued positions."
+    },
+    "No local reading or watching history was found for this series." : {},
+    "No logs from the last 24 hours." : {},
+    "No logs match your search." : {},
+    "No matches found" : {},
+    "No options available" : {},
+    "No options found." : {},
+    "No other saved copy of this chapter is on this device." : {
+      "comment" : "Downloaded versions sheet: no saved upload shares this chapter's reading position"
+    },
+    "No other uploads found." : {
+      "comment" : "Scanlator sheet: the source's full list holds nothing the chapter list does not already show."
+    },
+    "No packages match your search." : {},
+    "No playable streams found." : {},
+    "No plugins installed" : {},
+    "No results found" : {},
+    "No results found." : {},
+    "No results found. Try again." : {},
+    "No series match this filter." : {
+      "comment" : "Library: shown when the saved-chapter filter matches no series and the search is empty."
+    },
+    "No series match this search and filter." : {
+      "comment" : "Library: shown when the search text and the saved-chapter filter together match no series."
+    },
+    "No source ID" : {
+      "comment" : "Distinguishes an ID-less source group from a same-label group with an ID."
+    },
+    "No sources installed" : {},
+    "No tags matching \"%@\"" : {},
+    "None" : {},
+    "None selected" : {},
+    "Not Found" : {},
+    "Not Now" : {
+      "comment" : "Automatic downloads alert: leave notifications off"
+    },
+    "Not on list" : {},
+    "Not saved" : {},
+    "Not selected" : {},
+    "Not set" : {},
+    "Not signed in to MangaBaka." : {},
+    "Not signed in to MyAnimeList." : {},
+    "Not tracked" : {},
+    "Nothing in your history matches this search or filter." : {},
+    "Nothing in your library matches\n\"%@\"." : {},
+    "Nothing new to download" : {
+      "comment" : "Series details: a download preset found every chapter in its range already saved or queued, or none to download."
+    },
+    "Nothing to download." : {
+      "comment" : "Download preview: no chapter would be queued."
+    },
+    "Nothing was queued. Try again, or turn off Remember to use this choice for this batch only." : {
+      "comment" : "Edition policy save failed. Batch-only authorization requires a separate explicit confirmation.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing was queued. Try again, or turn off Remember to use this choice for this batch only."
+          }
+        }
+      }
+    },
+    "Notification permission was denied, but the preference could not be disabled. Please try again." : {},
+    "Notifications Disabled" : {},
+    "Notify on New Chapters" : {},
+    "Novel" : {
+      "comment" : "History: kind of media\nManga format: light novel"
+    },
+    "Novels" : {
+      "comment" : "History filter"
+    },
+    "Number of images ahead of your current position to preload. Higher values use more data but reduce loading times." : {},
+    "OK" : {
+      "comment" : "Dismiss downloads action error"
+    },
+    "ONA" : {
+      "comment" : "Anime format: original net animation"
+    },
+    "OVA" : {
+      "comment" : "Anime format: original video animation"
+    },
+    "Off" : {
+      "comment" : "Automatic downloads: status of a series whose rule is turned off"
+    },
+    "Official" : {
+      "comment" : "Discord status: chapter from the official release"
+    },
+    "Offline — showing saved Library" : {
+      "comment" : "Banner above the Library grid while the device has no network. The series, details and covers shown are the ones saved on this device."
+    },
+    "Offline — showing saved details" : {
+      "comment" : "Notice above a saved series whose details could not be refreshed because the device has no network. The details shown are the ones saved on this device."
+    },
+    "Oldest First" : {},
+    "One Shot" : {
+      "comment" : "Manga format: single chapter"
+    },
+    "Ongoing" : {},
+    "Only the uploads the source shows by default are listed. Others may exist." : {
+      "comment" : "Scanlator sheet: the source lists only its visible uploads, so other uploads may exist even when this list is complete."
+    },
+    "Only these groups are offered as fallbacks, in the order shown. You review them before anything is queued." : {
+      "comment" : "Approved fallback has no unlisted final fallback, and a fallback is always shown in a preview before it is queued."
+    },
+    "Open" : {},
+    "Open Saved Details" : {
+      "comment" : "Button on a library series whose source is unavailable: shows the details saved in the library."
+    },
+    "Open Series" : {
+      "comment" : "Open saved Library details; reading is through details"
+    },
+    "Open Settings" : {
+      "comment" : "Automatic downloads alert: open the device Settings app"
+    },
+    "Open this source to continue in the foreground." : {
+      "comment" : "A source needs user interaction that background work cannot perform."
+    },
+    "Open This Saved Copy" : {
+      "comment" : "Button in the downloaded versions sheet: reads the selected saved copy, for this reading only"
+    },
+    "Open This Upload" : {
+      "comment" : "Reader consent alert button: opens the one upload from another translation group, for this reading only"
+    },
+    "Opening the next chapter…" : {
+      "comment" : "Reader: shown over the current chapter while the next one, made for the other reader, is being prepared"
+    },
+    "Opening the previous chapter…" : {
+      "comment" : "Reader: shown over the current chapter while the previous one, made for the other reader, is being prepared"
+    },
+    "Opening the saved copy…" : {
+      "comment" : "Downloaded versions sheet: the chosen saved copy is being opened"
+    },
+    "Opens the series" : {
+      "comment" : "History: accessibility hint of a series row"
+    },
+    "Opens this chapter" : {
+      "comment" : "History: accessibility hint of an earlier chapter row"
+    },
+    "Opens this episode" : {
+      "comment" : "History: accessibility hint of an earlier episode row"
+    },
+    "Optional" : {
+      "comment" : "Download preset editor: the name field is optional."
+    },
+    "Options could not be loaded." : {},
+    "Options unavailable" : {},
+    "Options unavailable." : {},
+    "Original" : {
+      "comment" : "Discord status: video in its original language"
+    },
+    "Other uploads in this range" : {
+      "comment" : "Download preview section: uploads of chapters in the range that were not chosen for download, such as another group's upload of the same chapter or an extra upload from a selected group."
+    },
+    "Packages" : {},
+    "Page %lld" : {
+      "comment" : "Accessibility label of a manga page; number is its position in the chapter\nHistory: the page a chapter was left on"
+    },
+    "Page %lld of %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Page %1$lld of %2$lld"
+          }
+        }
+      }
+    },
+    "Paginating..." : {},
+    "Paging" : {},
+    "Part of the backup is damaged or from an unsupported version." : {},
+    "Paused" : {
+      "comment" : "Automatic downloads: status of a rule the person paused"
+    },
+    "Paused after a restore" : {
+      "comment" : "Chapter download status: the queue came from a restored backup. Retry to download again."
+    },
+    "Paused by Low Data Mode" : {
+      "comment" : "Effective network policy refusal"
+    },
+    "Paused in the background" : {
+      "comment" : "Chapter download status: downloads run only while the app is open"
+    },
+    "Paused read progress for this source is deleted without being sent. Your local reading history is unchanged." : {},
+    "Paused read progress was recorded before this source's server or account settings changed. It is sent to the server and account configured now. Nothing is sent until you confirm." : {},
+    "Personal Access Token" : {},
+    "Planning" : {},
+    "Playback stopped because the source or network settings changed. Try again." : {
+      "comment" : "Video player error when settings changed while an episode was loading or playing."
+    },
+    "Please drop a valid .nobusrc plugin file." : {},
+    "Please enable notifications for Nobuyomi in your device Settings to receive update alerts." : {},
+    "Please try again." : {
+      "comment" : "Series details: detail when the remembered scanlators could not be read and nothing was changed."
+    },
+    "Plugin identities" : {},
+    "Plugin missing" : {},
+    "Plugin removal encountered an error. Refresh plugin state before retrying." : {},
+    "Plugin settings" : {},
+    "Plugin settings could not be loaded." : {},
+    "Plugin settings could not be loaded. No changes were applied." : {},
+    "Plugin settings could not be reloaded." : {},
+    "Popular" : {},
+    "Popular This Season" : {},
+    "Preference not saved" : {},
+    "Preferences" : {},
+    "Preferred edition unavailable" : {
+      "comment" : "Some positions are not currently offered by the preferred group.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preferred edition unavailable"
+          }
+        }
+      }
+    },
+    "Preferred group" : {
+      "comment" : "The first selected group is the primary edition choice.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preferred group"
+          }
+        }
+      }
+    },
+    "Preferred group not listed" : {
+      "comment" : "Series details: the group chosen for this series has no chapters in the source's current list, so nothing was queued. Does not claim the group stopped publishing."
+    },
+    "Prefetch Novel Chapters" : {
+      "comment" : "Configured speculative novel chapter loading"
+    },
+    "Preload Images" : {},
+    "Preloading" : {},
+    "Preparing plugin settings…" : {},
+    "Preparing your library…" : {},
+    "Preserved local" : {},
+    "Previous Chapter" : {},
+    "Previous Page" : {},
+    "Previous chapter is from another group. Tap to continue" : {
+      "comment" : "Reader boundary: the previous chapter belongs to a different translation group; tapping asks to open that one upload"
+    },
+    "Previous chapter is locked" : {
+      "comment" : "Reader: shown before the first page when the previous chapter needs an unlock"
+    },
+    "Previous chapter isn't downloaded" : {
+      "comment" : "Reader: the previous chapter has no saved copy and the source cannot be reached"
+    },
+    "Previous chapter opens in the page reader. Tap to continue" : {
+      "comment" : "Reader boundary: the previous chapter is made of pages; tapping opens it in the page reader without leaving the series"
+    },
+    "Previous chapter opens in the text reader. Tap to continue" : {
+      "comment" : "Reader boundary: the previous chapter is text; tapping opens it in the text reader without leaving the series"
+    },
+    "Privacy" : {},
+    "Progress" : {},
+    "Queue and Wait for Wi-Fi" : {
+      "comment" : "Queues downloads without cellular permission"
+    },
+    "Queued" : {
+      "comment" : "Chapter download status: waiting for its turn"
+    },
+    "Queued %lld chapters" : {
+      "comment" : "Series details: a download preset queued chapters. The placeholder is the number of chapters, which needs plural forms.\nSeries details: a download queued chapters. The placeholder is the number of chapters, which needs plural forms.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Queued %lld chapter"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Queued %lld chapters"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Queued %lld of %@ chapters" : {
+      "comment" : "Series details: Download More queued fewer chapters than requested. The first placeholder is the queued count and controls plural forms; the second is the locale-formatted requested total.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Queued %1$lld of %2$@ chapters"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Queued %1$lld of %2$@ chapters"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Re-link failed. Please try again." : {},
+    "Read Again" : {},
+    "Read Downloaded Copy" : {
+      "comment" : "Reader error: reopen this chapter from its saved copy after reading it online failed"
+    },
+    "Read Online This Time" : {
+      "comment" : "Chapter menu: open this downloaded chapter from its source once, without changing the saved copy"
+    },
+    "Read Progress Sync" : {},
+    "Read progress and resume" : {},
+    "Read to the End" : {
+      "comment" : "History: the chapter was read to the end"
+    },
+    "Read with Plugins" : {},
+    "Read/Watched" : {},
+    "Reader Prefetch" : {
+      "comment" : "Network settings section for speculative reader work"
+    },
+    "Reader Settings" : {},
+    "Reading" : {
+      "comment" : "Reader settings tab: reading options"
+    },
+    "Reading %@" : {
+      "comment" : "Discord status: the chapter being read"
+    },
+    "Reading Mode" : {},
+    "Reading fonts" : {},
+    "Reading from %@ at %@" : {
+      "comment" : "Discord status: scanlation group, then source name",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Reading from %1$@ at %2$@"
+          }
+        }
+      }
+    },
+    "Reading history" : {},
+    "Reading history \"%@\" matches multiple imported items." : {},
+    "Ready" : {},
+    "Recent Searches" : {},
+    "Redeliver Repository Deep Link" : {
+      "shouldTranslate" : false
+    },
+    "Refine your search." : {},
+    "Refresh Logs" : {},
+    "Refresh Sources" : {
+      "comment" : "Button that refreshes every repository's source list, so a source can be checked against newer builds. Not the same as refreshing chapters."
+    },
+    "Refreshing sources" : {
+      "comment" : "VoiceOver label of the progress indicator shown while every repository's source list is being refreshed."
+    },
+    "Reject" : {},
+    "Reject Source?" : {},
+    "Releasing" : {
+      "comment" : "Series status: still airing or publishing"
+    },
+    "Reloading plugin settings…" : {},
+    "Remap" : {},
+    "Remap Failed" : {},
+    "Remap Partially Saved" : {},
+    "Remap Source" : {},
+    "Remapping \"%@\" would not change its identifier." : {},
+    "Remember for this series" : {
+      "comment" : "Toggle: keep this scanlator choice for the series, so downloads follow it next time."
+    },
+    "Remembered name needs review" : {
+      "comment" : "Chooser row for a legacy name-only preference that cannot be matched unambiguously."
+    },
+    "Remove" : {},
+    "Remove %@" : {},
+    "Remove %@ filter" : {},
+    "Remove %@?" : {},
+    "Remove Library and Downloads" : {
+      "comment" : "Removes the series from the Library and deletes its saved chapters and queued downloads"
+    },
+    "Remove Plugin" : {},
+    "Remove Repository" : {},
+    "Remove from History" : {},
+    "Remove from Library" : {},
+    "Remove from Library?" : {},
+    "Remove unavailable" : {},
+    "Removed from Library. Its downloads couldn't be deleted; delete them in Downloads." : {
+      "comment" : "Library: removal committed, then deleting the series' downloads failed. Never claims the removal was undone."
+    },
+    "Removes all cookies, cached website data and Cloudflare clearance. Sources that use a website login will need you to sign in again." : {},
+    "Removes every custom download preset. Downloaded chapters are kept." : {
+      "comment" : "Confirmation message: deleting every custom download preset keeps downloaded chapters."
+    },
+    "Removes this series from the list" : {},
+    "Repeating" : {},
+    "Replace download" : {
+      "comment" : "Chapter menu: manually replace the exact saved copy after confirmation\nManual replacement confirmation title"
+    },
+    "Replaced" : {},
+    "Replacement failed" : {
+      "comment" : "Chapter download status: a replacement of a saved chapter failed. The saved copy stays available."
+    },
+    "Replacement interrupted" : {
+      "comment" : "Chapter download status: the app restarted before a replacement was verified. The saved copy is kept; replace it again to fetch the chapter."
+    },
+    "Replacement no longer applies" : {
+      "comment" : "Chapter download status: the saved copy or its source changed after a replacement was confirmed. The saved copy is kept; replace it again to review the chapter."
+    },
+    "Replacing download" : {
+      "comment" : "Chapter download status: a replacement of a saved chapter is queued or running. The saved copy stays available."
+    },
+    "Repositories" : {},
+    "RepositoriesView requires a prepared runtime" : {},
+    "Repository" : {},
+    "Repository Search Failed" : {},
+    "Repository URL" : {},
+    "Repository added" : {},
+    "Required runtime services are unavailable. Retry to prepare them again." : {},
+    "Required runtime services were unavailable." : {},
+    "Requires a newer Nobuyomi" : {},
+    "Requires confirmation for each batch" : {
+      "comment" : "Metered download consent is batch-scoped"
+    },
+    "Requires v%@" : {},
+    "Reset" : {},
+    "Reset Filters" : {},
+    "Reset Network and Prefetch Settings" : {
+      "comment" : "Resets only five network and reader prefetch preferences"
+    },
+    "Reset Network and Prefetch Settings?" : {
+      "comment" : "Confirmation of scoped settings reset"
+    },
+    "Resolve Conflicting Data" : {},
+    "Restore" : {},
+    "Restore Failed" : {},
+    "Restore Report" : {},
+    "Restore a backup by merging it into your current library, or by replacing your library with it." : {},
+    "Restore committed; refresh pending" : {},
+    "Restore from Backup" : {},
+    "Restore report was already acknowledged." : {},
+    "Restores network and prefetch defaults only. Credentials, cookies, site data and reading state are kept." : {
+      "comment" : "Exact scope of network settings reset"
+    },
+    "Resume" : {
+      "comment" : "Rule sheet: enable a rule the person paused"
+    },
+    "Resume Paused" : {
+      "comment" : "Approve a download paused after restoring a backup\nDownloads manager: approve jobs paused after restoring a backup\nDownloads manager: explicitly approve selected restored jobs"
+    },
+    "Retry" : {
+      "comment" : "Downloads manager: retry selected jobs\nDownloads queue: retry a failed or paused job"
+    },
+    "Retry Download" : {
+      "comment" : "Chapter menu"
+    },
+    "Retry Failed" : {
+      "comment" : "Downloads manager: retry failures and source-related pauses"
+    },
+    "Retry Install" : {},
+    "Retry Reload" : {},
+    "Retry Validation" : {},
+    "Retry labels" : {},
+    "Retry with Current Account…" : {},
+    "Return to this source's home layout." : {},
+    "Revert" : {},
+    "Review this download before it starts." : {
+      "comment" : "Series details: detail when the scanlators remembered for this series cannot be read, so the download is shown for review instead of being queued."
+    },
+    "Right to Left" : {
+      "comment" : "Reading mode"
+    },
+    "Rounded" : {
+      "comment" : "Reading font: the system rounded face"
+    },
+    "Run" : {},
+    "Save" : {
+      "comment" : "Download preset editor: save the preset."
+    },
+    "Saved" : {},
+    "Saved Source • %@ • Confirmed" : {},
+    "Saved as images" : {
+      "comment" : "Downloaded versions sheet: this copy is saved as page images"
+    },
+    "Saved as images and text" : {
+      "comment" : "Downloaded versions sheet: this copy is saved with both page images and text"
+    },
+    "Saved as text" : {
+      "comment" : "Downloaded versions sheet: this copy is saved as text"
+    },
+    "Saved and queued chapters count toward the number, like Next 5 Chapters." : {
+      "comment" : "Download preset editor footer: a Next preset counts chapters already saved or queued."
+    },
+    "Saved chapters of %lld series are deleted, and their queued downloads are cancelled." : {
+      "comment" : "Confirm deleting selected downloaded series. The count is the number of selected series; deletion also cancels their queued downloads.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Saved chapters of %lld series are deleted, and their queued downloads are cancelled."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Saved chapters of %lld series are deleted, and their queued downloads are cancelled."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Saved copies aren't available on this device." : {
+      "comment" : "Downloaded versions sheet: offline storage is not available"
+    },
+    "Saved copy: %@, group %@, revision %@.\nNew copy: %@, group %@, revision %@.\nThe saved copy stays available until the new copy is verified. If a revision is unknown, this is a manual refresh, not evidence of newer content. Downloads wait on metered networks and in Low Data Mode." : {
+      "comment" : "Manual replacement confirmation when downloads wait for an unmetered network. The chapter titles, group names and revisions are untranslated source data; each one is shown as its own value.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Saved copy: %1$@, group %2$@, revision %3$@.\nNew copy: %4$@, group %5$@, revision %6$@.\nThe saved copy stays available until the new copy is verified. If a revision is unknown, this is a manual refresh, not evidence of newer content. Downloads wait on metered networks and in Low Data Mode."
+          }
+        }
+      }
+    },
+    "Saved copy: %@, group %@, revision %@.\nNew copy: %@, group %@, revision %@.\nThe saved copy stays available until the new copy is verified. If a revision is unknown, this is a manual refresh, not evidence of newer content. The download may use cellular data or a personal hotspot, and waits in Low Data Mode." : {
+      "comment" : "Manual replacement confirmation when downloads may use metered networks. The chapter titles, group names and revisions are untranslated source data; each one is shown as its own value.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Saved copy: %1$@, group %2$@, revision %3$@.\nNew copy: %4$@, group %5$@, revision %6$@.\nThe saved copy stays available until the new copy is verified. If a revision is unknown, this is a manual refresh, not evidence of newer content. The download may use cellular data or a personal hotspot, and waits in Low Data Mode."
+          }
+        }
+      }
+    },
+    "Saved cover thumbnails" : {
+      "comment" : "Backup restore report: the component containing bounded cover images saved with library items."
+    },
+    "Saved credentials are currently unavailable." : {},
+    "Saved credentials will be checked when protected data is available." : {},
+    "Saved only · not in current list" : {
+      "comment" : "Caption on a chapter row: this saved copy is not in the source's current chapter list, but it can still be read from this device."
+    },
+    "Saved scanlator choice unavailable" : {
+      "comment" : "Series details: the scanlators remembered for this series could not be read."
+    },
+    "Saved sign-in data in the backup could not be used." : {},
+    "Saved to Uncategorized" : {},
+    "Saved value isn't valid; the source uses the default." : {},
+    "Saving" : {},
+    "Scanlator choice not remembered" : {
+      "comment" : "Series details: the chosen scanlators could not be remembered for this series."
+    },
+    "Scanlator choice not saved" : {
+      "comment" : "Series details: the scanlators chosen for this series could not be saved."
+    },
+    "Scanlators" : {
+      "comment" : "Title of the sheet where the user chooses which scanlators to download."
+    },
+    "Scanlators…" : {
+      "comment" : "Download menu item: choose which scanlators' chapters the download presets select."
+    },
+    "Scope" : {},
+    "Score" : {},
+    "Score and dates come from %@. Change them on %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Score and dates come from %1$@. Change them on %2$@."
+          }
+        }
+      }
+    },
+    "Score: %lld percent" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Score: %lld percent"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Score: %lld percent"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Scrolling" : {},
+    "Seamless Reading" : {},
+    "Search" : {},
+    "Search %@" : {},
+    "Search & Link" : {},
+    "Search Again" : {},
+    "Search History" : {},
+    "Search Other Sources" : {},
+    "Search Repositories & Install" : {},
+    "Search anime..." : {},
+    "Search cancelled." : {},
+    "Search could not be completed." : {},
+    "Search error: %@" : {},
+    "Search failed" : {},
+    "Search failed. Please try again." : {},
+    "Search library" : {},
+    "Search manga..." : {},
+    "Search on %@" : {},
+    "Search options" : {},
+    "Search packages" : {},
+    "Search plugins…" : {},
+    "Search source..." : {},
+    "Search tags..." : {},
+    "Search was cancelled." : {},
+    "Searching for \"%@\"…" : {},
+    "Searching installed sources..." : {},
+    "Searching plugins..." : {},
+    "Searching repositories…" : {},
+    "Searching source..." : {},
+    "Searching..." : {},
+    "Season" : {},
+    "Secure credential verification failed." : {},
+    "Select Audio Track" : {},
+    "Select Quality" : {},
+    "Select Series" : {},
+    "Select Subtitles" : {},
+    "Select Tracker" : {},
+    "Selected" : {},
+    "Selected groups only" : {
+      "comment" : "Strict allowed set: only the ticked groups are used. Their order is not a fallback order and never authorizes another group.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selected groups only"
+          }
+        }
+      }
+    },
+    "Selection limit reached." : {},
+    "Send paused progress to the current account?" : {},
+    "Send to Current Account" : {},
+    "Sepia" : {
+      "comment" : "Reader background theme"
+    },
+    "Series Info" : {},
+    "Series data from MangaBaka, licensed CC BY-NC-SA 4.0." : {},
+    "Series from these sources stay in your library. Install their sources from Browse to read them again." : {},
+    "Serif" : {
+      "comment" : "Reading font: generic serif face"
+    },
+    "Server URL (e.g. ws://127.0.0.1:3000)" : {},
+    "Set" : {},
+    "Set the maximum amount of disk space Nobuyomi is allowed to use for caching images and network responses." : {},
+    "Settings" : {},
+    "Settings not saved" : {},
+    "Settings reload failed" : {},
+    "Settings unavailable" : {},
+    "Show" : {
+      "comment" : "History: which kinds of media to list"
+    },
+    "Show less" : {},
+    "Show more" : {},
+    "Show the list picker when saving a new series." : {},
+    "Showing saved details. They refresh when the source is available again." : {
+      "comment" : "Notice above a saved series shown from this device's saved copy because its source is not installed, is incompatible, or failed to load. The details refresh once the source works again."
+    },
+    "Shows what you're reading or watching on your Discord profile. Needs a Rich Presence bridge running at the server address." : {},
+    "Sign In" : {},
+    "Sign In to %@" : {},
+    "Sign In with %@" : {},
+    "Sign Out" : {},
+    "Sign in to MangaBaka again." : {},
+    "Sign in to this source to continue." : {},
+    "Site Data" : {},
+    "Site Data Cleared" : {},
+    "Size is known after download." : {
+      "comment" : "Download preview: the size of the chapters cannot be known before they are downloaded."
+    },
+    "Skip" : {},
+    "Skip Completed Series" : {},
+    "Skipped" : {},
+    "Skipped, locked" : {
+      "comment" : "Download preview section: chapters the source marks locked, which are not downloaded."
+    },
+    "Skips saved and queued chapters and downloads this many missing ones." : {
+      "comment" : "Download preset editor footer: a More preset counts only chapters not yet saved or queued."
+    },
+    "Smaller Text" : {},
+    "Some chapters have uploads from more than one scanlator." : {
+      "comment" : "Download preview warning: several scanlators uploaded the same numbered chapter."
+    },
+    "Some filter options couldn't be loaded." : {},
+    "Some plugins failed: %@" : {},
+    "Some repositories could not be refreshed. Please try again." : {},
+    "Some settings of this source couldn't be shown." : {},
+    "Some sources could not be searched." : {},
+    "Some sources couldn't update" : {},
+    "Some uploads may not be listed." : {
+      "comment" : "Scanlator sheet: the source reports its list of uploads is incomplete."
+    },
+    "Some website data could not be removed. Try again." : {},
+    "Sort" : {},
+    "Sort By" : {},
+    "Sort Order" : {},
+    "Sorting is only available without search text." : {},
+    "Source" : {},
+    "Source Settings" : {},
+    "Source chapter changed" : {
+      "comment" : "Chapter download status: the source's chapter changed after a replacement was confirmed. The saved copy is kept; replace it again to review the chapter."
+    },
+    "Source home" : {},
+    "Source loading was cancelled." : {},
+    "Source mappings" : {},
+    "Source not installed" : {
+      "comment" : "Automatic downloads: status of a rule whose source is not installed, so nothing can be checked\nHistory: the source a series was read on was removed"
+    },
+    "Source settings" : {},
+    "Source settings changed" : {
+      "comment" : "Chapter download status: the source's settings or account changed after the chapter was queued. Retry to download again."
+    },
+    "Source unavailable" : {
+      "comment" : "Chapter download status: the source is not installed or could not load. Retry to download again."
+    },
+    "Sources" : {},
+    "Sources refreshed" : {
+      "comment" : "Toast title shown after the user refreshes every repository's source list and the refresh succeeds."
+    },
+    "South Korea" : {
+      "comment" : "Country of origin"
+    },
+    "Special" : {
+      "comment" : "Anime format: special episode or release"
+    },
+    "Spring" : {
+      "comment" : "Anime season"
+    },
+    "Start" : {},
+    "Start Over" : {},
+    "Started" : {},
+    "Status" : {},
+    "Still in library" : {},
+    "Still queuing downloads" : {
+      "comment" : "Series details: a download was tapped while an earlier download request was still being queued, so nothing was queued for the new one."
+    },
+    "Stop Tracking" : {},
+    "Stop Tracking removes the link in Nobuyomi. Your %@ list entry is kept." : {},
+    "Stopped after %lld pages, the most listed at once. More may exist." : {
+      "comment" : "Scanlator sheet: listing ended at Nobuyomi's cap on pages of results. The placeholder is that cap, a number, which needs plural forms.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Stopped after %lld page, the most listed at once. More may exist."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Stopped after %lld pages, the most listed at once. More may exist."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Stopped at %@" : {
+      "comment" : "History: where an episode was left, such as 12:34"
+    },
+    "Stopped at the size limit for one listing. More may exist." : {
+      "comment" : "Scanlator sheet: listing ended because the results reached Nobuyomi's size cap."
+    },
+    "Stopped at the upload limit after %lld uploads. More may exist." : {
+      "comment" : "Scanlator sheet: listing ended at Nobuyomi's cap on uploads. The placeholder is how many uploads were listed, a number, which needs plural forms.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Stopped at the upload limit after %lld upload. More may exist."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Stopped at the upload limit after %lld uploads. More may exist."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Stopping tracking" : {},
+    "Storage" : {},
+    "Strict selection" : {
+      "comment" : "Leave positions unavailable when the preferred group is missing.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strict selection"
+          }
+        }
+      }
+    },
+    "Subtitles" : {
+      "comment" : "Subtitle button when no subtitle is selected"
+    },
+    "Summer" : {
+      "comment" : "Anime season"
+    },
+    "Switch groups?" : {
+      "comment" : "Reader consent title: open one exact upload from another translation group"
+    },
+    "Switch to sectioned layout" : {},
+    "Switch to tabbed layout" : {},
+    "Sync" : {},
+    "Sync Local History" : {},
+    "Sync Trackers to Local Library" : {},
+    "Sync your progress automatically with %@." : {},
+    "System" : {
+      "comment" : "Reader background theme: follows the system appearance\nReading font: the system font"
+    },
+    "System follows your device's Light or Dark Mode setting." : {},
+    "TV" : {
+      "comment" : "Anime format: TV series"
+    },
+    "TV Short" : {
+      "comment" : "Anime format: short TV series"
+    },
+    "Tags" : {},
+    "Taiwan" : {
+      "comment" : "Country of origin"
+    },
+    "Tap Done to save. Going back discards your changes." : {},
+    "Tap a list to add or remove this series. Series always remain in your library even if removed from all lists." : {},
+    "Tap to Load Next Chapter" : {},
+    "Tap to Load Previous Chapter" : {},
+    "Tests use unsaved secret values when provided, otherwise saved values." : {},
+    "Text" : {
+      "comment" : "Reader settings tab: font size and family"
+    },
+    "The AniList API has been temporarily disabled due to stability issues. This is an external factor and not a bug in the app." : {},
+    "The Keychain could not save the change (status %@)." : {},
+    "The MangaBaka session expired. Sign in again." : {},
+    "The MyAnimeList session expired. Sign in again." : {},
+    "The account this progress was recorded under could not be verified." : {},
+    "The backup contains the same series more than once." : {},
+    "The backup has settings for a source it does not include." : {},
+    "The backup's format information is damaged or from an unsupported version." : {},
+    "The certificate couldn't be saved. Try again." : {},
+    "The chapter list changed; review again." : {
+      "comment" : "Download preview: the series' chapter list changed while the preview was open, so it was made again."
+    },
+    "The chapter you last read isn't in the selected scanlators, so this starts from the first unread chapter." : {
+      "comment" : "Download preview warning: the last-read chapter belongs to a scanlator that is not selected."
+    },
+    "The choice saved for this series couldn't be loaded. It isn't replaced unless you turn on Remember." : {
+      "comment" : "Scanlator sheet warning: reading the scanlators remembered for this series failed this time, so the stored choice is kept unless the user turns Remember on."
+    },
+    "The choice saved for this series couldn't be read. Saving a new one replaces it." : {
+      "comment" : "Scanlator sheet warning: the scanlators remembered for this series cannot be read, and a new choice replaces them."
+    },
+    "The configured repositories could not be refreshed. Please try again." : {},
+    "The download could not be changed. Please try again." : {
+      "comment" : "Series details: detail for a download action that did not take effect."
+    },
+    "The extension \"%@\" was not found in any of your repositories." : {},
+    "The extension could not be installed. Please try again." : {},
+    "The history item couldn't be deleted. Please try again." : {},
+    "The image URL is invalid." : {},
+    "The image URL origin is not permitted." : {},
+    "The image URL scheme must be HTTP or HTTPS." : {},
+    "The image could not be downloaded. Check the connection and source settings." : {},
+    "The imported library item \"%@\" no longer exists." : {},
+    "The installed extension could not be loaded." : {},
+    "The library backup could not be exported. Please try again." : {},
+    "The library backup could not be generated. Please try again." : {},
+    "The library change could not be saved. Please try again." : {},
+    "The library item could not be removed. Please try again." : {},
+    "The library layout could not be saved. Please try again." : {},
+    "The library update check could not finish. Please try again." : {},
+    "The linked MangaBaka id is invalid." : {},
+    "The linked MyAnimeList id is invalid." : {},
+    "The list assignment couldn't be saved. Please try again." : {},
+    "The local tracker link could not be removed." : {},
+    "The new list and assignment couldn't be saved. Please try again." : {},
+    "The operation failed." : {},
+    "The package installation failed and the previous plugin could not be restored." : {},
+    "The package is no longer available from the repository." : {},
+    "The plugin changed after this screen was opened. Refresh and try again." : {},
+    "The plugin file is outside the configured plugins directory." : {},
+    "The plugin file no longer exists." : {},
+    "The plugin package could not be checked because temporary storage failed. Try again." : {
+      "comment" : "Error shown when Nobuyomi cannot copy a plugin file to temporary storage in order to check it."
+    },
+    "The plugin package could not be read, so it was not installed." : {
+      "comment" : "Error shown when a downloaded or imported plugin file is damaged or is not an Nobuyomi plugin."
+    },
+    "The plugin removal failed and the original file could not be restored." : {},
+    "The plugin setting could not be saved." : {},
+    "The plugins directory is unavailable." : {},
+    "The queued progress could not be updated. Try again." : {},
+    "The queued read progress could not be read or updated." : {},
+    "The reading order of this series isn't certain. Check the list before downloading." : {
+      "comment" : "Download preview warning: the order of the chapters could not be worked out confidently."
+    },
+    "The remembered scanlator identity is missing or ambiguous. Remove it and choose the current group to continue." : {
+      "comment" : "Scanlator sheet warning: a remembered group identifier cannot be matched safely to the current source catalog."
+    },
+    "The remote entry changed, but its local link still needs to be saved." : {},
+    "The remote tracker entry could not be updated." : {},
+    "The repository index could not be loaded. Pull to refresh or check the repository URL." : {},
+    "The repository package identifier is invalid." : {},
+    "The saved copies couldn't be read. Close this and try again." : {
+      "comment" : "Downloaded versions sheet: reading the list of saved copies failed"
+    },
+    "The saved copies of this chapter changed. Close this and choose again." : {
+      "comment" : "Downloaded versions sheet: the listed copy is no longer the one that is stored"
+    },
+    "The saved item and extension types do not match." : {},
+    "The saved media data is invalid or incompatible." : {},
+    "The saved source could not be opened. Please try again." : {},
+    "The selected file is not an Nobuyomi plugin." : {},
+    "The server did not return a valid HTTP response." : {},
+    "The server or account settings changed, or are incomplete." : {},
+    "The server returned a non-success response." : {},
+    "The setting could not be saved." : {},
+    "The sign-in couldn't be saved. Try again." : {},
+    "The source could not be saved. Please try again." : {},
+    "The source could not complete the search." : {},
+    "The source couldn't complete this request." : {},
+    "The source didn't say whether this list is complete." : {
+      "comment" : "Scanlator sheet: the source did not say whether its list of uploads holds everything."
+    },
+    "The source didn't say which uploads this covers." : {
+      "comment" : "Scanlator sheet: the source did not say whether this list holds all uploads or only the visible ones."
+    },
+    "The source is not installed or is unavailable." : {},
+    "The source is not ready." : {},
+    "The source no longer lists this chapter." : {},
+    "The source no longer lists this episode." : {},
+    "The source rejected the saved credentials." : {},
+    "The source rejection could not be saved. Please try again." : {},
+    "The source reported an error." : {},
+    "The source says this covers every upload it offers for your account and settings." : {
+      "comment" : "Scanlator sheet: the list of uploads is complete within what the source offers this account."
+    },
+    "The source sent something this version of Nobuyomi can't read. Update the source or Nobuyomi." : {},
+    "The source stopped unexpectedly. Try again." : {},
+    "The source took too long to respond. Try again." : {
+      "comment" : "Error: a network request the source made did not finish in time"
+    },
+    "The source was saved, but could not be opened. Try Open again." : {},
+    "The source's sign-in or settings changed. Review them and try again." : {
+      "comment" : "The request belongs to a source authorization scope that is no longer current."
+    },
+    "The source's current list has no chapters from it. Choose another group to continue." : {
+      "comment" : "Series details: detail when the preferred group is absent from the current chapter list; the user may change the group in the scanlator choice."
+    },
+    "The source's web page failed: %@" : {},
+    "The source's web page took too long to respond. Try again." : {
+      "comment" : "Error: a web page the source loaded did not respond in time"
+    },
+    "The source, chapter list or edition choice changed. Review again." : {
+      "comment" : "Series details: detail when a draft was invalidated before confirmation because the source, chapter list or edition policy changed; no changed plan was submitted automatically."
+    },
+    "The specified HTTP header is prohibited." : {},
+    "The title could not be found on the server." : {},
+    "The token was not accepted." : {},
+    "The token was not accepted. Check that it was copied completely and has not been revoked." : {},
+    "The tracker entry was updated remotely, but the local link was not saved. Please retry to finish linking." : {},
+    "The tracker page could not be opened." : {},
+    "Theme" : {},
+    "These aren't counted." : {
+      "comment" : "Download preview section footer for Download More: the stored chapters listed above do not count toward the number."
+    },
+    "These aren't downloaded unless you tick them." : {
+      "comment" : "Download preview footer: the uploads listed above are only downloaded when ticked."
+    },
+    "These settings can't be shown." : {},
+    "This action is unsupported by the source." : {},
+    "This batch may use cellular data or a personal hotspot while the app stays in the foreground. Other downloads and prefetching are not approved." : {
+      "comment" : "Scope of temporary metered download permission"
+    },
+    "This chapter can't be downloaded." : {
+      "comment" : "Series details: the chapter is locked, or its source can't be saved for offline reading."
+    },
+    "This chapter is locked on the source." : {},
+    "This chapter isn't downloaded." : {
+      "comment" : "Shown when a chapter has no offline copy and cannot be loaded: no installed source can load it, or the device is offline. Used as the reader's load-failure text and as a notice on the series details screen.\nShown when a chapter has no offline copy and no installed source can load it. Used as the reader's load-failure text and as a notice on the series details screen."
+    },
+    "This chapter opens in the other reader." : {
+      "comment" : "Reader failure: the chapter is made for the other reader, but this reader has no route to hand it to."
+    },
+    "This control type (%u) is not supported." : {},
+    "This control type is not supported." : {},
+    "This copy can't be replaced." : {
+      "comment" : "Series details: a saved chapter cannot be replaced, because its source settings changed after it was saved or it was saved under another series."
+    },
+    "This episode is locked on the source." : {},
+    "This extension requires Nobuyomi %@ or later." : {},
+    "This extension requires a newer version of Nobuyomi." : {},
+    "This extension was not found in your configured repositories." : {},
+    "This filter requires a newer version of Nobuyomi." : {},
+    "This includes chapters from several scanlators." : {
+      "comment" : "Download preview warning: the chapters come from more than one scanlator."
+    },
+    "This is an ambiguous match. Are you sure you want to link it?" : {},
+    "This item may have been imported with an incompatible content key. Search this source to link it to the correct entry." : {},
+    "This kind of series has no saved chapters to choose from." : {
+      "comment" : "Downloaded versions sheet: the series cannot have saved chapter copies"
+    },
+    "This page has no valid image address" : {},
+    "This permanently deletes your current library before restoring the backup. This action cannot be undone." : {},
+    "This permanently removes the archived plugin from this device." : {},
+    "This plugin is no longer maintained." : {},
+    "This plugin is no longer maintained.\nReason: %@" : {},
+    "This plugin will be permanently removed from your device." : {},
+    "This preset no longer exists." : {
+      "comment" : "Download preset editor: the preset was deleted while it was being edited."
+    },
+    "This removes all reading and watch history." : {},
+    "This repository and all its associated data will be removed." : {},
+    "This repository is already in your list." : {},
+    "This request is blocked by your network settings." : {
+      "comment" : "An explicit user network restriction blocks the request."
+    },
+    "This request is paused while Low Data Mode is enabled." : {
+      "comment" : "Network policy refuses a request on a constrained connection."
+    },
+    "This request is waiting for an unmetered network." : {
+      "comment" : "Network policy refuses a request on a metered connection."
+    },
+    "This saved copy is damaged and can't be read." : {
+      "comment" : "Reader failure after integrity verification fails for a specifically chosen downloaded alternative."
+    },
+    "This saved copy is no longer available." : {
+      "comment" : "Reader failure after choosing a specific downloaded alternative that became unavailable."
+    },
+    "This series is no longer available on MangaBaka. Stop tracking it and link it again." : {},
+    "This source can't list more uploads. The chapter list is unchanged." : {
+      "comment" : "Scanlator sheet: the source does not offer a list of every upload, so nothing was added to the chapter list."
+    },
+    "This source can't sync progress with this version of Nobuyomi." : {
+      "comment" : "Shown in source settings when read progress is paused because the source and this version of Nobuyomi don't match. The stored reason has no direction, so the text must not say which side to update."
+    },
+    "This source could not be searched." : {},
+    "This source does not offer settings." : {},
+    "This source is no longer installed." : {},
+    "This source needs Nobuyomi %@ or later. Update Nobuyomi to use it." : {},
+    "This source needs a newer version of Nobuyomi. Update Nobuyomi to use it." : {},
+    "This source was built for an older version of Nobuyomi. Update the source to use it." : {
+      "comment" : "Error shown when a source was built for an older Nobuyomi plugin interface than this version of Nobuyomi reads. The source's publisher must release an update; the user cannot fix it in Nobuyomi."
+    },
+    "This source's file is damaged or can't be run by this version of Nobuyomi." : {
+      "comment" : "Error shown on a source's screen when its installed file is damaged, or is built in a form this version of Nobuyomi can't run. The user cannot pick another file here, and the message names neither Nobuyomi nor the source as the side to update."
+    },
+    "This source's settings changed. Close this and choose again." : {
+      "comment" : "Downloaded versions sheet: the source's configuration changed after the list was read"
+    },
+    "This tracker does not support manual scoring." : {},
+    "To download · %lld" : {
+      "comment" : "Download preview section: the chapters that will be queued. The placeholder is their number.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "To download · %lld"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "To download · %lld"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "To read this content, you must install the '%@' extension." : {},
+    "Today" : {
+      "comment" : "History section"
+    },
+    "Too many attempts failed." : {},
+    "Top Rated" : {},
+    "Totals" : {},
+    "Track" : {},
+    "Track Series" : {},
+    "Tracked" : {},
+    "Tracker Change Not Saved" : {},
+    "Tracker link not saved" : {},
+    "Tracker links" : {},
+    "Tracker not updated" : {},
+    "Tracker page unavailable" : {},
+    "Tracker progress is unavailable." : {},
+    "Tracker sync settings could not be saved." : {},
+    "Trackers" : {},
+    "Tracking" : {},
+    "Tracking could not be stopped locally. Please try again." : {},
+    "Tracking not stopped" : {},
+    "Tracking succeeded, but local progress could not be saved." : {},
+    "Trending" : {},
+    "Trending Now" : {},
+    "Trust" : {},
+    "Trust Certificate" : {},
+    "Trust Certificate…" : {},
+    "Trusting this certificate allows connections to this server. Only trust certificates from servers you own or control." : {},
+    "Try Again" : {
+      "comment" : "Backfill sheet: read the unread chapters again\nReview sheet: read the waiting chapters again"
+    },
+    "Try different search terms or adjust your filters" : {},
+    "Type" : {
+      "comment" : "Download preset editor: the type of preset."
+    },
+    "UI Test Fixture" : {
+      "shouldTranslate" : false
+    },
+    "URL Open error: The plugin could not be imported." : {},
+    "Unable to Clear Site Data" : {},
+    "Unable to Copy Logs" : {},
+    "Unable to Disable Notifications" : {},
+    "Unable to Fetch Logs" : {},
+    "Unable to Load Content" : {},
+    "Unable to Open Settings" : {
+      "comment" : "Automatic downloads: title of the alert when the device Settings app could not be opened"
+    },
+    "Unable to Save Settings" : {},
+    "Unable to search sources. Please try again." : {},
+    "Unavailable" : {},
+    "Unavailable option" : {},
+    "Uncategorized" : {},
+    "Unknown" : {},
+    "Unknown Chapter" : {},
+    "Unknown Episode" : {},
+    "Unknown Plugin" : {},
+    "Unknown Repository" : {},
+    "Unknown group" : {
+      "comment" : "Replacement confirmation: the source gave this chapter no scanlator group"
+    },
+    "Unknown revision" : {
+      "comment" : "Replacement confirmation: the source does not provide a revision for this chapter"
+    },
+    "Unlock your device to read this chapter." : {
+      "comment" : "Reader failure: the offline copy is stored under data protection and the device is locked."
+    },
+    "Unmatched Sources" : {},
+    "Unmetered Only" : {
+      "comment" : "Download mode that avoids cellular and hotspots"
+    },
+    "Unnamed group" : {
+      "comment" : "Downloaded versions sheet: the source gave this upload a group identifier but no name\nReader consent: shown in place of the group name when the source supplies none"
+    },
+    "Unread/Unwatched" : {},
+    "Unresolved" : {},
+    "Unresolved legacy media" : {},
+    "Unsupported component type." : {},
+    "Upcoming" : {
+      "comment" : "Series status: not released yet"
+    },
+    "Update" : {},
+    "Update Entry" : {},
+    "Update Frequency" : {},
+    "Update Source" : {
+      "comment" : "Button that installs a compatible build of a source this version of Nobuyomi can't run, replacing the installed file."
+    },
+    "Update badges" : {},
+    "Update check failed" : {},
+    "Update failed. Please try again." : {},
+    "Updated %@" : {
+      "comment" : "Line under a notice about saved series details. The placeholder is a relative time such as '3 hours ago'."
+    },
+    "Updates Available" : {},
+    "Updating queued progress…" : {},
+    "Upload %@" : {
+      "comment" : "Downloaded versions sheet: the source's exact key for one upload. The placeholder is that key, shown as the source wrote it."
+    },
+    "Use %lld selected alternatives this time" : {
+      "comment" : "Confirm exact alternatives ticked in the preview for this batch only; does not remember fallback permission. The placeholder is the number ticked and needs plural forms.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Use %lld selected alternative this time"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Use %lld selected alternatives this time"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Use Metered Data for This Batch" : {
+      "comment" : "Grants cellular permission only to this exact download batch"
+    },
+    "Use Metered Data?" : {
+      "comment" : "Confirmation for one download batch on cellular or a hotspot"
+    },
+    "Use Selection" : {
+      "comment" : "Button on the scanlator sheet: apply the choice and continue with the download."
+    },
+    "Use a Personal Access Token" : {},
+    "Use approved groups in order" : {
+      "comment" : "Use only the explicitly ordered fallback groups.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use approved groups in order"
+          }
+        }
+      }
+    },
+    "Use this when a source stays blocked by Cloudflare or a website login stops working." : {},
+    "Validating plugin settings…" : {},
+    "Validation could not be completed." : {},
+    "Version" : {},
+    "Vertical" : {
+      "comment" : "Reading mode"
+    },
+    "View App On GitHub" : {
+      "comment" : "Discord status button"
+    },
+    "View on %@" : {},
+    "Viewing Details" : {
+      "comment" : "Discord status"
+    },
+    "Vol. %@ Ch. %@" : {
+      "comment" : "History: a chapter without a title, by volume and chapter number",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Vol. %1$@ Ch. %2$@"
+          }
+        }
+      }
+    },
+    "Vol. %@ · %@" : {
+      "comment" : "History: volume and chapter title",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Vol. %1$@ · %2$@"
+          }
+        }
+      }
+    },
+    "Wait a moment, then download this again." : {
+      "comment" : "Series details: detail asking the user to repeat a download that was not queued because an earlier request was still being queued."
+    },
+    "Waiting for Wi-Fi" : {
+      "comment" : "Chapter download status: downloads do not use cellular or other metered networks"
+    },
+    "Waiting for a connection" : {
+      "comment" : "Chapter download status\nEffective network policy refusal"
+    },
+    "Waiting for a network connection." : {
+      "comment" : "A request is waiting until the network path is known."
+    },
+    "Waiting for a network reading" : {
+      "comment" : "No path observation yet"
+    },
+    "Waiting for an unmetered network" : {
+      "comment" : "Effective network policy refusal"
+    },
+    "Waiting for free storage" : {
+      "comment" : "Chapter download status"
+    },
+    "Waiting for the device to unlock" : {
+      "comment" : "Chapter download status"
+    },
+    "Waiting: Low Data Mode is on" : {
+      "comment" : "Chapter download status"
+    },
+    "Warnings" : {},
+    "Watch Again" : {},
+    "Watched to the End" : {
+      "comment" : "History: the episode was watched to the end"
+    },
+    "Watching" : {},
+    "Watching %@" : {
+      "comment" : "Discord status: the episode being watched"
+    },
+    "Watching from %@ at %@" : {
+      "comment" : "Discord status: language group, then source name",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Watching from %1$@ at %2$@"
+          }
+        }
+      }
+    },
+    "We found active data in your local library that differs from the backup. Choose which data to keep for each item." : {},
+    "We found local reading/watching history up to chapter/episode %lld. Do you want to update your %@ progress to match?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "We found local reading/watching history up to chapter/episode %1$lld. Do you want to update your %2$@ progress to match?"
+          }
+        }
+      }
+    },
+    "Webtoon" : {
+      "comment" : "Reading mode"
+    },
+    "When Incognito Mode is enabled, items you read or watch will not be saved to your History. Your library and progress trackers will still be updated." : {},
+    "When on, Nobuyomi checks your library for new chapters while the app is closed. iOS decides the exact timing." : {},
+    "When on, saving a new series opens the list picker instead of saving to Uncategorized. Only applies when you have at least one list of your own." : {},
+    "When unavailable" : {
+      "comment" : "Fallback policy for a missing preferred edition.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When unavailable"
+          }
+        }
+      }
+    },
+    "When updating or tracking a series, automatically mark all previous chapters or episodes as read/watched in your local library." : {},
+    "White" : {
+      "comment" : "Reader background theme"
+    },
+    "Winter" : {
+      "comment" : "Anime season"
+    },
+    "Wipe and Replace" : {},
+    "Wipe and Replace Library" : {},
+    "Wipe and Replace Library?" : {},
+    "Wipe and replace" : {},
+    "Year" : {},
+    "Year & Season" : {},
+    "Yesterday" : {
+      "comment" : "History section"
+    },
+    "You can have up to %lld presets." : {
+      "comment" : "Download preset editor: the maximum number of presets has been reached. The placeholder is that maximum."
+    },
+    "You stopped this episode at %@." : {},
+    "You're offline. Connect to the internet to play this episode." : {
+      "comment" : "Video player error when playback needs a network connection that is not available."
+    },
+    "Your Library is Empty" : {},
+    "Your Lists" : {},
+    "Your changes could not be saved. Please try again." : {},
+    "Your choice couldn't be stored. Please try again." : {
+      "comment" : "Series details: detail when the scanlators chosen for this series could not be saved."
+    },
+    "Your history couldn't be cleared. Please try again." : {},
+    "Your list couldn't be created. Please try again." : {},
+    "Your list couldn't be deleted. Please try again." : {},
+    "Your list couldn't be renamed. Please try again." : {},
+    "Your list order couldn't be saved. Please try again." : {},
+    "Your network settings don't allow this episode to play right now." : {
+      "comment" : "Video player error when the network policy refuses to start or continue playback."
+    },
+    "Your restored data is saved. Refresh must finish before a report can be shown." : {},
+    "Your restored data is saved. Refresh must finish before the app can continue." : {},
+    "Your scoring format changed. Reopen this entry before saving." : {},
+    "Your scoring format could not be loaded. Reopen this entry before saving." : {},
+    "Your tracker account changed. Reopen this entry before saving." : {},
+    "Your tracker change couldn't be saved. Please try again." : {},
+    "Your tracker entry could not be updated. Please try again." : {},
+    "https://example.com/repo" : {},
+    "inserted %lld" : {},
+    "preserved %lld" : {},
+    "repaired %lld" : {},
+    "replaced %lld" : {},
+    "skipped %lld" : {},
+    "to" : {
+      "comment" : "Between the minimum and maximum fields of a number range"
+    },
+    "unresolved %lld" : {},
+    "v%@" : {},
+    "v%@ available" : {},
+    "v%@ • %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "v%1$@ • %2$@"
+          }
+        }
+      }
+    },
+    "·" : {},
+    "·  %lld" : {},
+    "· %lld" : {},
+    "· %lld of %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "· %1$lld of %2$lld"
+          }
+        }
+      }
+    },
+    "• %@" : {},
+    "★ %lld%%" : {},
+    "😐 Average" : {},
+    "🙁 Bad" : {},
+    "🙂 Good" : {},
+    "%@ free on this device" : {
+      "comment" : "Rule sheet: free space on the device. The placeholder is a size such as 20 GB."
+    },
+    "%@ has %lld items that need your decision." : {
+      "comment" : "Notification body: the first placeholder is a series title, the second how many of its items (new chapters or changes) wait for the person to decide.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%@ has %lld item that needs your decision."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%@ has %lld items that need your decision."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%@ has %lld new chapters waiting for your decision." : {
+      "comment" : "Notification body: the first placeholder is a series title, the second how many of its new chapters wait for the person to decide whether to download them.",
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%@ has %lld new chapter waiting for your decision."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%@ has %lld new chapters waiting for your decision."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%@ of downloads stored" : {
+      "comment" : "Automatic downloads screen: space used by stored downloads. The placeholder is a size.\nRule sheet: how much space stored downloads use. The placeholder is a size such as 1.2 GB."
+    },
+    "%lld chapters queued." : {
+      "comment" : "Automatic downloads: how many chapters were queued after the person approved them. The placeholder is a count.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld chapter queued."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld chapters queued."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld downloads in the queue now" : {
+      "comment" : "Automatic downloads screen: how many downloads are queued now. The placeholder is a count.\nRule sheet: how many downloads are in the queue now. The placeholder is a count.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld download in the queue now"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld downloads in the queue now"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld items need your decision." : {
+      "comment" : "Notification body: how many items of automatic downloads wait for the person to decide, such as new chapters. The placeholder is a count.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld item needs your decision."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld items need your decision."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld more are waiting. They appear here once these are decided." : {
+      "comment" : "Review sheet: how many more events wait than are listed. The placeholder is a count.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld more is waiting. It appears here once these are decided."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld more are waiting. They appear here once these are decided."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld more chapters are not listed. Approve these first, then open this list again to see the next ones." : {
+      "comment" : "Backfill sheet: how many chapters beyond the list's limit remain. The placeholder is a count.",
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld more chapter is not listed. Approve these first, then open this list again to see it."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld more chapters are not listed. Approve these first, then open this list again to see the next ones."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld more chapters are not listed. Once these are approved, the list shows the next ones." : {
+      "comment" : "Backfill sheet: how many chapters beyond the list's limit remain. The placeholder is a count.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld more chapter is not listed. Once these are approved, the list shows it."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld more chapters are not listed. Once these are approved, the list shows the next ones."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld new chapters wait for your decision." : {
+      "comment" : "Notification body: how many new chapters of a series wait for the person to decide whether to download them. The placeholder is a count.",
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld new chapter waits for your decision."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld new chapters wait for your decision."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld waiting for your decision" : {
+      "comment" : "Automatic downloads: how many new chapters of a rule need the person to decide. The placeholder is a count.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld waiting for your decision"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld waiting for your decision"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "A chapter Nobuyomi can't place in the reading order." : {
+      "comment" : "Automatic downloads review: a chapter whose position is unclear"
+    },
+    "A large number of chapters showed up at once, which looks more like a reorganized list than new releases." : {
+      "comment" : "Automatic downloads review: why new chapters need a decision"
+    },
+    "A large number of saved chapters changed at once, which looks more like a source-wide update than new revisions." : {
+      "comment" : "Automatic downloads review: why changed chapters need a decision"
+    },
+    "A saved chapter changed at the source." : {
+      "comment" : "Automatic downloads review: the source changed a chapter that is saved"
+    },
+    "Active" : {
+      "comment" : "Automatic downloads: status of a rule that is checking for new chapters"
+    },
+    "Add to Library to download new chapters automatically" : {
+      "comment" : "Series screen: automatic downloads need the series to be in the Library"
+    },
+    "Allow notifications for Nobuyomi in your device Settings to hear when new chapters need your decision." : {
+      "comment" : "Automatic downloads: the alert when notifications are not allowed"
+    },
+    "Also lets you review the unread chapters already listed and choose which to download. Nothing is downloaded until you approve it." : {
+      "comment" : "Rule sheet: explains the mode that also fills unread chapters"
+    },
+    "Another upload of a chapter you already have." : {
+      "comment" : "Automatic downloads review: a new upload of an existing chapter"
+    },
+    "At the last check the chapter list was too large to keep, so nothing was judged." : {
+      "comment" : "Automatic downloads: note on a rule whose chapter list is too large"
+    },
+    "At the last check the source did not say which chapters it returned, so nothing was judged." : {
+      "comment" : "Automatic downloads: note on a rule whose last check got a list of unknown coverage"
+    },
+    "At the last check the source returned no chapters, so nothing was judged." : {
+      "comment" : "Automatic downloads: note on a rule whose last check got no chapters"
+    },
+    "At the last check the source returned only part of the chapter list, so nothing was judged." : {
+      "comment" : "Automatic downloads: note on a rule whose last check got an incomplete chapter list"
+    },
+    "Automatic Downloads" : {
+      "comment" : "Downloads manager: opens the automatic download rules\nTitle of a notification saying that new chapters of a series wait for the person's decision\nTitle of the screen that lists the automatic download rules\nTitle of the sheet that sets up automatic downloads for a series"
+    },
+    "Automatic downloads are not available for this kind of series." : {
+      "comment" : "Automatic downloads: only manga and novels have automatic downloads"
+    },
+    "Automatic downloads wait when the queue is full or their space is used up, and start again when there is room." : {
+      "comment" : "Automatic downloads screen: what the limits do"
+    },
+    "Change these limits under Downloads, Automatic Downloads." : {
+      "comment" : "Rule sheet: where the limits are changed"
+    },
+    "Chapters to Download" : {
+      "comment" : "Rule sheet: header of the section where the person chooses which chapters the rule downloads"
+    },
+    "Choose Groups…" : {
+      "comment" : "Rule sheet: opens the choice of scanlation groups"
+    },
+    "Download New Chapters Automatically" : {
+      "comment" : "Series screen: opens the rule that downloads new chapters of this series automatically"
+    },
+    "Download Selected" : {
+      "comment" : "Review sheet: queue the chapters the person ticked"
+    },
+    "Downloaded chapters stay. Queued automatic downloads are removed." : {
+      "comment" : "Rule sheet: what turning a rule off does"
+    },
+    "Downloads chapters the source adds after the first check. Chapters already listed are not downloaded." : {
+      "comment" : "Rule sheet: explains the new releases mode"
+    },
+    "Every upload of every group" : {
+      "comment" : "Automatic downloads: the rule takes every upload of a chapter"
+    },
+    "Follow the source's chapter list" : {
+      "comment" : "Automatic downloads: the rule takes the chapters the source lists, whichever group made them"
+    },
+    "Group choice can't be read — edit the rule" : {
+      "comment" : "Automatic downloads: status of a rule whose saved choice of scanlation groups this version of the app cannot read"
+    },
+    "Groups" : {
+      "comment" : "Rule sheet: section for the scanlation groups the rule follows"
+    },
+    "Nobuyomi can't find the last chapter it saw in the source's list, so it can't tell whether this chapter is new." : {
+      "comment" : "Automatic downloads review: why new chapters need a decision"
+    },
+    "Nobuyomi checks rules when it opens or when you refresh the Library, at most every %lld hours." : {
+      "comment" : "Automatic downloads: footer explaining when rules are checked. The placeholder is the number of hours of the update interval.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Nobuyomi checks rules when it opens or when you refresh the Library, at most every %lld hour."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Nobuyomi checks rules when it opens or when you refresh the Library, at most every %lld hours."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Nobuyomi could not open the device Settings app. Open it yourself and allow notifications for Nobuyomi." : {
+      "comment" : "Automatic downloads: the alert when the device Settings app could not be opened"
+    },
+    "Nobuyomi posts a notification only while it is closed, and only when a background Library update finds something that needs your decision. Turn on background updates in Settings under Library. It never notifies about finished downloads." : {
+      "comment" : "Automatic downloads screen: when notifications are posted"
+    },
+    "Keep next unread chapters" : {
+      "comment" : "Rule mode: keep the chapters after the last one read downloaded"
+    },
+    "Keep the next %lld unread chapters" : {
+      "comment" : "Rule sheet: how many unread chapters after the last one read stay downloaded. The placeholder is a count.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Keep the next %lld unread chapter"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Keep the next %lld unread chapters"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Keeps the chapters after the last one you read downloaded as you read." : {
+      "comment" : "Rule sheet: explains the mode that keeps the next unread chapters downloaded"
+    },
+    "Last checked %@" : {
+      "comment" : "Automatic downloads: when the rule was last checked. The placeholder is a relative time such as '5 minutes ago'."
+    },
+    "Limits" : {
+      "comment" : "Automatic downloads screen: section for the limits\nRule sheet: section that shows the limits of automatic downloads"
+    },
+    "More new chapters are held back and queued at the next check." : {
+      "comment" : "Rule sheet: what happens to chapters beyond the per-check limit"
+    },
+    "More new chapters will be queued at the next check" : {
+      "comment" : "Automatic downloads: the per-check limit held some new chapters back"
+    },
+    "New Chapters" : {
+      "comment" : "Title of the sheet where the person decides about new chapters of a rule"
+    },
+    "New chapter — choose which uploads to download." : {
+      "comment" : "Automatic downloads review: a new chapter has several uploads and the person chooses"
+    },
+    "New releases" : {
+      "comment" : "Rule mode: download chapters released after the rule was turned on"
+    },
+    "New releases and unread chapters" : {
+      "comment" : "Rule mode: also download unread chapters the person approves"
+    },
+    "Next unread chapters." : {
+      "comment" : "Automatic downloads review: the next unread chapters to keep downloaded"
+    },
+    "No automatic downloads yet. Open a series in your Library to set one up." : {
+      "comment" : "Automatic downloads screen: there are no rules"
+    },
+    "Not checked yet" : {
+      "comment" : "Automatic downloads: an active rule that has not been checked since it was turned on"
+    },
+    "Nothing is waiting for your decision." : {
+      "comment" : "Review sheet: no chapters wait for the person"
+    },
+    "Nothing was queued yet. The chapters wait for room in the queue or on the disk." : {
+      "comment" : "Automatic downloads: the queue or the space for automatic downloads is full, so approved chapters wait"
+    },
+    "Nothing was queued. These chapters are saved already, were deleted on purpose, or are locked." : {
+      "comment" : "Automatic downloads: approved chapters needed no download"
+    },
+    "Notifications Are Off" : {
+      "comment" : "Automatic downloads: title of the alert when the system does not allow notifications"
+    },
+    "Notifications were refused, but the setting could not be turned off. Try again." : {
+      "comment" : "Automatic downloads: the alert when the alert setting stays on after notifications were refused"
+    },
+    "Notify When Chapters Need a Decision" : {
+      "comment" : "Automatic downloads screen: turns on notifications for new chapters that need the person's decision"
+    },
+    "Only these groups: %@" : {
+      "comment" : "Automatic downloads: the rule takes chapters of the chosen groups. The placeholder is the list of group names."
+    },
+    "Open the series to change the groups." : {
+      "comment" : "Rule sheet: groups can only be changed from the series screen"
+    },
+    "Pause" : {
+      "comment" : "Rule sheet: pause the rule"
+    },
+    "Prefer %@" : {
+      "comment" : "Automatic downloads: the rule prefers the chapters of one group. The placeholder is the group's name."
+    },
+    "Replace Changed Chapters" : {
+      "comment" : "Rule sheet: replace a saved chapter when the source changes it"
+    },
+    "Replaces a saved chapter only when the source reports a changed revision of the same chapter." : {
+      "comment" : "Rule sheet: when a saved chapter is replaced"
+    },
+    "Restored — review to turn on" : {
+      "comment" : "Automatic downloads: status of a rule that came back from a backup and stays paused until the person reviews it"
+    },
+    "Review" : {
+      "comment" : "Automatic downloads screen: open the chapters of a rule that wait for the person's decision"
+    },
+    "Review New Chapters" : {
+      "comment" : "Rule sheet: opens the chapters that wait for the person's decision"
+    },
+    "Review Unread Chapters to Download" : {
+      "comment" : "Rule sheet: opens the list of unread chapters the person may download now"
+    },
+    "Review and Turn On" : {
+      "comment" : "Rule sheet: enable a rule that came back from a backup or a source change, as shown"
+    },
+    "Review this rule before turning it on." : {
+      "comment" : "Automatic downloads: a rule that came back from a backup or a source change must be reviewed before it runs"
+    },
+    "Save Changes" : {
+      "comment" : "Rule sheet: save the edited rule"
+    },
+    "Source changed — review to turn on" : {
+      "comment" : "Automatic downloads: status of a rule paused because its series moved to another source, until the person reviews it"
+    },
+    "The approval could not be saved. Try again." : {
+      "comment" : "Backfill sheet: saving the approval failed"
+    },
+    "The change could not be saved. Try again." : {
+      "comment" : "Automatic downloads: saving a change to a rule failed"
+    },
+    "The chapter list Nobuyomi saved first had no reliable reading order, so Nobuyomi can't tell whether this chapter is new." : {
+      "comment" : "Automatic downloads review: why new chapters need a decision"
+    },
+    "The chapter list looks different from before." : {
+      "comment" : "Automatic downloads review: the chapter list changed in an unusual way"
+    },
+    "The chapters could not be loaded." : {
+      "comment" : "Review sheet: reading the waiting chapters failed"
+    },
+    "The decision could not be saved. Try again." : {
+      "comment" : "Review sheet: saving the person's decision failed"
+    },
+    "The group choice of this rule can't be read, so nothing was queued. Edit the rule." : {
+      "comment" : "Automatic downloads: the rule's saved group choice is unreadable, so nothing was done"
+    },
+    "The group choice of this rule can't be read. Edit the rule first." : {
+      "comment" : "Automatic downloads: why unread chapters cannot be listed"
+    },
+    "The groups this rule follows don't match the chapters the source lists now." : {
+      "comment" : "Automatic downloads review: the rule's group choice does not fit the list"
+    },
+    "The last check failed. If the source needs you to sign in or has changed its settings, check them. Nobuyomi tries again later." : {
+      "comment" : "Automatic downloads: note on a rule whose last check failed, whatever the reason"
+    },
+    "The reading order of the chapter list is unclear, so Nobuyomi can't tell which chapters come next." : {
+      "comment" : "Automatic downloads review: why the next chapters cannot be chosen"
+    },
+    "The saved chapter list can't be used, so nothing was queued. Wait for the next check." : {
+      "comment" : "Automatic downloads: the accepted chapter list cannot be used, so nothing was done"
+    },
+    "The saved chapter list can't be used. Wait for the next check." : {
+      "comment" : "Automatic downloads: why unread chapters cannot be listed"
+    },
+    "The source added a chapter in the middle of the list, among chapters Nobuyomi already saw." : {
+      "comment" : "Automatic downloads review: why new chapters need a decision"
+    },
+    "The source added a chapter that looks older than the chapters Nobuyomi saw first." : {
+      "comment" : "Automatic downloads review: why new chapters need a decision"
+    },
+    "The source changed how it identifies this chapter, so Nobuyomi can't tell whether it is new." : {
+      "comment" : "Automatic downloads review: why new chapters need a decision"
+    },
+    "The source does not give a reliable reading order, so Nobuyomi can't tell where this chapter belongs." : {
+      "comment" : "Automatic downloads review: why new chapters need a decision"
+    },
+    "The source listed a chapter after the newest one Nobuyomi saw that Nobuyomi already knew about." : {
+      "comment" : "Automatic downloads review: why new chapters need a decision"
+    },
+    "The source reordered chapters it listed before, so Nobuyomi can't tell whether this chapter is new." : {
+      "comment" : "Automatic downloads review: why new chapters need a decision"
+    },
+    "The source returned no chapters, though it listed some before. Nothing was changed." : {
+      "comment" : "Automatic downloads review: the chapter list became empty"
+    },
+    "The source's settings changed during the last check, so nothing was judged." : {
+      "comment" : "Automatic downloads: note on a rule whose source changed during the last check"
+    },
+    "The source's settings changed since you opened this. Review the rule again." : {
+      "comment" : "Automatic downloads: the source's settings or account changed while the sheet was open, so nothing was saved"
+    },
+    "The source's settings changed, so nothing was queued. Check the rule and try again." : {
+      "comment" : "Automatic downloads: the source's settings or account changed, so nothing was done"
+    },
+    "The unread chapters could not be listed." : {
+      "comment" : "Backfill sheet: reading the unread chapters failed"
+    },
+    "There are no unread chapters to download." : {
+      "comment" : "Backfill sheet: nothing is left to approve"
+    },
+    "These chapters are already queued." : {
+      "comment" : "Automatic downloads: the approved chapters were already in the queue"
+    },
+    "These settings can't be used. Check them and try again." : {
+      "comment" : "Automatic downloads: the rule's settings were refused"
+    },
+    "This changed since you opened it. It was reloaded, so look again." : {
+      "comment" : "Automatic downloads: what the person was reviewing changed, so nothing was done"
+    },
+    "This choice belongs to the rule. It does not change the groups this series remembers for downloads." : {
+      "comment" : "Rule sheet: the rule's group choice is its own copy"
+    },
+    "This is no longer available. It was reloaded." : {
+      "comment" : "Automatic downloads: the rule or event the person was reviewing is gone or paused, so nothing was done"
+    },
+    "This rule changed since you opened it. It was reloaded, so review it again." : {
+      "comment" : "Automatic downloads: the rule changed while its sheet was open, so nothing was saved"
+    },
+    "This rule does not download unread chapters." : {
+      "comment" : "Automatic downloads: the rule's mode does not support the requested action\nAutomatic downloads: why unread chapters cannot be listed"
+    },
+    "This rule has no accepted chapter list yet, or it is not turned on." : {
+      "comment" : "Automatic downloads: why unread chapters cannot be listed"
+    },
+    "This rule is no longer available. It was reloaded." : {
+      "comment" : "Automatic downloads: the rule is gone or is not in the state the action needs"
+    },
+    "This rule is not turned on. Turn it on or resume it to download these chapters. You can still dismiss them." : {
+      "comment" : "Review sheet: the rule is paused or off, so chapters can be dismissed but not approved"
+    },
+    "This series already has a rule. It was reloaded." : {
+      "comment" : "Automatic downloads: a rule for the series exists already, so a new one was not made"
+    },
+    "This series is no longer in your Library." : {
+      "comment" : "Automatic downloads: the series was removed from the Library, so a rule cannot be saved"
+    },
+    "Those chapters can't be approved any more. It was reloaded, so look again." : {
+      "comment" : "Automatic downloads: chosen chapters are no longer part of the event, so nothing was done"
+    },
+    "Too many chapters showed up at once to decide automatically." : {
+      "comment" : "Automatic downloads review: why new chapters need a decision"
+    },
+    "Turn Off" : {
+      "comment" : "Rule sheet: confirms turning the rule off"
+    },
+    "Turn Off Automatic Downloads?" : {
+      "comment" : "Rule sheet: title of the confirmation for turning a rule off"
+    },
+    "Turn Off…" : {
+      "comment" : "Rule sheet: turn the rule off, after a confirmation"
+    },
+    "Turn On" : {
+      "comment" : "Rule sheet: create the rule and start checking"
+    },
+    "Unable to Save" : {
+      "comment" : "Automatic downloads: title of the alert when a limit or setting could not be saved"
+    },
+    "Unable to Turn Off Alerts" : {
+      "comment" : "Automatic downloads: title of the alert when the alert setting could not be turned off after notifications were refused"
+    },
+    "Unread Chapters" : {
+      "comment" : "Title of the sheet where the person approves unread chapters for download"
+    },
+    "Unread chapters to download." : {
+      "comment" : "Automatic downloads review: unread chapters offered for download"
+    },
+    "Up to %@ of space for automatic downloads" : {
+      "comment" : "Automatic downloads screen: the space automatic downloads may fill. The placeholder is a size such as 5 GB.\nRule sheet: the space automatic downloads may fill. The placeholder is a size such as 5 GB."
+    },
+    "Up to %lld downloads in the queue" : {
+      "comment" : "Automatic downloads screen: the queue limit. The placeholder is a count.\nRule sheet: the queue limit automatic downloads obey. The placeholder is a count.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Up to %lld download in the queue"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Up to %lld downloads in the queue"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Up to %lld new chapters per check" : {
+      "comment" : "Rule sheet: the most new chapters one check queues. The placeholder is a count.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Up to %lld new chapter per check"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Up to %lld new chapters per check"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Volume %@" : {
+      "comment" : "Review row: the volume number. The placeholder is the number."
+    },
+    "Waiting for Wi-Fi — automatic downloads use cellular data only when Settings allows it" : {
+      "comment" : "Download state: an automatic download waits because the connection is metered and Settings does not allow automatic downloads on it"
+    },
+    "Waiting for a complete chapter list" : {
+      "comment" : "Automatic downloads: a rule that has no accepted chapter list yet"
+    },
+    "Waiting for a complete chapter list — not checked yet" : {
+      "comment" : "Automatic downloads: a new rule that has not been checked yet"
+    },
+    "Waiting for a complete chapter list — the last check could not reach the source" : {
+      "comment" : "Automatic downloads: the last check failed"
+    },
+    "Waiting for a complete chapter list — the list is too large to keep" : {
+      "comment" : "Automatic downloads: the chapter list is larger than the app can keep for checking"
+    },
+    "Waiting for a complete chapter list — the source did not say which chapters it returned" : {
+      "comment" : "Automatic downloads: the last check got a chapter list whose coverage the source did not state"
+    },
+    "Waiting for a complete chapter list — the source returned no chapters" : {
+      "comment" : "Automatic downloads: the last check got no chapters"
+    },
+    "Waiting for a complete chapter list — the source returned only part of it" : {
+      "comment" : "Automatic downloads: the last check got an incomplete chapter list"
+    },
+    "Waiting for a complete chapter list — the source's settings changed during the check" : {
+      "comment" : "Automatic downloads: the source's settings or account changed while the last check ran"
+    },
+    "Waiting for automatic download space" : {
+      "comment" : "Automatic downloads: new chapters wait because the space for automatic downloads is used up\nDownload state: an automatic download is queued, but the space for automatic downloads is used up"
+    },
+    "Waiting for room in the download queue" : {
+      "comment" : "Automatic downloads: new chapters wait because the download queue is full"
+    },
+    "Waiting — the rule that queued it is paused" : {
+      "comment" : "Download state: an automatic download is queued, but its rule is paused, turned off or being reviewed"
+    },
+    "Which chapters to download" : {
+      "comment" : "Rule sheet: accessibility label of the choice of which chapters the rule downloads; it is not shown"
+    },
+    "Your change could not be saved. Try again." : {
+      "comment" : "Automatic downloads: the alert when a limit or setting could not be saved"
+    },
+    "Your read marks only record chapter numbers, so Nobuyomi can't tell which exact chapters you have read." : {
+      "comment" : "Automatic downloads review: why the next chapters cannot be chosen"
+    },
+    "Your read marks only record chapter numbers, so Nobuyomi can't tell which exact chapters you have read. Nothing can be listed safely." : {
+      "comment" : "Automatic downloads: why unread chapters cannot be listed"
+    }
+  },
+  "version" : "1.0"
+}

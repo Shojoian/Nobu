@@ -1,0 +1,163 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+      - next
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PROJECT: Nobuyomi.xcodeproj
+  SCHEME: Nobuyomi
+
+jobs:
+  development-team:
+    name: No development team
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Check project files for a development team ID
+        run: .github/scripts/check_development_team.sh
+
+  build-and-test:
+    name: Build and unit test
+    runs-on: macos-26
+    permissions:
+      contents: write # publishes the report of failed and unfinished tests
+    timeout-minutes: 90
+
+    steps:
+      - name: Checkout Nobuyomi
+        uses: actions/checkout@v7
+        with:
+          path: Nobuyomi
+          persist-credentials: false
+
+      - name: Show build environment
+        run: |
+          set -euxo pipefail
+          xcodebuild -version
+          xcrun simctl list runtimes
+
+      # Keep package checkouts outside DerivedData so they can be cached.
+      # Package.resolved pins every remote package.
+      - name: Cache Swift packages
+        uses: actions/cache@v6
+        with:
+          path: SourcePackages
+          key: spm-${{ runner.os }}-${{ hashFiles('Nobuyomi/Nobuyomi.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
+          restore-keys: |
+            spm-${{ runner.os }}-
+
+      - name: Resolve Swift packages
+        working-directory: Nobuyomi
+        run: |
+          set -o pipefail
+          xcodebuild -resolvePackageDependencies \
+            -project "$PROJECT" \
+            -scheme "$SCHEME" \
+            -clonedSourcePackagesDirPath "$GITHUB_WORKSPACE/SourcePackages" \
+            -skipPackagePluginValidation \
+            | tee resolve-packages.log
+
+      - name: Select an available iPhone simulator
+        id: simulator
+        working-directory: Nobuyomi
+        shell: bash
+        run: echo "id=$(python3 .github/scripts/select_simulator.py)" >> "$GITHUB_OUTPUT"
+
+      # Build once for the simulator that runs the tests. A generic simulator
+      # destination also compiles x86_64, which no test ever executes. Coverage
+      # instrumented every target, packages included, and nothing reads it.
+      - name: Build for testing
+        working-directory: Nobuyomi
+        env:
+          SIMULATOR_ID: ${{ steps.simulator.outputs.id }}
+        run: |
+          set -o pipefail
+          xcodebuild build-for-testing \
+            -project "$PROJECT" \
+            -scheme "$SCHEME" \
+            -configuration Debug \
+            -destination "platform=iOS Simulator,id=$SIMULATOR_ID" \
+            -derivedDataPath DerivedData \
+            -enableCodeCoverage NO \
+            -clonedSourcePackagesDirPath "$GITHUB_WORKSPACE/SourcePackages" \
+            -skipPackagePluginValidation \
+            DEVELOPMENT_TEAM= \
+            COMPILER_INDEX_STORE_ENABLE=NO \
+            | tee build.log
+
+      # Parallel testing clones the simulator. Every test ran on Clone 1, while
+      # Clone 2 boot/launch failures exited 65 after all tests passed (#53, #76, #79).
+      - name: Run unit tests
+        timeout-minutes: 40
+        working-directory: Nobuyomi
+        env:
+          SIMULATOR_ID: ${{ steps.simulator.outputs.id }}
+        run: |
+          set -o pipefail
+          rm -rf TestResults.xcresult
+          xcodebuild test-without-building \
+            -project "$PROJECT" \
+            -scheme "$SCHEME" \
+            -configuration Debug \
+            -destination "platform=iOS Simulator,id=$SIMULATOR_ID" \
+            -derivedDataPath DerivedData \
+            -only-testing:NobuyomiTests \
+            -parallel-testing-enabled NO \
+            -test-timeouts-enabled YES \
+            -default-test-execution-time-allowance 120 \
+            -maximum-test-execution-time-allowance 180 \
+            -enableCodeCoverage NO \
+            -resultBundlePath TestResults.xcresult \
+            -clonedSourcePackagesDirPath "$GITHUB_WORKSPACE/SourcePackages" \
+            -skipPackagePluginValidation \
+            | tee test.log
+
+      # Annotations are readable through GitHub's public API, unlike job logs.
+      - name: Report failure
+        if: failure()
+        working-directory: Nobuyomi
+        run: |
+          for log in build.log test.log; do
+            [ -f "$log" ] || continue
+            grep -E 'error:|Test Case .* failed|\*\* (BUILD|TEST) FAILED|Testing failed|✘' "$log" | grep -v '^\s*$' | head -12 \
+              | while IFS= read -r line; do echo "::error title=$log::${line:0:1000}"; done
+          done
+      # The full list, readable without signing in: a file on the build-errors pre-release.
+      - name: Publish the test report
+        if: failure()
+        working-directory: Nobuyomi
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          { grep -hE ': error: ' build.log 2>/dev/null | sort -u || true; } > test-report.txt
+          [ -f test.log ] && python3 .github/scripts/test_report.py test.log >> test-report.txt
+          gh release view build-errors >/dev/null 2>&1 || gh release create build-errors --prerelease \
+            --target "$GITHUB_SHA" --title "Build errors" --notes "Errors from the latest failed builds."
+          gh release upload build-errors test-report.txt --clobber
+      - name: Upload diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ci-diagnostics-${{ github.run_id }}
+          path: |
+            Nobuyomi/*.log
+            Nobuyomi/TestResults.xcresult
+          if-no-files-found: ignore
+          retention-days: 14
+

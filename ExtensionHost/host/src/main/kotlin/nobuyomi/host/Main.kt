@@ -1,0 +1,94 @@
+package nobuyomi.host
+
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import nobuyomi.host.api.HostApi
+import java.io.File
+import java.io.FileDescriptor
+import java.io.FileOutputStream
+import java.io.PrintStream
+import kotlin.system.exitProcess
+
+private const val USAGE = """
+Nobuyomi extension host (desktop test harness)
+
+Usage: nobuyomi-host [--data <dir>] <method> [key=value ...]
+
+Methods and their parameters:
+  repo       url=<repo index URL>                   list a repo's extensions
+  install    repo=<repo index URL> package=<pkg> [trust=true]
+  uninstall  package=<pkg>
+  installed                                          list installed extensions
+  sources    [package=<pkg>]                         sources and their ids
+  popular    source=<id> [page=1]
+  latest     source=<id> [page=1]
+  search     source=<id> query=<text> [page=1]
+  details    source=<id> url=<entry url> [title=<title>]
+  chapters   source=<id> url=<manga url> [title=<title>]   manga only
+  pages      source=<id> url=<chapter url>           manga only
+  image      source=<id> index=<n> url=<page url> [imageUrl=<page imageUrl>]
+                                                     downloads one page image into the cache
+  episodes   source=<id> url=<anime url>             anime only
+  videos     source=<id> url=<episode url>           anime only
+
+Data (installed extensions, emulated app files) goes in ./host-data unless --data is given.
+"""
+
+fun main(args: Array<String>) {
+    var rest = args.toList()
+    var dataDir = File("host-data")
+    if (rest.firstOrNull() == "--data") {
+        dataDir = File(rest.getOrNull(1) ?: usage())
+        rest = rest.drop(2)
+    }
+    val method = rest.firstOrNull() ?: usage()
+    if (method == "help" || method == "--help") usage(0)
+
+    val params = rest.drop(1).associate { arg ->
+        val key = arg.substringBefore('=', missingDelimiterValue = "")
+        if (key.isEmpty()) usage()
+        key to JsonPrimitive(arg.substringAfter('='))
+    }
+
+    // Only the JSON result goes to stdout. Anything else printed (library banners, extensions'
+    // println) is sent to stderr. UTF-8 regardless of the console code page.
+    val resultOut = PrintStream(FileOutputStream(FileDescriptor.out), true, Charsets.UTF_8)
+    System.setOut(System.err)
+
+    HostRuntime.start(dataDir)
+
+    if (method == "sweep") {
+        // sweep repos=<url,url> [langs=en,all] [limit=N] [threads=8] [timeout=180] [out=sweep.jsonl]
+        val p = params.mapValues { it.value.content }
+        val out = File(p["out"] ?: "sweep.jsonl")
+        Sweep.run(
+            repoUrls = p["repos"]?.split(',')?.map { it.trim() } ?: usage(),
+            langs = p["langs"]?.split(',')?.map { it.trim() }?.toSet(),
+            limit = p["limit"]?.toInt(),
+            threads = p["threads"]?.toInt() ?: 8,
+            timeoutSeconds = p["timeout"]?.toLong() ?: 180,
+            out = out,
+            packages = p["packages"]?.split(',')?.map { it.trim() }?.toSet(),
+        )
+        val results = out.readLines().filter { it.isNotBlank() }.map { Json.decodeFromString<Sweep.Result>(it) }
+        resultOut.println(Sweep.summarize(results))
+        exitProcess(0)
+    }
+
+    val result = HostApi.call(method, JsonObject(params).toString())
+
+    val pretty = Json { prettyPrint = true }
+    val element = Json.parseToJsonElement(result)
+    resultOut.println(pretty.encodeToString(JsonElement.serializer(), element))
+
+    val failed = (element as? JsonObject)?.containsKey("error") == true
+    // Extensions can leave non-daemon threads running (OkHttp, NanoHTTPD); don't wait for them.
+    exitProcess(if (failed) 1 else 0)
+}
+
+private fun usage(code: Int = 2): Nothing {
+    System.err.println(USAGE.trimIndent())
+    exitProcess(code)
+}

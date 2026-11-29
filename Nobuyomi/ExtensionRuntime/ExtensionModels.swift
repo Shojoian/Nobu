@@ -1,0 +1,176 @@
+import Foundation
+import SourceKit
+
+// The JSON the extension host returns (ExtensionHost/host/src/main/kotlin/nobuyomi/host/api/Dto.kt,
+// RepoIndex.kt and ExtensionRegistry.kt). Keep these in step with those files.
+
+nonisolated enum ExtensionKind: String, Codable, Sendable {
+    case manga = "MANGA"
+    case anime = "ANIME"
+}
+
+nonisolated struct ExtensionRepo: Codable, Sendable {
+    let baseUrl: String
+    let name: String
+    let signingKey: String?
+    let extensions: [RepoExtension]
+}
+
+nonisolated struct RepoExtension: Codable, Sendable, Identifiable, Hashable {
+    var id: String { packageName }
+    let name: String
+    let packageName: String
+    let kind: ExtensionKind
+    let versionName: String
+    let versionCode: Int64
+    let libVersion: Double
+    let nsfw: Bool
+    let torrent: Bool
+    let apkUrl: String
+    let jarUrl: String?
+    let iconUrl: String?
+    let sources: [RepoSource]
+
+    /// The languages the extension's sources cover, e.g. "en" or "all".
+    var languages: String {
+        let langs = Set(sources.map(\.lang))
+        return langs.count > 3 ? "all" : langs.sorted().joined(separator: ", ")
+    }
+}
+
+nonisolated struct RepoSource: Codable, Sendable, Hashable {
+    let id: String
+    let name: String
+    let lang: String
+    let baseUrl: String?
+}
+
+nonisolated struct InstalledExtension: Codable, Sendable, Identifiable, Hashable {
+    var id: String { packageName }
+    let packageName: String
+    let name: String
+    let kind: ExtensionKind
+    let versionName: String
+    let versionCode: Int64
+    let libVersion: Double
+    let repoBaseUrl: String?
+    let nsfw: Bool
+}
+
+nonisolated struct ExtensionSource: Codable, Sendable, Identifiable, Hashable {
+    let id: String
+    let name: String
+    let lang: String
+    let kind: ExtensionKind
+    let packageName: String
+    let supportsLatest: Bool
+    let baseUrl: String?
+}
+
+nonisolated struct ExtensionEntry: Codable, Sendable, Identifiable, Hashable {
+    var id: String { url }
+    let url: String
+    let title: String
+    let thumbnailUrl: String?
+    let author: String?
+    let artist: String?
+    let description: String?
+    let genres: [String]
+    let status: Int
+    let initialized: Bool
+    /// Data the extension keeps with the entry; passed back unchanged (extension-lib 1.6).
+    let memo: String?
+}
+
+nonisolated struct ExtensionEntriesPage: Codable, Sendable {
+    let entries: [ExtensionEntry]
+    let hasNextPage: Bool
+}
+
+/// A manga chapter or an anime episode.
+nonisolated struct ExtensionItem: Codable, Sendable, Identifiable, Hashable {
+    var id: String { url }
+    let url: String
+    let name: String
+    let number: Float
+    let dateUpload: Int64
+    let scanlator: String?
+    let summary: String?
+    let previewUrl: String?
+    let filler: Bool
+    /// Data the extension keeps with the chapter; passed back unchanged (extension-lib 1.6).
+    let memo: String?
+}
+
+nonisolated struct ExtensionPage: Codable, Sendable, Identifiable, Hashable {
+    var id: Int { index }
+    let index: Int
+    let url: String
+    let imageUrl: String?
+    let headers: [String: String]
+}
+
+nonisolated struct ExtensionImage: Codable, Sendable {
+    let path: String
+    let contentType: String?
+    let size: Int64
+}
+
+nonisolated struct ExtensionTrack: Codable, Sendable, Hashable {
+    let url: String
+    let lang: String
+}
+
+/// A part of an episode, in seconds: Opening, Ending, Recap, MixedOp or Other.
+nonisolated struct ExtensionTimestamp: Codable, Sendable, Hashable {
+    let start: Double
+    let end: Double
+    let name: String
+    let type: String
+
+    var asSegment: Anime.Video.Segment? {
+        let kind: Anime.Video.Segment.Kind
+        switch type {
+        case "Opening", "MixedOp": kind = .opening
+        case "Ending": kind = .ending
+        case "Recap": kind = .recap
+        default: return nil
+        }
+        return end > start ? Anime.Video.Segment(kind: kind, start: start, end: end) : nil
+    }
+}
+
+nonisolated struct ExtensionVideo: Codable, Sendable, Identifiable, Hashable {
+    var id: String { url + quality }
+    let url: String
+    let quality: String
+    let resolution: Int?
+    let headers: [String: String]
+    let subtitles: [ExtensionTrack]
+    let audio: [ExtensionTrack]
+    let preferred: Bool
+    let timestamps: [ExtensionTimestamp]?
+}
+
+nonisolated struct ExtensionHoster: Codable, Sendable, Identifiable, Hashable {
+    var id: String { name + url }
+    let name: String
+    let url: String
+    let videos: [ExtensionVideo]
+}
+
+/// One of a source's settings (ExtensionHost's PreferenceDto).
+nonisolated struct ExtensionPreference: Codable, Sendable, Identifiable, Hashable {
+    var id: String { key }
+    let key: String
+    /// "list", "multiSelect", "switch", "checkbox" or "text".
+    let type: String
+    let title: String
+    let summary: String?
+    let enabled: Bool
+    let entries: [String]
+    let entryValues: [String]
+    let value: String?
+    let checked: Bool?
+    let values: [String]
+}

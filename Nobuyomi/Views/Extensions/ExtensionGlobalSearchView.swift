@@ -1,0 +1,201 @@
+import Observation
+import SwiftUI
+
+/// The Search tab: one query across every installed source in an enabled language, each source's results
+/// in a row, filled in as sources answer.
+struct ExtensionGlobalSearchView: View {
+    var readerFactory: MediaDetailReaderViewFactory?
+    /// Shown as a sheet: a Done button closes it.
+    var showsDone = false
+    @Environment(\.dismiss) private var dismiss
+
+    @State private var model = GlobalSearchModel()
+    @State private var store = ExtensionStore.shared
+    @State private var query = ""
+    @State private var kind: ExtensionKind?
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 22) {
+                    Picker("Kind", selection: $kind) {
+                        Text("All").tag(ExtensionKind?.none)
+                        Text("Anime").tag(ExtensionKind?.some(.anime))
+                        Text("Manga").tag(ExtensionKind?.some(.manga))
+                    }
+                    .pickerStyle(.segmented)
+                    .padding(.horizontal, 16)
+
+                    if model.query.isEmpty {
+                        emptyState
+                    } else {
+                        if model.isSearching {
+                            HStack(spacing: 8) {
+                                ProgressView()
+                                Text("Searched \(model.finishedCount) of \(model.results.count) sources")
+                                    .font(.footnote)
+                                    .foregroundStyle(.secondary)
+                            }
+                            .padding(.horizontal, 16)
+                        }
+                        ForEach(model.orderedResults) { result in
+                            SourceResultsRow(result: result, readerFactory: readerFactory)
+                        }
+                    }
+                }
+                .padding(.vertical, 12)
+            }
+            .navigationTitle("Search")
+            .navigationBarTitleDisplayMode(showsDone ? .inline : .automatic)
+            .toolbar {
+                if showsDone {
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button("Done") { dismiss() }
+                    }
+                }
+            }
+            .searchable(text: $query, prompt: Text("Search all your extensions"))
+            .onSubmit(of: .search) { model.search(query, kind: kind) }
+            .onChange(of: kind) { newKind in
+                if !model.query.isEmpty { model.search(model.query, kind: newKind) }
+            }
+            .task { await store.bootstrap() }
+        }
+    }
+
+    private var emptyState: some View {
+        VStack(spacing: 12) {
+            Image(systemName: "magnifyingglass.circle.fill")
+                .font(.system(size: 52))
+                .foregroundStyle(Color.accentColor)
+            Text("Search every extension at once")
+                .font(.headline)
+            Text("Results come from the installed sources in your enabled languages. Change languages in Browse.")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.horizontal, 32)
+        .padding(.top, 60)
+    }
+}
+
+private struct SourceResultsRow: View {
+    let result: GlobalSearchModel.SourceResult
+    var readerFactory: MediaDetailReaderViewFactory?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 6) {
+                Text(result.source.name)
+                    .font(.headline)
+                LanguageBadge(language: result.source.lang)
+                Spacer()
+                if result.isLoading {
+                    ProgressView()
+                } else if let error = result.error {
+                    Text(error)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                } else if result.entries.isEmpty {
+                    Text("No results")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .padding(.horizontal, 16)
+
+            if !result.entries.isEmpty {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    LazyHStack(alignment: .top, spacing: 10) {
+                        ForEach(result.entries) { entry in
+                            NavigationLink {
+                                ExtensionEntryView(source: result.source, entry: entry, readerFactory: readerFactory)
+                            } label: {
+                                EntryCover(entry: entry)
+                                    .frame(width: 112)
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                    .padding(.horizontal, 16)
+                }
+            }
+        }
+    }
+}
+
+/// Runs one query across sources, one at a time (the extension host runs one call at a time).
+@Observable
+final class GlobalSearchModel {
+    struct SourceResult: Identifiable {
+        let source: ExtensionSource
+        var entries: [ExtensionEntry] = []
+        var error: String?
+        var isLoading = true
+        var id: String { source.id }
+    }
+
+    private(set) var query = ""
+    private(set) var results: [SourceResult] = []
+    private(set) var isSearching = false
+    private var generation = 0
+    private var task: Task<Void, Never>?
+
+    var finishedCount: Int { results.filter { !$0.isLoading }.count }
+
+    /// Sources with results first, then those still searching, then empty ones and failures.
+    var orderedResults: [SourceResult] {
+        results.enumerated().sorted { lhs, rhs in
+            let left = rank(lhs.element), right = rank(rhs.element)
+            return left != right ? left < right : lhs.offset < rhs.offset
+        }.map(\.element)
+    }
+
+    private func rank(_ result: SourceResult) -> Int {
+        if !result.entries.isEmpty { return 0 }
+        if result.isLoading { return 1 }
+        return result.error == nil ? 2 : 3
+    }
+
+    func search(_ text: String, kind: ExtensionKind?) {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return }
+        task?.cancel()
+        generation += 1
+        let current = generation
+        query = trimmed
+
+        let store = ExtensionStore.shared
+        let languages = ContentLanguagePreferences.shared
+        let sources = store.sources
+            .filter { (kind == nil || $0.kind == kind) && languages.isEnabled($0.lang) }
+            .sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
+        results = sources.map { SourceResult(source: $0) }
+        isSearching = !sources.isEmpty
+
+        task = Task {
+            for (index, source) in sources.enumerated() {
+                if Task.isCancelled || generation != current { return }
+                var entries: [ExtensionEntry] = []
+                var failure: String?
+                do {
+                    entries = try await store.browse(source, mode: .search, query: trimmed, page: 1).entries
+                } catch is CancellationError {
+                    return
+                } catch {
+                    failure = CloudflareChallengeButton.url(from: error) != nil
+                        ? String(localized: "Needs verification")
+                        : String(localized: "Failed")
+                }
+                guard generation == current, results.indices.contains(index) else { return }
+                results[index].entries = entries
+                results[index].error = failure
+                results[index].isLoading = false
+            }
+            if generation == current { isSearching = false }
+        }
+    }
+}

@@ -1,0 +1,210 @@
+import XCTest
+import SourceKit
+@testable import Nobuyomi
+
+@MainActor
+final class NovelReaderDependencyBoundaryTests: XCTestCase {
+    func testNovelReaderPresentationHasNoBusinessEnvironmentOrDirectGlobals() throws {
+        let view = try source("Nobuyomi/Views/Reader/NovelReaderView.swift")
+        let viewModel = try source("Nobuyomi/ViewModels/NovelReaderViewModel.swift")
+        let forbidden = [
+            "@EnvironmentObject",
+            "ReadProgressManager",
+            "TrackerManager",
+            "AppSettingsStore",
+            "DiscordRPCManager",
+            "HistoryManager",
+            "PluginManager",
+            "AppDatabase.shared",
+            "UserDefaults.standard",
+            "URLSession.shared",
+            "UIApplication.shared",
+            "FileManager.default",
+            "SnackBarManager.shared",
+            "AppLogger",
+            "AnyView",
+            ".configure(",
+            "getRunner"
+        ]
+
+        for text in forbidden {
+            XCTAssertFalse(view.contains(text), "NovelReaderView contains \(text)")
+            XCTAssertFalse(viewModel.contains(text), "NovelReaderViewModel contains \(text)")
+        }
+    }
+
+    func testFactoryWrapsExactRouteRunnerOnceAndCreatesFreshScreenModels() {
+        let chapter = Novel.Chapter(key: "chapter", chapter: 1)
+        let novel = Novel(key: "novel", title: "Novel", chapters: [chapter])
+        let subject = makeNovelReaderSubject(novel: novel, initialChapter: chapter)
+        let dependencies = PreparedNovelReaderDependencies(
+            progress: subject.progress,
+            history: subject.history,
+            tracker: subject.tracker,
+            settings: subject.settings,
+            presence: subject.presence,
+            pluginMetadata: subject.metadata,
+            presentationLogger: subject.logger,
+            makeImageSession: { _ in ReaderPageImageSession() }
+        )
+        let factory = MediaDetailReaderViewFactory(
+            mangaReaderDependencies: .unavailable(),
+            novelReaderDependencies: dependencies,
+            networkContexts: PluginNetworkContexts(policy: NetworkPolicyCenter())
+        )
+        let runner = SourceRunner()
+
+        let first = factory.makeRoute(
+            content: ReaderContentSource(remote: runner),
+            pluginID: "plugin",
+            entry: .novel(novel),
+            chapter: chapter,
+            format: .text
+        )
+        let second = factory.makeRoute(
+            content: ReaderContentSource(remote: runner),
+            pluginID: "plugin",
+            entry: .novel(novel),
+            chapter: chapter,
+            format: .text
+        )
+        guard case .text(_, let firstModel)? = first.active, case .text(_, let secondModel)? = second.active else {
+            return XCTFail("A text opening starts in the text reader")
+        }
+
+        XCTAssertFalse(firstModel === secondModel)
+        XCTAssertEqual(firstModel.pluginID, "plugin")
+        XCTAssertEqual(firstModel.entry.key, "novel")
+        XCTAssertEqual(firstModel.currentChapter.key, "chapter")
+        let firstPreparer = firstModel.chapterPreparer as? MediaDetailReaderChapterPreparer
+        let secondPreparer = secondModel.chapterPreparer as? MediaDetailReaderChapterPreparer
+        XCTAssertTrue((firstPreparer?.remoteNovel as? SourceRunnerNovelChapterLoader)?.runner === runner)
+        XCTAssertTrue((secondPreparer?.remoteNovel as? SourceRunnerNovelChapterLoader)?.runner === runner)
+        XCTAssertFalse(firstPreparer === secondPreparer)
+    }
+
+    func testReaderFactoryHasNoSecondLookupAndLeavesMangaAndAnimeOwnershipStable() throws {
+        let factory = try source("Nobuyomi/Views/Browse/MediaDetailViewFactory.swift")
+
+        XCTAssertFalse(factory.contains("getRunner"))
+        XCTAssertFalse(factory.contains("PluginManager"))
+        XCTAssertTrue(factory.contains("ReaderRouteView("))
+        XCTAssertTrue(factory.contains("VideoPlayerView("))
+        XCTAssertTrue(factory.contains("makeNovelViewModel"))
+        XCTAssertTrue(factory.contains("VideoPlayerViewModel"))
+    }
+
+    func testNovelReaderIsPreparedButNotStoredInRootModelStore() throws {
+        let appScope = try source("Nobuyomi/AppScope.swift")
+        let rootStart = try XCTUnwrap(appScope.range(of: "final class RootModelStore"))
+        let scopeStart = try XCTUnwrap(
+            appScope.range(
+                of: "final class AppScope",
+                range: rootStart.upperBound..<appScope.endIndex
+            )
+        )
+        let rootStore = String(appScope[rootStart.lowerBound..<scopeStart.lowerBound])
+
+        XCTAssertTrue(appScope.contains("let novelReader: PreparedNovelReaderDependencies"))
+        XCTAssertTrue(appScope.contains("novelReader: .production("))
+        XCTAssertFalse(rootStore.contains("NovelReaderViewModel"))
+        XCTAssertFalse(rootStore.contains("storedNovelReader"))
+        XCTAssertFalse(rootStore.contains("makeNovelReader"))
+    }
+
+    func testProductionBundleReusesCanonicalManagerInstances() throws {
+        let database = try TestDatabase()
+        defer { database.cleanup() }
+        let defaultsName = "NovelReaderDependencyBoundaryTests.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: defaultsName))
+        defer { defaults.removePersistentDomain(forName: defaultsName) }
+        let library = LibraryManager(dbPool: database.dbPool)
+        let progress = ReadProgressManager(dbPool: database.dbPool)
+        let history = HistoryManager(dbPool: database.dbPool, libraryManager: library)
+        let tracker = TrackerManager(
+            dbPool: database.dbPool,
+            credentialStore: FakeTrackerCredentialStore(),
+            malCredentialStore: FakeTrackerCredentialStore(),
+            mangaBakaCredentialStore: FakeTrackerCredentialStore(),
+            legacyTokenStore: FakeLegacyTokenStore(),
+            usernameDefaults: defaults
+        )
+        let settings = AppSettingsStore(dbPool: database.dbPool, networkPolicy: NetworkPolicyCenter())
+        let discord = DiscordRPCManager(libraryManager: library)
+        let plugin = PluginManager(
+            pluginSettingsStore: PluginSettingsStore(dbPool: database.dbPool, networkPolicy: NetworkPolicyCenter())
+        )
+        let logger = PresentationEventCaptureSpy()
+
+        let dependencies = PreparedNovelReaderDependencies.production(
+            readProgressManager: progress,
+            historyManager: history,
+            trackerManager: tracker,
+            settingsStore: settings,
+            discordRPCManager: discord,
+            pluginManager: plugin,
+            presentationLogger: logger
+        )
+
+        XCTAssertTrue(dependencies.progress as AnyObject === progress)
+        XCTAssertTrue(dependencies.history as AnyObject === history)
+        XCTAssertTrue(dependencies.tracker as AnyObject === tracker)
+        XCTAssertTrue(dependencies.settings as AnyObject === settings)
+        XCTAssertTrue(dependencies.presence as AnyObject === discord)
+        XCTAssertTrue(dependencies.pluginMetadata as AnyObject === plugin)
+        XCTAssertTrue(dependencies.presentationLogger as AnyObject === logger)
+    }
+
+    func testPaginationUIKitAndPageStateRemainInPagingView() throws {
+        let paging = try source("Nobuyomi/Views/Reader/NovelPagingReaderView.swift")
+        let viewModel = try source("Nobuyomi/ViewModels/NovelReaderViewModel.swift")
+
+        for required in [
+            "@State private var paginatedCache",
+            "@State private var flattenedPages",
+            "@State private var currentPageIndex",
+            "@State private var pageSize",
+            "NovelPaginationEngine.paginate(",
+            "UIPageViewController",
+            "PageContentViewController",
+            "BatteryIndicator("
+        ] {
+            XCTAssertTrue(paging.contains(required), "Paging view missing \(required)")
+            XCTAssertFalse(viewModel.contains(required), "ViewModel contains \(required)")
+        }
+    }
+
+    func testLegacyGenericReaderIsRemovedAndOtherModelsRemainOutsideNovelMigration() throws {
+        let root = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+        let novelView = try source("Nobuyomi/Views/Reader/NovelReaderView.swift")
+        let novelViewModel = try source("Nobuyomi/ViewModels/NovelReaderViewModel.swift")
+
+        XCTAssertFalse(
+            FileManager.default.fileExists(
+                atPath: root.appendingPathComponent("Nobuyomi/ViewModels/ReaderViewModel.swift").path
+            )
+        )
+        XCTAssertFalse(novelView.contains("ReaderViewModel("))
+        XCTAssertFalse(novelViewModel.contains("ReaderViewModel<"))
+        for excluded in [
+            "VideoPlayerViewModel",
+            "BackupSettingsViewModel",
+            "MigrationReportViewModel"
+        ] {
+            XCTAssertFalse(novelView.contains(excluded))
+            XCTAssertFalse(novelViewModel.contains(excluded))
+        }
+    }
+
+    private func source(_ path: String) throws -> String {
+        let root = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+        return try String(
+            contentsOf: root.appendingPathComponent(path),
+            encoding: .utf8
+        )
+    }
+}

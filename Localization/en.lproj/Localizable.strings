@@ -1,0 +1,3250 @@
+/* Subtitle track: language, burned into the video */
+"%@ (Hardsub)" = "%@ (Hardsub)";
+
+/* Subtitle track: language, separate track */
+"%@ (Softsub)" = "%@ (Softsub)";
+
+"%@ Settings" = "%@ Settings";
+
+"%@ already contains state for destination media \"%@\"." = "%1$@ already contains state for destination media \"%2$@\".";
+
+/* Download preview: free space on this device. The placeholder is a size such as 4.2 GB. */
+"%@ available" = "%@ available";
+
+/* Rule sheet: free space on the device. The placeholder is a size such as 20 GB. */
+"%@ free on this device" = "%@ free on this device";
+
+/* Confirm removing a series from the Library. The placeholder is the series title. */
+"%@ is also removed from your lists. Reading history and progress are kept." = "%@ is also removed from your lists. Reading history and progress are kept.";
+
+/* Confirm removing a series whose downloads are damaged or still queued. The dialog also has a Remove Library and Downloads button that deletes them, so the keeping is tied to the Remove from Library button. The placeholder is the series title. */
+"%@ is also removed from your lists. Reading history and progress are kept. Remove from Library keeps its downloads." = "%@ is also removed from your lists. Reading history and progress are kept. Remove from Library keeps its downloads.";
+
+"%@ is not a library state MangaBaka supports." = "%@ is not a library state MangaBaka supports.";
+
+"%@ is not a list status MyAnimeList supports." = "%@ is not a list status MyAnimeList supports.";
+
+/* Automatic downloads screen: space used by stored downloads. The placeholder is a size.
+Rule sheet: how much space stored downloads use. The placeholder is a size such as 1.2 GB. */
+"%@ of downloads stored" = "%@ of downloads stored";
+
+"%@ progress only moves forward from Nobuyomi. Choose Repeating to start over, or change it on %@." = "%1$@ progress only moves forward from Nobuyomi. Choose Repeating to start over, or change it on %2$@.";
+
+"%@ theme" = "%@ theme";
+
+"%@, maximum" = "%@, maximum";
+
+"%@, minimum" = "%@, minimum";
+
+"%lld GB" = "%lld GB";
+
+/* Discord status: library size */
+"%lld Series in %lld Categories" = "%1$lld Series in %2$lld Categories";
+
+/* Automatic downloads review: a chapter whose position is unclear */
+"A chapter Nobuyomi can't place in the reading order." = "A chapter Nobuyomi can't place in the reading order.";
+
+/* Automatic downloads review: why new chapters need a decision */
+"A large number of chapters showed up at once, which looks more like a reorganized list than new releases." = "A large number of chapters showed up at once, which looks more like a reorganized list than new releases.";
+
+/* Automatic downloads review: why changed chapters need a decision */
+"A large number of saved chapters changed at once, which looks more like a source-wide update than new revisions." = "A large number of saved chapters changed at once, which looks more like a source-wide update than new revisions.";
+
+"A library item already exists at the destination \"%@\"." = "A library item already exists at the destination \"%@\".";
+
+/* Automatic downloads review: the source changed a chapter that is saved */
+"A saved chapter changed at the source." = "A saved chapter changed at the source.";
+
+"A series in the backup belongs to a list that could not be found, so nothing was merged." = "A series in the backup belongs to a list that could not be found, so nothing was merged.";
+
+"A series in the backup belongs to a list the backup does not include." = "A series in the backup belongs to a list the backup does not include.";
+
+"A series in the backup could not be given a place in your library, so nothing was merged." = "A series in the backup could not be given a place in your library, so nothing was merged.";
+
+"A series in the backup has no source." = "A series in the backup has no source.";
+
+"A series in the backup matches more than one series in your library, so nothing was merged." = "A series in the backup matches more than one series in your library, so nothing was merged.";
+
+"A setting in the backup is damaged or from an unsupported version." = "A setting in the backup is damaged or from an unsupported version.";
+
+"A source in the backup matches more than one installed source." = "A source in the backup matches more than one installed source.";
+
+"A web view is not available during settings diagnostics." = "A web view is not available during settings diagnostics.";
+
+"A web view is not available while syncing read progress." = "A web view is not available while syncing read progress.";
+
+"About" = "About";
+
+"Acknowledge" = "Acknowledge";
+
+"Acknowledgment Failed" = "Acknowledgment Failed";
+
+"Action completed successfully." = "Action completed successfully.";
+
+/* Automatic downloads: status of a rule that is checking for new chapters */
+"Active" = "Active";
+
+"Add" = "Add";
+
+/* Download presets settings: add a custom preset. */
+"Add Preset" = "Add Preset";
+
+"Add Repository" = "Add Repository";
+
+/* Download presets settings empty state: what a preset is for. */
+"Add a preset to download a set number of chapters from a series' download menu." = "Add a preset to download a set number of chapters from a series' download menu.";
+
+"Add a repository URL to discover and install plugins." = "Add a repository URL to discover and install plugins.";
+
+/* Series screen: automatic downloads need the series to be in the Library */
+"Add to Library to download new chapters automatically" = "Add to Library to download new chapters automatically";
+
+"Add to List" = "Add to List";
+
+"Add to List..." = "Add to List...";
+
+"Added" = "Added";
+
+"Adds this series to the list" = "Adds this series to the list";
+
+/* Number of neighbor manga chapter manifests to prefetch */
+"Adjacent Chapters" = "Adjacent Chapters";
+
+/* Explains effective restriction without changing configured adjacent amount */
+"Adjacent prefetch is off while Image Preload is off." = "Adjacent prefetch is off while Image Preload is off.";
+
+/* Filter chip: show every list
+History filter: every kind of media */
+"All" = "All";
+
+/* Download menu item: download every chapter, including those already read. */
+"All Chapters" = "All Chapters";
+
+/* Library filter: every series in the Library, whether or not any of its chapters is saved. */
+"All Series" = "All Series";
+
+/* Download menu item: download every unread chapter. */
+"All Unread Chapters" = "All Unread Chapters";
+
+/* Storage settings warns that deleting downloads removes saved chapters, cancels the download queue, and waits for open readers */
+"All saved chapters are deleted and all queued downloads are cancelled. Chapters still held by an open reader are removed when the reader closes." = "All saved chapters are deleted and all queued downloads are cancelled. Chapters still held by an open reader are removed when the reader closes.";
+
+"All sources resolved" = "All sources resolved";
+
+"All-Time Popular" = "All-Time Popular";
+
+/* Download mode permitting cellular and hotspots */
+"Allow Metered Networks" = "Allow Metered Networks";
+
+/* Automatic downloads: the alert when notifications are not allowed */
+"Allow notifications for Nobuyomi in your device Settings to hear when new chapters need your decision." = "Allow notifications for Nobuyomi in your device Settings to hear when new chapters need your decision.";
+
+/* Download preview section header for Download More: chapters already stored, which are not counted. */
+"Already Saved or Queued" = "Already Saved or Queued";
+
+"Already added" = "Already added";
+
+/* Upload row: this upload is already queued for download. */
+"Already queued" = "Already queued";
+
+/* Upload row: this upload is already saved on this device. */
+"Already saved" = "Already saved";
+
+/* Rule sheet: explains the mode that also fills unread chapters */
+"Also lets you review the unread chapters already listed and choose which to download. Nothing is downloaded until you approve it." = "Also lets you review the unread chapters already listed and choose which to download. Nothing is downloaded until you approve it.";
+
+/* History: other sources the same series was read on */
+"Also read on %@" = "Also read on %@";
+
+"An HTTP header name contains invalid characters." = "An HTTP header name contains invalid characters.";
+
+"An HTTP header value contains invalid newline characters." = "An HTTP header value contains invalid newline characters.";
+
+"An unknown error occurred while running the diagnostic." = "An unknown error occurred while running the diagnostic.";
+
+"AniList Service Unavailable" = "AniList Service Unavailable";
+
+"AniList couldn't complete this request: %@" = "AniList couldn't complete this request: %@";
+
+/* History filter
+History: kind of media */
+"Anime" = "Anime";
+
+/* Automatic downloads review: a new upload of an existing chapter */
+"Another upload of a chapter you already have." = "Another upload of a chapter you already have.";
+
+/* Advanced explicit permission to use any eligible visible group. */
+"Any available group" = "Any available group";
+
+"App preferences" = "App preferences";
+
+/* Reader settings tab: colors and brightness */
+"Appearance" = "Appearance";
+
+"Apply" = "Apply";
+
+"Archived" = "Archived";
+
+"Archived Plugin" = "Archived Plugin";
+
+"Archived plugins cannot be installed or updated." = "Archived plugins cannot be installed or updated.";
+
+"Are you sure you want to reject this match?" = "Are you sure you want to reject this match?";
+
+/* Require batch consent before using another group. */
+"Ask before switching" = "Ask before switching";
+
+/* Reader setting, off by default: require confirmation before Next, Previous or Resume opens another translation group's upload */
+"Ask before switching groups" = "Ask before switching groups";
+
+/* Download mode requiring batch confirmation on cellular */
+"Ask on Metered Networks" = "Ask on Metered Networks";
+
+/* Footer under Find All Uploads: it only lists uploads; the user picks which to download afterwards. */
+"Asks the source to list every upload it has for this series. Nothing is downloaded until you choose uploads." = "Asks the source to list every upload it has for this series. Nothing is downloaded until you choose uploads.";
+
+/* Automatic downloads: note on a rule whose chapter list is too large */
+"At the last check the chapter list was too large to keep, so nothing was judged." = "At the last check the chapter list was too large to keep, so nothing was judged.";
+
+/* Automatic downloads: note on a rule whose last check got a list of unknown coverage */
+"At the last check the source did not say which chapters it returned, so nothing was judged." = "At the last check the source did not say which chapters it returned, so nothing was judged.";
+
+/* Automatic downloads: note on a rule whose last check got no chapters */
+"At the last check the source returned no chapters, so nothing was judged." = "At the last check the source returned no chapters, so nothing was judged.";
+
+/* Automatic downloads: note on a rule whose last check got an incomplete chapter list */
+"At the last check the source returned only part of the chapter list, so nothing was judged." = "At the last check the source returned only part of the chapter list, so nothing was judged.";
+
+/* Audio track button when no track is selected */
+"Audio" = "Audio";
+
+"Authentication failed. Please try again." = "Authentication failed. Please try again.";
+
+/* Reading mode: follow the series' default direction */
+"Automatic" = "Automatic";
+
+/* Downloads manager: opens the automatic download rules
+Title of a notification saying that new chapters of a series wait for the person's decision
+Title of the screen that lists the automatic download rules
+Title of the sheet that sets up automatic downloads for a series */
+"Automatic Downloads" = "Automatic Downloads";
+
+"Automatic Updates" = "Automatic Updates";
+
+/* Backup restore report: the component holding automatic download rules, restored paused. */
+"Automatic download rules" = "Automatic download rules";
+
+/* Automatic downloads: only manga and novels have automatic downloads */
+"Automatic downloads are not available for this kind of series." = "Automatic downloads are not available for this kind of series.";
+
+/* Automatic downloads screen: what the limits do */
+"Automatic downloads wait when the queue is full or their space is used up, and start again when there is room." = "Automatic downloads wait when the queue is full or their space is used up, and start again when there is room.";
+
+"Automatic progress updates are off while this entry is %@. Set it to %@ to resume them." = "Automatic progress updates are off while this entry is %1$@. Set it to %2$@ to resume them.";
+
+"Automatic reads right to left, since this series does not specify a mode." = "Automatic reads right to left, since this series does not specify a mode.";
+
+"Automatic update checks are skipped on cellular data and personal hotspots. Refreshing the library by hand always checks." = "Automatic update checks are skipped on cellular data and personal hotspots. Refreshing the library by hand always checks.";
+
+"Automatic uses this series' mode: %@." = "Automatic uses this series' mode: %@.";
+
+"Automatically fetch and append the next chapter as you approach the end of the current one." = "Automatically fetch and append the next chapter as you approach the end of the current one.";
+
+"Available Plugins" = "Available Plugins";
+
+/* Effective network policy status */
+"Available on this network" = "Available on this network";
+
+"Back" = "Back";
+
+"Background Updates" = "Background Updates";
+
+"Backup & Restore" = "Backup & Restore";
+
+"Backup & Restore is unavailable." = "Backup & Restore is unavailable.";
+
+"Backup Error" = "Backup Error";
+
+"Backup State" = "Backup State";
+
+"Best Match" = "Best Match";
+
+"Brightness" = "Brightness";
+
+"Browse" = "Browse";
+
+"Browse Discover" = "Browse Discover";
+
+"Browse Repositories" = "Browse Repositories";
+
+"BrowseView requires a prepared runtime" = "BrowseView requires a prepared runtime";
+
+/* Discord status: the library list being viewed */
+"Browsing %@" = "Browsing %@";
+
+/* Discord status */
+"Browsing Collection" = "Browsing Collection";
+
+/* Discord status */
+"Browsing Library" = "Browsing Library";
+
+/* Discord status: source name */
+"Browsing at %@" = "Browsing at %@";
+
+/* Label under a source that is offered only in a build for an older version of Nobuyomi, which this version can't run. It is a status, not a button. */
+"Built for an older Nobuyomi" = "Built for an older Nobuyomi";
+
+"Cache Limit" = "Cache Limit";
+
+/* Clear Cache confirmation: offline chapters are not cache data */
+"Cached images and pages are removed and downloaded again when needed. Downloaded chapters are kept." = "Cached images and pages are removed and downloaded again when needed. Downloaded chapters are kept.";
+
+/* Offline storage total is being measured */
+"Calculating…" = "Calculating…";
+
+"Cancel" = "Cancel";
+
+"Cancel Action" = "Cancel Action";
+
+/* Downloads manager: cancel all queued jobs, keeping saved copies */
+"Cancel All" = "Cancel All";
+
+/* Chapter menu: remove this chapter from the download queue
+Downloads queue: cancel one job */
+"Cancel Download" = "Cancel Download";
+
+/* Downloads manager: cancel the selected queued or running downloads */
+"Cancel Downloads" = "Cancel Downloads";
+
+/* Chapter menu: stop a replacement of this saved chapter, or dismiss its ended record. The saved copy stays. */
+"Cancel Replacement" = "Cancel Replacement";
+
+/* Series status */
+"Cancelled" = "Cancelled";
+
+"Certificate Fingerprint (SHA-256)" = "Certificate Fingerprint (SHA-256)";
+
+/* Rule sheet: where the limits are changed */
+"Change these limits under Downloads, Automatic Downloads." = "Change these limits under Downloads, Automatic Downloads.";
+
+/* Review row: the chapter number. The placeholder is the number. */
+"Chapter %@" = "Chapter %@";
+
+/* Novel chapter heading: number, then chapter title */
+"Chapter %@ - %@" = "Chapter %1$@ - %2$@";
+
+"Chapter locked" = "Chapter locked";
+
+"Chapter no longer listed" = "Chapter no longer listed";
+
+/* Download More prompt: section header for the number of chapters.
+Download More prompt: the field for the number of chapters.
+Download preset editor: the count field. */
+"Chapters" = "Chapters";
+
+/* Compatibility key-or-number read markers, not offline coverage. */
+"Chapters marked read are skipped, including other editions with the same chapter number." = "Chapters marked read are skipped, including other editions with the same chapter number.";
+
+/* Rule sheet: header of the section where the person chooses which chapters the rule downloads */
+"Chapters to Download" = "Chapters to Download";
+
+"Check AniList Discord Status" = "Check AniList Discord Status";
+
+"Check for Updates" = "Check for Updates";
+
+"Check in Background" = "Check in Background";
+
+"Check on Wi-Fi Only" = "Check on Wi-Fi Only";
+
+"Check your internet connection or try again later." = "Check your internet connection or try again later.";
+
+"Checking existing progress..." = "Checking existing progress...";
+
+"Checking for updates... %lld/%lld" = "Checking for updates... %1$lld/%2$lld";
+
+"Checking saved credentials…" = "Checking saved credentials…";
+
+"Checking…" = "Checking…";
+
+/* Country of origin */
+"China" = "China";
+
+/* Chapter menu: list the saved uploads of this chapter's reading position and open one of them, for this reading only */
+"Choose Downloaded Version…" = "Choose Downloaded Version…";
+
+/* Rule sheet: opens the choice of scanlation groups */
+"Choose Groups…" = "Choose Groups…";
+
+"Choose List on Save" = "Choose List on Save";
+
+"Choose a library status before adding this series to MangaBaka." = "Choose a library status before adding this series to MangaBaka.";
+
+"Choose a list status before adding this entry to MyAnimeList." = "Choose a list status before adding this entry to MyAnimeList.";
+
+/* Choose the translation group normally used for this series. */
+"Choose a preferred group" = "Choose a preferred group";
+
+"Choose a valid score for your scoring format." = "Choose a valid score for your scoring format.";
+
+"Choose the Nobuyomi plugin that matches \"%@\". This mapping will be remembered for future imports." = "Choose the Nobuyomi plugin that matches \"%@\". This mapping will be remembered for future imports.";
+
+/* Button: clear all history entries */
+"Clear" = "Clear";
+
+"Clear All History?" = "Clear All History?";
+
+"Clear Cache" = "Clear Cache";
+
+"Clear Cache?" = "Clear Cache?";
+
+"Clear Cookies and Site Data" = "Clear Cookies and Site Data";
+
+"Clear History" = "Clear History";
+
+"Clear Score" = "Clear Score";
+
+"Clear selection" = "Clear selection";
+
+/* Offline chapters are durable data, separate from the image and network cache */
+"Clearing the cache doesn't remove downloaded chapters." = "Clearing the cache doesn't remove downloaded chapters.";
+
+/* Backfill sheet: close
+Rule sheet: close without changing anything */
+"Close" = "Close";
+
+"Close Reader" = "Close Reader";
+
+"Close Settings" = "Close Settings";
+
+"Community" = "Community";
+
+/* Status under a source that can't run here, when its repository listing does not state the ABI it was built for. The app cannot tell whether installing it helps, so it does not claim that it will. */
+"Compatibility unknown" = "Compatibility unknown";
+
+/* Subtitle of an update row for a compatible build of a source this version of Nobuyomi can't run. Installing it replaces the installed file. The version is substituted. */
+"Compatible build v%@ available" = "Compatible build v%@ available";
+
+"Completed" = "Completed";
+
+"Completed and cancelled series are not checked for new chapters, in the background or when you refresh the library." = "Completed and cancelled series are not checked for new chapters, in the background or when you refresh the library.";
+
+"Components" = "Components";
+
+"Confirm" = "Confirm";
+
+"Confirm Merge" = "Confirm Merge";
+
+"Confirm Source?" = "Confirm Source?";
+
+"Connected" = "Connected";
+
+"Connecting..." = "Connecting...";
+
+"Connection unexpectedly closed" = "Connection unexpectedly closed";
+
+"Content Not Found" = "Content Not Found";
+
+/* Download More prompt: continue to the preview with the entered count.
+History: resume reading or watching a series */
+"Continue" = "Continue";
+
+/* History: resume button, with the series title */
+"Continue %@" = "Continue %@";
+
+"Continue Watching?" = "Continue Watching?";
+
+"Continue from %@" = "Continue from %@";
+
+/* Reader consent alert message. %1$@ is the chapter title and %2$@ the translation group name, both untranslated source content ('Unnamed group' stands in when the source names none). Opening is for this reading only: no saved preference or history link changes. */
+"Continue to %@ from %@ for this reading only?" = "Continue to %1$@ from %2$@ for this reading only?";
+
+/* Reader consent alert message for a chapter without a title. %1$@ is the chapter number and %2$@ the translation group name, untranslated source content ('Unnamed group' stands in when the source names none). Opening is for this reading only: no saved preference or history link changes. */
+"Continue to Chapter %@ from %@ for this reading only?" = "Continue to Chapter %1$@ from %2$@ for this reading only?";
+
+/* Reader consent alert message for a chapter with neither title nor number. %1$@ is the translation group name, untranslated source content ('Unnamed group' stands in when the source names none). Opening is for this reading only: no saved preference or history link changes. */
+"Continue to an unnamed chapter from %@ for this reading only?" = "Continue to an unnamed chapter from %@ for this reading only?";
+
+"Cookies, website data and Cloudflare clearance were removed." = "Cookies, website data and Cloudflare clearance were removed.";
+
+"Copied to clipboard" = "Copied to clipboard";
+
+"Copy Logs" = "Copy Logs";
+
+"Could not install \"%@\": %@" = "Could not install \"%1$@\": %2$@";
+
+"Could not read installed plugin metadata for %@: %@" = "Could not read installed plugin metadata for %1$@: %2$@";
+
+"Couldn't Load Plugin" = "Couldn't Load Plugin";
+
+"Couldn't Load Saved Item" = "Couldn't Load Saved Item";
+
+/* Download presets settings: the stored presets cannot be read, so none are shown. */
+"Couldn't load download presets." = "Couldn't load download presets.";
+
+"Couldn't load popular titles: %@" = "Couldn't load popular titles: %@";
+
+"Couldn't load the next chapter" = "Couldn't load the next chapter";
+
+"Couldn't load the next chapter. Tap to try again." = "Couldn't load the next chapter. Tap to try again.";
+
+"Couldn't load the previous chapter. Tap to try again." = "Couldn't load the previous chapter. Tap to try again.";
+
+"Couldn't load this chapter" = "Couldn't load this chapter";
+
+"Couldn't load this page" = "Couldn't load this page";
+
+"Couldn't load this season's anime: %@" = "Couldn't load this season's anime: %@";
+
+"Couldn't load top-rated titles: %@" = "Couldn't load top-rated titles: %@";
+
+"Couldn't load trending titles: %@" = "Couldn't load trending titles: %@";
+
+/* Reader: the next chapter, made for the other reader, could not be opened; the current chapter stays */
+"Couldn't open the next chapter." = "Couldn't open the next chapter.";
+
+/* Reader: the previous chapter, made for the other reader, could not be opened; the current chapter stays */
+"Couldn't open the previous chapter." = "Couldn't open the previous chapter.";
+
+/* Series details: reading the scanlators remembered for this series failed this time. The choice itself may be fine. */
+"Couldn't read the saved scanlator choice" = "Couldn't read the saved scanlator choice";
+
+/* Download presets settings: a preset could not be saved, reordered or deleted. The draft is kept. */
+"Couldn't save the preset. Try again." = "Couldn't save the preset. Try again.";
+
+/* Series details: a Download, Cancel, Retry or Delete Download action did not take effect. */
+"Couldn't update the download" = "Couldn't update the download";
+
+"Couldn’t prepare your library" = "Couldn’t prepare your library";
+
+"Couldn’t start the app" = "Couldn’t start the app";
+
+"Country" = "Country";
+
+/* Reader background theme */
+"Cream" = "Cream";
+
+"Create" = "Create";
+
+"Create Backup" = "Create Backup";
+
+"Create a Personal Access Token in your %@ settings, then paste it here." = "Create a Personal Access Token in your %@ settings, then paste it here.";
+
+"Create a Token on %@" = "Create a Token on %@";
+
+"Create a list below to organize your library." = "Create a list below to organize your library.";
+
+"Credentials or user information are not allowed in image URLs." = "Credentials or user information are not allowed in image URLs.";
+
+"Cross-origin redirects are blocked for plugin image requests." = "Cross-origin redirects are blocked for plugin image requests.";
+
+"Current Usage" = "Current Usage";
+
+/* Upload row: the saved copy of this upload failed verification and must be deleted before downloading again. */
+"Damaged download" = "Damaged download";
+
+/* Download preview section: chapters whose saved copy failed verification. */
+"Damaged downloads" = "Damaged downloads";
+
+/* Reader background theme */
+"Dark" = "Dark";
+
+"Data" = "Data";
+
+"Dates" = "Dates";
+
+"Dates come from %@. Change them on %@." = "Dates come from %1$@. Change them on %2$@.";
+
+"Debug Logs" = "Debug Logs";
+
+"Debug logs could not be copied. Please try again." = "Debug logs could not be copied. Please try again.";
+
+"Debug logs could not be loaded. Please try again." = "Debug logs could not be loaded. Please try again.";
+
+/* Delete selected downloaded chapters
+Downloads manager: delete selected series */
+"Delete" = "Delete";
+
+"Delete %@?" = "Delete %@?";
+
+/* Confirmation button: delete every custom download preset.
+Confirmation title: delete every custom download preset.
+Download presets settings: remove every stored custom preset after the presets cannot be read. */
+"Delete All Presets" = "Delete All Presets";
+
+/* Chapter menu: remove the saved copy of this chapter */
+"Delete Download" = "Delete Download";
+
+/* Confirm deleting offline chapters, not image cache
+Storage settings: delete every stored chapter, separate from Clear Cache */
+"Delete Downloaded Chapters" = "Delete Downloaded Chapters";
+
+/* Storage settings confirm offline data deletion */
+"Delete Downloaded Chapters?" = "Delete Downloaded Chapters?";
+
+/* Confirm deletion of selected offline chapters
+Confirm permanent deletion of selected downloads */
+"Delete Downloads" = "Delete Downloads";
+
+"Delete List" = "Delete List";
+
+/* Download preview footer: a damaged copy must be deleted before the chapter can be downloaded again. */
+"Delete damaged downloads to download them again." = "Delete damaged downloads to download them again.";
+
+/* Series details: what to do when a saved chapter cannot be replaced. */
+"Delete the saved copy and download the chapter again." = "Delete the saved copy and download the chapter again.";
+
+/* Download presets settings footer: deleting presets never removes downloaded chapters. */
+"Deleting presets doesn't remove downloaded chapters." = "Deleting presets doesn't remove downloaded chapters.";
+
+/* Downloads manager deletion failed or its cleanup failed after removing inventory. Never claims rollback. */
+"Deletion couldn't be completed for: %@. Check the list; some downloads may already have been removed." = "Deletion couldn't be completed for: %@. Check the list; some downloads may already have been removed.";
+
+"Dependency repaired" = "Dependency repaired";
+
+"Details unavailable" = "Details unavailable";
+
+"Developer" = "Developer";
+
+"Diagnostics & Actions" = "Diagnostics & Actions";
+
+"Discard" = "Discard";
+
+"Discard Paused Progress…" = "Discard Paused Progress…";
+
+"Discard paused progress?" = "Discard paused progress?";
+
+"Disconnected" = "Disconnected";
+
+"Discord Integration" = "Discord Integration";
+
+"Discord Rich Presence" = "Discord Rich Presence";
+
+/* Header label for a title without a format */
+"Discover" = "Discover";
+
+"DiscoverView requires a prepared runtime" = "DiscoverView requires a prepared runtime";
+
+/* Accessibility label of the button that closes the notice about downloads that were cancelled when a series was linked to another source.
+Review sheet: decide not to download these chapters */
+"Dismiss" = "Dismiss";
+
+/* Review sheet: close */
+"Done" = "Done";
+
+/* Backfill sheet: queue the ticked chapters
+Chapter menu: save this chapter for offline reading */
+"Download" = "Download";
+
+/* Download More prompt: title of the count prompt. */
+"Download More" = "Download More";
+
+/* Download menu item: ask for a count and download that many missing chapters after the last read one. */
+"Download More…" = "Download More…";
+
+/* Configured bulk download network mode */
+"Download Network" = "Download Network";
+
+/* Series screen: opens the rule that downloads new chapters of this series automatically */
+"Download New Chapters Automatically" = "Download New Chapters Automatically";
+
+/* Navigation title of the custom download presets editor.
+Storage settings: open the editor for custom download presets, such as Next 3 Chapters. */
+"Download Presets" = "Download Presets";
+
+/* Review sheet: queue the chapters the person ticked */
+"Download Selected" = "Download Selected";
+
+/* Manual refresh; source revision is unchanged or unknown */
+"Download again" = "Download again";
+
+/* Advanced action: download every exact upload, including multiple translations of one chapter. */
+"Download all editions" = "Download all editions";
+
+/* Accessibility label of the menu that queues several chapters for offline reading. */
+"Download chapters" = "Download chapters";
+
+/* Chapter download status: the saved copy no longer matches what was downloaded */
+"Download damaged" = "Download damaged";
+
+/* Chapter download status */
+"Download failed" = "Download failed";
+
+/* Upload row: a download of this upload failed. The Downloads queue, named Downloads, has a Retry for it. */
+"Download failed · retry in Downloads" = "Download failed · retry in Downloads";
+
+/* Backup restore report: the component holding the user's custom download presets. */
+"Download presets" = "Download presets";
+
+/* Storage settings failed to read offline inventory totals */
+"Download storage couldn't be measured. Try opening Storage again." = "Download storage couldn't be measured. Try opening Storage again.";
+
+/* Chapter download status
+Downloads manager stored inventory section */
+"Downloaded" = "Downloaded";
+
+/* Storage settings: offline chapters disk usage */
+"Downloaded Chapters" = "Downloaded Chapters";
+
+/* Title of the sheet that lists the saved copies of a chapter's reading position */
+"Downloaded Versions" = "Downloaded Versions";
+
+/* Rule sheet: what turning a rule off does */
+"Downloaded chapters stay. Queued automatic downloads are removed." = "Downloaded chapters stay. Queued automatic downloads are removed.";
+
+/* Chapter download status */
+"Downloading" = "Downloading";
+
+/* Downloads action error alert title
+Downloads manager title
+Empty downloaded series title
+Library toolbar: open the downloads manager
+Storage settings offline downloads section */
+"Downloads" = "Downloads";
+
+/* Download More prompt footer: what counts toward the number. */
+"Downloads chapters after your last read one that aren't saved or queued yet. Saved and queued chapters don't count." = "Downloads chapters after your last read one that aren't saved or queued yet. Saved and queued chapters don't count.";
+
+/* Rule sheet: explains the new releases mode */
+"Downloads chapters the source adds after the first check. Chapters already listed are not downloaded." = "Downloads chapters the source adds after the first check. Chapters already listed are not downloaded.";
+
+/* Downloads manager bulk Cancel failure */
+"Downloads couldn't be cancelled. Check the list before trying again." = "Downloads couldn't be cancelled. Check the list before trying again.";
+
+/* Storage settings could not read downloads before deletion */
+"Downloads couldn't be deleted. Open Manage Downloads to review them." = "Downloads couldn't be deleted. Open Manage Downloads to review them.";
+
+/* Downloads manager: inventory observation failed */
+"Downloads couldn't be loaded. Open Downloads again to retry." = "Downloads couldn't be loaded. Open Downloads again to retry.";
+
+/* Downloads manager bulk Retry failure */
+"Downloads couldn't be retried. Check the list before trying again." = "Downloads couldn't be retried. Check the list before trying again.";
+
+/* Footer under the Download all editions choice. */
+"Downloads every upload, including several translations of the same chapter." = "Downloads every upload, including several translations of the same chapter.";
+
+/* Library: a series was removed from the Library, but its saved chapters could not be deleted. */
+"Downloads not deleted" = "Downloads not deleted";
+
+/* Downloads storage usage when free space could not be read */
+"Downloads use %@" = "Downloads use %@";
+
+/* Downloads storage usage and volume free space */
+"Downloads use %@ · %@ available" = "Downloads use %1$@ · %2$@ available";
+
+"Drop a .nobusrc plugin file here, or browse repositories to find and install plugins." = "Drop a .nobusrc plugin file here, or browse repositories to find and install plugins.";
+
+"Dropped" = "Dropped";
+
+"Edit" = "Edit";
+
+"Edit List" = "Edit List";
+
+/* Download preset editor title when editing a preset. */
+"Edit Preset" = "Edit Preset";
+
+/* Open the explicit ordered fallback policy editor, with optional Remember. */
+"Edit fallback order" = "Edit fallback order";
+
+/* Series details: a download choice or preview was made under a source, chapter list or edition policy that has since changed, so nothing was saved or queued. */
+"Edition choice changed" = "Edition choice changed";
+
+/* Distinguishes an explicitly empty source-provided group name from no group name. */
+"Empty source label" = "Empty source label";
+
+"Enter a name for your new list." = "Enter a name for your new list.";
+
+"Enter a new value to replace it" = "Enter a new value to replace it";
+
+/* Download More prompt: the count must be a whole number in the range. The placeholders are the bounds.
+Download preset editor: the count must be a whole number in the range. The placeholders are the bounds. */
+"Enter a number from %lld to %lld." = "Enter a number from %1$lld to %2$lld.";
+
+/* Validation for a personal tracker rating */
+"Enter a number from 0 to 100." = "Enter a number from 0 to 100.";
+
+"Enter a whole number between %@ and %@." = "Enter a whole number between %1$@ and %2$@.";
+
+"Enter a ws:// or wss:// address, such as ws://127.0.0.1:3000." = "Enter a ws:// or wss:// address, such as ws://127.0.0.1:3000.";
+
+"Enter at least 3 characters to search MyAnimeList." = "Enter at least 3 characters to search MyAnimeList.";
+
+"Enter the full URL to the repository. The app will fetch index.json from this address." = "Enter the full URL to the repository. The app will fetch index.json from this address.";
+
+"Enter values between %@ and %@, with minimum no greater than maximum." = "Enter values between %1$@ and %2$@, with minimum no greater than maximum.";
+
+/* Library filter: series whose every chapter is saved on this device, and the source recently confirmed its chapter list is complete. */
+"Entire Series Offline" = "Entire Series Offline";
+
+/* Series details: every chapter of the series is saved on this device, and the source confirmed its chapter list is complete. */
+"Entire series offline" = "Entire series offline";
+
+/* Discord status: episode number
+History: an episode without a title */
+"Episode %@" = "Episode %@";
+
+"Episode locked" = "Episode locked";
+
+"Episode no longer listed" = "Episode no longer listed";
+
+"Episodes" = "Episodes";
+
+"Error" = "Error";
+
+"Error Loading Video" = "Error Loading Video";
+
+"Error: %@" = "Error: %@";
+
+/* Automatic downloads: the rule takes every upload of a chapter */
+"Every upload of every group" = "Every upload of every group";
+
+/* Source match: exact match on an alternative title */
+"Exact Alt Match" = "Exact Alt Match";
+
+/* Source match: exact title match */
+"Exact Match" = "Exact Match";
+
+"Exclude" = "Exclude";
+
+"Existing tracker progress could not be checked. Please retry before saving." = "Existing tracker progress could not be checked. Please retry before saving.";
+
+"Explore" = "Explore";
+
+"Export" = "Export";
+
+"Export Failed" = "Export Failed";
+
+"Export Library" = "Export Library";
+
+"Extension Incompatible" = "Extension Incompatible";
+
+"Extension Not Found" = "Extension Not Found";
+
+"Extension Required" = "Extension Required";
+
+"Extension Type Mismatch" = "Extension Type Mismatch";
+
+"Extracting Video Streams..." = "Extracting Video Streams...";
+
+"Failed to access plugins directory." = "Failed to access plugins directory.";
+
+"Failed to add repository. Please check the URL and try again." = "Failed to add repository. Please check the URL and try again.";
+
+"Failed to add repository. Please try again." = "Failed to add repository. Please try again.";
+
+"Failed to install package. Please try again." = "Failed to install package. Please try again.";
+
+"Failed to load details" = "Failed to load details";
+
+"Failed to load details. Please try again." = "Failed to load details. Please try again.";
+
+"Failed to load dropped file." = "Failed to load dropped file.";
+
+"Failed to load source" = "Failed to load source";
+
+"Failed to refresh %@: %@" = "Failed to refresh %1$@: %2$@";
+
+"Failed to remove plugin" = "Failed to remove plugin";
+
+"Failed to remove plugin. Please try again." = "Failed to remove plugin. Please try again.";
+
+"Failed to remove repository. Please try again." = "Failed to remove repository. Please try again.";
+
+/* Anime season: autumn */
+"Fall" = "Fall";
+
+"Fetching Logs..." = "Fetching Logs...";
+
+/* Download preview warning: the selected scanlators do not have enough chapters to fill the preset. */
+"Fewer chapters match the selected scanlators than you asked for." = "Fewer chapters match the selected scanlators than you asked for.";
+
+"File copy error: The plugin could not be imported." = "File copy error: The plugin could not be imported.";
+
+/* History: filter button */
+"Filter" = "Filter";
+
+/* More Options menu: submenu that filters the Library by saved chapters. */
+"Filter Library" = "Filter Library";
+
+"Filtered" = "Filtered";
+
+/* Filter button */
+"Filters" = "Filters";
+
+"Filters are only available without search text." = "Filters are only available without search text.";
+
+/* Filter button when filters are applied */
+"Filters, active" = "Filters, active";
+
+/* Button on the scanlator sheet: ask the source to list every upload of this series, including other groups' translations. */
+"Find All Uploads" = "Find All Uploads";
+
+"Find Manga, Anime, and Novels across all your plugins." = "Find Manga, Anime, and Novels across all your plugins.";
+
+/* Scanlator sheet: the source is being asked to list every upload of the series. */
+"Finding uploads…" = "Finding uploads…";
+
+/* Series status: complete */
+"Finished" = "Finished";
+
+/* Automatic downloads: the rule takes the chapters the source lists, whichever group made them */
+"Follow the source's chapter list" = "Follow the source's chapter list";
+
+/* Let the source choose which visible upload to download. Uploads form one reading position only when the source supplies a shared logical-unit ID; otherwise each listed upload is separate. */
+"Follow the source's preferred edition" = "Follow the source's preferred edition";
+
+"Format" = "Format";
+
+"Full details could not be refreshed." = "Full details could not be refreshed.";
+
+"Full media details could not be refreshed. The available summary is still shown." = "Full media details could not be refreshed. The available summary is still shown.";
+
+/* Source match: approximate match, score as percent */
+"Fuzzy (%.0f%%)" = "Fuzzy (%.0f%%)";
+
+"General" = "General";
+
+"Genres" = "Genres";
+
+"Get Help or Report a Bug" = "Get Help or Report a Bug";
+
+"Go to Settings > Trackers and sign in to AniList or MyAnimeList to track anime." = "Go to Settings > Trackers and sign in to AniList or MyAnimeList to track anime.";
+
+"Go to Settings > Trackers and sign in to AniList, MyAnimeList or MangaBaka before tracking." = "Go to Settings > Trackers and sign in to AniList, MyAnimeList or MangaBaka before tracking.";
+
+/* Accessibility label for the untranslated source-provided group ID.
+Downloaded versions sheet: the source's identifier of a translation group. The placeholder is that identifier, shown as the source wrote it. */
+"Group ID %@" = "Group ID %@";
+
+/* Automatic downloads: status of a rule whose saved choice of scanlation groups this version of the app cannot read */
+"Group choice can't be read — edit the rule" = "Group choice can't be read — edit the rule";
+
+/* Rule sheet: section for the scanlation groups the rule follows */
+"Groups" = "Groups";
+
+"HTTPS to HTTP redirect downgrades are prohibited." = "HTTPS to HTTP redirect downgrades are prohibited.";
+
+/* Library filter: series with at least one chapter saved on this device. */
+"Has Saved Chapters" = "Has Saved Chapters";
+
+/* Series status: paused */
+"Hiatus" = "Hiatus";
+
+/* History: collapse a series' earlier chapters */
+"Hide Earlier" = "Hide Earlier";
+
+"High to Low" = "High to Low";
+
+"History" = "History";
+
+"History Change Failed" = "History Change Failed";
+
+"History Item Not Deleted" = "History Item Not Deleted";
+
+"History Not Cleared" = "History Not Cleared";
+
+"History item not deleted" = "History item not deleted";
+
+"History not cleared" = "History not cleared";
+
+"Host" = "Host";
+
+"How would you like to restore?" = "How would you like to restore?";
+
+/* Raw source-provided group ID shown when chooser labels collide. */
+"ID: %@" = "ID: %@";
+
+/* Accessibility label of a manga page image */
+"Illustration" = "Illustration";
+
+"Image & Network Cache" = "Image & Network Cache";
+
+/* Configured number of speculative reader images */
+"Image Preload" = "Image Preload";
+
+"Import" = "Import";
+
+"Import Failed" = "Import Failed";
+
+"Import Results" = "Import Results";
+
+"Importer aliases" = "Importer aliases";
+
+/* Downloads manager queue section */
+"In Progress" = "In Progress";
+
+"Include" = "Include";
+
+"Incognito Mode" = "Incognito Mode";
+
+"Index Unavailable" = "Index Unavailable";
+
+"Inserted" = "Inserted";
+
+/* Button that installs a source package. */
+"Install" = "Install";
+
+"Install a source in Browse to check your library for updates." = "Install a source in Browse to check your library for updates.";
+
+"Install missing extensions, remap them to an existing Nobuyomi plugin, or skip to handle later from your library." = "Install missing extensions, remap them to an existing Nobuyomi plugin, or skip to handle later from your library.";
+
+"Install plugins from the Browse tab to source content." = "Install plugins from the Browse tab to source content.";
+
+"Installation Failed" = "Installation Failed";
+
+"Installed" = "Installed";
+
+"Installed plugins changed during removal. Refresh and try again." = "Installed plugins changed during removal. Refresh and try again.";
+
+"Installing extension…" = "Installing extension…";
+
+"Invalid Server Address" = "Invalid Server Address";
+
+"Invalid URL" = "Invalid URL";
+
+"Items only in this list move to %@. Nothing is removed from your library." = "Items only in this list move to %@. Nothing is removed from your library.";
+
+"Items you read or watch\nwill appear here." = "Items you read or watch\nwill appear here.";
+
+/* Country of origin */
+"Japan" = "Japan";
+
+"Keep All Backup" = "Keep All Backup";
+
+"Keep All Local" = "Keep All Local";
+
+/* Rule mode: keep the chapters after the last one read downloaded */
+"Keep next unread chapters" = "Keep next unread chapters";
+
+/* Confirm only the permitted available chapters and leave missing positions unresolved. */
+"Keep selection" = "Keep selection";
+
+/* Rule sheet: explains the mode that keeps the next unread chapters downloaded */
+"Keeps the chapters after the last one you read downloaded as you read." = "Keeps the chapters after the last one you read downloaded as you read.";
+
+"Key: %@" = "Key: %@";
+
+"Keychain %@ failed (status %@)." = "Keychain %1$@ failed (status %2$@).";
+
+"Keychain access was denied (status %@)." = "Keychain access was denied (status %@).";
+
+"Keychain configuration failed (status %@)." = "Keychain configuration failed (status %@).";
+
+"Keychain credential data is invalid." = "Keychain credential data is invalid.";
+
+"Keychain protected data is unavailable (status %@)." = "Keychain protected data is unavailable (status %@).";
+
+"Labels unavailable" = "Labels unavailable";
+
+"Labels unavailable." = "Labels unavailable.";
+
+"Larger Text" = "Larger Text";
+
+/* Automatic downloads: when the rule was last checked. The placeholder is a relative time such as '5 minutes ago'. */
+"Last checked %@" = "Last checked %@";
+
+"Layout not saved" = "Layout not saved";
+
+/* Reading mode */
+"Left to Right" = "Left to Right";
+
+"Legacy archive" = "Legacy archive";
+
+"Legacy credential cleanup could not be verified." = "Legacy credential cleanup could not be verified.";
+
+"Legacy credential removal could not be verified." = "Legacy credential removal could not be verified.";
+
+"Less Line Spacing" = "Less Line Spacing";
+
+/* Backup component name for library entries */
+"Library" = "Library";
+
+"Library Updates" = "Library Updates";
+
+"Library item \"%@\" belongs to \"%@\", not \"%@\"." = "Library item \"%1$@\" belongs to \"%2$@\", not \"%3$@\".";
+
+"Library items were remapped, but this mapping could not be remembered for future imports." = "Library items were remapped, but this mapping could not be remembered for future imports.";
+
+"Light" = "Light";
+
+/* Automatic downloads screen: section for the limits
+Rule sheet: section that shows the limits of automatic downloads */
+"Limits" = "Limits";
+
+"Line Spacing" = "Line Spacing";
+
+"Line spacing %lld" = "Line spacing %lld";
+
+"Link to Source" = "Link to Source";
+
+"Linking…" = "Linking…";
+
+"List" = "List";
+
+"List Assignment Not Saved" = "List Assignment Not Saved";
+
+"List Change Failed" = "List Change Failed";
+
+"List Name" = "List Name";
+
+"List Not Created" = "List Not Created";
+
+"List Not Deleted" = "List Not Deleted";
+
+"List Not Renamed" = "List Not Renamed";
+
+"List assignment not saved" = "List assignment not saved";
+
+"List not created" = "List not created";
+
+"List not deleted" = "List not deleted";
+
+"List not renamed" = "List not renamed";
+
+"Lists Not Reordered" = "Lists Not Reordered";
+
+"Lists not reordered" = "Lists not reordered";
+
+"Load Next Page" = "Load Next Page";
+
+"Load more" = "Load more";
+
+"Loading %@..." = "Loading %@...";
+
+"Loading Chapter..." = "Loading Chapter...";
+
+"Loading Next Chapter..." = "Loading Next Chapter...";
+
+"Loading Previous Chapter..." = "Loading Previous Chapter...";
+
+"Loading Source..." = "Loading Source...";
+
+"Loading label…" = "Loading label…";
+
+"Loading more sources..." = "Loading more sources...";
+
+"Loading source settings…" = "Loading source settings…";
+
+"Loading was cancelled." = "Loading was cancelled.";
+
+"Loading..." = "Loading...";
+
+/* Automatic downloads screen: the rules are being read */
+"Loading…" = "Loading…";
+
+"Local State" = "Local State";
+
+"Local progress not updated" = "Local progress not updated";
+
+/* Review row: the chapter is locked behind a paywall
+Upload row: the source marks this upload locked for the account, so it cannot be downloaded. */
+"Locked" = "Locked";
+
+/* Download preview footer: locked chapters are not downloaded and the reader stops at them. */
+"Locked chapters are skipped. Reading still stops at them." = "Locked chapters are skipped. Reading still stops at them.";
+
+/* Footer under the Download uploads button: locked uploads stay blocked and downloading chosen uploads does not remember a group choice. */
+"Locked uploads can't be downloaded. Your remembered scanlator choice doesn't change." = "Locked uploads can't be downloaded. Your remembered scanlator choice doesn't change.";
+
+"Logged in" = "Logged in";
+
+"Logged in as %@" = "Logged in as %@";
+
+"Logout failed. Please try again." = "Logout failed. Please try again.";
+
+/* Downloaded versions sheet: reading the list of saved copies */
+"Looking for saved copies…" = "Looking for saved copies…";
+
+"Low Match" = "Low Match";
+
+"Low to High" = "Low to High";
+
+"MainTabView requires a prepared runtime" = "MainTabView requires a prepared runtime";
+
+/* Storage settings: open the downloads manager */
+"Manage Downloads" = "Manage Downloads";
+
+"Manage Lists" = "Manage Lists";
+
+"Manage plugin repositories" = "Manage plugin repositories";
+
+/* Discord status */
+"Managing Library" = "Managing Library";
+
+/* History filter
+History: kind of media
+Manga format */
+"Manga" = "Manga";
+
+"Manga, Anime, and Novels" = "Manga, Anime, and Novels";
+
+"Manga, anime, and novels you save\nwill appear here." = "Manga, anime, and novels you save\nwill appear here.";
+
+"MangaBaka could not be reached." = "MangaBaka could not be reached.";
+
+"MangaBaka merged this series into series %@. Stop tracking it and link it again." = "MangaBaka merged this series into series %@. Stop tracking it and link it again.";
+
+"MangaBaka no longer accepts the saved token. Sign in again." = "MangaBaka no longer accepts the saved token. Sign in again.";
+
+"MangaBaka reports the library state %@, which Nobuyomi does not support yet." = "MangaBaka reports the library state %@, which Nobuyomi does not support yet.";
+
+"MangaBaka returned an incomplete or mismatched library entry. Try again." = "MangaBaka returned an incomplete or mismatched library entry. Try again.";
+
+"Maximum" = "Maximum";
+
+"Media details are unavailable." = "Media details are unavailable.";
+
+"Merge" = "Merge";
+
+"Merge Check Failed" = "Merge Check Failed";
+
+"Merge Conflicts (%lld)" = "Merge Conflicts (%lld)";
+
+"Merge with Current Library" = "Merge with Current Library";
+
+"Merging adds missing items and lets you choose which version to keep when an item differs. Wiping deletes your current library and replaces it with the backup." = "Merging adds missing items and lets you choose which version to keep when an item differs. Wiping deletes your current library and replaces it with the backup.";
+
+"Migration details" = "Migration details";
+
+"Migration remediation is unavailable." = "Migration remediation is unavailable.";
+
+"Minimum" = "Minimum";
+
+/* Reader background theme */
+"Mint" = "Mint";
+
+"Mode" = "Mode";
+
+/* Reading font: generic monospaced face */
+"Monospace" = "Monospace";
+
+/* Download preset editor: the More type. */
+"More Chapters" = "More Chapters";
+
+"More Like This" = "More Like This";
+
+"More Line Spacing" = "More Line Spacing";
+
+"More Options" = "More Options";
+
+/* Rule sheet: what happens to chapters beyond the per-check limit */
+"More new chapters are held back and queued at the next check." = "More new chapters are held back and queued at the next check.";
+
+/* Automatic downloads: the per-check limit held some new chapters back */
+"More new chapters will be queued at the next check" = "More new chapters will be queued at the next check";
+
+"More options could not be loaded." = "More options could not be loaded.";
+
+/* Scanlator sheet section: asks the source to list every upload of the series, including other groups' translations. */
+"More uploads" = "More uploads";
+
+"Move" = "Move";
+
+/* Move an approved fallback group earlier in priority order. */
+"Move earlier" = "Move earlier";
+
+/* Anime format: movie */
+"Movie" = "Movie";
+
+"Multiple imported items would map to \"%@\"." = "Multiple imported items would map to \"%@\".";
+
+/* Anime format: music video */
+"Music" = "Music";
+
+"MyAnimeList did not confirm the saved changes. Reload the entry before trying again." = "MyAnimeList did not confirm the saved changes. Reload the entry before trying again.";
+
+"MyAnimeList reports the list status %@, which Nobuyomi does not support yet." = "MyAnimeList reports the list status %@, which Nobuyomi does not support yet.";
+
+"MyAnimeList returned an incomplete list entry. Reopen this entry before saving." = "MyAnimeList returned an incomplete list entry. Reopen this entry before saving.";
+
+/* Download preset editor: section header for the optional name. */
+"Name" = "Name";
+
+/* Download preset editor: the name is longer than 40 characters or 256 bytes. */
+"Name is too long." = "Name is too long.";
+
+/* Download preset editor: the name contains an unsupported control character, such as a tab. */
+"Names can't contain control characters." = "Names can't contain control characters.";
+
+/* Download preset editor: the name contains a line break, which is not allowed. */
+"Names can't contain line breaks." = "Names can't contain line breaks.";
+
+"Network" = "Network";
+
+/* A request was stopped because its captured network policy is no longer current. */
+"Network settings changed. Try again." = "Network settings changed. Try again.";
+
+/* Title of the sheet where the person decides about new chapters of a rule */
+"New Chapters" = "New Chapters";
+
+"New List" = "New List";
+
+/* Download preset editor title when adding a preset. */
+"New Preset" = "New Preset";
+
+"New Update" = "New Update";
+
+/* Automatic downloads review: a new chapter has several uploads and the person chooses */
+"New chapter — choose which uploads to download." = "New chapter — choose which uploads to download.";
+
+/* Rule mode: download chapters released after the rule was turned on */
+"New releases" = "New releases";
+
+/* Rule mode: also download unread chapters the person approves */
+"New releases and unread chapters" = "New releases and unread chapters";
+
+"Newest" = "Newest";
+
+"Newest First" = "Newest First";
+
+/* Download menu item: download the next ten unread chapters. */
+"Next 10 Chapters" = "Next 10 Chapters";
+
+/* Download menu item: download the next five unread chapters. */
+"Next 5 Chapters" = "Next 5 Chapters";
+
+"Next Chapter" = "Next Chapter";
+
+/* Adjacent chapter prefetch picker value: only the following chapter is prefetched. The picker is in Settings, under the reader's chapter prefetch. */
+"Next Chapter Only" = "Next Chapter Only";
+
+/* Download preset editor: the Next type. */
+"Next Chapters" = "Next Chapters";
+
+"Next Page" = "Next Page";
+
+/* Download menu item: download the next unread chapter. */
+"Next Unread Chapter" = "Next Unread Chapter";
+
+/* Adjacent chapter prefetch: the following and the preceding chapter are prefetched */
+"Next and Previous" = "Next and Previous";
+
+/* Reader boundary: the next chapter belongs to a different translation group; tapping asks to open that one upload */
+"Next chapter is from another group. Tap to continue" = "Next chapter is from another group. Tap to continue";
+
+/* Reader: shown after the last page when the next chapter needs an unlock */
+"Next chapter is locked" = "Next chapter is locked";
+
+/* Reader: the next chapter has no saved copy and the source cannot be reached */
+"Next chapter isn't downloaded" = "Next chapter isn't downloaded";
+
+/* Reader boundary: the next chapter is made of pages; tapping opens it in the page reader without leaving the series */
+"Next chapter opens in the page reader. Tap to continue" = "Next chapter opens in the page reader. Tap to continue";
+
+/* Reader boundary: the next chapter is text; tapping opens it in the text reader without leaving the series */
+"Next chapter opens in the text reader. Tap to continue" = "Next chapter opens in the text reader. Tap to continue";
+
+/* Automatic downloads review: the next unread chapters to keep downloaded */
+"Next unread chapters." = "Next unread chapters.";
+
+/* Adjacent chapter prefetch picker value: no neighbouring chapter is prefetched. The picker is in Settings, under the reader's chapter prefetch. */
+"No Adjacent Chapters" = "No Adjacent Chapters";
+
+/* Download presets settings empty state title. */
+"No Custom Presets" = "No Custom Presets";
+
+"No History" = "No History";
+
+/* Source match: no match found */
+"No Match" = "No Match";
+
+"No Plugins Installed" = "No Plugins Installed";
+
+"No Repositories" = "No Repositories";
+
+"No Results" = "No Results";
+
+/* Library filter: series with no chapter saved on this device. Series whose downloads are only queued, damaged or failed count here. */
+"No Saved Chapters" = "No Saved Chapters";
+
+"No Trackers Authenticated" = "No Trackers Authenticated";
+
+/* Automatic downloads screen: there are no rules */
+"No automatic downloads yet. Open a series in your Library to set one up." = "No automatic downloads yet. Open a series in your Library to set one up.";
+
+/* Scanlator choice: a remembered scanlator that the source's current list has no chapters from. */
+"No chapters in the current list" = "No chapters in the current list";
+
+/* Shown on a source's row when this repository lists no build this version of Nobuyomi can run, though the installed file cannot run. Other repositories may list one, so the text names this repository only. Refreshing the sources may bring a build. */
+"No compatible build in this repository yet." = "No compatible build in this repository yet.";
+
+/* Shown where a source was built for an older version of Nobuyomi and no repository offers a compatible version: a source package's status label, and a saved series' failure message. The source's publisher must release an update. */
+"No compatible source update is available yet." = "No compatible source update is available yet.";
+
+"No content found." = "No content found.";
+
+"No custom lists yet" = "No custom lists yet";
+
+/* Downloaded series is empty after deletion
+Downloads manager empty inventory */
+"No downloaded chapters" = "No downloaded chapters";
+
+/* Downloaded versions sheet: the source named no translation group for this upload
+Scanlator choice: the chapters whose source names no scanlator. */
+"No group listed" = "No group listed";
+
+/* A request was not sent because the device is offline. */
+"No internet connection. Try again when connected." = "No internet connection. Try again when connected.";
+
+"No items in %@." = "No items in %@.";
+
+/* Download preview warning: without a last-read anchor, Download More traverses unread chapters from the beginning, skipping saved or queued positions. */
+"No last-read chapter is available, so these begin with the first unread chapters." = "No last-read chapter is available, so these begin with the first unread chapters.";
+
+"No local reading or watching history was found for this series." = "No local reading or watching history was found for this series.";
+
+"No logs from the last 24 hours." = "No logs from the last 24 hours.";
+
+"No logs match your search." = "No logs match your search.";
+
+"No matches found" = "No matches found";
+
+"No options available" = "No options available";
+
+"No options found." = "No options found.";
+
+/* Downloaded versions sheet: no saved upload shares this chapter's reading position */
+"No other saved copy of this chapter is on this device." = "No other saved copy of this chapter is on this device.";
+
+/* Scanlator sheet: the source's full list holds nothing the chapter list does not already show. */
+"No other uploads found." = "No other uploads found.";
+
+"No packages match your search." = "No packages match your search.";
+
+"No playable streams found." = "No playable streams found.";
+
+"No plugins installed" = "No plugins installed";
+
+"No results found" = "No results found";
+
+"No results found." = "No results found.";
+
+"No results found. Try again." = "No results found. Try again.";
+
+/* Library: shown when the saved-chapter filter matches no series and the search is empty. */
+"No series match this filter." = "No series match this filter.";
+
+/* Library: shown when the search text and the saved-chapter filter together match no series. */
+"No series match this search and filter." = "No series match this search and filter.";
+
+/* Distinguishes an ID-less source group from a same-label group with an ID. */
+"No source ID" = "No source ID";
+
+"No sources installed" = "No sources installed";
+
+"No tags matching \"%@\"" = "No tags matching \"%@\"";
+
+/* Automatic downloads review: why new chapters need a decision */
+"Nobuyomi can't find the last chapter it saw in the source's list, so it can't tell whether this chapter is new." = "Nobuyomi can't find the last chapter it saw in the source's list, so it can't tell whether this chapter is new.";
+
+/* Automatic downloads: the alert when the device Settings app could not be opened */
+"Nobuyomi could not open the device Settings app. Open it yourself and allow notifications for Nobuyomi." = "Nobuyomi could not open the device Settings app. Open it yourself and allow notifications for Nobuyomi.";
+
+"Nobuyomi could not open the device Settings app. Please try again." = "Nobuyomi could not open the device Settings app. Please try again.";
+
+/* Error: the app could not read WebKit's user agent, so a site's verification cannot finish. Shown where the source's screen reports a failed load. */
+"Nobuyomi couldn't read the browser identity that site verification needs. Try again in a moment." = "Nobuyomi couldn't read the browser identity that site verification needs. Try again in a moment.";
+
+"Nobuyomi is still preparing your library. Try again in a moment." = "Nobuyomi is still preparing your library. Try again in a moment.";
+
+"Nobuyomi keeps the token in the Keychain on this device. Revoke it on %@ when you no longer need it." = "Nobuyomi keeps the token in the Keychain on this device. Revoke it on %@ when you no longer need it.";
+
+"Nobuyomi marks this entry %@ when you start chapter 1." = "Nobuyomi marks this entry %@ when you start chapter 1.";
+
+"Nobuyomi marks this entry %@ when you start episode 1." = "Nobuyomi marks this entry %@ when you start episode 1.";
+
+/* Automatic downloads screen: when notifications are posted */
+"Nobuyomi posts a notification only while it is closed, and only when a background Library update finds something that needs your decision. Turn on background updates in Settings under Library. It never notifies about finished downloads." = "Nobuyomi posts a notification only while it is closed, and only when a background Library update finds something that needs your decision. Turn on background updates in Settings under Library. It never notifies about finished downloads.";
+
+"Nobuyomi syncs progress for series you are watching or reading on MyAnimeList. Automatic sync only moves progress forward and leaves ratings unchanged; you can edit your rating in the tracker sheet. Nobuyomi never deletes entries or changes dates, tags or comments." = "Nobuyomi syncs progress for series you are watching or reading on MyAnimeList. Automatic sync only moves progress forward and leaves ratings unchanged; you can edit your rating in the tracker sheet. Nobuyomi never deletes entries or changes dates, tags or comments.";
+
+"Nobuyomi updates chapter progress for manga and novels you are reading on MangaBaka. Automatic sync leaves ratings unchanged; you can edit your rating in the tracker sheet. Dates and notes are left as they are. Series data from MangaBaka is licensed CC BY-NC-SA 4.0." = "Nobuyomi updates chapter progress for manga and novels you are reading on MangaBaka. Automatic sync leaves ratings unchanged; you can edit your rating in the tracker sheet. Dates and notes are left as they are. Series data from MangaBaka is licensed CC BY-NC-SA 4.0.";
+
+"None" = "None";
+
+"None selected" = "None selected";
+
+"Not Found" = "Not Found";
+
+/* Automatic downloads alert: leave notifications off */
+"Not Now" = "Not Now";
+
+/* Automatic downloads: an active rule that has not been checked since it was turned on */
+"Not checked yet" = "Not checked yet";
+
+"Not on list" = "Not on list";
+
+"Not saved" = "Not saved";
+
+"Not selected" = "Not selected";
+
+"Not set" = "Not set";
+
+"Not signed in to MangaBaka." = "Not signed in to MangaBaka.";
+
+"Not signed in to MyAnimeList." = "Not signed in to MyAnimeList.";
+
+"Not tracked" = "Not tracked";
+
+"Nothing in your history matches this search or filter." = "Nothing in your history matches this search or filter.";
+
+"Nothing in your library matches\n\"%@\"." = "Nothing in your library matches\n\"%@\".";
+
+/* Review sheet: no chapters wait for the person */
+"Nothing is waiting for your decision." = "Nothing is waiting for your decision.";
+
+/* Series details: a download preset found every chapter in its range already saved or queued, or none to download. */
+"Nothing new to download" = "Nothing new to download";
+
+/* Download preview: no chapter would be queued. */
+"Nothing to download." = "Nothing to download.";
+
+/* Automatic downloads: the queue or the space for automatic downloads is full, so approved chapters wait */
+"Nothing was queued yet. The chapters wait for room in the queue or on the disk." = "Nothing was queued yet. The chapters wait for room in the queue or on the disk.";
+
+/* Automatic downloads: approved chapters needed no download */
+"Nothing was queued. These chapters are saved already, were deleted on purpose, or are locked." = "Nothing was queued. These chapters are saved already, were deleted on purpose, or are locked.";
+
+/* Edition policy save failed. Batch-only authorization requires a separate explicit confirmation. */
+"Nothing was queued. Try again, or turn off Remember to use this choice for this batch only." = "Nothing was queued. Try again, or turn off Remember to use this choice for this batch only.";
+
+"Notification permission was denied, but the preference could not be disabled. Please try again." = "Notification permission was denied, but the preference could not be disabled. Please try again.";
+
+/* Automatic downloads: title of the alert when the system does not allow notifications */
+"Notifications Are Off" = "Notifications Are Off";
+
+"Notifications Disabled" = "Notifications Disabled";
+
+/* Automatic downloads: the alert when the alert setting stays on after notifications were refused */
+"Notifications were refused, but the setting could not be turned off. Try again." = "Notifications were refused, but the setting could not be turned off. Try again.";
+
+/* Automatic downloads screen: turns on notifications for new chapters that need the person's decision */
+"Notify When Chapters Need a Decision" = "Notify When Chapters Need a Decision";
+
+"Notify on New Chapters" = "Notify on New Chapters";
+
+/* History: kind of media
+Manga format: light novel */
+"Novel" = "Novel";
+
+/* History filter */
+"Novels" = "Novels";
+
+"Number of images ahead of your current position to preload. Higher values use more data but reduce loading times." = "Number of images ahead of your current position to preload. Higher values use more data but reduce loading times.";
+
+/* Dismiss downloads action error */
+"OK" = "OK";
+
+/* Anime format: original net animation */
+"ONA" = "ONA";
+
+/* Anime format: original video animation */
+"OVA" = "OVA";
+
+/* Automatic downloads: status of a series whose rule is turned off */
+"Off" = "Off";
+
+/* Discord status: chapter from the official release */
+"Official" = "Official";
+
+/* Banner above the Library grid while the device has no network. The series, details and covers shown are the ones saved on this device. */
+"Offline — showing saved Library" = "Offline — showing saved Library";
+
+/* Notice above a saved series whose details could not be refreshed because the device has no network. The details shown are the ones saved on this device. */
+"Offline — showing saved details" = "Offline — showing saved details";
+
+"Oldest First" = "Oldest First";
+
+/* Manga format: single chapter */
+"One Shot" = "One Shot";
+
+"Ongoing" = "Ongoing";
+
+/* Scanlator sheet: the source lists only its visible uploads, so other uploads may exist even when this list is complete. */
+"Only the uploads the source shows by default are listed. Others may exist." = "Only the uploads the source shows by default are listed. Others may exist.";
+
+/* Approved fallback has no unlisted final fallback, and a fallback is always shown in a preview before it is queued. */
+"Only these groups are offered as fallbacks, in the order shown. You review them before anything is queued." = "Only these groups are offered as fallbacks, in the order shown. You review them before anything is queued.";
+
+/* Automatic downloads: the rule takes chapters of the chosen groups. The placeholder is the list of group names. */
+"Only these groups: %@" = "Only these groups: %@";
+
+"Open" = "Open";
+
+/* Button on a library series whose source is unavailable: shows the details saved in the library. */
+"Open Saved Details" = "Open Saved Details";
+
+/* Open saved Library details; reading is through details */
+"Open Series" = "Open Series";
+
+/* Automatic downloads alert: open the device Settings app */
+"Open Settings" = "Open Settings";
+
+/* Button in the downloaded versions sheet: reads the selected saved copy, for this reading only */
+"Open This Saved Copy" = "Open This Saved Copy";
+
+/* Reader consent alert button: opens the one upload from another translation group, for this reading only */
+"Open This Upload" = "Open This Upload";
+
+/* Rule sheet: groups can only be changed from the series screen */
+"Open the series to change the groups." = "Open the series to change the groups.";
+
+/* A source needs user interaction that background work cannot perform. */
+"Open this source to continue in the foreground." = "Open this source to continue in the foreground.";
+
+/* Reader: shown over the current chapter while the next one, made for the other reader, is being prepared */
+"Opening the next chapter…" = "Opening the next chapter…";
+
+/* Reader: shown over the current chapter while the previous one, made for the other reader, is being prepared */
+"Opening the previous chapter…" = "Opening the previous chapter…";
+
+/* Downloaded versions sheet: the chosen saved copy is being opened */
+"Opening the saved copy…" = "Opening the saved copy…";
+
+/* History: accessibility hint of a series row */
+"Opens the series" = "Opens the series";
+
+/* History: accessibility hint of an earlier chapter row */
+"Opens this chapter" = "Opens this chapter";
+
+/* History: accessibility hint of an earlier episode row */
+"Opens this episode" = "Opens this episode";
+
+/* Download preset editor: the name field is optional. */
+"Optional" = "Optional";
+
+"Options could not be loaded." = "Options could not be loaded.";
+
+"Options unavailable" = "Options unavailable";
+
+"Options unavailable." = "Options unavailable.";
+
+/* Discord status: video in its original language */
+"Original" = "Original";
+
+/* Download preview section: uploads of chapters in the range that were not chosen for download, such as another group's upload of the same chapter or an extra upload from a selected group. */
+"Other uploads in this range" = "Other uploads in this range";
+
+"Packages" = "Packages";
+
+/* Accessibility label of a manga page; number is its position in the chapter
+History: the page a chapter was left on */
+"Page %lld" = "Page %lld";
+
+"Page %lld of %lld" = "Page %1$lld of %2$lld";
+
+"Paginating..." = "Paginating...";
+
+"Paging" = "Paging";
+
+"Part of the backup is damaged or from an unsupported version." = "Part of the backup is damaged or from an unsupported version.";
+
+/* Rule sheet: pause the rule */
+"Pause" = "Pause";
+
+/* Automatic downloads: status of a rule the person paused */
+"Paused" = "Paused";
+
+/* Chapter download status: the queue came from a restored backup. Retry to download again. */
+"Paused after a restore" = "Paused after a restore";
+
+/* Effective network policy refusal */
+"Paused by Low Data Mode" = "Paused by Low Data Mode";
+
+/* Chapter download status: downloads run only while the app is open */
+"Paused in the background" = "Paused in the background";
+
+"Paused read progress for this source is deleted without being sent. Your local reading history is unchanged." = "Paused read progress for this source is deleted without being sent. Your local reading history is unchanged.";
+
+"Paused read progress was recorded before this source's server or account settings changed. It is sent to the server and account configured now. Nothing is sent until you confirm." = "Paused read progress was recorded before this source's server or account settings changed. It is sent to the server and account configured now. Nothing is sent until you confirm.";
+
+"Personal Access Token" = "Personal Access Token";
+
+"Planning" = "Planning";
+
+/* Video player error when settings changed while an episode was loading or playing. */
+"Playback stopped because the source or network settings changed. Try again." = "Playback stopped because the source or network settings changed. Try again.";
+
+"Please drop a valid .nobusrc plugin file." = "Please drop a valid .nobusrc plugin file.";
+
+"Please enable notifications for Nobuyomi in your device Settings to receive update alerts." = "Please enable notifications for Nobuyomi in your device Settings to receive update alerts.";
+
+/* Series details: detail when the remembered scanlators could not be read and nothing was changed. */
+"Please try again." = "Please try again.";
+
+"Plugin identities" = "Plugin identities";
+
+"Plugin missing" = "Plugin missing";
+
+"Plugin removal encountered an error. Refresh plugin state before retrying." = "Plugin removal encountered an error. Refresh plugin state before retrying.";
+
+"Plugin settings" = "Plugin settings";
+
+"Plugin settings could not be loaded." = "Plugin settings could not be loaded.";
+
+"Plugin settings could not be loaded. No changes were applied." = "Plugin settings could not be loaded. No changes were applied.";
+
+"Plugin settings could not be reloaded." = "Plugin settings could not be reloaded.";
+
+"Popular" = "Popular";
+
+"Popular This Season" = "Popular This Season";
+
+/* Automatic downloads: the rule prefers the chapters of one group. The placeholder is the group's name. */
+"Prefer %@" = "Prefer %@";
+
+"Preference not saved" = "Preference not saved";
+
+"Preferences" = "Preferences";
+
+/* Some positions are not currently offered by the preferred group. */
+"Preferred edition unavailable" = "Preferred edition unavailable";
+
+/* The first selected group is the primary edition choice. */
+"Preferred group" = "Preferred group";
+
+/* Series details: the group chosen for this series has no chapters in the source's current list, so nothing was queued. Does not claim the group stopped publishing. */
+"Preferred group not listed" = "Preferred group not listed";
+
+/* Configured speculative novel chapter loading */
+"Prefetch Novel Chapters" = "Prefetch Novel Chapters";
+
+"Preload Images" = "Preload Images";
+
+"Preloading" = "Preloading";
+
+"Preparing plugin settings…" = "Preparing plugin settings…";
+
+"Preparing your library…" = "Preparing your library…";
+
+"Preserved local" = "Preserved local";
+
+"Previous Chapter" = "Previous Chapter";
+
+"Previous Page" = "Previous Page";
+
+/* Reader boundary: the previous chapter belongs to a different translation group; tapping asks to open that one upload */
+"Previous chapter is from another group. Tap to continue" = "Previous chapter is from another group. Tap to continue";
+
+/* Reader: shown before the first page when the previous chapter needs an unlock */
+"Previous chapter is locked" = "Previous chapter is locked";
+
+/* Reader: the previous chapter has no saved copy and the source cannot be reached */
+"Previous chapter isn't downloaded" = "Previous chapter isn't downloaded";
+
+/* Reader boundary: the previous chapter is made of pages; tapping opens it in the page reader without leaving the series */
+"Previous chapter opens in the page reader. Tap to continue" = "Previous chapter opens in the page reader. Tap to continue";
+
+/* Reader boundary: the previous chapter is text; tapping opens it in the text reader without leaving the series */
+"Previous chapter opens in the text reader. Tap to continue" = "Previous chapter opens in the text reader. Tap to continue";
+
+"Privacy" = "Privacy";
+
+"Progress" = "Progress";
+
+/* Queues downloads without cellular permission */
+"Queue and Wait for Wi-Fi" = "Queue and Wait for Wi-Fi";
+
+/* Chapter download status: waiting for its turn */
+"Queued" = "Queued";
+
+"Re-link failed. Please try again." = "Re-link failed. Please try again.";
+
+"Read Again" = "Read Again";
+
+/* Reader error: reopen this chapter from its saved copy after reading it online failed */
+"Read Downloaded Copy" = "Read Downloaded Copy";
+
+/* Chapter menu: open this downloaded chapter from its source once, without changing the saved copy */
+"Read Online This Time" = "Read Online This Time";
+
+"Read Progress Sync" = "Read Progress Sync";
+
+"Read progress and resume" = "Read progress and resume";
+
+/* History: the chapter was read to the end */
+"Read to the End" = "Read to the End";
+
+"Read with Plugins" = "Read with Plugins";
+
+"Read/Watched" = "Read/Watched";
+
+/* Network settings section for speculative reader work */
+"Reader Prefetch" = "Reader Prefetch";
+
+"Reader Settings" = "Reader Settings";
+
+/* Reader settings tab: reading options */
+"Reading" = "Reading";
+
+/* Discord status: the chapter being read */
+"Reading %@" = "Reading %@";
+
+"Reading Mode" = "Reading Mode";
+
+"Reading fonts" = "Reading fonts";
+
+/* Discord status: scanlation group, then source name */
+"Reading from %@ at %@" = "Reading from %1$@ at %2$@";
+
+"Reading history" = "Reading history";
+
+"Reading history \"%@\" matches multiple imported items." = "Reading history \"%@\" matches multiple imported items.";
+
+"Ready" = "Ready";
+
+"Recent Searches" = "Recent Searches";
+
+"Refine your search." = "Refine your search.";
+
+"Refresh Logs" = "Refresh Logs";
+
+/* Button that refreshes every repository's source list, so a source can be checked against newer builds. Not the same as refreshing chapters. */
+"Refresh Sources" = "Refresh Sources";
+
+/* VoiceOver label of the progress indicator shown while every repository's source list is being refreshed. */
+"Refreshing sources" = "Refreshing sources";
+
+"Reject" = "Reject";
+
+"Reject Source?" = "Reject Source?";
+
+/* Series status: still airing or publishing */
+"Releasing" = "Releasing";
+
+"Reloading plugin settings…" = "Reloading plugin settings…";
+
+"Remap" = "Remap";
+
+"Remap Failed" = "Remap Failed";
+
+"Remap Partially Saved" = "Remap Partially Saved";
+
+"Remap Source" = "Remap Source";
+
+"Remapping \"%@\" would not change its identifier." = "Remapping \"%@\" would not change its identifier.";
+
+/* Toggle: keep this scanlator choice for the series, so downloads follow it next time. */
+"Remember for this series" = "Remember for this series";
+
+/* Chooser row for a legacy name-only preference that cannot be matched unambiguously. */
+"Remembered name needs review" = "Remembered name needs review";
+
+"Remove" = "Remove";
+
+"Remove %@" = "Remove %@";
+
+"Remove %@ filter" = "Remove %@ filter";
+
+"Remove %@?" = "Remove %@?";
+
+/* Removes the series from the Library and deletes its saved chapters and queued downloads */
+"Remove Library and Downloads" = "Remove Library and Downloads";
+
+"Remove Plugin" = "Remove Plugin";
+
+"Remove Repository" = "Remove Repository";
+
+"Remove from History" = "Remove from History";
+
+"Remove from Library" = "Remove from Library";
+
+"Remove from Library?" = "Remove from Library?";
+
+"Remove unavailable" = "Remove unavailable";
+
+/* Library: removal committed, then deleting the series' downloads failed. Never claims the removal was undone. */
+"Removed from Library. Its downloads couldn't be deleted; delete them in Downloads." = "Removed from Library. Its downloads couldn't be deleted; delete them in Downloads.";
+
+"Removes all cookies, cached website data and Cloudflare clearance. Sources that use a website login will need you to sign in again." = "Removes all cookies, cached website data and Cloudflare clearance. Sources that use a website login will need you to sign in again.";
+
+/* Confirmation message: deleting every custom download preset keeps downloaded chapters. */
+"Removes every custom download preset. Downloaded chapters are kept." = "Removes every custom download preset. Downloaded chapters are kept.";
+
+"Removes this series from the list" = "Removes this series from the list";
+
+"Repeating" = "Repeating";
+
+/* Rule sheet: replace a saved chapter when the source changes it */
+"Replace Changed Chapters" = "Replace Changed Chapters";
+
+/* Chapter menu: manually replace the exact saved copy after confirmation
+Manual replacement confirmation title */
+"Replace download" = "Replace download";
+
+"Replaced" = "Replaced";
+
+/* Chapter download status: a replacement of a saved chapter failed. The saved copy stays available. */
+"Replacement failed" = "Replacement failed";
+
+/* Chapter download status: the app restarted before a replacement was verified. The saved copy is kept; replace it again to fetch the chapter. */
+"Replacement interrupted" = "Replacement interrupted";
+
+/* Chapter download status: the saved copy or its source changed after a replacement was confirmed. The saved copy is kept; replace it again to review the chapter. */
+"Replacement no longer applies" = "Replacement no longer applies";
+
+/* Rule sheet: when a saved chapter is replaced */
+"Replaces a saved chapter only when the source reports a changed revision of the same chapter." = "Replaces a saved chapter only when the source reports a changed revision of the same chapter.";
+
+/* Chapter download status: a replacement of a saved chapter is queued or running. The saved copy stays available. */
+"Replacing download" = "Replacing download";
+
+"Repositories" = "Repositories";
+
+"RepositoriesView requires a prepared runtime" = "RepositoriesView requires a prepared runtime";
+
+"Repository" = "Repository";
+
+"Repository Search Failed" = "Repository Search Failed";
+
+"Repository URL" = "Repository URL";
+
+"Repository added" = "Repository added";
+
+"Required runtime services are unavailable. Retry to prepare them again." = "Required runtime services are unavailable. Retry to prepare them again.";
+
+"Required runtime services were unavailable." = "Required runtime services were unavailable.";
+
+"Requires a newer Nobuyomi" = "Requires a newer Nobuyomi";
+
+/* Metered download consent is batch-scoped */
+"Requires confirmation for each batch" = "Requires confirmation for each batch";
+
+"Requires v%@" = "Requires v%@";
+
+"Reset" = "Reset";
+
+"Reset Filters" = "Reset Filters";
+
+/* Resets only five network and reader prefetch preferences */
+"Reset Network and Prefetch Settings" = "Reset Network and Prefetch Settings";
+
+/* Confirmation of scoped settings reset */
+"Reset Network and Prefetch Settings?" = "Reset Network and Prefetch Settings?";
+
+"Resolve Conflicting Data" = "Resolve Conflicting Data";
+
+"Restore" = "Restore";
+
+"Restore Failed" = "Restore Failed";
+
+"Restore Report" = "Restore Report";
+
+"Restore a backup by merging it into your current library, or by replacing your library with it." = "Restore a backup by merging it into your current library, or by replacing your library with it.";
+
+"Restore committed; refresh pending" = "Restore committed; refresh pending";
+
+"Restore from Backup" = "Restore from Backup";
+
+"Restore report was already acknowledged." = "Restore report was already acknowledged.";
+
+/* Automatic downloads: status of a rule that came back from a backup and stays paused until the person reviews it */
+"Restored — review to turn on" = "Restored — review to turn on";
+
+/* Exact scope of network settings reset */
+"Restores network and prefetch defaults only. Credentials, cookies, site data and reading state are kept." = "Restores network and prefetch defaults only. Credentials, cookies, site data and reading state are kept.";
+
+/* Rule sheet: enable a rule the person paused */
+"Resume" = "Resume";
+
+/* Approve a download paused after restoring a backup
+Downloads manager: approve jobs paused after restoring a backup
+Downloads manager: explicitly approve selected restored jobs */
+"Resume Paused" = "Resume Paused";
+
+/* Downloads manager: retry selected jobs
+Downloads queue: retry a failed or paused job */
+"Retry" = "Retry";
+
+/* Chapter menu */
+"Retry Download" = "Retry Download";
+
+/* Downloads manager: retry failures and source-related pauses */
+"Retry Failed" = "Retry Failed";
+
+"Retry Install" = "Retry Install";
+
+"Retry Reload" = "Retry Reload";
+
+"Retry Validation" = "Retry Validation";
+
+"Retry labels" = "Retry labels";
+
+"Retry with Current Account…" = "Retry with Current Account…";
+
+"Return to this source's home layout." = "Return to this source's home layout.";
+
+"Revert" = "Revert";
+
+/* Automatic downloads screen: open the chapters of a rule that wait for the person's decision */
+"Review" = "Review";
+
+/* Rule sheet: opens the chapters that wait for the person's decision */
+"Review New Chapters" = "Review New Chapters";
+
+/* Rule sheet: opens the list of unread chapters the person may download now */
+"Review Unread Chapters to Download" = "Review Unread Chapters to Download";
+
+/* Rule sheet: enable a rule that came back from a backup or a source change, as shown */
+"Review and Turn On" = "Review and Turn On";
+
+/* Series details: detail when the scanlators remembered for this series cannot be read, so the download is shown for review instead of being queued. */
+"Review this download before it starts." = "Review this download before it starts.";
+
+/* Automatic downloads: a rule that came back from a backup or a source change must be reviewed before it runs */
+"Review this rule before turning it on." = "Review this rule before turning it on.";
+
+/* Reading mode */
+"Right to Left" = "Right to Left";
+
+/* Reading font: the system rounded face */
+"Rounded" = "Rounded";
+
+"Run" = "Run";
+
+/* Download preset editor: save the preset. */
+"Save" = "Save";
+
+/* Rule sheet: save the edited rule */
+"Save Changes" = "Save Changes";
+
+"Saved" = "Saved";
+
+"Saved Source • %@ • Confirmed" = "Saved Source • %@ • Confirmed";
+
+/* Download preset editor footer: a Next preset counts chapters already saved or queued. */
+"Saved and queued chapters count toward the number, like Next 5 Chapters." = "Saved and queued chapters count toward the number, like Next 5 Chapters.";
+
+/* Downloaded versions sheet: this copy is saved as page images */
+"Saved as images" = "Saved as images";
+
+/* Downloaded versions sheet: this copy is saved with both page images and text */
+"Saved as images and text" = "Saved as images and text";
+
+/* Downloaded versions sheet: this copy is saved as text */
+"Saved as text" = "Saved as text";
+
+/* Downloaded versions sheet: offline storage is not available */
+"Saved copies aren't available on this device." = "Saved copies aren't available on this device.";
+
+/* Manual replacement confirmation when downloads wait for an unmetered network. The chapter titles, group names and revisions are untranslated source data; each one is shown as its own value. */
+"Saved copy: %@, group %@, revision %@.\nNew copy: %@, group %@, revision %@.\nThe saved copy stays available until the new copy is verified. If a revision is unknown, this is a manual refresh, not evidence of newer content. Downloads wait on metered networks and in Low Data Mode." = "Saved copy: %1$@, group %2$@, revision %3$@.\nNew copy: %4$@, group %5$@, revision %6$@.\nThe saved copy stays available until the new copy is verified. If a revision is unknown, this is a manual refresh, not evidence of newer content. Downloads wait on metered networks and in Low Data Mode.";
+
+/* Manual replacement confirmation when downloads may use metered networks. The chapter titles, group names and revisions are untranslated source data; each one is shown as its own value. */
+"Saved copy: %@, group %@, revision %@.\nNew copy: %@, group %@, revision %@.\nThe saved copy stays available until the new copy is verified. If a revision is unknown, this is a manual refresh, not evidence of newer content. The download may use cellular data or a personal hotspot, and waits in Low Data Mode." = "Saved copy: %1$@, group %2$@, revision %3$@.\nNew copy: %4$@, group %5$@, revision %6$@.\nThe saved copy stays available until the new copy is verified. If a revision is unknown, this is a manual refresh, not evidence of newer content. The download may use cellular data or a personal hotspot, and waits in Low Data Mode.";
+
+/* Backup restore report: the component containing bounded cover images saved with library items. */
+"Saved cover thumbnails" = "Saved cover thumbnails";
+
+"Saved credentials are currently unavailable." = "Saved credentials are currently unavailable.";
+
+"Saved credentials will be checked when protected data is available." = "Saved credentials will be checked when protected data is available.";
+
+/* Caption on a chapter row: this saved copy is not in the source's current chapter list, but it can still be read from this device. */
+"Saved only · not in current list" = "Saved only · not in current list";
+
+/* Series details: the scanlators remembered for this series could not be read. */
+"Saved scanlator choice unavailable" = "Saved scanlator choice unavailable";
+
+"Saved sign-in data in the backup could not be used." = "Saved sign-in data in the backup could not be used.";
+
+"Saved to Uncategorized" = "Saved to Uncategorized";
+
+"Saved value isn't valid; the source uses the default." = "Saved value isn't valid; the source uses the default.";
+
+"Saving" = "Saving";
+
+/* Series details: the chosen scanlators could not be remembered for this series. */
+"Scanlator choice not remembered" = "Scanlator choice not remembered";
+
+/* Series details: the scanlators chosen for this series could not be saved. */
+"Scanlator choice not saved" = "Scanlator choice not saved";
+
+/* Title of the sheet where the user chooses which scanlators to download. */
+"Scanlators" = "Scanlators";
+
+/* Download menu item: choose which scanlators' chapters the download presets select. */
+"Scanlators…" = "Scanlators…";
+
+"Scope" = "Scope";
+
+"Score" = "Score";
+
+"Score and dates come from %@. Change them on %@." = "Score and dates come from %1$@. Change them on %2$@.";
+
+"Scrolling" = "Scrolling";
+
+"Seamless Reading" = "Seamless Reading";
+
+"Search" = "Search";
+
+"Search %@" = "Search %@";
+
+"Search & Link" = "Search & Link";
+
+"Search Again" = "Search Again";
+
+"Search History" = "Search History";
+
+"Search Other Sources" = "Search Other Sources";
+
+"Search Repositories & Install" = "Search Repositories & Install";
+
+"Search anime..." = "Search anime...";
+
+"Search cancelled." = "Search cancelled.";
+
+"Search could not be completed." = "Search could not be completed.";
+
+"Search error: %@" = "Search error: %@";
+
+"Search failed" = "Search failed";
+
+"Search failed. Please try again." = "Search failed. Please try again.";
+
+"Search library" = "Search library";
+
+"Search manga..." = "Search manga...";
+
+"Search on %@" = "Search on %@";
+
+"Search options" = "Search options";
+
+"Search packages" = "Search packages";
+
+"Search plugins…" = "Search plugins…";
+
+"Search source..." = "Search source...";
+
+"Search tags..." = "Search tags...";
+
+"Search was cancelled." = "Search was cancelled.";
+
+"Searching for \"%@\"…" = "Searching for \"%@\"…";
+
+"Searching installed sources..." = "Searching installed sources...";
+
+"Searching plugins..." = "Searching plugins...";
+
+"Searching repositories…" = "Searching repositories…";
+
+"Searching source..." = "Searching source...";
+
+"Searching..." = "Searching...";
+
+"Season" = "Season";
+
+"Secure credential verification failed." = "Secure credential verification failed.";
+
+"Select Audio Track" = "Select Audio Track";
+
+"Select Quality" = "Select Quality";
+
+"Select Series" = "Select Series";
+
+"Select Subtitles" = "Select Subtitles";
+
+"Select Tracker" = "Select Tracker";
+
+"Selected" = "Selected";
+
+/* Strict allowed set: only the ticked groups are used. Their order is not a fallback order and never authorizes another group. */
+"Selected groups only" = "Selected groups only";
+
+"Selection limit reached." = "Selection limit reached.";
+
+"Send paused progress to the current account?" = "Send paused progress to the current account?";
+
+"Send to Current Account" = "Send to Current Account";
+
+/* Reader background theme */
+"Sepia" = "Sepia";
+
+"Series Info" = "Series Info";
+
+"Series data from MangaBaka, licensed CC BY-NC-SA 4.0." = "Series data from MangaBaka, licensed CC BY-NC-SA 4.0.";
+
+"Series from these sources stay in your library. Install their sources from Browse to read them again." = "Series from these sources stay in your library. Install their sources from Browse to read them again.";
+
+/* Reading font: generic serif face */
+"Serif" = "Serif";
+
+"Server URL (e.g. ws://127.0.0.1:3000)" = "Server URL (e.g. ws://127.0.0.1:3000)";
+
+"Set" = "Set";
+
+"Set the maximum amount of disk space Nobuyomi is allowed to use for caching images and network responses." = "Set the maximum amount of disk space Nobuyomi is allowed to use for caching images and network responses.";
+
+"Settings" = "Settings";
+
+"Settings not saved" = "Settings not saved";
+
+"Settings reload failed" = "Settings reload failed";
+
+"Settings unavailable" = "Settings unavailable";
+
+/* History: which kinds of media to list */
+"Show" = "Show";
+
+"Show less" = "Show less";
+
+"Show more" = "Show more";
+
+"Show the list picker when saving a new series." = "Show the list picker when saving a new series.";
+
+/* Notice above a saved series shown from this device's saved copy because its source is not installed, is incompatible, or failed to load. The details refresh once the source works again. */
+"Showing saved details. They refresh when the source is available again." = "Showing saved details. They refresh when the source is available again.";
+
+"Shows what you're reading or watching on your Discord profile. Needs a Rich Presence bridge running at the server address." = "Shows what you're reading or watching on your Discord profile. Needs a Rich Presence bridge running at the server address.";
+
+"Sign In" = "Sign In";
+
+"Sign In to %@" = "Sign In to %@";
+
+"Sign In with %@" = "Sign In with %@";
+
+"Sign Out" = "Sign Out";
+
+"Sign in to MangaBaka again." = "Sign in to MangaBaka again.";
+
+"Sign in to this source to continue." = "Sign in to this source to continue.";
+
+"Site Data" = "Site Data";
+
+"Site Data Cleared" = "Site Data Cleared";
+
+/* Download preview: the size of the chapters cannot be known before they are downloaded. */
+"Size is known after download." = "Size is known after download.";
+
+"Skip" = "Skip";
+
+"Skip Completed Series" = "Skip Completed Series";
+
+"Skipped" = "Skipped";
+
+/* Download preview section: chapters the source marks locked, which are not downloaded. */
+"Skipped, locked" = "Skipped, locked";
+
+/* Download preset editor footer: a More preset counts only chapters not yet saved or queued. */
+"Skips saved and queued chapters and downloads this many missing ones." = "Skips saved and queued chapters and downloads this many missing ones.";
+
+"Smaller Text" = "Smaller Text";
+
+/* Download preview warning: several scanlators uploaded the same numbered chapter. */
+"Some chapters have uploads from more than one scanlator." = "Some chapters have uploads from more than one scanlator.";
+
+"Some filter options couldn't be loaded." = "Some filter options couldn't be loaded.";
+
+"Some plugins failed: %@" = "Some plugins failed: %@";
+
+"Some repositories could not be refreshed. Please try again." = "Some repositories could not be refreshed. Please try again.";
+
+"Some settings of this source couldn't be shown." = "Some settings of this source couldn't be shown.";
+
+"Some sources could not be searched." = "Some sources could not be searched.";
+
+"Some sources couldn't update" = "Some sources couldn't update";
+
+/* Scanlator sheet: the source reports its list of uploads is incomplete. */
+"Some uploads may not be listed." = "Some uploads may not be listed.";
+
+"Some website data could not be removed. Try again." = "Some website data could not be removed. Try again.";
+
+"Sort" = "Sort";
+
+"Sort By" = "Sort By";
+
+"Sort Order" = "Sort Order";
+
+"Sorting is only available without search text." = "Sorting is only available without search text.";
+
+"Source" = "Source";
+
+"Source Settings" = "Source Settings";
+
+/* Automatic downloads: status of a rule paused because its series moved to another source, until the person reviews it */
+"Source changed — review to turn on" = "Source changed — review to turn on";
+
+/* Chapter download status: the source's chapter changed after a replacement was confirmed. The saved copy is kept; replace it again to review the chapter. */
+"Source chapter changed" = "Source chapter changed";
+
+"Source home" = "Source home";
+
+"Source loading was cancelled." = "Source loading was cancelled.";
+
+"Source mappings" = "Source mappings";
+
+/* Automatic downloads: status of a rule whose source is not installed, so nothing can be checked
+History: the source a series was read on was removed */
+"Source not installed" = "Source not installed";
+
+"Source settings" = "Source settings";
+
+/* Chapter download status: the source's settings or account changed after the chapter was queued. Retry to download again. */
+"Source settings changed" = "Source settings changed";
+
+/* Chapter download status: the source is not installed or could not load. Retry to download again. */
+"Source unavailable" = "Source unavailable";
+
+"Sources" = "Sources";
+
+/* Toast title shown after the user refreshes every repository's source list and the refresh succeeds. */
+"Sources refreshed" = "Sources refreshed";
+
+/* Country of origin */
+"South Korea" = "South Korea";
+
+/* Anime format: special episode or release */
+"Special" = "Special";
+
+/* Anime season */
+"Spring" = "Spring";
+
+"Start" = "Start";
+
+"Start Over" = "Start Over";
+
+"Started" = "Started";
+
+"Status" = "Status";
+
+"Still in library" = "Still in library";
+
+/* Series details: a download was tapped while an earlier download request was still being queued, so nothing was queued for the new one. */
+"Still queuing downloads" = "Still queuing downloads";
+
+"Stop Tracking" = "Stop Tracking";
+
+"Stop Tracking removes the link in Nobuyomi. Your %@ list entry is kept." = "Stop Tracking removes the link in Nobuyomi. Your %@ list entry is kept.";
+
+/* History: where an episode was left, such as 12:34 */
+"Stopped at %@" = "Stopped at %@";
+
+/* Scanlator sheet: listing ended because the results reached Nobuyomi's size cap. */
+"Stopped at the size limit for one listing. More may exist." = "Stopped at the size limit for one listing. More may exist.";
+
+"Stopping tracking" = "Stopping tracking";
+
+"Storage" = "Storage";
+
+/* Leave positions unavailable when the preferred group is missing. */
+"Strict selection" = "Strict selection";
+
+/* Subtitle button when no subtitle is selected */
+"Subtitles" = "Subtitles";
+
+/* Anime season */
+"Summer" = "Summer";
+
+/* Reader consent title: open one exact upload from another translation group */
+"Switch groups?" = "Switch groups?";
+
+"Switch to sectioned layout" = "Switch to sectioned layout";
+
+"Switch to tabbed layout" = "Switch to tabbed layout";
+
+"Sync" = "Sync";
+
+"Sync Local History" = "Sync Local History";
+
+"Sync Trackers to Local Library" = "Sync Trackers to Local Library";
+
+"Sync your progress automatically with %@." = "Sync your progress automatically with %@.";
+
+/* Reader background theme: follows the system appearance
+Reading font: the system font */
+"System" = "System";
+
+"System follows your device's Light or Dark Mode setting." = "System follows your device's Light or Dark Mode setting.";
+
+/* Anime format: TV series */
+"TV" = "TV";
+
+/* Anime format: short TV series */
+"TV Short" = "TV Short";
+
+"Tags" = "Tags";
+
+/* Country of origin */
+"Taiwan" = "Taiwan";
+
+"Tap Done to save. Going back discards your changes." = "Tap Done to save. Going back discards your changes.";
+
+"Tap a list to add or remove this series. Series always remain in your library even if removed from all lists." = "Tap a list to add or remove this series. Series always remain in your library even if removed from all lists.";
+
+"Tap to Load Next Chapter" = "Tap to Load Next Chapter";
+
+"Tap to Load Previous Chapter" = "Tap to Load Previous Chapter";
+
+"Tests use unsaved secret values when provided, otherwise saved values." = "Tests use unsaved secret values when provided, otherwise saved values.";
+
+/* Reader settings tab: font size and family */
+"Text" = "Text";
+
+"The AniList API has been temporarily disabled due to stability issues. This is an external factor and not a bug in the app." = "The AniList API has been temporarily disabled due to stability issues. This is an external factor and not a bug in the app.";
+
+"The Keychain could not save the change (status %@)." = "The Keychain could not save the change (status %@).";
+
+"The MangaBaka session expired. Sign in again." = "The MangaBaka session expired. Sign in again.";
+
+"The MyAnimeList session expired. Sign in again." = "The MyAnimeList session expired. Sign in again.";
+
+"The account this progress was recorded under could not be verified." = "The account this progress was recorded under could not be verified.";
+
+/* Backfill sheet: saving the approval failed */
+"The approval could not be saved. Try again." = "The approval could not be saved. Try again.";
+
+"The backup contains the same series more than once." = "The backup contains the same series more than once.";
+
+"The backup has settings for a source it does not include." = "The backup has settings for a source it does not include.";
+
+"The backup's format information is damaged or from an unsupported version." = "The backup's format information is damaged or from an unsupported version.";
+
+"The certificate couldn't be saved. Try again." = "The certificate couldn't be saved. Try again.";
+
+/* Automatic downloads: saving a change to a rule failed */
+"The change could not be saved. Try again." = "The change could not be saved. Try again.";
+
+/* Automatic downloads review: why new chapters need a decision */
+"The chapter list Nobuyomi saved first had no reliable reading order, so Nobuyomi can't tell whether this chapter is new." = "The chapter list Nobuyomi saved first had no reliable reading order, so Nobuyomi can't tell whether this chapter is new.";
+
+/* Download preview: the series' chapter list changed while the preview was open, so it was made again. */
+"The chapter list changed; review again." = "The chapter list changed; review again.";
+
+/* Automatic downloads review: the chapter list changed in an unusual way */
+"The chapter list looks different from before." = "The chapter list looks different from before.";
+
+/* Download preview warning: the last-read chapter belongs to a scanlator that is not selected. */
+"The chapter you last read isn't in the selected scanlators, so this starts from the first unread chapter." = "The chapter you last read isn't in the selected scanlators, so this starts from the first unread chapter.";
+
+/* Review sheet: reading the waiting chapters failed */
+"The chapters could not be loaded." = "The chapters could not be loaded.";
+
+/* Scanlator sheet warning: reading the scanlators remembered for this series failed this time, so the stored choice is kept unless the user turns Remember on. */
+"The choice saved for this series couldn't be loaded. It isn't replaced unless you turn on Remember." = "The choice saved for this series couldn't be loaded. It isn't replaced unless you turn on Remember.";
+
+/* Scanlator sheet warning: the scanlators remembered for this series cannot be read, and a new choice replaces them. */
+"The choice saved for this series couldn't be read. Saving a new one replaces it." = "The choice saved for this series couldn't be read. Saving a new one replaces it.";
+
+"The configured repositories could not be refreshed. Please try again." = "The configured repositories could not be refreshed. Please try again.";
+
+/* Review sheet: saving the person's decision failed */
+"The decision could not be saved. Try again." = "The decision could not be saved. Try again.";
+
+/* Series details: detail for a download action that did not take effect. */
+"The download could not be changed. Please try again." = "The download could not be changed. Please try again.";
+
+"The extension \"%@\" was not found in any of your repositories." = "The extension \"%@\" was not found in any of your repositories.";
+
+"The extension could not be installed. Please try again." = "The extension could not be installed. Please try again.";
+
+/* Automatic downloads: the rule's saved group choice is unreadable, so nothing was done */
+"The group choice of this rule can't be read, so nothing was queued. Edit the rule." = "The group choice of this rule can't be read, so nothing was queued. Edit the rule.";
+
+/* Automatic downloads: why unread chapters cannot be listed */
+"The group choice of this rule can't be read. Edit the rule first." = "The group choice of this rule can't be read. Edit the rule first.";
+
+/* Automatic downloads review: the rule's group choice does not fit the list */
+"The groups this rule follows don't match the chapters the source lists now." = "The groups this rule follows don't match the chapters the source lists now.";
+
+"The history item couldn't be deleted. Please try again." = "The history item couldn't be deleted. Please try again.";
+
+"The image URL is invalid." = "The image URL is invalid.";
+
+"The image URL origin is not permitted." = "The image URL origin is not permitted.";
+
+"The image URL scheme must be HTTP or HTTPS." = "The image URL scheme must be HTTP or HTTPS.";
+
+"The image could not be downloaded. Check the connection and source settings." = "The image could not be downloaded. Check the connection and source settings.";
+
+"The imported library item \"%@\" no longer exists." = "The imported library item \"%@\" no longer exists.";
+
+"The installed extension could not be loaded." = "The installed extension could not be loaded.";
+
+/* Automatic downloads: note on a rule whose last check failed, whatever the reason */
+"The last check failed. If the source needs you to sign in or has changed its settings, check them. Nobuyomi tries again later." = "The last check failed. If the source needs you to sign in or has changed its settings, check them. Nobuyomi tries again later.";
+
+"The library backup could not be exported. Please try again." = "The library backup could not be exported. Please try again.";
+
+"The library backup could not be generated. Please try again." = "The library backup could not be generated. Please try again.";
+
+"The library change could not be saved. Please try again." = "The library change could not be saved. Please try again.";
+
+"The library item could not be removed. Please try again." = "The library item could not be removed. Please try again.";
+
+"The library layout could not be saved. Please try again." = "The library layout could not be saved. Please try again.";
+
+"The library update check could not finish. Please try again." = "The library update check could not finish. Please try again.";
+
+"The linked MangaBaka id is invalid." = "The linked MangaBaka id is invalid.";
+
+"The linked MyAnimeList id is invalid." = "The linked MyAnimeList id is invalid.";
+
+"The list assignment couldn't be saved. Please try again." = "The list assignment couldn't be saved. Please try again.";
+
+"The local tracker link could not be removed." = "The local tracker link could not be removed.";
+
+"The new list and assignment couldn't be saved. Please try again." = "The new list and assignment couldn't be saved. Please try again.";
+
+"The operation failed." = "The operation failed.";
+
+"The package installation failed and the previous plugin could not be restored." = "The package installation failed and the previous plugin could not be restored.";
+
+"The package is no longer available from the repository." = "The package is no longer available from the repository.";
+
+"The plugin changed after this screen was opened. Refresh and try again." = "The plugin changed after this screen was opened. Refresh and try again.";
+
+"The plugin file is outside the configured plugins directory." = "The plugin file is outside the configured plugins directory.";
+
+"The plugin file no longer exists." = "The plugin file no longer exists.";
+
+/* Error shown when Nobuyomi cannot copy a plugin file to temporary storage in order to check it. */
+"The plugin package could not be checked because temporary storage failed. Try again." = "The plugin package could not be checked because temporary storage failed. Try again.";
+
+/* Error shown when a downloaded or imported plugin file is damaged or is not an Nobuyomi plugin. */
+"The plugin package could not be read, so it was not installed." = "The plugin package could not be read, so it was not installed.";
+
+"The plugin removal failed and the original file could not be restored." = "The plugin removal failed and the original file could not be restored.";
+
+"The plugin setting could not be saved." = "The plugin setting could not be saved.";
+
+"The plugins directory is unavailable." = "The plugins directory is unavailable.";
+
+"The queued progress could not be updated. Try again." = "The queued progress could not be updated. Try again.";
+
+"The queued read progress could not be read or updated." = "The queued read progress could not be read or updated.";
+
+/* Automatic downloads review: why the next chapters cannot be chosen */
+"The reading order of the chapter list is unclear, so Nobuyomi can't tell which chapters come next." = "The reading order of the chapter list is unclear, so Nobuyomi can't tell which chapters come next.";
+
+/* Download preview warning: the order of the chapters could not be worked out confidently. */
+"The reading order of this series isn't certain. Check the list before downloading." = "The reading order of this series isn't certain. Check the list before downloading.";
+
+/* Scanlator sheet warning: a remembered group identifier cannot be matched safely to the current source catalog. */
+"The remembered scanlator identity is missing or ambiguous. Remove it and choose the current group to continue." = "The remembered scanlator identity is missing or ambiguous. Remove it and choose the current group to continue.";
+
+"The remote entry changed, but its local link still needs to be saved." = "The remote entry changed, but its local link still needs to be saved.";
+
+"The remote tracker entry could not be updated." = "The remote tracker entry could not be updated.";
+
+"The repository index could not be loaded. Pull to refresh or check the repository URL." = "The repository index could not be loaded. Pull to refresh or check the repository URL.";
+
+"The repository package identifier is invalid." = "The repository package identifier is invalid.";
+
+/* Automatic downloads: the accepted chapter list cannot be used, so nothing was done */
+"The saved chapter list can't be used, so nothing was queued. Wait for the next check." = "The saved chapter list can't be used, so nothing was queued. Wait for the next check.";
+
+/* Automatic downloads: why unread chapters cannot be listed */
+"The saved chapter list can't be used. Wait for the next check." = "The saved chapter list can't be used. Wait for the next check.";
+
+/* Downloaded versions sheet: reading the list of saved copies failed */
+"The saved copies couldn't be read. Close this and try again." = "The saved copies couldn't be read. Close this and try again.";
+
+/* Downloaded versions sheet: the listed copy is no longer the one that is stored */
+"The saved copies of this chapter changed. Close this and choose again." = "The saved copies of this chapter changed. Close this and choose again.";
+
+"The saved item and extension types do not match." = "The saved item and extension types do not match.";
+
+"The saved media data is invalid or incompatible." = "The saved media data is invalid or incompatible.";
+
+"The saved source could not be opened. Please try again." = "The saved source could not be opened. Please try again.";
+
+"The selected file is not an Nobuyomi plugin." = "The selected file is not an Nobuyomi plugin.";
+
+"The server did not return a valid HTTP response." = "The server did not return a valid HTTP response.";
+
+"The server or account settings changed, or are incomplete." = "The server or account settings changed, or are incomplete.";
+
+"The server returned a non-success response." = "The server returned a non-success response.";
+
+"The setting could not be saved." = "The setting could not be saved.";
+
+"The sign-in couldn't be saved. Try again." = "The sign-in couldn't be saved. Try again.";
+
+/* Automatic downloads review: why new chapters need a decision */
+"The source added a chapter in the middle of the list, among chapters Nobuyomi already saw." = "The source added a chapter in the middle of the list, among chapters Nobuyomi already saw.";
+
+/* Automatic downloads review: why new chapters need a decision */
+"The source added a chapter that looks older than the chapters Nobuyomi saw first." = "The source added a chapter that looks older than the chapters Nobuyomi saw first.";
+
+/* Automatic downloads review: why new chapters need a decision */
+"The source changed how it identifies this chapter, so Nobuyomi can't tell whether it is new." = "The source changed how it identifies this chapter, so Nobuyomi can't tell whether it is new.";
+
+"The source could not be saved. Please try again." = "The source could not be saved. Please try again.";
+
+"The source could not complete the search." = "The source could not complete the search.";
+
+"The source couldn't complete this request." = "The source couldn't complete this request.";
+
+/* Scanlator sheet: the source did not say whether its list of uploads holds everything. */
+"The source didn't say whether this list is complete." = "The source didn't say whether this list is complete.";
+
+/* Scanlator sheet: the source did not say whether this list holds all uploads or only the visible ones. */
+"The source didn't say which uploads this covers." = "The source didn't say which uploads this covers.";
+
+/* Automatic downloads review: why new chapters need a decision */
+"The source does not give a reliable reading order, so Nobuyomi can't tell where this chapter belongs." = "The source does not give a reliable reading order, so Nobuyomi can't tell where this chapter belongs.";
+
+"The source is not installed or is unavailable." = "The source is not installed or is unavailable.";
+
+"The source is not ready." = "The source is not ready.";
+
+/* Automatic downloads review: why new chapters need a decision */
+"The source listed a chapter after the newest one Nobuyomi saw that Nobuyomi already knew about." = "The source listed a chapter after the newest one Nobuyomi saw that Nobuyomi already knew about.";
+
+"The source no longer lists this chapter." = "The source no longer lists this chapter.";
+
+"The source no longer lists this episode." = "The source no longer lists this episode.";
+
+"The source rejected the saved credentials." = "The source rejected the saved credentials.";
+
+"The source rejection could not be saved. Please try again." = "The source rejection could not be saved. Please try again.";
+
+/* Automatic downloads review: why new chapters need a decision */
+"The source reordered chapters it listed before, so Nobuyomi can't tell whether this chapter is new." = "The source reordered chapters it listed before, so Nobuyomi can't tell whether this chapter is new.";
+
+"The source reported an error." = "The source reported an error.";
+
+/* Automatic downloads review: the chapter list became empty */
+"The source returned no chapters, though it listed some before. Nothing was changed." = "The source returned no chapters, though it listed some before. Nothing was changed.";
+
+/* Scanlator sheet: the list of uploads is complete within what the source offers this account. */
+"The source says this covers every upload it offers for your account and settings." = "The source says this covers every upload it offers for your account and settings.";
+
+"The source sent something this version of Nobuyomi can't read. Update the source or Nobuyomi." = "The source sent something this version of Nobuyomi can't read. Update the source or Nobuyomi.";
+
+"The source stopped unexpectedly. Try again." = "The source stopped unexpectedly. Try again.";
+
+/* Error: a network request the source made did not finish in time */
+"The source took too long to respond. Try again." = "The source took too long to respond. Try again.";
+
+"The source was saved, but could not be opened. Try Open again." = "The source was saved, but could not be opened. Try Open again.";
+
+/* Series details: detail when the preferred group is absent from the current chapter list; the user may change the group in the scanlator choice. */
+"The source's current list has no chapters from it. Choose another group to continue." = "The source's current list has no chapters from it. Choose another group to continue.";
+
+/* Automatic downloads: note on a rule whose source changed during the last check */
+"The source's settings changed during the last check, so nothing was judged." = "The source's settings changed during the last check, so nothing was judged.";
+
+/* Automatic downloads: the source's settings or account changed while the sheet was open, so nothing was saved */
+"The source's settings changed since you opened this. Review the rule again." = "The source's settings changed since you opened this. Review the rule again.";
+
+/* Automatic downloads: the source's settings or account changed, so nothing was done */
+"The source's settings changed, so nothing was queued. Check the rule and try again." = "The source's settings changed, so nothing was queued. Check the rule and try again.";
+
+/* The request belongs to a source authorization scope that is no longer current. */
+"The source's sign-in or settings changed. Review them and try again." = "The source's sign-in or settings changed. Review them and try again.";
+
+"The source's web page failed: %@" = "The source's web page failed: %@";
+
+/* Error: a web page the source loaded did not respond in time */
+"The source's web page took too long to respond. Try again." = "The source's web page took too long to respond. Try again.";
+
+/* Series details: detail when a draft was invalidated before confirmation because the source, chapter list or edition policy changed; no changed plan was submitted automatically. */
+"The source, chapter list or edition choice changed. Review again." = "The source, chapter list or edition choice changed. Review again.";
+
+"The specified HTTP header is prohibited." = "The specified HTTP header is prohibited.";
+
+"The title could not be found on the server." = "The title could not be found on the server.";
+
+"The token was not accepted." = "The token was not accepted.";
+
+"The token was not accepted. Check that it was copied completely and has not been revoked." = "The token was not accepted. Check that it was copied completely and has not been revoked.";
+
+"The tracker entry was updated remotely, but the local link was not saved. Please retry to finish linking." = "The tracker entry was updated remotely, but the local link was not saved. Please retry to finish linking.";
+
+"The tracker page could not be opened." = "The tracker page could not be opened.";
+
+/* Backfill sheet: reading the unread chapters failed */
+"The unread chapters could not be listed." = "The unread chapters could not be listed.";
+
+"Theme" = "Theme";
+
+/* Backfill sheet: nothing is left to approve */
+"There are no unread chapters to download." = "There are no unread chapters to download.";
+
+/* Download preview section footer for Download More: the stored chapters listed above do not count toward the number. */
+"These aren't counted." = "These aren't counted.";
+
+/* Download preview footer: the uploads listed above are only downloaded when ticked. */
+"These aren't downloaded unless you tick them." = "These aren't downloaded unless you tick them.";
+
+/* Automatic downloads: the approved chapters were already in the queue */
+"These chapters are already queued." = "These chapters are already queued.";
+
+"These settings can't be shown." = "These settings can't be shown.";
+
+/* Automatic downloads: the rule's settings were refused */
+"These settings can't be used. Check them and try again." = "These settings can't be used. Check them and try again.";
+
+"This action is unsupported by the source." = "This action is unsupported by the source.";
+
+/* Scope of temporary metered download permission */
+"This batch may use cellular data or a personal hotspot while the app stays in the foreground. Other downloads and prefetching are not approved." = "This batch may use cellular data or a personal hotspot while the app stays in the foreground. Other downloads and prefetching are not approved.";
+
+/* Automatic downloads: what the person was reviewing changed, so nothing was done */
+"This changed since you opened it. It was reloaded, so look again." = "This changed since you opened it. It was reloaded, so look again.";
+
+/* Series details: the chapter is locked, or its source can't be saved for offline reading. */
+"This chapter can't be downloaded." = "This chapter can't be downloaded.";
+
+"This chapter is locked on the source." = "This chapter is locked on the source.";
+
+/* Shown when a chapter has no offline copy and cannot be loaded: no installed source can load it, or the device is offline. Used as the reader's load-failure text and as a notice on the series details screen.
+Shown when a chapter has no offline copy and no installed source can load it. Used as the reader's load-failure text and as a notice on the series details screen. */
+"This chapter isn't downloaded." = "This chapter isn't downloaded.";
+
+/* Reader failure: the chapter is made for the other reader, but this reader has no route to hand it to. */
+"This chapter opens in the other reader." = "This chapter opens in the other reader.";
+
+/* Rule sheet: the rule's group choice is its own copy */
+"This choice belongs to the rule. It does not change the groups this series remembers for downloads." = "This choice belongs to the rule. It does not change the groups this series remembers for downloads.";
+
+"This control type (%u) is not supported." = "This control type (%u) is not supported.";
+
+"This control type is not supported." = "This control type is not supported.";
+
+/* Series details: a saved chapter cannot be replaced, because its source settings changed after it was saved or it was saved under another series. */
+"This copy can't be replaced." = "This copy can't be replaced.";
+
+"This episode is locked on the source." = "This episode is locked on the source.";
+
+"This extension requires Nobuyomi %@ or later." = "This extension requires Nobuyomi %@ or later.";
+
+"This extension requires a newer version of Nobuyomi." = "This extension requires a newer version of Nobuyomi.";
+
+"This extension was not found in your configured repositories." = "This extension was not found in your configured repositories.";
+
+"This filter requires a newer version of Nobuyomi." = "This filter requires a newer version of Nobuyomi.";
+
+/* Download preview warning: the chapters come from more than one scanlator. */
+"This includes chapters from several scanlators." = "This includes chapters from several scanlators.";
+
+"This is an ambiguous match. Are you sure you want to link it?" = "This is an ambiguous match. Are you sure you want to link it?";
+
+/* Automatic downloads: the rule or event the person was reviewing is gone or paused, so nothing was done */
+"This is no longer available. It was reloaded." = "This is no longer available. It was reloaded.";
+
+"This item may have been imported with an incompatible content key. Search this source to link it to the correct entry." = "This item may have been imported with an incompatible content key. Search this source to link it to the correct entry.";
+
+/* Downloaded versions sheet: the series cannot have saved chapter copies */
+"This kind of series has no saved chapters to choose from." = "This kind of series has no saved chapters to choose from.";
+
+"This page has no valid image address" = "This page has no valid image address";
+
+"This permanently deletes your current library before restoring the backup. This action cannot be undone." = "This permanently deletes your current library before restoring the backup. This action cannot be undone.";
+
+"This permanently removes the archived plugin from this device." = "This permanently removes the archived plugin from this device.";
+
+"This plugin is no longer maintained." = "This plugin is no longer maintained.";
+
+"This plugin is no longer maintained.\nReason: %@" = "This plugin is no longer maintained.\nReason: %@";
+
+"This plugin will be permanently removed from your device." = "This plugin will be permanently removed from your device.";
+
+/* Download preset editor: the preset was deleted while it was being edited. */
+"This preset no longer exists." = "This preset no longer exists.";
+
+"This removes all reading and watch history." = "This removes all reading and watch history.";
+
+"This repository and all its associated data will be removed." = "This repository and all its associated data will be removed.";
+
+"This repository is already in your list." = "This repository is already in your list.";
+
+/* An explicit user network restriction blocks the request. */
+"This request is blocked by your network settings." = "This request is blocked by your network settings.";
+
+/* Network policy refuses a request on a constrained connection. */
+"This request is paused while Low Data Mode is enabled." = "This request is paused while Low Data Mode is enabled.";
+
+/* Network policy refuses a request on a metered connection. */
+"This request is waiting for an unmetered network." = "This request is waiting for an unmetered network.";
+
+/* Automatic downloads: the rule changed while its sheet was open, so nothing was saved */
+"This rule changed since you opened it. It was reloaded, so review it again." = "This rule changed since you opened it. It was reloaded, so review it again.";
+
+/* Automatic downloads: the rule's mode does not support the requested action
+Automatic downloads: why unread chapters cannot be listed */
+"This rule does not download unread chapters." = "This rule does not download unread chapters.";
+
+/* Automatic downloads: why unread chapters cannot be listed */
+"This rule has no accepted chapter list yet, or it is not turned on." = "This rule has no accepted chapter list yet, or it is not turned on.";
+
+/* Automatic downloads: the rule is gone or is not in the state the action needs */
+"This rule is no longer available. It was reloaded." = "This rule is no longer available. It was reloaded.";
+
+/* Review sheet: the rule is paused or off, so chapters can be dismissed but not approved */
+"This rule is not turned on. Turn it on or resume it to download these chapters. You can still dismiss them." = "This rule is not turned on. Turn it on or resume it to download these chapters. You can still dismiss them.";
+
+/* Reader failure after integrity verification fails for a specifically chosen downloaded alternative. */
+"This saved copy is damaged and can't be read." = "This saved copy is damaged and can't be read.";
+
+/* Reader failure after choosing a specific downloaded alternative that became unavailable. */
+"This saved copy is no longer available." = "This saved copy is no longer available.";
+
+/* Automatic downloads: a rule for the series exists already, so a new one was not made */
+"This series already has a rule. It was reloaded." = "This series already has a rule. It was reloaded.";
+
+"This series is no longer available on MangaBaka. Stop tracking it and link it again." = "This series is no longer available on MangaBaka. Stop tracking it and link it again.";
+
+/* Automatic downloads: the series was removed from the Library, so a rule cannot be saved */
+"This series is no longer in your Library." = "This series is no longer in your Library.";
+
+/* Scanlator sheet: the source does not offer a list of every upload, so nothing was added to the chapter list. */
+"This source can't list more uploads. The chapter list is unchanged." = "This source can't list more uploads. The chapter list is unchanged.";
+
+/* Shown in source settings when read progress is paused because the source and this version of Nobuyomi don't match. The stored reason has no direction, so the text must not say which side to update. */
+"This source can't sync progress with this version of Nobuyomi." = "This source can't sync progress with this version of Nobuyomi.";
+
+"This source could not be searched." = "This source could not be searched.";
+
+"This source does not offer settings." = "This source does not offer settings.";
+
+"This source is no longer installed." = "This source is no longer installed.";
+
+"This source needs Nobuyomi %@ or later. Update Nobuyomi to use it." = "This source needs Nobuyomi %@ or later. Update Nobuyomi to use it.";
+
+"This source needs a newer version of Nobuyomi. Update Nobuyomi to use it." = "This source needs a newer version of Nobuyomi. Update Nobuyomi to use it.";
+
+/* Error shown when a source was built for an older Nobuyomi plugin interface than this version of Nobuyomi reads. The source's publisher must release an update; the user cannot fix it in Nobuyomi. */
+"This source was built for an older version of Nobuyomi. Update the source to use it." = "This source was built for an older version of Nobuyomi. Update the source to use it.";
+
+/* Error shown on a source's screen when its installed file is damaged, or is built in a form this version of Nobuyomi can't run. The user cannot pick another file here, and the message names neither Nobuyomi nor the source as the side to update. */
+"This source's file is damaged or can't be run by this version of Nobuyomi." = "This source's file is damaged or can't be run by this version of Nobuyomi.";
+
+/* Downloaded versions sheet: the source's configuration changed after the list was read */
+"This source's settings changed. Close this and choose again." = "This source's settings changed. Close this and choose again.";
+
+"This tracker does not support manual scoring." = "This tracker does not support manual scoring.";
+
+/* Automatic downloads: chosen chapters are no longer part of the event, so nothing was done */
+"Those chapters can't be approved any more. It was reloaded, so look again." = "Those chapters can't be approved any more. It was reloaded, so look again.";
+
+"To read this content, you must install the '%@' extension." = "To read this content, you must install the '%@' extension.";
+
+/* History section */
+"Today" = "Today";
+
+"Too many attempts failed." = "Too many attempts failed.";
+
+/* Automatic downloads review: why new chapters need a decision */
+"Too many chapters showed up at once to decide automatically." = "Too many chapters showed up at once to decide automatically.";
+
+"Top Rated" = "Top Rated";
+
+"Totals" = "Totals";
+
+"Track" = "Track";
+
+"Track Series" = "Track Series";
+
+"Tracked" = "Tracked";
+
+"Tracker Change Not Saved" = "Tracker Change Not Saved";
+
+"Tracker link not saved" = "Tracker link not saved";
+
+"Tracker links" = "Tracker links";
+
+"Tracker not updated" = "Tracker not updated";
+
+"Tracker page unavailable" = "Tracker page unavailable";
+
+"Tracker progress is unavailable." = "Tracker progress is unavailable.";
+
+"Tracker sync settings could not be saved." = "Tracker sync settings could not be saved.";
+
+"Trackers" = "Trackers";
+
+"Tracking" = "Tracking";
+
+"Tracking could not be stopped locally. Please try again." = "Tracking could not be stopped locally. Please try again.";
+
+"Tracking not stopped" = "Tracking not stopped";
+
+"Tracking succeeded, but local progress could not be saved." = "Tracking succeeded, but local progress could not be saved.";
+
+"Trending" = "Trending";
+
+"Trending Now" = "Trending Now";
+
+"Trust" = "Trust";
+
+"Trust Certificate" = "Trust Certificate";
+
+"Trust Certificate…" = "Trust Certificate…";
+
+"Trusting this certificate allows connections to this server. Only trust certificates from servers you own or control." = "Trusting this certificate allows connections to this server. Only trust certificates from servers you own or control.";
+
+/* Backfill sheet: read the unread chapters again
+Review sheet: read the waiting chapters again */
+"Try Again" = "Try Again";
+
+"Try different search terms or adjust your filters" = "Try different search terms or adjust your filters";
+
+/* Rule sheet: confirms turning the rule off */
+"Turn Off" = "Turn Off";
+
+/* Rule sheet: title of the confirmation for turning a rule off */
+"Turn Off Automatic Downloads?" = "Turn Off Automatic Downloads?";
+
+/* Rule sheet: turn the rule off, after a confirmation */
+"Turn Off…" = "Turn Off…";
+
+/* Rule sheet: create the rule and start checking */
+"Turn On" = "Turn On";
+
+/* Download preset editor: the type of preset. */
+"Type" = "Type";
+
+"URL Open error: The plugin could not be imported." = "URL Open error: The plugin could not be imported.";
+
+"Unable to Clear Site Data" = "Unable to Clear Site Data";
+
+"Unable to Copy Logs" = "Unable to Copy Logs";
+
+"Unable to Disable Notifications" = "Unable to Disable Notifications";
+
+"Unable to Fetch Logs" = "Unable to Fetch Logs";
+
+"Unable to Load Content" = "Unable to Load Content";
+
+/* Automatic downloads: title of the alert when the device Settings app could not be opened */
+"Unable to Open Settings" = "Unable to Open Settings";
+
+/* Automatic downloads: title of the alert when a limit or setting could not be saved */
+"Unable to Save" = "Unable to Save";
+
+"Unable to Save Settings" = "Unable to Save Settings";
+
+/* Automatic downloads: title of the alert when the alert setting could not be turned off after notifications were refused */
+"Unable to Turn Off Alerts" = "Unable to Turn Off Alerts";
+
+"Unable to search sources. Please try again." = "Unable to search sources. Please try again.";
+
+"Unavailable" = "Unavailable";
+
+"Unavailable option" = "Unavailable option";
+
+"Uncategorized" = "Uncategorized";
+
+"Unknown" = "Unknown";
+
+"Unknown Chapter" = "Unknown Chapter";
+
+"Unknown Episode" = "Unknown Episode";
+
+"Unknown Plugin" = "Unknown Plugin";
+
+"Unknown Repository" = "Unknown Repository";
+
+/* Replacement confirmation: the source gave this chapter no scanlator group */
+"Unknown group" = "Unknown group";
+
+/* Replacement confirmation: the source does not provide a revision for this chapter */
+"Unknown revision" = "Unknown revision";
+
+/* Reader failure: the offline copy is stored under data protection and the device is locked. */
+"Unlock your device to read this chapter." = "Unlock your device to read this chapter.";
+
+"Unmatched Sources" = "Unmatched Sources";
+
+/* Download mode that avoids cellular and hotspots */
+"Unmetered Only" = "Unmetered Only";
+
+/* Downloaded versions sheet: the source gave this upload a group identifier but no name
+Reader consent: shown in place of the group name when the source supplies none */
+"Unnamed group" = "Unnamed group";
+
+/* Title of the sheet where the person approves unread chapters for download */
+"Unread Chapters" = "Unread Chapters";
+
+/* Automatic downloads review: unread chapters offered for download */
+"Unread chapters to download." = "Unread chapters to download.";
+
+"Unread/Unwatched" = "Unread/Unwatched";
+
+"Unresolved" = "Unresolved";
+
+"Unresolved legacy media" = "Unresolved legacy media";
+
+"Unsupported component type." = "Unsupported component type.";
+
+/* Automatic downloads screen: the space automatic downloads may fill. The placeholder is a size such as 5 GB.
+Rule sheet: the space automatic downloads may fill. The placeholder is a size such as 5 GB. */
+"Up to %@ of space for automatic downloads" = "Up to %@ of space for automatic downloads";
+
+/* Series status: not released yet */
+"Upcoming" = "Upcoming";
+
+"Update" = "Update";
+
+"Update Entry" = "Update Entry";
+
+"Update Frequency" = "Update Frequency";
+
+/* Button that installs a compatible build of a source this version of Nobuyomi can't run, replacing the installed file. */
+"Update Source" = "Update Source";
+
+"Update badges" = "Update badges";
+
+"Update check failed" = "Update check failed";
+
+"Update failed. Please try again." = "Update failed. Please try again.";
+
+/* Line under a notice about saved series details. The placeholder is a relative time such as '3 hours ago'. */
+"Updated %@" = "Updated %@";
+
+"Updates Available" = "Updates Available";
+
+"Updating queued progress…" = "Updating queued progress…";
+
+/* Downloaded versions sheet: the source's exact key for one upload. The placeholder is that key, shown as the source wrote it. */
+"Upload %@" = "Upload %@";
+
+/* Grants cellular permission only to this exact download batch */
+"Use Metered Data for This Batch" = "Use Metered Data for This Batch";
+
+/* Confirmation for one download batch on cellular or a hotspot */
+"Use Metered Data?" = "Use Metered Data?";
+
+/* Button on the scanlator sheet: apply the choice and continue with the download. */
+"Use Selection" = "Use Selection";
+
+"Use a Personal Access Token" = "Use a Personal Access Token";
+
+/* Use only the explicitly ordered fallback groups. */
+"Use approved groups in order" = "Use approved groups in order";
+
+"Use this when a source stays blocked by Cloudflare or a website login stops working." = "Use this when a source stays blocked by Cloudflare or a website login stops working.";
+
+"Validating plugin settings…" = "Validating plugin settings…";
+
+"Validation could not be completed." = "Validation could not be completed.";
+
+"Version" = "Version";
+
+/* Reading mode */
+"Vertical" = "Vertical";
+
+/* Discord status button */
+"View App On GitHub" = "View App On GitHub";
+
+"View on %@" = "View on %@";
+
+/* Discord status */
+"Viewing Details" = "Viewing Details";
+
+/* History: a chapter without a title, by volume and chapter number */
+"Vol. %@ Ch. %@" = "Vol. %1$@ Ch. %2$@";
+
+/* History: volume and chapter title */
+"Vol. %@ · %@" = "Vol. %1$@ · %2$@";
+
+/* Review row: the volume number. The placeholder is the number. */
+"Volume %@" = "Volume %@";
+
+/* Series details: detail asking the user to repeat a download that was not queued because an earlier request was still being queued. */
+"Wait a moment, then download this again." = "Wait a moment, then download this again.";
+
+/* Chapter download status: downloads do not use cellular or other metered networks */
+"Waiting for Wi-Fi" = "Waiting for Wi-Fi";
+
+/* Download state: an automatic download waits because the connection is metered and Settings does not allow automatic downloads on it */
+"Waiting for Wi-Fi — automatic downloads use cellular data only when Settings allows it" = "Waiting for Wi-Fi — automatic downloads use cellular data only when Settings allows it";
+
+/* Automatic downloads: a rule that has no accepted chapter list yet */
+"Waiting for a complete chapter list" = "Waiting for a complete chapter list";
+
+/* Automatic downloads: a new rule that has not been checked yet */
+"Waiting for a complete chapter list — not checked yet" = "Waiting for a complete chapter list — not checked yet";
+
+/* Automatic downloads: the last check failed */
+"Waiting for a complete chapter list — the last check could not reach the source" = "Waiting for a complete chapter list — the last check could not reach the source";
+
+/* Automatic downloads: the chapter list is larger than the app can keep for checking */
+"Waiting for a complete chapter list — the list is too large to keep" = "Waiting for a complete chapter list — the list is too large to keep";
+
+/* Automatic downloads: the last check got a chapter list whose coverage the source did not state */
+"Waiting for a complete chapter list — the source did not say which chapters it returned" = "Waiting for a complete chapter list — the source did not say which chapters it returned";
+
+/* Automatic downloads: the last check got no chapters */
+"Waiting for a complete chapter list — the source returned no chapters" = "Waiting for a complete chapter list — the source returned no chapters";
+
+/* Automatic downloads: the last check got an incomplete chapter list */
+"Waiting for a complete chapter list — the source returned only part of it" = "Waiting for a complete chapter list — the source returned only part of it";
+
+/* Automatic downloads: the source's settings or account changed while the last check ran */
+"Waiting for a complete chapter list — the source's settings changed during the check" = "Waiting for a complete chapter list — the source's settings changed during the check";
+
+/* Chapter download status
+Effective network policy refusal */
+"Waiting for a connection" = "Waiting for a connection";
+
+/* A request is waiting until the network path is known. */
+"Waiting for a network connection." = "Waiting for a network connection.";
+
+/* No path observation yet */
+"Waiting for a network reading" = "Waiting for a network reading";
+
+/* Effective network policy refusal */
+"Waiting for an unmetered network" = "Waiting for an unmetered network";
+
+/* Automatic downloads: new chapters wait because the space for automatic downloads is used up
+Download state: an automatic download is queued, but the space for automatic downloads is used up */
+"Waiting for automatic download space" = "Waiting for automatic download space";
+
+/* Chapter download status */
+"Waiting for free storage" = "Waiting for free storage";
+
+/* Automatic downloads: new chapters wait because the download queue is full */
+"Waiting for room in the download queue" = "Waiting for room in the download queue";
+
+/* Chapter download status */
+"Waiting for the device to unlock" = "Waiting for the device to unlock";
+
+/* Download state: an automatic download is queued, but its rule is paused, turned off or being reviewed */
+"Waiting — the rule that queued it is paused" = "Waiting — the rule that queued it is paused";
+
+/* Chapter download status */
+"Waiting: Low Data Mode is on" = "Waiting: Low Data Mode is on";
+
+"Warnings" = "Warnings";
+
+"Watch Again" = "Watch Again";
+
+/* History: the episode was watched to the end */
+"Watched to the End" = "Watched to the End";
+
+"Watching" = "Watching";
+
+/* Discord status: the episode being watched */
+"Watching %@" = "Watching %@";
+
+/* Discord status: language group, then source name */
+"Watching from %@ at %@" = "Watching from %1$@ at %2$@";
+
+"We found active data in your local library that differs from the backup. Choose which data to keep for each item." = "We found active data in your local library that differs from the backup. Choose which data to keep for each item.";
+
+"We found local reading/watching history up to chapter/episode %lld. Do you want to update your %@ progress to match?" = "We found local reading/watching history up to chapter/episode %1$lld. Do you want to update your %2$@ progress to match?";
+
+/* Reading mode */
+"Webtoon" = "Webtoon";
+
+"When Incognito Mode is enabled, items you read or watch will not be saved to your History. Your library and progress trackers will still be updated." = "When Incognito Mode is enabled, items you read or watch will not be saved to your History. Your library and progress trackers will still be updated.";
+
+"When on, Nobuyomi checks your library for new chapters while the app is closed. iOS decides the exact timing." = "When on, Nobuyomi checks your library for new chapters while the app is closed. iOS decides the exact timing.";
+
+"When on, saving a new series opens the list picker instead of saving to Uncategorized. Only applies when you have at least one list of your own." = "When on, saving a new series opens the list picker instead of saving to Uncategorized. Only applies when you have at least one list of your own.";
+
+/* Fallback policy for a missing preferred edition. */
+"When unavailable" = "When unavailable";
+
+"When updating or tracking a series, automatically mark all previous chapters or episodes as read/watched in your local library." = "When updating or tracking a series, automatically mark all previous chapters or episodes as read/watched in your local library.";
+
+/* Rule sheet: accessibility label of the choice of which chapters the rule downloads; it is not shown */
+"Which chapters to download" = "Which chapters to download";
+
+/* Reader background theme */
+"White" = "White";
+
+/* Anime season */
+"Winter" = "Winter";
+
+"Wipe and Replace" = "Wipe and Replace";
+
+"Wipe and Replace Library" = "Wipe and Replace Library";
+
+"Wipe and Replace Library?" = "Wipe and Replace Library?";
+
+"Wipe and replace" = "Wipe and replace";
+
+"Year" = "Year";
+
+"Year & Season" = "Year & Season";
+
+/* History section */
+"Yesterday" = "Yesterday";
+
+/* Download preset editor: the maximum number of presets has been reached. The placeholder is that maximum. */
+"You can have up to %lld presets." = "You can have up to %lld presets.";
+
+"You stopped this episode at %@." = "You stopped this episode at %@.";
+
+/* Video player error when playback needs a network connection that is not available. */
+"You're offline. Connect to the internet to play this episode." = "You're offline. Connect to the internet to play this episode.";
+
+"Your Library is Empty" = "Your Library is Empty";
+
+"Your Lists" = "Your Lists";
+
+/* Automatic downloads: the alert when a limit or setting could not be saved */
+"Your change could not be saved. Try again." = "Your change could not be saved. Try again.";
+
+"Your changes could not be saved. Please try again." = "Your changes could not be saved. Please try again.";
+
+/* Series details: detail when the scanlators chosen for this series could not be saved. */
+"Your choice couldn't be stored. Please try again." = "Your choice couldn't be stored. Please try again.";
+
+"Your history couldn't be cleared. Please try again." = "Your history couldn't be cleared. Please try again.";
+
+"Your list couldn't be created. Please try again." = "Your list couldn't be created. Please try again.";
+
+"Your list couldn't be deleted. Please try again." = "Your list couldn't be deleted. Please try again.";
+
+"Your list couldn't be renamed. Please try again." = "Your list couldn't be renamed. Please try again.";
+
+"Your list order couldn't be saved. Please try again." = "Your list order couldn't be saved. Please try again.";
+
+/* Video player error when the network policy refuses to start or continue playback. */
+"Your network settings don't allow this episode to play right now." = "Your network settings don't allow this episode to play right now.";
+
+/* Automatic downloads review: why the next chapters cannot be chosen */
+"Your read marks only record chapter numbers, so Nobuyomi can't tell which exact chapters you have read." = "Your read marks only record chapter numbers, so Nobuyomi can't tell which exact chapters you have read.";
+
+/* Automatic downloads: why unread chapters cannot be listed */
+"Your read marks only record chapter numbers, so Nobuyomi can't tell which exact chapters you have read. Nothing can be listed safely." = "Your read marks only record chapter numbers, so Nobuyomi can't tell which exact chapters you have read. Nothing can be listed safely.";
+
+"Your restored data is saved. Refresh must finish before a report can be shown." = "Your restored data is saved. Refresh must finish before a report can be shown.";
+
+"Your restored data is saved. Refresh must finish before the app can continue." = "Your restored data is saved. Refresh must finish before the app can continue.";
+
+"Your scoring format changed. Reopen this entry before saving." = "Your scoring format changed. Reopen this entry before saving.";
+
+"Your scoring format could not be loaded. Reopen this entry before saving." = "Your scoring format could not be loaded. Reopen this entry before saving.";
+
+"Your tracker account changed. Reopen this entry before saving." = "Your tracker account changed. Reopen this entry before saving.";
+
+"Your tracker change couldn't be saved. Please try again." = "Your tracker change couldn't be saved. Please try again.";
+
+"Your tracker entry could not be updated. Please try again." = "Your tracker entry could not be updated. Please try again.";
+
+"https://example.com/repo" = "https://example.com/repo";
+
+"inserted %lld" = "inserted %lld";
+
+"preserved %lld" = "preserved %lld";
+
+"repaired %lld" = "repaired %lld";
+
+"replaced %lld" = "replaced %lld";
+
+"skipped %lld" = "skipped %lld";
+
+/* Between the minimum and maximum fields of a number range */
+"to" = "to";
+
+"unresolved %lld" = "unresolved %lld";
+
+"v%@" = "v%@";
+
+"v%@ available" = "v%@ available";
+
+"v%@ • %@" = "v%1$@ • %2$@";
+
+"· %lld of %lld" = "· %1$lld of %2$lld";
+
+"😐 Average" = "😐 Average";
+
+"🙁 Bad" = "🙁 Bad";
+
+"🙂 Good" = "🙂 Good";

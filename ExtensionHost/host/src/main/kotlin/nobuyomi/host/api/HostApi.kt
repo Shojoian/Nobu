@@ -1,0 +1,495 @@
+package nobuyomi.host.api
+
+import eu.kanade.tachiyomi.animesource.AnimeCatalogueSource
+import eu.kanade.tachiyomi.animesource.AnimeSource
+import eu.kanade.tachiyomi.animesource.model.AnimeFilterList
+import eu.kanade.tachiyomi.animesource.model.Hoster
+import eu.kanade.tachiyomi.animesource.model.SAnime
+import eu.kanade.tachiyomi.animesource.model.SEpisode
+import eu.kanade.tachiyomi.animesource.model.Video
+import eu.kanade.tachiyomi.animesource.online.AnimeHttpSource
+import eu.kanade.tachiyomi.animesource.online.ParsedAnimeHttpSource
+import android.app.Application
+import androidx.preference.CheckBoxPreference
+import androidx.preference.EditTextPreference
+import androidx.preference.ListPreference
+import androidx.preference.MultiSelectListPreference
+import androidx.preference.Preference
+import androidx.preference.PreferenceScreen
+import androidx.preference.TwoStatePreference
+import eu.kanade.tachiyomi.animesource.ConfigurableAnimeSource
+import eu.kanade.tachiyomi.source.CatalogueSource
+import eu.kanade.tachiyomi.source.ConfigurableSource
+import eu.kanade.tachiyomi.source.model.FilterList
+import eu.kanade.tachiyomi.source.model.Page
+import eu.kanade.tachiyomi.source.model.SChapter
+import eu.kanade.tachiyomi.source.model.SManga
+import eu.kanade.tachiyomi.source.online.HttpSource
+import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.encodeToJsonElement
+import eu.kanade.tachiyomi.util.chapter.ChapterRecognition
+import kotlinx.serialization.json.jsonPrimitive
+import nobuyomi.host.ExtensionRegistry
+import nobuyomi.host.HostRuntime
+import nobuyomi.host.LoadedSource
+import nobuyomi.host.RepoIndex
+import eu.kanade.tachiyomi.network.interceptor.CloudflareChallengeException
+import eu.kanade.tachiyomi.network.interceptor.CloudflareInterceptor
+import okhttp3.Cookie
+import okhttp3.Headers
+import okhttp3.HttpUrl.Companion.toHttpUrl
+import java.io.File
+import java.security.MessageDigest
+import uy.kohesive.injekt.Injekt
+import uy.kohesive.injekt.api.get
+
+/**
+ * The host's whole surface, as JSON in and JSON out. The CLI calls it directly; the iOS app will
+ * call [call] through JNI (one function, so the native bridge stays tiny).
+ *
+ * Methods: repo, installed, install, uninstall, sources, popular, latest, search, details,
+ * chapters, pages, image, episodes, videos.
+ */
+object HostApi {
+    /** Shared with extensions: reads parameters and repo files. */
+    private val json by lazy { Injekt.get<Json>() }
+
+    /** Writes results. Every field is written, defaults included, so the app's decoders find them. */
+    private val out = Json {
+        encodeDefaults = true
+        explicitNulls = false
+    }
+    private val network by lazy { Injekt.get<eu.kanade.tachiyomi.network.NetworkHelper>() }
+
+    /** Runs [method] with JSON object [params]; returns JSON, or an [ErrorDto] if it failed. */
+    fun call(method: String, params: String): String =
+        try {
+            val p = if (params.isBlank()) JsonObject(emptyMap()) else json.decodeFromString<JsonObject>(params)
+            out.encodeToString(JsonElement.serializer(), runBlocking { dispatch(method, Params(p)) })
+        } catch (e: Throwable) {
+            // A short trace says where an extension failed, for bug reports from the app.
+            val trace = e.stackTraceToString().lines().take(14).joinToString("\n")
+            val challenge = generateSequence(e) { it.cause }.filterIsInstance<CloudflareChallengeException>().firstOrNull()
+            val shown = challenge ?: e
+            out.encodeToString(ErrorDto(shown.message ?: shown.toString(), shown.javaClass.simpleName, trace, challenge?.url))
+        }
+
+    private suspend fun dispatch(method: String, p: Params): JsonElement =
+        when (method) {
+            "repo" -> encode(RepoIndex(network.client, json).load(p.string("url")))
+            "installed" -> encode(ExtensionRegistry.installed())
+            "install" -> {
+                val repo = RepoIndex(network.client, json).load(p.string("repo"))
+                val pkg = p.string("package")
+                val ext = repo.extensions.firstOrNull { it.packageName == pkg }
+                    ?: error("$pkg isn't in ${repo.name}.")
+                encode(
+                    ExtensionRegistry.install(
+                        repo,
+                        ext,
+                        trustUnknownSigner = p.boolean("trust"),
+                        forceDex2jar = p.boolean("dex2jar"),
+                    ),
+                )
+            }
+            "uninstall" -> {
+                ExtensionRegistry.uninstall(p.string("package"))
+                encode(true)
+            }
+            "sources" -> encode(sources(p.stringOrNull("package")))
+            // The user agent the app's web view must use: Cloudflare ties its clearance to it.
+            "userAgent" -> encode(network.defaultUserAgentProvider())
+            "setUserAgent" -> {
+                network.client // builds the client, and with it the interceptor that changes the user agent
+                val setter = CloudflareInterceptor.userAgentSetter ?: error("The network client isn't ready.")
+                setter(p.string("userAgent"))
+                encode(network.defaultUserAgentProvider())
+            }
+            "setCookies" -> {
+                val url = p.string("url").toHttpUrl()
+                val cookies = json.decodeFromString<List<CookieDto>>(p.string("cookies")).map { c ->
+                    Cookie.Builder()
+                        .name(c.name)
+                        .value(c.value)
+                        .domain(c.domain.trimStart('.'))
+                        .path(c.path)
+                        .apply {
+                            c.expiresAt?.let { expiresAt(it) }
+                            if (c.secure) secure()
+                            if (c.httpOnly) httpOnly()
+                        }
+                        .build()
+                }
+                network.cookieStore.addAll(url, cookies)
+                encode(cookies.size)
+            }
+            "popular" -> encode(browse(p.source(), p.page(), BrowseKind.POPULAR))
+            "latest" -> encode(browse(p.source(), p.page(), BrowseKind.LATEST))
+            "search" -> encode(browse(p.source(), p.page(), BrowseKind.SEARCH, p.string("query")))
+            "details" -> encode(details(p.source(), p.string("url"), p.stringOrNull("title").orEmpty(), p.stringOrNull("memo")))
+            "chapters" -> encode(
+                chapters(p.mangaSource(), p.string("url"), p.stringOrNull("title").orEmpty(), p.stringOrNull("memo")),
+            )
+            "pages" -> encode(pages(p.mangaSource(), p.chapter()))
+            "image" -> encode(
+                image(
+                    p.mangaSource(),
+                    Page(p.int("index"), p.stringOrNull("url").orEmpty(), p.stringOrNull("imageUrl")),
+                ),
+            )
+            "episodes" -> encode(episodes(p.animeSource(), p.string("url"), p.stringOrNull("title").orEmpty()))
+            "videos" -> encode(videos(p.animeSource(), p.string("url"), p.stringOrNull("name").orEmpty()))
+            "preferences" -> encode(preferences(p.source()))
+            "setPreference" -> encode(setPreference(p.source(), p.string("key"), p.string("value")))
+            else -> error("Unknown method '$method'.")
+        }
+
+    private inline fun <reified T> encode(value: T): JsonElement = out.encodeToJsonElement(value)
+
+    // ---- sources ----
+
+    private fun sources(pkg: String?): List<SourceDto> {
+        val list = if (pkg != null) ExtensionRegistry.sources(pkg) else ExtensionRegistry.allSources()
+        return list.map { loaded ->
+            when (loaded) {
+                is LoadedSource.Manga -> SourceDto(
+                    id = loaded.id.toString(),
+                    name = loaded.name,
+                    lang = loaded.lang,
+                    kind = nobuyomi.host.ExtensionKind.MANGA,
+                    packageName = loaded.packageName,
+                    supportsLatest = loaded.source.supportsLatest,
+                    baseUrl = (loaded.source as? HttpSource)?.baseUrl,
+                )
+                is LoadedSource.Anime -> SourceDto(
+                    id = loaded.id.toString(),
+                    name = loaded.name,
+                    lang = loaded.lang,
+                    kind = nobuyomi.host.ExtensionKind.ANIME,
+                    packageName = loaded.packageName,
+                    supportsLatest = (loaded.source as? AnimeCatalogueSource)?.supportsLatest ?: false,
+                    baseUrl = (loaded.source as? AnimeHttpSource)?.baseUrl,
+                )
+            }
+        }
+    }
+
+    private enum class BrowseKind { POPULAR, LATEST, SEARCH }
+
+    private suspend fun browse(loaded: LoadedSource, page: Int, kind: BrowseKind, query: String = ""): EntriesPageDto =
+        when (loaded) {
+            is LoadedSource.Manga -> {
+                val source = loaded.source as? CatalogueSource ?: error("${loaded.name} can't be browsed.")
+                val result = when (kind) {
+                    BrowseKind.POPULAR -> source.getPopularManga(page)
+                    BrowseKind.LATEST -> source.getLatestUpdates(page)
+                    BrowseKind.SEARCH -> source.getSearchManga(page, query, FilterList())
+                }
+                EntriesPageDto(result.mangas.map { it.toDto() }, result.hasNextPage)
+            }
+            is LoadedSource.Anime -> {
+                val source = loaded.source as? AnimeCatalogueSource ?: error("${loaded.name} can't be browsed.")
+                val result = when (kind) {
+                    BrowseKind.POPULAR -> source.getPopularAnime(page)
+                    BrowseKind.LATEST -> source.getLatestUpdates(page)
+                    BrowseKind.SEARCH -> source.getSearchAnime(page, query, AnimeFilterList())
+                }
+                EntriesPageDto(result.animes.map { it.toDto() }, result.hasNextPage)
+            }
+        }
+
+    // Extensions expect the entry the app already has, with at least url and title set, and may
+    // only fill in what changed (as Mihon and Aniyomi do).
+    // Extension-lib 1.6 sources keep data in `memo` (an entry's or chapter's) and expect it back:
+    // Asura Scans, for one, fails with "Refresh Chapter List" without it.
+    private fun manga(url: String, title: String, memo: String? = null) = SManga.create().also {
+        it.url = url
+        it.title = title
+        if (memo != null) it.memo = parseMemo(memo)
+    }
+
+    private fun parseMemo(memo: String): JsonObject = json.decodeFromString(JsonObject.serializer(), memo)
+
+    private fun JsonObject.asMemo(): String? = takeIf { it.isNotEmpty() }?.toString()
+
+    private fun anime(url: String, title: String) = SAnime.create().also {
+        it.url = url
+        it.title = title
+    }
+
+    private suspend fun details(loaded: LoadedSource, url: String, title: String, memo: String?): EntryDto =
+        when (loaded) {
+            is LoadedSource.Manga -> loaded.source
+                .getMangaUpdate(manga(url, title, memo), emptyList(), fetchDetails = true, fetchChapters = false)
+                .manga.also {
+                    it.url = url
+                    // Some sources return only what changed, without the title (Mihon keeps the old one).
+                    if (runCatching { it.title }.isFailure) it.title = title
+                }.toDto()
+            is LoadedSource.Anime -> loaded.source.getAnimeDetails(anime(url, title)).also {
+                it.url = url
+                if (runCatching { it.title }.isFailure) it.title = title
+            }.toDto()
+        }
+
+    // ---- manga ----
+
+    private suspend fun chapters(loaded: LoadedSource.Manga, url: String, title: String, memo: String?): List<ItemDto> =
+        loaded.source
+            .getMangaUpdate(manga(url, title, memo), emptyList(), fetchDetails = false, fetchChapters = true)
+            .chapters.map { chapter ->
+                // Sources may leave the number unset (-1); work it out from the name as Mihon does.
+                val number = ChapterRecognition.parseChapterNumber(title, chapter.name, chapter.chapter_number.toDouble())
+                chapter.toDto().copy(number = number.toFloat())
+            }
+
+    /**
+     * The chapter's pages. `url` and `imageUrl` are opaque: pass them back to [image] unchanged.
+     * Some sources leave `imageUrl` empty until the page is opened; [image] resolves it then.
+     */
+    private suspend fun pages(loaded: LoadedSource.Manga, chapter: SChapter): List<PageDto> {
+        val headers = (loaded.source as? HttpSource)?.headers?.toMap().orEmpty()
+        return loaded.source.getPageList(chapter).map { page ->
+            PageDto(page.index, page.url, page.imageUrl, headers)
+        }
+    }
+
+    /**
+     * Downloads one page image through the extension (its client, interceptors and image request),
+     * which many sources require: MangaDex picks a server and reports back, others decrypt or
+     * unscramble images in an interceptor. Writes it to the image cache and returns the file.
+     */
+    private suspend fun image(loaded: LoadedSource.Manga, page: Page): ImageDto {
+        val source = loaded.source as? HttpSource ?: error("${loaded.name} doesn't serve images over HTTP.")
+        if (page.imageUrl.isNullOrEmpty()) page.imageUrl = source.getImageUrl(page)
+
+        val dir = File(HostRuntime.dataDir, "cache/images").also { it.mkdirs() }
+        source.getImage(page).use { response ->
+            val type = response.body.contentType()
+            val file = File(dir, "${sha1(source.id.toString() + page.imageUrl)}.${type?.subtype ?: "img"}")
+            file.outputStream().use { response.body.byteStream().copyTo(it) }
+            return ImageDto(file.absolutePath, type?.toString(), file.length())
+        }
+    }
+
+    private fun sha1(s: String) = MessageDigest.getInstance("SHA-1").digest(s.toByteArray()).joinToString("") { "%02x".format(it) }
+
+    // ---- settings ----
+
+    /** The source's settings screen, built as Mihon builds it, over the source's own SharedPreferences. */
+    private fun preferenceScreen(loaded: LoadedSource): PreferenceScreen? {
+        val screen = PreferenceScreen(Injekt.get<Application>())
+        when (loaded) {
+            is LoadedSource.Manga -> {
+                val source = loaded.source as? ConfigurableSource ?: return null
+                screen.sharedPreferences = source.getSourcePreferences()
+                source.setupPreferenceScreen(screen)
+            }
+            is LoadedSource.Anime -> {
+                val source = loaded.source as? ConfigurableAnimeSource ?: return null
+                screen.sharedPreferences = source.getSourcePreferences()
+                source.setupPreferenceScreen(screen)
+            }
+        }
+        return screen
+    }
+
+    private fun preferences(loaded: LoadedSource): List<PreferenceDto> =
+        preferenceScreen(loaded)?.preferences.orEmpty()
+            .filter { it.visible && !it.key.isNullOrEmpty() }
+            .mapNotNull { runCatching { it.toDto() }.getOrNull() }
+
+    /**
+     * Saves one setting the way Android does: the source's change listener first, then the value if it
+     * accepted it. The extension's sources are then rebuilt, since many read settings once (base URL,
+     * headers, quality).
+     */
+    private fun setPreference(loaded: LoadedSource, key: String, value: String): List<PreferenceDto> {
+        val screen = preferenceScreen(loaded) ?: error("${loaded.name} has no settings.")
+        val pref = screen.preferences.firstOrNull { it.key == key } ?: error("${loaded.name} has no setting '$key'.")
+        if (pref.isEnabled) {
+            val newValue: Any = when (pref) {
+                is TwoStatePreference -> value.toBooleanStrict()
+                is MultiSelectListPreference -> json.decodeFromString<List<String>>(value).toSet()
+                else -> value
+            }
+            val accepted = runCatching { pref.callChangeListener(newValue) }.getOrDefault(true)
+            if (accepted) {
+                val editor = pref.sharedPreferences.edit()
+                @Suppress("UNCHECKED_CAST")
+                when (newValue) {
+                    is Boolean -> editor.putBoolean(key, newValue)
+                    is Set<*> -> editor.putStringSet(key, newValue as Set<String>)
+                    else -> editor.putString(key, newValue.toString())
+                }
+                editor.commit()
+            }
+            ExtensionRegistry.reload(loaded.packageName)
+        }
+        return preferences(ExtensionRegistry.source(loaded.id))
+    }
+
+    /** The setting's current value, without relying on a default value being set (some extensions leave it out). */
+    private fun Preference.value(): Any? = runCatching { currentValue }.getOrElse {
+        val prefs = sharedPreferences ?: return null
+        when (this) {
+            is TwoStatePreference -> prefs.getBoolean(key, false)
+            is MultiSelectListPreference -> prefs.getStringSet(key, emptySet())
+            else -> prefs.getString(key, null)
+        }
+    }
+
+    private fun Preference.toDto(): PreferenceDto {
+        val current = value()
+        val title = title?.toString().orEmpty().ifEmpty { key }
+        return when (this) {
+            is ListPreference -> {
+                val labels = entries.orEmpty().map { it.toString() }
+                val values = entryValues.orEmpty().map { it.toString() }
+                val selected = current as? String
+                val label = selected?.let { values.indexOf(it) }?.takeIf { it >= 0 }?.let { labels.getOrNull(it) }
+                PreferenceDto(
+                    key = key, type = "list", title = title,
+                    // Android fills "%s" with the chosen entry.
+                    summary = summary?.toString()?.replace("%s", label ?: selected.orEmpty()),
+                    enabled = isEnabled, entries = labels, entryValues = values, value = selected,
+                )
+            }
+            is MultiSelectListPreference -> PreferenceDto(
+                key = key, type = "multiSelect", title = title, summary = summary?.toString(), enabled = isEnabled,
+                entries = entries.orEmpty().map { it.toString() },
+                entryValues = entryValues.orEmpty().map { it.toString() },
+                values = (current as? Set<*>)?.map { it.toString() }.orEmpty(),
+            )
+            is TwoStatePreference -> PreferenceDto(
+                key = key, type = if (this is CheckBoxPreference) "checkbox" else "switch", title = title,
+                summary = summary?.toString(), enabled = isEnabled, checked = current as? Boolean ?: false,
+            )
+            is EditTextPreference -> PreferenceDto(
+                key = key, type = "text", title = title, summary = summary?.toString(), enabled = isEnabled,
+                value = current as? String,
+            )
+            else -> error("Unsupported setting type ${javaClass.simpleName}")
+        }
+    }
+
+    // ---- anime ----
+
+    private suspend fun episodes(loaded: LoadedSource.Anime, url: String, title: String): List<ItemDto> =
+        loaded.source.getEpisodeList(anime(url, title)).map { it.toDto() }
+
+    /** Mirrors Nekoyomi's EpisodeLoader: hosters when the extension implements them, plain videos otherwise. */
+    private suspend fun videos(loaded: LoadedSource.Anime, episodeUrl: String, name: String): List<HosterDto> {
+        val source = loaded.source
+        // Extensions may read the episode's name (Aniyomi always passes the stored episode).
+        val episode = SEpisode.create().also {
+            it.url = episodeUrl
+            it.name = name
+        }
+        val http = source as? AnimeHttpSource
+        val defaultHeaders = http?.headers
+
+        val hosters: List<Hoster> =
+            if (http != null && hasHosters(http)) {
+                with(http) { getHosterList(episode).sortHosters() }
+            } else {
+                val videos = source.getVideoList(episode)
+                listOf(Hoster(hosterName = Hoster.NO_HOSTER_LIST, videoList = http?.run { videos.sortVideos() } ?: videos))
+            }
+
+        return hosters.map { hoster ->
+            val videos = hoster.videoList ?: source.getVideoList(hoster)
+            // resolveVideo returns null for a video the extension rejects; a failure keeps the original.
+            val resolved = videos.mapNotNull { video ->
+                if (http == null) video else runCatching { http.resolveVideo(video) }.getOrElse { video }
+            }
+            HosterDto(hoster.hosterName, hoster.hosterUrl, resolved.map { it.toDto(defaultHeaders) })
+        }
+    }
+
+    private fun hasHosters(source: AnimeHttpSource): Boolean {
+        var current: Class<*> = source.javaClass
+        while (current != ParsedAnimeHttpSource::class.java && current != AnimeHttpSource::class.java && current != AnimeSource::class.java) {
+            if (current.declaredMethods.any { it.name in HOSTER_METHODS }) return true
+            current = current.superclass ?: return false
+        }
+        return false
+    }
+
+    private val HOSTER_METHODS = setOf("getHosterList", "hosterListRequest", "hosterListParse")
+
+    // ---- mapping ----
+
+    private fun SManga.toDto() = EntryDto(
+        url = url,
+        title = title,
+        thumbnailUrl = thumbnail_url,
+        author = author,
+        artist = artist,
+        description = description,
+        genres = genre.splitGenres(),
+        status = status,
+        initialized = initialized,
+        memo = memo.asMemo(),
+    )
+
+    private fun SAnime.toDto() = EntryDto(
+        url = url,
+        title = title,
+        thumbnailUrl = thumbnail_url,
+        author = author,
+        artist = artist,
+        description = description,
+        genres = genre.splitGenres(),
+        status = status,
+        initialized = initialized,
+    )
+
+    private fun String?.splitGenres() = orEmpty().split(',').map { it.trim() }.filter { it.isNotEmpty() }
+
+    private fun SChapter.toDto() = ItemDto(url, name, chapter_number, date_upload, scanlator, memo = memo.asMemo())
+
+    private fun SEpisode.toDto() = ItemDto(url, name, episode_number, date_upload, scanlator, summary, preview_url, fillermark)
+
+    private fun Video.toDto(sourceHeaders: Headers?) = VideoDto(
+        url = videoUrl,
+        quality = videoTitle,
+        resolution = resolution,
+        headers = (headers ?: sourceHeaders)?.toMap().orEmpty(),
+        subtitles = subtitleTracks.map { TrackDto(it.url, it.lang) },
+        audio = audioTracks.map { TrackDto(it.url, it.lang) },
+        preferred = preferred,
+        timestamps = timestamps.map { TimestampDto(it.start, it.end, it.name, it.type.name) },
+    )
+
+    private fun Headers.toMap(): Map<String, String> = names().associateWith { get(it).orEmpty() }
+
+    // ---- params ----
+
+    private class Params(private val obj: JsonObject) {
+        fun stringOrNull(key: String): String? = obj[key]?.jsonPrimitive?.content
+        fun string(key: String): String = stringOrNull(key) ?: error("Missing parameter '$key'.")
+        fun boolean(key: String): Boolean = stringOrNull(key)?.toBooleanStrictOrNull() ?: false
+        fun int(key: String): Int = string(key).toInt()
+        fun page(): Int = stringOrNull("page")?.toInt() ?: 1
+        fun source(): LoadedSource = ExtensionRegistry.source(string("source").toLong())
+        fun mangaSource(): LoadedSource.Manga = source() as? LoadedSource.Manga ?: error("Not a manga source.")
+        /**
+         * The chapter as the app stored it. Mihon passes the whole stored chapter, and sources read more
+         * than its URL: the name, the scanlator (Guya-based sites pick the group's pages by it), the memo.
+         */
+        fun chapter(): SChapter = SChapter.create().also {
+            it.url = string("url")
+            it.name = stringOrNull("name").orEmpty()
+            it.scanlator = stringOrNull("scanlator")
+            it.chapter_number = stringOrNull("number")?.toFloatOrNull() ?: -1f
+            it.date_upload = stringOrNull("dateUpload")?.toLongOrNull() ?: 0L
+            stringOrNull("memo")?.let { memo -> it.memo = parseMemo(memo) }
+        }
+
+        fun animeSource(): LoadedSource.Anime = source() as? LoadedSource.Anime ?: error("Not an anime source.")
+    }
+}
