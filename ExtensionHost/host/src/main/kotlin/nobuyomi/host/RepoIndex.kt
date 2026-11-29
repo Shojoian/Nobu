@@ -17,7 +17,7 @@ data class RepoExtension(
     val nsfw: Boolean,
     val torrent: Boolean,
     val apkUrl: String,
-    /** Pre-converted JAR some repos publish next to the APK (keiyoushi does). */
+    /** Pre-converted JAR some repos publish next to the APK. */
     val jarUrl: String? = null,
     val iconUrl: String? = null,
     val sources: List<RepoSource>,
@@ -40,7 +40,7 @@ data class Repo(
  * index.pb or repo.json) and reads from the repo folder, preferring Mihon's newer `index.json`
  * and falling back to the classic `index.min.json` (the format Aniyomi repos use).
  *
- * The protobuf `index.pb` (keiyoushi's `index_v2`) isn't parsed: repos that publish it also
+ * The protobuf `index.pb` (`index_v2`) isn't parsed: repos that publish it also
  * publish the same data as `index.json`, which is what Nekoyomi reads too.
  */
 class RepoIndex(private val client: OkHttpClient, private val json: Json) {

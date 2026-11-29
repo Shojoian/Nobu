@@ -40,6 +40,8 @@ nonisolated final class ExtensionRuntime: @unchecked Sendable {
     private let lock = NSLock()
     private var jobs: [@Sendable () -> Void] = []
     private let jobAvailable = DispatchSemaphore(value: 0)
+    private var events: [@Sendable () -> Void] = []
+    private let eventAvailable = DispatchSemaphore(value: 0)
     private var startTask: Task<Void, Error>?
 
     private init() {
@@ -50,6 +52,12 @@ nonisolated final class ExtensionRuntime: @unchecked Sendable {
             thread.qualityOfService = .userInitiated
             thread.start()
         }
+        // Web view events have a thread of their own: every worker may be waiting for one.
+        let eventThread = Thread { [unowned self] in self.eventLoop() }
+        eventThread.name = "ExtensionRuntime-events"
+        eventThread.stackSize = Self.workerStackSize
+        eventThread.qualityOfService = .userInitiated
+        eventThread.start()
     }
 
     // MARK: - Calls
@@ -80,6 +88,18 @@ nonisolated final class ExtensionRuntime: @unchecked Sendable {
         let paramsJSON = String(bytes: try JSONEncoder().encode(params), encoding: .utf8) ?? "{}"
         let data = await run { Self.take(nobu_jvm_call(method, paramsJSON)) }
         return try Self.decode(Result.self, from: data)
+    }
+
+    /// Sends the host an event, in order, and passes its JSON answer to `then` on the event thread.
+    func postEvent(_ method: String, _ params: [String: String], then: @escaping @Sendable (String) -> Void) {
+        let json = (try? JSONEncoder().encode(params)).flatMap { String(bytes: $0, encoding: .utf8) } ?? "{}"
+        lock.withLock {
+            events.append {
+                let data = Self.take(nobu_jvm_call(method, json))
+                then(String(bytes: data, encoding: .utf8) ?? "null")
+            }
+        }
+        eventAvailable.signal()
     }
 
     // MARK: - Startup
@@ -124,6 +144,7 @@ nonisolated final class ExtensionRuntime: @unchecked Sendable {
         try fileManager.createDirectory(at: dataDirectory, withIntermediateDirectories: true)
         try fileManager.createDirectory(at: tmpDirectory, withIntermediateDirectories: true)
 
+        HostWebViews.install()
         let classPath = jars.joined(separator: ":")
         let data = await run {
             Self.take(nobu_jvm_start(classPath, dataDirectory.path, tmpDirectory.path, Self.maxHeapMB))
@@ -175,6 +196,14 @@ nonisolated final class ExtensionRuntime: @unchecked Sendable {
     private func enqueue(_ job: @escaping @Sendable () -> Void) {
         lock.withLock { jobs.append(job) }
         jobAvailable.signal()
+    }
+
+    private func eventLoop() {
+        while true {
+            eventAvailable.wait()
+            let event: (@Sendable () -> Void)? = lock.withLock { events.isEmpty ? nil : events.removeFirst() }
+            event?()
+        }
     }
 
     private func workLoop() {

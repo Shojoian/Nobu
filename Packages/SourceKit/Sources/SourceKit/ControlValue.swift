@@ -81,7 +81,7 @@ public enum ControlValueCodec {
         let encoder = JSONEncoder()
         encoder.outputFormatting = .withoutEscapingSlashes
         // Arrays of strings and integers always encode.
-        return (try? encoder.encode(value)).map { String(decoding: $0, as: UTF8.self) } ?? ""
+        return (try? encoder.encode(value)).map { String(bytes: $0, encoding: .utf8) ?? "" } ?? ""
     }
 
     private static func parsed<Value: Decodable>(_ type: Value.Type, _ text: String) -> Value? {

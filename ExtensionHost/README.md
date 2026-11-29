@@ -1,11 +1,12 @@
 # Nobuyomi extension host
 
-Runs **Mihon/Tachiyomi manga extensions** and **Aniyomi anime extensions** without Android and
-without a server. This is the engine that will run inside the Nobuyomi iOS app, on an embedded
-interpreter-only JVM, and that the Swift UI talks to.
+Runs extensions written for the **Tachiyomi/Mihon** (manga) and **Aniyomi** (anime) extension APIs
+without Android and without a server. It is the engine inside the Nobuyomi iOS app, on an embedded
+interpreter-only JVM, and it also runs on a desktop JVM for testing.
 
-Right now it runs on a desktop JVM, so the whole extension pipeline can be tested on Windows,
-macOS or Linux before any iOS work starts.
+Nobuyomi includes **no extensions and no repositories**. Everything here works on what the person
+using it adds. The project isn't affiliated with the authors of those apps, extensions or
+repositories, or with the sites extensions read.
 
 ## How an extension runs
 
@@ -13,17 +14,17 @@ macOS or Linux before any iOS work starts.
 repo index ──► APK ──► check signer ──► dex2jar ──► JAR ──► class loader ──► Source ──► JSON
 ```
 
-1. **Repo index**: `index.json` (Mihon's newer format, used by keiyoushi) or `index.min.json`
+1. **Repo index**: `index.json` (Mihon's newer format) or `index.min.json`
    (classic, used by Aniyomi repos). See `RepoIndex.kt`.
 2. **Signer check**: the APK's signature is verified (v1/v2/v3, Google's apksig) and its
    certificate must match the repo's published key. Repos without a key need `trust=true`.
-3. **JAR**: if the repo publishes a prebuilt JAR (keiyoushi does), it is used, after checking it
+3. **JAR**: if the repo publishes a prebuilt JAR, it is used, after checking it
    names the same package, version and source classes as the verified APK. Otherwise dex2jar
    rewrites the Android (Dalvik) bytecode to Java bytecode, a few Android-only calls are patched,
    and the APK's `assets/` are copied in. See `ApkConverter.kt`.
 
-   Prebuilt JARs matter: keiyoushi's APKs are minified, and dex2jar's output for MangaDex fails
-   the JVM's bytecode verifier (`VerifyError`). `install ... dex2jar=true` forces conversion.
+   Prebuilt JARs matter: some APKs are minified, and dex2jar's output for them can fail the JVM's
+   bytecode verifier (`VerifyError`). `install ... dex2jar=true` forces conversion.
 4. **Load**: each extension gets its own class loader. Extensions find the Android classes they
    expect (`SharedPreferences`, `Uri`, `WebView`, ...) in Suwayomi's AndroidCompat layer.
 5. **Call**: everything goes through `HostApi.call(method, paramsJson) -> resultJson`, one
@@ -57,11 +58,11 @@ git submodule update --init
 Then run `host/build/install/nobuyomi-host/bin/nobuyomi-host` (or `nobuyomi-host.bat` on Windows):
 
 ```sh
-nobuyomi-host repo url=https://raw.githubusercontent.com/yuzono/anime-repo/repo/index.min.json
+nobuyomi-host repo url=<repo index URL>
 nobuyomi-host install repo=<same url> package=<package name> [trust=true]
 nobuyomi-host sources
 nobuyomi-host popular source=<id>
-nobuyomi-host search source=<id> query=frieren
+nobuyomi-host search source=<id> query=<text>
 nobuyomi-host details source=<id> url=<url from popular/search>
 nobuyomi-host episodes source=<id> url=<url>
 nobuyomi-host videos source=<id> url=<episode url>
@@ -69,8 +70,8 @@ nobuyomi-host videos source=<id> url=<episode url>
 
 For manga, `pages` returns opaque page keys and `image` downloads one page **through the
 extension** into `host-data/cache/images`. Apps must not fetch `imageUrl` directly: many sources
-build the real request in the extension (MangaDex picks a server and reports back; others
-unscramble images in an interceptor).
+build the real request in the extension (some pick a server and report back; others unscramble
+images in an interceptor).
 
 Run it with no arguments for the full list. Installed extensions and the emulated app's files go
 in `./host-data`. Only the JSON result is written to stdout; logs go to stderr.
@@ -78,34 +79,18 @@ in `./host-data`. Only the JSON result is written to stdout; logs go to stderr.
 In Git Bash on Windows, set `MSYS_NO_PATHCONV=1` first, or arguments such as `url=/manga/...`
 are rewritten into Windows paths.
 
-## Tested
-
-On Windows with JDK 25, against the live sites:
-
-| Extension | Repo | Install | Browse, search | Details | Chapters / episodes | Content |
-| --- | --- | --- | --- | --- | --- | --- |
-| MangaDex 1.6.5 (lib 1.6) | keiyoushi | prebuilt JAR, signer verified | ✅ | ✅ | ✅ | ✅ page image (JPEG) |
-| AnimeOnsen 16.12 (lib 16) | yuzono | dex2jar, signer verified | ✅ | ✅ | ✅ 28 episodes | ✅ video + 9 subtitle tracks |
-
-AnimeOnsen's video is **MPEG-DASH** (`application/dash+xml`). iOS's AVPlayer plays only HLS and
-MP4, so the iOS player needs mpv (as Aniyomi uses) or another DASH-capable player for sources
-like this.
-
 **Installing an extension runs its code on your machine**, the same way installing it in
 Nekoyomi does. Only install from repos you trust.
 
-## Not done yet
+## On iOS
 
-- **Cloudflare**: challenged sites fail with a clear error. On iOS a WKWebView will solve the
-  challenge and pass cookies back.
-- **JavaScript** (QuickJS/Duktape extensions): AndroidCompat uses GraalJS here. On iOS this
-  should move to JavaScriptCore.
-- **WebView-based extensions**: AndroidCompat uses KCEF (Chromium) on desktop. On iOS: WKWebView.
-- **Torrent** anime extensions (need Aniyomi's TorrServer).
-- **Source preferences** UI (`ConfigurableSource`) and search filters.
-- **Torrent flag**: Aniyomi repos' newer `index.json` doesn't carry it, so torrent-only anime
-  extensions aren't flagged before install.
-- **Episode numbers** are taken as the extension reports them (no fallback parsing yet, unlike
-  chapters).
-- **iOS**: building an interpreter-only JVM for iOS, and the Swift/JNI bridge. Needs a Mac or a
-  macOS CI runner.
+- **Cloudflare**: a challenged site fails with the page's URL; the app opens it in a WKWebView and
+  passes the clearance cookies back.
+- **JavaScript** (`app.cash.quickjs`): JavaScriptCore, through the natives in
+  `Nobuyomi/ExtensionRuntime/NobuJSC.c`. On a desktop JVM, Rhino.
+- **WebView** (`android.webkit.WebView`): WKWebView, through `HostWebViewProvider.kt`.
+
+## Not done
+
+- **Torrent** extensions.
+- **DASH video**: iOS's AVPlayer plays HLS and MP4 only.

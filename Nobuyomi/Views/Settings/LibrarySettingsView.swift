@@ -17,8 +17,8 @@ struct LibrarySettingsView: View {
                     }
                 )) {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("Choose List on Save")
-                        Text("Show the list picker when saving a new series.")
+                        Text("Choose Category on Save")
+                        Text("Show your categories when you tap the heart on a new title.")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
@@ -26,7 +26,15 @@ struct LibrarySettingsView: View {
             } header: {
                 Text("Saving")
             } footer: {
-                Text("When on, saving a new series opens the list picker instead of saving to Uncategorized. Only applies when you have at least one list of your own.")
+                Text("Only applies when you have at least one category.")
+            }
+
+            Section {
+                NavigationLink {
+                    ExtensionCategoryManagerView()
+                } label: {
+                    Text("Edit Categories")
+                }
             }
 
             Section {
@@ -60,7 +68,7 @@ struct LibrarySettingsView: View {
             } header: {
                 Text("Background Updates")
             } footer: {
-                Text("When on, Nobuyomi checks your library for new chapters while the app is closed. iOS decides the exact timing.")
+                Text("When on, Nobuyomi checks your library for new chapters when you open it and one is due, and while it is closed. iOS decides the exact timing and gives each closed check about 20 seconds, so a large library takes several.")
             }
 
             Section {

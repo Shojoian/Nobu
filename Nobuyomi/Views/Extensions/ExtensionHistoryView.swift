@@ -1,97 +1,72 @@
 import SwiftUI
 
-/// The History tab: the last chapter or episode of each title, newest first, grouped by day. A row
-/// resumes it; a long press opens the title instead.
+/// The History tab: what was opened last, and what is new in the Library (Updates).
 struct ExtensionHistoryView: View {
     var readerFactory: MediaDetailReaderViewFactory?
 
+    private enum Page: Hashable {
+        case history
+        case updates
+    }
+
+    @State private var page: Page = .history
+    @State private var updates = ExtensionUpdates.shared
     @State private var history = ExtensionHistory.shared
+    @State private var library = ExtensionLibrary.shared
     @State private var query = ""
     @State private var confirmingClear = false
     @State private var openedTitle: HistoryRecord?
 
-    private struct Day: Identifiable {
-        let id: Date
-        let records: [HistoryRecord]
-    }
-
-    private var records: [HistoryRecord] {
-        query.isEmpty
-            ? history.records
-            : history.records.filter { $0.entry.title.localizedCaseInsensitiveContains(query) }
-    }
-
-    /// Records by day, most recent day first.
-    private var days: [Day] {
-        let calendar = Calendar.current
-        let grouped = Dictionary(grouping: records) { calendar.startOfDay(for: $0.date) }
-        return grouped.keys.sorted(by: >).map { Day(id: $0, records: grouped[$0] ?? []) }
-    }
-
     var body: some View {
         NavigationStack {
             List {
-                if history.records.isEmpty {
-                    ContentUnavailableView(
-                        "No history yet",
-                        systemImage: "clock.arrow.circlepath",
-                        description: Text("Chapters and episodes you open show up here, ready to pick up where you left off.")
-                    )
-                }
-                ForEach(days) { group in
-                    Section {
-                        ForEach(group.records) { record in
-                            NavigationLink {
-                                ExtensionEntryView(
-                                    source: record.source,
-                                    entry: record.entry,
-                                    readerFactory: readerFactory,
-                                    resumeItemURL: record.item.url
-                                )
-                            } label: {
-                                HistoryRow(record: record)
-                            }
-                            .swipeActions {
-                                Button(role: .destructive) {
-                                    history.remove(record)
-                                } label: {
-                                    Label("Remove", systemImage: "trash")
-                                }
-                            }
-                            .contextMenu {
-                                Button {
-                                    openedTitle = record
-                                } label: {
-                                    Label("Open Title", systemImage: "info.circle")
-                                }
-                                Button(role: .destructive) {
-                                    history.remove(record)
-                                } label: {
-                                    Label("Remove from History", systemImage: "trash")
-                                }
-                            }
-                        }
-                    } header: {
-                        Text(Self.dayTitle(group.id))
+                Section {
+                    Picker("Page", selection: $page) {
+                        Text("History").tag(Page.history)
+                        Text(updates.newCount > 0 ? "Updates (\(updates.newCount))" : "Updates").tag(Page.updates)
                     }
+                    .pickerStyle(.segmented)
+                    .listRowBackground(Color.clear)
+                    .listRowInsets(EdgeInsets())
+                }
+                switch page {
+                case .history:
+                    HistoryRows(history: history, query: query, readerFactory: readerFactory, openedTitle: $openedTitle)
+                case .updates:
+                    UpdateRows(updates: updates, query: query, readerFactory: readerFactory)
                 }
             }
             .listStyle(.insetGrouped)
-            .navigationTitle("History")
+            .navigationTitle(page == .history ? Text("History") : Text("Updates"))
             .navigationDestination(item: $openedTitle) { record in
                 ExtensionEntryView(source: record.source, entry: record.entry, readerFactory: readerFactory)
             }
-            .searchable(text: $query, prompt: Text("Search history"))
+            .searchable(text: $query, prompt: page == .history ? Text("Search history") : Text("Search updates"))
+            .refreshable {
+                if page == .updates { await library.refresh() }
+            }
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Clear", role: .destructive) { confirmingClear = true }
-                        .disabled(history.records.isEmpty)
+                        .disabled(page == .history ? history.records.isEmpty : updates.records.isEmpty)
                 }
             }
-            .confirmationDialog("Clear all history?", isPresented: $confirmingClear, titleVisibility: .visible) {
-                Button("Clear History", role: .destructive) { history.clear() }
+            .confirmationDialog(
+                page == .history ? Text("Clear all history?") : Text("Clear all updates?"),
+                isPresented: $confirmingClear,
+                titleVisibility: .visible
+            ) {
+                Button("Clear", role: .destructive) {
+                    if page == .history { history.clear() } else { updates.clear() }
+                }
             } message: {
                 Text("Read and watched marks stay.")
+            }
+            .onChange(of: page) { newPage in
+                if newPage == .updates { updates.markSeen() }
+            }
+            .onDisappear {
+                if page == .updates { updates.markSeen() }
             }
         }
     }
@@ -102,35 +77,205 @@ struct ExtensionHistoryView: View {
         if calendar.isDateInYesterday(day) { return String(localized: "Yesterday") }
         return day.formatted(date: .abbreviated, time: .omitted)
     }
+
+    /// Values by day, most recent day first.
+    static func days<Value>(_ values: [Value], date: (Value) -> Date) -> [(day: Date, values: [Value])] {
+        let calendar = Calendar.current
+        let grouped = Dictionary(grouping: values) { calendar.startOfDay(for: date($0)) }
+        return grouped.keys.sorted(by: >).map { (day: $0, values: grouped[$0] ?? []) }
+    }
 }
 
-private struct HistoryRow: View {
-    let record: HistoryRecord
+// MARK: - History
+
+/// The last chapter or episode of each title, newest first, grouped by day. A row resumes it; a long
+/// press opens the title instead.
+private struct HistoryRows: View {
+    let history: ExtensionHistory
+    let query: String
+    var readerFactory: MediaDetailReaderViewFactory?
+    @Binding var openedTitle: HistoryRecord?
+
+    private var records: [HistoryRecord] {
+        query.isEmpty
+            ? history.records
+            : history.records.filter { $0.entry.title.localizedCaseInsensitiveContains(query) }
+    }
+
+    var body: some View {
+        if history.records.isEmpty {
+            ContentUnavailableView(
+                "No history yet",
+                systemImage: "clock.arrow.circlepath",
+                description: Text("Chapters and episodes you open show up here, ready to pick up where you left off.")
+            )
+        }
+        ForEach(ExtensionHistoryView.days(records) { $0.date }, id: \.day) { group in
+            Section {
+                ForEach(group.values) { record in
+                    NavigationLink {
+                        ExtensionEntryView(
+                            source: record.source,
+                            entry: record.entry,
+                            readerFactory: readerFactory,
+                            resumeItemURL: record.item.url
+                        )
+                    } label: {
+                        ChapterRow(source: record.source, entry: record.entry, item: record.item, date: record.date)
+                    }
+                    .swipeActions {
+                        Button(role: .destructive) {
+                            history.remove(record)
+                        } label: {
+                            Label("Remove", systemImage: "trash")
+                        }
+                    }
+                    .contextMenu {
+                        Button {
+                            openedTitle = record
+                        } label: {
+                            Label("Open Title", systemImage: "info.circle")
+                        }
+                        Button(role: .destructive) {
+                            history.remove(record)
+                        } label: {
+                            Label("Remove from History", systemImage: "trash")
+                        }
+                    }
+                }
+            } header: {
+                Text(ExtensionHistoryView.dayTitle(group.day))
+            }
+        }
+    }
+}
+
+// MARK: - Updates
+
+/// New chapters and episodes of saved titles, newest first, grouped by day.
+private struct UpdateRows: View {
+    let updates: ExtensionUpdates
+    let query: String
+    var readerFactory: MediaDetailReaderViewFactory?
+
+    @State private var library = ExtensionLibrary.shared
+    @State private var downloads = ExtensionDownloads.shared
+    /// Bumped when marks change, so rows read them again.
+    @State private var revision = 0
+
+    private var records: [UpdateRecord] {
+        query.isEmpty
+            ? updates.records
+            : updates.records.filter { $0.entry.title.localizedCaseInsensitiveContains(query) }
+    }
+
+    var body: some View {
+        if library.isRefreshing {
+            HStack(spacing: 8) {
+                ProgressView()
+                Text("Checking \(library.refreshedCount) of \(library.refreshTotal) for new chapters")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        if updates.records.isEmpty {
+            ContentUnavailableView(
+                "No updates yet",
+                systemImage: "bell",
+                description: Text("New chapters and episodes of titles in your library show up here. Pull down to check now.")
+            )
+        }
+        ForEach(ExtensionHistoryView.days(records) { $0.date }, id: \.day) { group in
+            Section {
+                ForEach(group.values) { record in
+                    row(record)
+                }
+            } header: {
+                Text(ExtensionHistoryView.dayTitle(group.day))
+            }
+        }
+    }
+
+    private func row(_ record: UpdateRecord) -> some View {
+        let isRead = isRead(record)
+        let state = downloads.state(record.source, record.item)
+        return NavigationLink {
+            ExtensionEntryView(
+                source: record.source,
+                entry: record.entry,
+                readerFactory: readerFactory,
+                resumeItemURL: record.item.url
+            )
+        } label: {
+            HStack {
+                ChapterRow(source: record.source, entry: record.entry, item: record.item, date: nil)
+                    .opacity(isRead ? 0.5 : 1)
+                if state == .downloaded {
+                    Image(systemName: "arrow.down.circle.fill")
+                        .foregroundStyle(.green)
+                }
+            }
+        }
+        .swipeActions(edge: .leading) {
+            Button {
+                downloads.enqueue(record.source, entry: record.entry, items: [record.item])
+            } label: {
+                Label("Download", systemImage: "arrow.down.circle")
+            }
+            .tint(.accentColor)
+        }
+        .swipeActions(edge: .trailing) {
+            Button {
+                Task {
+                    await ExtensionReadState.setRead(!isRead, record.source, record.entry.url, [record.item])
+                    revision += 1
+                }
+            } label: {
+                Label(isRead ? "Mark as Unread" : "Mark as Read", systemImage: isRead ? "circle" : "checkmark.circle")
+            }
+            .tint(.blue)
+        }
+    }
+
+    private func isRead(_ record: UpdateRecord) -> Bool {
+        _ = revision
+        return ExtensionReadState.isRead(record.source, record.entry.url, record.item)
+    }
+}
+
+/// A chapter or episode with its title's cover.
+private struct ChapterRow: View {
+    let source: ExtensionSource
+    let entry: ExtensionEntry
+    let item: ExtensionItem
+    let date: Date?
 
     var body: some View {
         HStack(spacing: 12) {
-            CoverImage(url: record.entry.thumbnailUrl)
+            CoverImage(url: entry.thumbnailUrl, source: source, entryURL: entry.url)
                 .frame(width: 46, height: 66)
                 .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
             VStack(alignment: .leading, spacing: 3) {
-                Text(record.entry.title)
+                Text(entry.title)
                     .font(.subheadline.weight(.semibold))
                     .lineLimit(2)
-                Text(record.item.name)
+                Text(item.name)
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
                 HStack(spacing: 4) {
-                    Text(record.date, style: .time)
-                    Text("·")
-                    Text(record.source.name)
+                    if let date {
+                        Text(date, style: .time)
+                        Text("·")
+                    }
+                    Text(source.name)
                         .lineLimit(1)
                 }
                 .font(.caption2)
                 .foregroundStyle(.tertiary)
             }
             Spacer(minLength: 0)
-            Image(systemName: record.source.kind == .anime ? "play.circle.fill" : "book.circle.fill")
+            Image(systemName: source.kind == .anime ? "play.circle.fill" : "book.circle.fill")
                 .font(.title2)
                 .foregroundStyle(Color.accentColor)
         }

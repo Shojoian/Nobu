@@ -14,6 +14,7 @@
 #include <sys/stat.h>
 #include <sys/time.h>
 #include <jni.h>
+#include "NobuHostServicesJNI.h"
 
 static long long now_ms(void) {
     struct timeval tv;
@@ -90,6 +91,7 @@ static void *run_vm(void *arg) {
     if (rc != JNI_OK) { fprintf(stderr, "JNI_CreateJavaVM failed: %d\n", rc); r->status = 3; return NULL; }
     fprintf(stderr, "JVM created in %lld ms\n", now_ms() - t);
 
+    nobu_register_host_services(env);
     jclass bridge = (*env)->FindClass(env, "nobuyomi/host/NativeBridge");
     if (check_exception(env, "FindClass") || !bridge) { r->status = 4; return NULL; }
     jmethodID start = (*env)->GetStaticMethodID(env, bridge, "start", "(Ljava/lang/String;)Ljava/lang/String;");

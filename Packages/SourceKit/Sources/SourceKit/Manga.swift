@@ -1,3 +1,5 @@
+// The capitalized cases are part of saved data and used across the app.
+// swiftlint:disable identifier_name
 import Foundation
 
 /// A comic series. Saved as JSON in the library, in downloads and in backups, so its keys are part of the format.

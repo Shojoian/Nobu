@@ -24,6 +24,8 @@ struct PrivacySettingsView: View {
                 }
             }
 
+            AppLockSection()
+
             Section {
                 Toggle(isOn: Binding(
                     get: { viewModel.discordRPCEnabled },

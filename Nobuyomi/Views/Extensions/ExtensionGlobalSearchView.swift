@@ -114,7 +114,7 @@ private struct SourceResultsRow: View {
                             NavigationLink {
                                 ExtensionEntryView(source: result.source, entry: entry, readerFactory: readerFactory)
                             } label: {
-                                EntryCover(entry: entry)
+                                EntryCover(entry: entry, source: result.source)
                                     .frame(width: 112)
                             }
                             .buttonStyle(.plain)

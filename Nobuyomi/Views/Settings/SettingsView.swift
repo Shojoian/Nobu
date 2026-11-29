@@ -43,6 +43,9 @@ struct SettingsView: View {
                 }
 
                 Section(header: Text("Data")) {
+                    NavigationLink(destination: DownloadsSettingsView()) {
+                        Label("Downloads", systemImage: "arrow.down.circle")
+                    }
                     NavigationLink(destination: viewFactory.makeSettingsDestination(for: .storage)) {
                         Label("Storage", systemImage: "internaldrive")
                     }
@@ -52,7 +55,9 @@ struct SettingsView: View {
                     NavigationLink(destination: viewFactory.makeSettingsDestination(for: .trackers)) {
                         Label("Trackers", systemImage: "arrow.triangle.2.circlepath")
                     }
-                    NavigationLink(destination: viewFactory.makeSettingsDestination(for: .backup)) {
+                    NavigationLink(destination: ExtensionBackupView(
+                        olderBackups: AnyView(viewFactory.makeSettingsDestination(for: .backup))
+                    )) {
                         Label("Backup & Restore", systemImage: "externaldrive.badge.timemachine")
                     }
                 }

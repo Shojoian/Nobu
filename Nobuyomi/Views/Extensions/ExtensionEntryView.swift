@@ -1,3 +1,4 @@
+import PhotosUI
 import SourceKit
 import SwiftUI
 
@@ -26,6 +27,14 @@ struct ExtensionEntryView: View {
     @State private var downloads = ExtensionDownloads.shared
     @State private var didResume = false
     @State private var isOffline = false
+    @State private var bookmarks = ExtensionBookmarks.shared
+    @State private var isSelecting = false
+    @State private var selection: Set<String> = []
+    @State private var showingCategories = false
+    @State private var showingTracker = false
+    @State private var showingMigration = false
+    @State private var pickedCover: PhotosPickerItem?
+    @State private var showingCoverPicker = false
 
     @Environment(\.openURL) private var openURL
 
@@ -46,10 +55,20 @@ struct ExtensionEntryView: View {
         _filter = State(initialValue: ItemFilter.load(source: source, entryURL: entry.url))
     }
 
-    private var shown: ExtensionEntry { details ?? entry }
+    /// The details over what the listing knew: sources often leave the cover or author out of them.
+    private var shown: ExtensionEntry { details.map { entry.filled(with: $0) } ?? entry }
     private var isAnime: Bool { source.kind == .anime }
     private var groups: [String] { ItemFilter.groups(in: items) }
-    private var visibleItems: [ExtensionItem] { order.sorted(items.filter { filter.admits($0) }) }
+    private var visibleItems: [ExtensionItem] { order.sorted(items.filter { shows($0) }) }
+
+    private func shows(_ item: ExtensionItem) -> Bool {
+        filter.admits(
+            item,
+            isRead: isRead(item),
+            isDownloaded: downloads.state(source, item) == .downloaded,
+            isBookmarked: bookmarks.contains(source, entry.url, item)
+        )
+    }
 
     /// The identity the reader and player save progress under for this title.
     private var media: MediaIdentity {
@@ -70,6 +89,88 @@ struct ExtensionEntryView: View {
     }
 
     var body: some View {
+        page
+            .photosPicker(isPresented: $showingCoverPicker, selection: $pickedCover, matching: .images)
+            .onChange(of: pickedCover) { newValue in
+                guard let newValue else { return }
+                Task {
+                    if let data = try? await newValue.loadTransferable(type: Data.self) {
+                        library.setCustomCover(data, source, entryURL: entry.url)
+                    }
+                    pickedCover = nil
+                }
+            }
+            .sheet(isPresented: $showingCategories) {
+                ExtensionCategoriesSheet(titleIDs: [ExtensionLibrary.key(source, entry.url)])
+            }
+            .sheet(isPresented: $showingTracker) {
+                if let tracking = ExtensionServices.tracking {
+                    tracking.makeTrackerSheet(
+                        mediaIdentity: media,
+                        title: shown.title,
+                        isAnime: isAnime,
+                        onTracked: { _, progress, _ in markReadFromTracker(progress) }
+                    )
+                }
+            }
+            .sheet(isPresented: $showingMigration) {
+                ExtensionMigrationView(source: source, entry: shown, items: items)
+            }
+            .task { await load() }
+            .refreshable { await load() }
+            .onChange(of: order) { newValue in newValue.save(for: source.kind) }
+            .onChange(of: filter) { newValue in
+                newValue.save(source: source, entryURL: entry.url)
+                library.recountUnread(source, entryURL: entry.url)
+            }
+            .sheet(isPresented: $showingOptions) {
+                ItemOptionsSheet(order: $order, filter: $filter, groups: groups, isAnime: isAnime)
+                    .presentationDetents([.medium, .large])
+            }
+            .sheet(isPresented: $showingOtherSources) { otherSources }
+            .fullScreenCover(item: $readerDestination, onDismiss: readingEnded) { destination in
+                readerFactory?.destination(for: destination)
+            }
+            .fullScreenCover(item: $playingEpisode, onDismiss: readingEnded) { player(for: $0) }
+    }
+
+    private var otherSources: some View {
+        NavigationStack {
+            ScrollView {
+                ExtensionAvailabilitySection(
+                    titles: [shown.title],
+                    kind: source.kind,
+                    readerFactory: readerFactory
+                )
+                .padding(.vertical, 16)
+            }
+            .navigationTitle("Other Extensions")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") { showingOtherSources = false }
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func player(for episode: ExtensionItem) -> some View {
+        if let readerFactory {
+            VideoPlayerView(
+                viewModel: readerFactory.makeVideoPlayerViewModel(
+                    streamLoader: ExtensionVideoStreamLoader(source: source, episodes: items),
+                    pluginID: ExtensionPluginID.make(source),
+                    anime: shown.asAnime(episodes: items),
+                    episode: episode.asEpisode
+                ),
+                onNextEpisode: nextEpisode(after: episode).map { next -> () -> Void in { playingEpisode = next } }
+            )
+            .id(episode.id)
+        }
+    }
+
+    private var page: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 header
@@ -91,61 +192,25 @@ struct ExtensionEntryView: View {
         .navigationTitle(shown.title)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Button {
-                    library.toggle(source, shown)
-                } label: {
-                    Label(
-                        isSaved ? "Remove from Library" : "Add to Library",
-                        systemImage: isSaved ? "heart.fill" : "heart"
-                    )
-                    .foregroundStyle(isSaved ? Color.red : Color.accentColor)
-                }
-            }
-        }
-        .task { await load() }
-        .refreshable { await load() }
-        .onChange(of: order) { newValue in newValue.save(for: source.kind) }
-        .onChange(of: filter) { newValue in newValue.save(source: source, entryURL: entry.url) }
-        .sheet(isPresented: $showingOptions) {
-            ItemOptionsSheet(order: $order, filter: $filter, groups: groups, isAnime: isAnime)
-                .presentationDetents([.medium, .large])
-        }
-        .sheet(isPresented: $showingOtherSources) {
-            NavigationStack {
-                ScrollView {
-                    ExtensionAvailabilitySection(
-                        titles: [shown.title],
-                        kind: source.kind,
-                        readerFactory: readerFactory
-                    )
-                    .padding(.vertical, 16)
-                }
-                .navigationTitle("Other Extensions")
-                .navigationBarTitleDisplayMode(.inline)
-                .toolbar {
-                    ToolbarItem(placement: .confirmationAction) {
-                        Button("Done") { showingOtherSources = false }
+            ToolbarItemGroup(placement: .topBarTrailing) {
+                if isSelecting {
+                    Button("Done") { endSelecting() }
+                } else {
+                    Button {
+                        toggleSaved()
+                    } label: {
+                        Label(
+                            isSaved ? "Remove from Library" : "Add to Library",
+                            systemImage: isSaved ? "heart.fill" : "heart"
+                        )
+                        .foregroundStyle(isSaved ? Color.red : Color.accentColor)
                     }
+                    moreMenu
                 }
             }
         }
-        .fullScreenCover(item: $readerDestination, onDismiss: { progressRevision += 1 }) { destination in
-            readerFactory?.destination(for: destination)
-        }
-        .fullScreenCover(item: $playingEpisode, onDismiss: { progressRevision += 1 }) { episode in
-            if let readerFactory {
-                VideoPlayerView(
-                    viewModel: readerFactory.makeVideoPlayerViewModel(
-                        streamLoader: ExtensionVideoStreamLoader(source: source, episodes: items),
-                        pluginID: ExtensionPluginID.make(source),
-                        anime: shown.asAnime(episodes: items),
-                        episode: episode.asEpisode
-                    ),
-                    onNextEpisode: nextEpisode(after: episode).map { next -> () -> Void in { playingEpisode = next } }
-                )
-                .id(episode.id)
-            }
+        .safeAreaInset(edge: .bottom) {
+            if isSelecting { selectionBar }
         }
     }
 
@@ -154,7 +219,7 @@ struct ExtensionEntryView: View {
     private var header: some View {
         ZStack(alignment: .bottomLeading) {
             // The cover, blurred, behind the title.
-            CoverImage(url: shown.thumbnailUrl ?? entry.thumbnailUrl)
+            CoverImage(url: shown.thumbnailUrl, source: source, entryURL: entry.url)
                 .frame(height: 260)
                 .frame(maxWidth: .infinity)
                 .blur(radius: 28)
@@ -169,7 +234,7 @@ struct ExtensionEntryView: View {
                 .clipped()
 
             HStack(alignment: .bottom, spacing: 16) {
-                CoverImage(url: shown.thumbnailUrl ?? entry.thumbnailUrl)
+                CoverImage(url: shown.thumbnailUrl, source: source, entryURL: entry.url)
                     .frame(width: 118, height: 177)
                     .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
                     .shadow(color: .black.opacity(0.3), radius: 10, y: 6)
@@ -233,7 +298,7 @@ struct ExtensionEntryView: View {
             }
 
             Button {
-                library.toggle(source, shown)
+                toggleSaved()
             } label: {
                 Image(systemName: isSaved ? "heart.fill" : "heart")
                     .font(.system(size: 19, weight: .semibold))
@@ -245,8 +310,8 @@ struct ExtensionEntryView: View {
             .buttonStyle(.plain)
             .accessibilityLabel(Text(isSaved ? "Remove from Library" : "Add to Library"))
 
-            squareButton("square.stack.3d.up", label: "Other Extensions") {
-                showingOtherSources = true
+            squareButton(isTracked ? "checkmark.seal.fill" : "arrow.triangle.2.circlepath", label: "Tracking") {
+                showingTracker = true
             }
 
             if let url = webURL {
@@ -270,8 +335,18 @@ struct ExtensionEntryView: View {
 
     /// The first unread chapter or episode in reading order, or the first one when all are read.
     private var startItem: ExtensionItem? {
-        let ordered = ItemOrder(field: .number, descending: false).sorted(items.filter { filter.admits($0) })
+        let ordered = readingOrder
         return ordered.first { !isRead($0) } ?? ordered.first
+    }
+
+    /// Chapters or episodes in reading order, without hidden groups and filler.
+    private var readingOrder: [ExtensionItem] {
+        ItemOrder(field: .number, descending: false).sorted(items.filter { filter.admitsGroup($0) })
+    }
+
+    private var isTracked: Bool {
+        _ = progressRevision
+        return ExtensionServices.trackers?.hasAuthenticatedLink(for: media) ?? false
     }
 
     private var hasProgress: Bool { items.contains { isRead($0) } }
@@ -280,7 +355,213 @@ struct ExtensionEntryView: View {
 
     /// Unread chapters or episodes in reading order, among those the filters show.
     private var unreadInOrder: [ExtensionItem] {
-        ItemOrder(field: .number, descending: false).sorted(items.filter { filter.admits($0) }).filter { !isRead($0) }
+        readingOrder.filter { !isRead($0) }
+    }
+
+    // MARK: - Library
+
+    private func toggleSaved() {
+        let adding = !isSaved
+        library.toggle(source, shown)
+        // Settings > Library > Choose List on Save.
+        if adding, !library.categories.isEmpty, ExtensionServices.settings?.alwaysShowCategoryPicker == true {
+            showingCategories = true
+        }
+    }
+
+    private var moreMenu: some View {
+        Menu {
+            if isSaved {
+                Button {
+                    showingCategories = true
+                } label: {
+                    Label("Categories", systemImage: "folder")
+                }
+                Toggle(isOn: Binding(
+                    get: { library.title(source, entry.url)?.downloadsNew ?? DownloadPreferences.shared.downloadsNew },
+                    set: { library.setDownloadsNew($0, source, entryURL: entry.url) }
+                )) {
+                    Label(isAnime ? "Download New Episodes" : "Download New Chapters", systemImage: "arrow.down.circle")
+                }
+                Button {
+                    showingMigration = true
+                } label: {
+                    Label("Move to Another Extension", systemImage: "arrow.left.arrow.right")
+                }
+                Button {
+                    showingCoverPicker = true
+                } label: {
+                    Label("Choose Cover", systemImage: "photo")
+                }
+                if library.title(source, entry.url)?.customCover != nil {
+                    Button {
+                        library.setCustomCover(nil, source, entryURL: entry.url)
+                    } label: {
+                        Label("Use the Original Cover", systemImage: "arrow.uturn.backward")
+                    }
+                }
+                Divider()
+            }
+            Button {
+                showingOtherSources = true
+            } label: {
+                Label("Other Extensions", systemImage: "square.stack.3d.up")
+            }
+            if let url = webURL {
+                ShareLink(item: url) { Label("Share", systemImage: "square.and.arrow.up") }
+            }
+            Button {
+                isSelecting = true
+            } label: {
+                Label("Select", systemImage: "checkmark.circle")
+            }
+            .disabled(items.isEmpty)
+            Button {
+                mark(items, read: true)
+            } label: {
+                Label(isAnime ? "Mark All as Watched" : "Mark All as Read", systemImage: "checkmark.circle.fill")
+            }
+            .disabled(items.isEmpty)
+        } label: {
+            Label("More", systemImage: "ellipsis.circle")
+        }
+    }
+
+    // MARK: - Read marks and bookmarks
+
+    private func mark(_ marked: [ExtensionItem], read: Bool) {
+        Task {
+            await ExtensionReadState.setRead(read, source, entry.url, marked)
+            progressRevision += 1
+        }
+    }
+
+    /// Everything before `item` in reading order.
+    private func itemsBefore(_ item: ExtensionItem) -> [ExtensionItem] {
+        let ordered = readingOrder
+        guard let index = ordered.firstIndex(where: { $0.id == item.id }) else { return [] }
+        return Array(ordered.prefix(index))
+    }
+
+    /// Marks what a tracker says was read, when Settings > Trackers asks for that.
+    private func markReadFromTracker(_ progress: Int?) {
+        progressRevision += 1
+        guard ExtensionServices.settings?.autoSyncTrackersToLocal == true, let progress else { return }
+        mark(items.filter { $0.number >= 0 && $0.number <= Float(progress) }, read: true)
+    }
+
+    private func readingEnded() {
+        progressRevision += 1
+        library.recountUnread(source, entryURL: entry.url)
+        downloads.deleteFinished()
+    }
+
+    @ViewBuilder
+    private func itemMenu(_ item: ExtensionItem) -> some View {
+        let read = isRead(item)
+        let bookmarked = bookmarks.contains(source, entry.url, item)
+        Button {
+            mark([item], read: !read)
+        } label: {
+            if isAnime {
+                Label(read ? "Mark as Unwatched" : "Mark as Watched", systemImage: read ? "circle" : "checkmark.circle")
+            } else {
+                Label(read ? "Mark as Unread" : "Mark as Read", systemImage: read ? "circle" : "checkmark.circle")
+            }
+        }
+        Button {
+            mark(itemsBefore(item), read: true)
+        } label: {
+            Label("Mark Earlier Ones", systemImage: "text.badge.checkmark")
+        }
+        Button {
+            bookmarks.set(!bookmarked, source, entry.url, [item])
+        } label: {
+            Label(bookmarked ? "Remove Bookmark" : "Bookmark", systemImage: bookmarked ? "bookmark.slash" : "bookmark")
+        }
+        if !source.isLocal {
+            if downloads.state(source, item) == .downloaded {
+                Button(role: .destructive) {
+                    downloads.delete(ExtensionDownloads.key(source, item.url))
+                } label: {
+                    Label("Delete Download", systemImage: "trash")
+                }
+            } else {
+                Button {
+                    downloads.enqueue(source, entry: shown, items: [item])
+                } label: {
+                    Label("Download", systemImage: "arrow.down.circle")
+                }
+            }
+        }
+        Button {
+            isSelecting = true
+            selection = [item.id]
+        } label: {
+            Label("Select", systemImage: "checkmark.circle")
+        }
+    }
+
+    // MARK: - Selection
+
+    private var selectedItems: [ExtensionItem] { items.filter { selection.contains($0.id) } }
+
+    private func endSelecting() {
+        isSelecting = false
+        selection = []
+    }
+
+    private var selectionBar: some View {
+        HStack(spacing: 0) {
+            selectionButton("checklist.checked", label: "Select All") {
+                let visible = Set(visibleItems.map(\.id))
+                selection = selection == visible ? [] : visible
+            }
+            selectionButton("checkmark.circle", label: isAnime ? "Mark as Watched" : "Mark as Read") {
+                mark(selectedItems, read: true)
+                endSelecting()
+            }
+            selectionButton("circle", label: isAnime ? "Mark as Unwatched" : "Mark as Unread") {
+                mark(selectedItems, read: false)
+                endSelecting()
+            }
+            selectionButton("bookmark", label: "Bookmark") {
+                let all = selectedItems.allSatisfy { bookmarks.contains(source, entry.url, $0) }
+                bookmarks.set(!all, source, entry.url, selectedItems)
+                endSelecting()
+            }
+            if !source.isLocal {
+                selectionButton("arrow.down.circle", label: "Download") {
+                    downloads.enqueue(source, entry: shown, items: ItemOrder(field: .number, descending: false).sorted(selectedItems))
+                    endSelecting()
+                }
+                selectionButton("trash", label: "Delete Downloads") {
+                    for item in selectedItems { downloads.delete(ExtensionDownloads.key(source, item.url)) }
+                    endSelecting()
+                }
+            }
+        }
+        .padding(.vertical, 10)
+        .background(.bar)
+        .overlay(alignment: .top) {
+            Text("\(selection.count) selected")
+                .font(.caption2.weight(.semibold))
+                .foregroundStyle(.secondary)
+                .padding(.horizontal, 8)
+                .padding(.vertical, 2)
+                .background(.bar, in: Capsule())
+                .offset(y: -12)
+        }
+    }
+
+    private func selectionButton(_ systemImage: String, label: LocalizedStringKey, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: systemImage)
+                .font(.title3)
+                .frame(maxWidth: .infinity, minHeight: 36)
+        }
+        .accessibilityLabel(Text(label))
+        .disabled(selection.isEmpty && systemImage != "checklist.checked")
     }
 
     /// The entry's page on the source's site.
@@ -335,11 +616,22 @@ struct ExtensionEntryView: View {
                 }
             }
             Spacer()
+            if !source.isLocal {
             Menu {
+                Button {
+                    downloads.enqueue(source, entry: shown, items: Array(unreadInOrder.prefix(1)))
+                } label: {
+                    Label("Next Unread", systemImage: "1.circle")
+                }
                 Button {
                     downloads.enqueue(source, entry: shown, items: Array(unreadInOrder.prefix(5)))
                 } label: {
                     Label("Next 5 Unread", systemImage: "5.circle")
+                }
+                Button {
+                    downloads.enqueue(source, entry: shown, items: Array(unreadInOrder.prefix(10)))
+                } label: {
+                    Label("Next 10 Unread", systemImage: "10.circle")
                 }
                 Button {
                     downloads.enqueue(source, entry: shown, items: unreadInOrder)
@@ -365,6 +657,7 @@ struct ExtensionEntryView: View {
             }
             .accessibilityLabel(Text("Download"))
             .padding(.trailing, 6)
+            }
             Button {
                 showingOptions = true
             } label: {
@@ -413,21 +706,40 @@ struct ExtensionEntryView: View {
         LazyVStack(spacing: 0) {
             ForEach(visibleItems) { item in
                 HStack(spacing: 0) {
+                    if isSelecting {
+                        Image(systemName: selection.contains(item.id) ? "checkmark.circle.fill" : "circle")
+                            .font(.title3)
+                            .foregroundStyle(selection.contains(item.id) ? Color.accentColor : Color.secondary)
+                            .padding(.leading, 16)
+                    }
                     Button {
-                        open(item)
+                        if isSelecting {
+                            selection.formSymmetricDifference([item.id])
+                        } else {
+                            open(item)
+                        }
                     } label: {
-                        ItemRow(item: item, isAnime: isAnime, isRead: isRead(item))
-                            .contentShape(Rectangle())
+                        ItemRow(
+                            item: item,
+                            isAnime: isAnime,
+                            isRead: isRead(item),
+                            isBookmarked: bookmarks.contains(source, entry.url, item),
+                            position: position(of: item)
+                        )
+                        .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
+                    .contextMenu { itemMenu(item) }
 
-                    DownloadButton(
-                        state: downloads.state(source, item),
-                        onDownload: { downloads.enqueue(source, entry: shown, items: [item]) },
-                        onCancel: { downloads.cancel(ExtensionDownloads.key(source, item.url)) },
-                        onDelete: { downloads.delete(ExtensionDownloads.key(source, item.url)) }
-                    )
-                    .padding(.trailing, 10)
+                    if !isSelecting, !source.isLocal {
+                        DownloadButton(
+                            state: downloads.state(source, item),
+                            onDownload: { downloads.enqueue(source, entry: shown, items: [item]) },
+                            onCancel: { downloads.cancel(ExtensionDownloads.key(source, item.url)) },
+                            onDelete: { downloads.delete(ExtensionDownloads.key(source, item.url)) }
+                        )
+                        .padding(.trailing, 10)
+                    }
                 }
                 Divider().padding(.leading, 16)
             }
@@ -435,6 +747,15 @@ struct ExtensionEntryView: View {
     }
 
     // MARK: - Opening
+
+    /// Where reading stopped in an unfinished chapter or episode.
+    private func position(of item: ExtensionItem) -> String? {
+        guard !isRead(item), let value = ExtensionReadState.position(source, entry.url, item), value > 0 else { return nil }
+        if isAnime {
+            return String(format: "%d:%02d", value / 60, value % 60)
+        }
+        return String(localized: "Page \(value + 1)")
+    }
 
     /// Opens a chapter in the app's manga reader (modes, zoom, progress, next chapter) or an episode
     /// in its player (quality, subtitles, resume, picture in picture).
@@ -459,7 +780,7 @@ struct ExtensionEntryView: View {
 
     /// The episode after `episode` in watching order, among those the filters show.
     private func nextEpisode(after episode: ExtensionItem) -> ExtensionItem? {
-        let ordered = ItemOrder(field: .number, descending: false).sorted(items.filter { filter.admits($0) })
+        let ordered = readingOrder
         guard let index = ordered.firstIndex(where: { $0.id == episode.id }), index + 1 < ordered.count else { return nil }
         return ordered[index + 1]
     }
@@ -467,6 +788,8 @@ struct ExtensionEntryView: View {
     private func load() async {
         loading = true
         defer { loading = false }
+        // The last list shows at once, while the source is asked for the current one.
+        if items.isEmpty, isSaved, let cached = ExtensionItemCache.load(source, entryURL: entry.url) { items = cached }
         // Details and the item list are separate requests; let them run side by side.
         let detailsTask = Task { try? await store.details(source, entry: entry) }
         do {
@@ -482,18 +805,27 @@ struct ExtensionEntryView: View {
                 isOffline = true
                 self.error = nil
             } else {
-                self.error = error.localizedDescription
+                self.error = missingExtension ?? error.localizedDescription
                 challenge = CloudflareChallengeButton.url(from: error)
             }
         }
-        if let fetched = await detailsTask.value { details = fetched }
-        if !isOffline, !items.isEmpty {
-            library.update(source, entry: shown, items: items, unread: items.filter { !isRead($0) }.count)
+        if let fetched = await detailsTask.value {
+            details = fetched
+            library.update(source, entry: fetched)
+        }
+        if !isOffline, error == nil, !items.isEmpty {
+            library.itemsLoaded(source, entry: shown, items: items)
         }
         if let resumeItemURL, !didResume, let item = items.first(where: { $0.url == resumeItemURL }) {
             didResume = true
             open(item)
         }
+    }
+
+    /// Says which extension a saved title needs, when it isn't installed (after a restore).
+    private var missingExtension: String? {
+        guard store.status == .ready, store.source(source.id) == nil else { return nil }
+        return String(localized: "The extension for \(source.name) isn't installed. Install it in Browse to open this title.")
     }
 
     /// Mihon's SManga status codes.
@@ -516,16 +848,30 @@ private struct ItemRow: View {
     let item: ExtensionItem
     let isAnime: Bool
     let isRead: Bool
+    let isBookmarked: Bool
+    let position: String?
 
     var body: some View {
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 3) {
-                Text(item.name)
-                    .font(.subheadline.weight(.medium))
-                    .foregroundStyle(isRead ? .secondary : .primary)
-                    .lineLimit(2)
-                    .multilineTextAlignment(.leading)
+                HStack(alignment: .firstTextBaseline, spacing: 5) {
+                    if isBookmarked {
+                        Image(systemName: "bookmark.fill")
+                            .font(.caption)
+                            .foregroundStyle(Color.accentColor)
+                            .accessibilityLabel(Text("Bookmarked"))
+                    }
+                    Text(item.name)
+                        .font(.subheadline.weight(.medium))
+                        .foregroundStyle(isRead ? .secondary : .primary)
+                        .lineLimit(2)
+                        .multilineTextAlignment(.leading)
+                }
                 HStack(spacing: 6) {
+                    if let position {
+                        Text(position)
+                            .foregroundStyle(Color.accentColor)
+                    }
                     if item.dateUpload > 0 {
                         Text(Date(timeIntervalSince1970: TimeInterval(item.dateUpload) / 1000), style: .date)
                     }
@@ -625,175 +971,6 @@ struct ProgressRing: View {
                 .trim(from: 0, to: max(0.02, progress))
                 .stroke(Color.accentColor, style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
                 .rotationEffect(.degrees(-90))
-        }
-    }
-}
-
-// MARK: - Sort and filter
-
-/// How a chapter or episode list is ordered. Remembered separately for manga and anime.
-nonisolated struct ItemOrder: Codable, Equatable, Sendable {
-    nonisolated enum Field: String, Codable, CaseIterable, Sendable {
-        case number
-        case uploadDate
-        case source
-    }
-
-    var field: Field = .number
-    var descending = true
-
-    func sorted(_ items: [ExtensionItem]) -> [ExtensionItem] {
-        // Sources list newest first; their order is the list as it came, reversed for ascending.
-        let indexed = Array(items.enumerated())
-        let ascending: [ExtensionItem]
-        switch field {
-        case .source:
-            ascending = Array(indexed.reversed()).map(\.element)
-        case .number:
-            ascending = indexed.sorted { lhs, rhs in
-                let left = lhs.element.number, right = rhs.element.number
-                // Unknown numbers (negative) after known ones, in source order.
-                if (left < 0) != (right < 0) { return right < 0 }
-                if left != right { return left < right }
-                return lhs.offset > rhs.offset
-            }.map(\.element)
-        case .uploadDate:
-            ascending = indexed.sorted { lhs, rhs in
-                let left = lhs.element.dateUpload, right = rhs.element.dateUpload
-                if left != right { return left < right }
-                return lhs.offset > rhs.offset
-            }.map(\.element)
-        }
-        return descending ? Array(ascending.reversed()) : ascending
-    }
-
-    private static func key(_ kind: ExtensionKind) -> String { "nobu_item_order_\(kind.rawValue.lowercased())" }
-
-    static func load(for kind: ExtensionKind) -> ItemOrder {
-        guard let data = UserDefaults.standard.data(forKey: key(kind)),
-              let order = try? JSONDecoder().decode(ItemOrder.self, from: data) else { return ItemOrder() }
-        return order
-    }
-
-    func save(for kind: ExtensionKind) {
-        if let data = try? JSONEncoder().encode(self) {
-            UserDefaults.standard.set(data, forKey: Self.key(kind))
-        }
-    }
-}
-
-/// Which chapters or episodes are shown: by translation group (scanlator; on anime sources often
-/// "Sub" or "Dub"), and whether filler episodes are. Remembered per series.
-nonisolated struct ItemFilter: Codable, Equatable, Sendable {
-    var hiddenGroups: Set<String> = []
-    var hidesFiller = false
-
-    var isActive: Bool { !hiddenGroups.isEmpty || hidesFiller }
-
-    func admits(_ item: ExtensionItem) -> Bool {
-        if hidesFiller && item.filler { return false }
-        return !hiddenGroups.contains(Self.group(of: item))
-    }
-
-    static func group(of item: ExtensionItem) -> String {
-        item.scanlator?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-    }
-
-    static func groups(in items: [ExtensionItem]) -> [String] {
-        Set(items.map(group(of:))).sorted { lhs, rhs in
-            if lhs.isEmpty { return false }
-            if rhs.isEmpty { return true }
-            return lhs.localizedCaseInsensitiveCompare(rhs) == .orderedAscending
-        }
-    }
-
-    private static func key(_ source: ExtensionSource, _ url: String) -> String {
-        "nobu_item_filter|\(source.id)|\(url)"
-    }
-
-    static func load(source: ExtensionSource, entryURL: String) -> ItemFilter {
-        guard let data = UserDefaults.standard.data(forKey: key(source, entryURL)),
-              let filter = try? JSONDecoder().decode(ItemFilter.self, from: data) else { return ItemFilter() }
-        return filter
-    }
-
-    func save(source: ExtensionSource, entryURL: String) {
-        let key = Self.key(source, entryURL)
-        if !isActive {
-            UserDefaults.standard.removeObject(forKey: key)
-        } else if let data = try? JSONEncoder().encode(self) {
-            UserDefaults.standard.set(data, forKey: key)
-        }
-    }
-}
-
-private struct ItemOptionsSheet: View {
-    @Binding var order: ItemOrder
-    @Binding var filter: ItemFilter
-    let groups: [String]
-    let isAnime: Bool
-    @Environment(\.dismiss) private var dismiss
-
-    var body: some View {
-        NavigationStack {
-            Form {
-                Section("Sort By") {
-                    Picker("Sort By", selection: $order.field) {
-                        Text(isAnime ? "Episode Number" : "Chapter Number").tag(ItemOrder.Field.number)
-                        Text("Upload Date").tag(ItemOrder.Field.uploadDate)
-                        Text("Source Order").tag(ItemOrder.Field.source)
-                    }
-                    .pickerStyle(.inline)
-                    .labelsHidden()
-                    Picker("Direction", selection: $order.descending) {
-                        Text("Newest First").tag(true)
-                        Text("Oldest First").tag(false)
-                    }
-                    .pickerStyle(.segmented)
-                }
-
-                if isAnime {
-                    Section {
-                        Toggle("Hide Filler Episodes", isOn: $filter.hidesFiller)
-                    }
-                }
-
-                if groups.count > 1 {
-                    Section {
-                        HStack {
-                            Button("Show All") { filter.hiddenGroups = [] }
-                                .disabled(filter.hiddenGroups.isEmpty)
-                            Spacer()
-                            Button("Hide All") { filter.hiddenGroups = Set(groups) }
-                                .disabled(filter.hiddenGroups.count == groups.count)
-                        }
-                        .buttonStyle(.borderless)
-                        ForEach(groups, id: \.self) { group in
-                            Toggle(isOn: Binding(
-                                get: { !filter.hiddenGroups.contains(group) },
-                                set: { shown in
-                                    if shown { filter.hiddenGroups.remove(group) } else { filter.hiddenGroups.insert(group) }
-                                }
-                            )) {
-                                Text(group.isEmpty ? String(localized: "No group") : group)
-                            }
-                        }
-                    } header: {
-                        Text(isAnime ? "Groups and Versions" : "Translation Groups")
-                    } footer: {
-                        Text(isAnime
-                             ? "Sources often list sub, dub and other versions as groups."
-                             : "Hide groups or languages you don't read.")
-                    }
-                }
-            }
-            .navigationTitle("Sort & Filter")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { dismiss() }
-                }
-            }
         }
     }
 }

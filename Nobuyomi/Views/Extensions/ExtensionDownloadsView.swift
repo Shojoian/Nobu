@@ -42,8 +42,13 @@ struct ExtensionDownloadsView: View {
 
                 if !downloads.queue.isEmpty {
                     Section {
+                        if downloads.isWaitingForNetwork {
+                            Label("Waiting for a network you allow downloads on (Settings > Network).", systemImage: "wifi.exclamationmark")
+                                .font(.footnote)
+                                .foregroundStyle(.secondary)
+                        }
                         ForEach(downloads.queue) { job in
-                            QueueRow(job: job, isActive: job.id == downloads.queue.first?.id && job.failure == nil)
+                            QueueRow(job: job, isActive: job.id == downloads.queue.first?.id && job.failure == nil && !downloads.isPaused)
                                 .swipeActions {
                                     Button(role: .destructive) {
                                         downloads.cancel(job.id)
@@ -52,10 +57,14 @@ struct ExtensionDownloadsView: View {
                                     }
                                 }
                         }
+                        .onMove { downloads.move($0, to: $1) }
                     } header: {
                         HStack {
                             Text("Queue")
                             Spacer()
+                            Button(downloads.isPaused ? "Resume" : "Pause") {
+                                if downloads.isPaused { downloads.resume() } else { downloads.pause() }
+                            }
                             if downloads.queue.contains(where: { $0.failure != nil }) {
                                 Button("Retry") { downloads.retryFailed() }
                             }
@@ -112,10 +121,10 @@ struct ExtensionDownloadsView: View {
                     Button("Done") { dismiss() }
                 }
             }
-            .fullScreenCover(item: $readerDestination) { destination in
+            .fullScreenCover(item: $readerDestination, onDismiss: { downloads.deleteFinished() }) { destination in
                 readerFactory?.destination(for: destination)
             }
-            .fullScreenCover(item: $playing) { item in
+            .fullScreenCover(item: $playing, onDismiss: { downloads.deleteFinished() }) { item in
                 if let readerFactory {
                     let siblings = downloads.downloads(for: item.source, entryURL: item.entry.url).map(\.item)
                     VideoPlayerView(

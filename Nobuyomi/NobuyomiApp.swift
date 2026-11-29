@@ -1,6 +1,7 @@
 import BackgroundTasks
 import OSLog
 import SwiftUI
+import UserNotifications
 
 @main
 @MainActor
@@ -23,10 +24,12 @@ struct NobuyomiApp: App {
     var body: some Scene {
         WindowGroup {
             BootstrapGateView(bootstrap: bootstrap)
+                .onAppear { AppLock.shared.updateWindow() }
                 // Nobuyomi's type: SF Rounded throughout.
                 .fontDesign(.rounded)
         }
         .onChange(of: scenePhase) { phase in
+            AppLock.shared.phaseChanged(phase)
             switch phase {
             case .background:
                 bootstrap.setCompletionForeground(false)
@@ -80,6 +83,10 @@ struct NobuyomiApp: App {
                 completion.finish(success: false)
                 return
             }
+            if ExtensionServices.allowsAutomaticChecks {
+                let updated = await ExtensionLibrary.shared.refresh(budget: 18)
+                await ExtensionUpdateNotifier.notify(updated)
+            }
             let updatedItems = await updateManager.checkForUpdatesInBackground()
             if !updatedItems.isEmpty, let notificationManager = bootstrap.notificationManager {
                 await notificationManager.dispatchUpdateSummary(updatedItems: updatedItems)
@@ -94,6 +101,29 @@ struct NobuyomiApp: App {
             taskWrapper.cancel()
             completion.finish(success: false)
         }
+    }
+}
+
+/// Tells the person about new chapters a check found while the app was closed.
+enum ExtensionUpdateNotifier {
+    static func notify(_ updated: [(SavedTitle, Int)]) async {
+        guard !updated.isEmpty, ExtensionServices.settings?.updateNotifications == true else { return }
+        let content = UNMutableNotificationContent()
+        if updated.count == 1, let (title, count) = updated.first {
+            content.title = title.entry.title
+            content.body = title.source.kind == .anime
+                ? String(localized: "New episodes: \(count)")
+                : String(localized: "New chapters: \(count)")
+        } else {
+            content.title = String(localized: "\(updated.count) titles have updates")
+            content.body = updated.prefix(4).map(\.0.entry.title).formatted()
+        }
+        content.sound = .default
+        content.threadIdentifier = "LibraryUpdates"
+        content.badge = NSNumber(value: ExtensionUpdates.shared.newCount)
+        try? await UNUserNotificationCenter.current().add(
+            UNNotificationRequest(identifier: UUID().uuidString, content: content, trigger: nil)
+        )
     }
 }
 
@@ -223,6 +253,14 @@ private struct DurableApplicationView: View {
         trackerCredentialLifecycle = TrackerCredentialLifecycle(manager: trackerManager)
     }
 
+    /// What the Library does by itself whenever the app opens: a due check, a daily backup, and the
+    /// rest of the download queue.
+    private static func extensionUpkeep() async {
+        await ExtensionBackups.makeAutomaticIfDue()
+        ExtensionDownloads.shared.resume()
+        await ExtensionLibrary.shared.refreshIfDue()
+    }
+
     var body: some View {
         MainTabView(appScope: appScope)
             .preferredColorScheme(settingsStore.appTheme.colorScheme)
@@ -230,6 +268,9 @@ private struct DurableApplicationView: View {
                 appScope.router.handleRepositoryDeepLink(url)
             }
             .task {
+                LocalLibrary.prepare()
+                ExtensionDownloads.shared.deleteFinished()
+                Task { await Self.extensionUpkeep() }
                 await trackerCredentialLifecycle.appDidLaunch()
                 #if DEBUG
                 if !didPrepareUITestFixtures {
@@ -244,7 +285,10 @@ private struct DurableApplicationView: View {
             }
             .onChange(of: scenePhase) { phase in
                 guard phase == .active else { return }
-                Task { await trackerCredentialLifecycle.appDidBecomeActive() }
+                Task {
+                    await trackerCredentialLifecycle.appDidBecomeActive()
+                    await Self.extensionUpkeep()
+                }
             }
     }
 }

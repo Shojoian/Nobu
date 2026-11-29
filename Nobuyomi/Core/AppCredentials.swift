@@ -1,8 +1,8 @@
 import Foundation
 
 /// Client IDs for the services Nobuyomi signs in to. Each one belongs to an app registered by
-/// whoever publishes Nobuyomi, so they are left empty here: sign-in to a service stays unavailable
-/// until its ID is filled in.
+/// whoever uses it, so none is built in: people enter theirs in Settings > Trackers, and sign-in to a
+/// service stays unavailable until then. They are read when the app starts.
 ///
 /// All four are free to register. Where a service asks for a redirect (callback) URL, use a `nobu://`
 /// one:
@@ -14,8 +14,50 @@ nonisolated enum AppCredentials {
     /// The URL scheme sign-in callbacks and deep links (`nobu://repo/add?url=…`) use.
     static let urlScheme = "nobu"
 
-    static let aniListClientID = ""
-    static let myAnimeListClientID = ""
-    static let mangaBakaClientID = ""
-    static let discordApplicationID = ""
+    nonisolated enum Service: String, CaseIterable, Sendable {
+        case aniList
+        case myAnimeList
+        case mangaBaka
+        case discord
+
+        var name: String {
+            switch self {
+            case .aniList: "AniList"
+            case .myAnimeList: "MyAnimeList"
+            case .mangaBaka: "MangaBaka"
+            case .discord: "Discord"
+            }
+        }
+
+        /// Where to register an app and find its ID.
+        var page: URL? {
+            switch self {
+            case .aniList: URL(string: "https://anilist.co/settings/developer")
+            case .myAnimeList: URL(string: "https://myanimelist.net/apiconfig")
+            case .mangaBaka: URL(string: "https://mangabaka.org/my/settings/api-and-apps")
+            case .discord: URL(string: "https://discord.com/developers/applications")
+            }
+        }
+
+        /// The redirect address the service asks for.
+        var redirect: String? {
+            switch self {
+            case .aniList: "nobu://anilist"
+            case .myAnimeList: "nobu://myanimelist"
+            case .mangaBaka: "nobu://mangabaka-callback"
+            case .discord: nil
+            }
+        }
+
+        var defaultsKey: String { "nobu_client_id_" + rawValue }
+
+        var clientID: String {
+            UserDefaults.standard.string(forKey: defaultsKey)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        }
+    }
+
+    static var aniListClientID: String { Service.aniList.clientID }
+    static var myAnimeListClientID: String { Service.myAnimeList.clientID }
+    static var mangaBakaClientID: String { Service.mangaBaka.clientID }
+    static var discordApplicationID: String { Service.discord.clientID }
 }

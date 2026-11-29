@@ -23,13 +23,23 @@ final class ExtensionStore {
     /// The user agent the host and the Cloudflare web view share (WebKit's own).
     private(set) var userAgent: String?
 
-    /// Repositories offered for one-tap adding when none are added yet.
-    static let suggestedRepos: [(name: String, url: String)] = [
-        ("Keiyoushi (manga)", "https://github.com/keiyoushi/extensions/raw/repo/index.pb"),
-        ("Yūzōnō (anime)", "https://raw.githubusercontent.com/yuzono/anime-repo/repo/index.min.json")
-    ]
+    /// A repository has newer versions of these installed extensions.
+    var availableUpdates: [(update: RepoExtension, repoURL: String)] {
+        installed.compactMap { ext in
+            var best: (update: RepoExtension, repoURL: String)?
+            for (url, repo) in repos {
+                if let candidate = repo.extensions.first(where: { $0.packageName == ext.packageName }),
+                   candidate.versionCode > (best?.update.versionCode ?? ext.versionCode) {
+                    best = (candidate, url)
+                }
+            }
+            return best
+        }
+        .sorted { $0.update.name.localizedCaseInsensitiveCompare($1.update.name) == .orderedAscending }
+    }
 
     private let runtime = ExtensionRuntime.shared
+    private var bootTask: Task<Void, Never>?
     private static let repoURLsKey = "extensionRepoURLs"
 
     private init() {
@@ -39,11 +49,20 @@ final class ExtensionStore {
     // MARK: - Runtime
 
     /// Starts the runtime the first time, and again after a failure.
+    /// Every caller waits for the same start.
     func bootstrap() async {
+        if let bootTask { return await bootTask.value }
         switch status {
-        case .idle, .failed: break
-        case .starting, .ready, .notBundled: return
+        case .idle, .failed, .starting: break
+        case .ready, .notBundled: return
         }
+        let task = Task { await boot() }
+        bootTask = task
+        await task.value
+        bootTask = nil
+    }
+
+    private func boot() async {
         guard runtime.isBundled else {
             status = .notBundled
             return
@@ -65,7 +84,9 @@ final class ExtensionStore {
         guard status == .ready else { return }
         do {
             installed = try await runtime.call("installed")
-            sources = try await runtime.call("sources")
+            let loaded: [ExtensionSource] = try await runtime.call("sources")
+            ExtensionCovers.setHeaders(Dictionary(loaded.map { ($0.id, $0.headers ?? [:]) }, uniquingKeysWith: { first, _ in first }))
+            sources = loaded + LocalLibrary.sources
         } catch {
             status = .failed(error.localizedDescription)
         }
@@ -98,23 +119,26 @@ final class ExtensionStore {
 
     /// Passes cookies (Cloudflare's clearance among them) to the host's requests.
     func passCookiesToHost(_ cookies: [HTTPCookie], for url: URL) async throws {
-        let payload: [[String: Any]] = cookies.map { cookie in
-            var item: [String: Any] = [
-                "name": cookie.name,
-                "value": cookie.value,
-                "domain": cookie.domain,
-                "path": cookie.path,
-                "secure": cookie.isSecure,
-                "httpOnly": cookie.isHTTPOnly
-            ]
-            if let expires = cookie.expiresDate { item["expiresAt"] = Int64(expires.timeIntervalSince1970 * 1000) }
-            return item
-        }
+        let payload = cookies.map(Self.json(for:))
         let data = try JSONSerialization.data(withJSONObject: payload)
         let json = String(bytes: data, encoding: .utf8) ?? "[]"
         let _: Int = try await runtime.call("setCookies", ["url": url.absoluteString, "cookies": json])
         // Cover images load through the app's own URL sessions, which read the shared storage.
         for cookie in cookies { HTTPCookieStorage.shared.setCookie(cookie) }
+    }
+
+    /// A cookie as the extension host takes it.
+    static func json(for cookie: HTTPCookie) -> [String: Any] {
+        var item: [String: Any] = [
+            "name": cookie.name,
+            "value": cookie.value,
+            "domain": cookie.domain,
+            "path": cookie.path,
+            "secure": cookie.isSecure,
+            "httpOnly": cookie.isHTTPOnly
+        ]
+        if let expires = cookie.expiresDate { item["expiresAt"] = Int64(expires.timeIntervalSince1970 * 1000) }
+        return item
     }
 
     // MARK: - Repositories
@@ -179,6 +203,23 @@ final class ExtensionStore {
         await refreshInstalled()
     }
 
+    /// Updates every extension with a newer version. Returns the names that failed.
+    func updateAll() async -> [String] {
+        var failed: [String] = []
+        for (update, repoURL) in availableUpdates {
+            do {
+                let _: InstalledExtension = try await runtime.call("install", ["repo": repoURL, "package": update.packageName])
+            } catch {
+                failed.append(update.name)
+            }
+        }
+        await refreshInstalled()
+        return failed
+    }
+
+    /// The installed source with this id.
+    func source(_ id: String) -> ExtensionSource? { sources.first { $0.id == id } }
+
     func uninstall(_ packageName: String) async throws {
         let _: Bool = try await runtime.call("uninstall", ["package": packageName])
         await refreshInstalled()
@@ -186,7 +227,10 @@ final class ExtensionStore {
 
     // MARK: - Sources
 
-    func browse(_ source: ExtensionSource, mode: BrowseMode, query: String, page: Int) async throws -> ExtensionEntriesPage {
+    func browse(
+        _ source: ExtensionSource, mode: BrowseMode, query: String, page: Int, filters: [ExtensionFilter] = []
+    ) async throws -> ExtensionEntriesPage {
+        if source.isLocal { return LocalLibrary.browse(source, query: mode == .search ? query : "") }
         var params = ["source": source.id, "page": String(page)]
         let method: String
         switch mode {
@@ -195,15 +239,37 @@ final class ExtensionStore {
         case .search:
             method = "search"
             params["query"] = query
+            if !filters.isEmpty, let data = try? JSONEncoder().encode(filters) {
+                params["filters"] = String(bytes: data, encoding: .utf8)
+            }
         }
+        try await ready()
         return try await runtime.call(method, params)
     }
 
+    /// The source's search filters, with their default values.
+    func filters(_ source: ExtensionSource) async throws -> [ExtensionFilter] {
+        if source.isLocal { return [] }
+        try await ready()
+        return try await runtime.call("filters", ["source": source.id])
+    }
+
+    /// Starts the runtime the way Browse does (user agent, installed sources) before a call from
+    /// anywhere else, such as a Library title opened right after launch.
+    private func ready() async throws {
+        await bootstrap()
+        if case .failed(let message) = status { throw ExtensionRuntime.RuntimeError.host(message: message, type: nil) }
+    }
+
     func details(_ source: ExtensionSource, entry: ExtensionEntry) async throws -> ExtensionEntry {
-        try await runtime.call("details", entryParams(source, entry))
+        if source.isLocal { return LocalLibrary.details(source, entry: entry) }
+        try await ready()
+        return try await runtime.call("details", entryParams(source, entry))
     }
 
     func items(_ source: ExtensionSource, entry: ExtensionEntry) async throws -> [ExtensionItem] {
+        if source.isLocal { return LocalLibrary.items(source, entry: entry) }
+        try await ready()
         let method = source.kind == .manga ? "chapters" : "episodes"
         return try await runtime.call(method, entryParams(source, entry))
     }
@@ -215,6 +281,7 @@ final class ExtensionStore {
     }
 
     func pages(_ source: ExtensionSource, chapter: ExtensionItem) async throws -> [ExtensionPage] {
+        try await ready()
         // The whole chapter, as Mihon passes it: sources read its name, scanlator and memo.
         var params = [
             "source": source.id,
@@ -224,19 +291,21 @@ final class ExtensionStore {
             "dateUpload": String(chapter.dateUpload)
         ]
         if let scanlator = chapter.scanlator { params["scanlator"] = scanlator }
-        // Sources such as Asura Scans need the chapter's memo back ("Refresh Chapter List" otherwise).
+        // Some sources keep data they need in the chapter's memo.
         if let memo = chapter.memo { params["memo"] = memo }
         return try await runtime.call("pages", params)
     }
 
     func image(_ source: ExtensionSource, page: ExtensionPage) async throws -> ExtensionImage {
+        try await ready()
         var params = ["source": source.id, "index": String(page.index), "url": page.url]
         if let imageUrl = page.imageUrl { params["imageUrl"] = imageUrl }
         return try await runtime.call("image", params)
     }
 
     func videos(_ source: ExtensionSource, episode: ExtensionItem) async throws -> [ExtensionHoster] {
-        try await runtime.call("videos", ["source": source.id, "url": episode.url, "name": episode.name])
+        try await ready()
+        return try await runtime.call("videos", ["source": source.id, "url": episode.url, "name": episode.name])
     }
 
     // MARK: - Settings

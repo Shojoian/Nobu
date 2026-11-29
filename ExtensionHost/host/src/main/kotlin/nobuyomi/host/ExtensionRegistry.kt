@@ -157,7 +157,7 @@ object ExtensionRegistry {
     }
 
     /**
-     * Uses the repo's prebuilt JAR instead of converting the APK. Some repos (keiyoushi) minify
+     * Uses the repo's prebuilt JAR instead of converting the APK. Some repos minify
      * their APKs in ways dex2jar can't always translate into verifiable Java bytecode, and publish a
      * JAR built from the same source for hosts like this one.
      *

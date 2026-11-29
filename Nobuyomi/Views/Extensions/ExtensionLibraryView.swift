@@ -1,26 +1,175 @@
 import SourceKit
 import SwiftUI
 
-/// The Library tab: manga and anime saved with the heart, with unread counts, sorting and downloads.
+/// How the Library looks and what it shows. Remembered.
+@Observable
+final class LibraryPreferences {
+    static let shared = LibraryPreferences()
+
+    enum Display: String, CaseIterable {
+        case compact
+        case comfortable
+        case coverOnly
+        case list
+
+        var title: LocalizedStringKey {
+            switch self {
+            case .compact: "Compact Grid"
+            case .comfortable: "Comfortable Grid"
+            case .coverOnly: "Covers Only"
+            case .list: "List"
+            }
+        }
+    }
+
+    var sort: LibrarySort { didSet { defaults.set(sort.rawValue, forKey: "nobu_library_sort") } }
+    var ascending: Bool { didSet { defaults.set(ascending, forKey: "nobu_library_ascending") } }
+    var display: Display { didSet { defaults.set(display.rawValue, forKey: "nobu_library_display") } }
+    /// The narrowest a cover gets, in points.
+    var coverWidth: Double { didSet { defaults.set(coverWidth, forKey: "nobu_library_cover_width") } }
+    var showsUnread: Bool { didSet { defaults.set(showsUnread, forKey: "nobu_library_badge_unread") } }
+    var showsDownloaded: Bool { didSet { defaults.set(showsDownloaded, forKey: "nobu_library_badge_downloaded") } }
+    var showsLanguage: Bool { didSet { defaults.set(showsLanguage, forKey: "nobu_library_badge_language") } }
+    var unread: ItemFilter.Match? { didSet { save(unread, "nobu_library_filter_unread") } }
+    var downloaded: ItemFilter.Match? { didSet { save(downloaded, "nobu_library_filter_downloaded") } }
+    var started: ItemFilter.Match? { didSet { save(started, "nobu_library_filter_started") } }
+    var bookmarked: ItemFilter.Match? { didSet { save(bookmarked, "nobu_library_filter_bookmarked") } }
+    var completed: ItemFilter.Match? { didSet { save(completed, "nobu_library_filter_completed") } }
+    var tracked: ItemFilter.Match? { didSet { save(tracked, "nobu_library_filter_tracked") } }
+
+    var isFiltering: Bool {
+        [unread, downloaded, started, bookmarked, completed, tracked].contains { $0 != nil }
+    }
+
+    private let defaults: UserDefaults
+
+    init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
+        func match(_ key: String) -> ItemFilter.Match? { defaults.string(forKey: key).flatMap(ItemFilter.Match.init(rawValue:)) }
+        sort = defaults.string(forKey: "nobu_library_sort").flatMap(LibrarySort.init(rawValue:)) ?? .recentlyRead
+        ascending = defaults.bool(forKey: "nobu_library_ascending")
+        display = defaults.string(forKey: "nobu_library_display").flatMap(Display.init(rawValue:)) ?? .compact
+        coverWidth = defaults.object(forKey: "nobu_library_cover_width") as? Double ?? 108
+        showsUnread = defaults.object(forKey: "nobu_library_badge_unread") as? Bool ?? true
+        showsDownloaded = defaults.object(forKey: "nobu_library_badge_downloaded") as? Bool ?? true
+        showsLanguage = defaults.bool(forKey: "nobu_library_badge_language")
+        unread = match("nobu_library_filter_unread")
+        downloaded = match("nobu_library_filter_downloaded")
+        started = match("nobu_library_filter_started")
+        bookmarked = match("nobu_library_filter_bookmarked")
+        completed = match("nobu_library_filter_completed")
+        tracked = match("nobu_library_filter_tracked")
+    }
+
+    private func save(_ match: ItemFilter.Match?, _ key: String) {
+        defaults.set(match?.rawValue, forKey: key)
+    }
+
+    func clearFilters() {
+        unread = nil
+        downloaded = nil
+        started = nil
+        bookmarked = nil
+        completed = nil
+        tracked = nil
+    }
+
+    func admits(_ title: SavedTitle) -> Bool {
+        let downloads = ExtensionDownloads.shared
+        return unread?.admits((title.unreadCount ?? 0) > 0) ?? true
+            && downloaded?.admits(!downloads.downloads(for: title.source, entryURL: title.entry.url).isEmpty) ?? true
+            && started?.admits(title.isStarted) ?? true
+            && bookmarked?.admits(ExtensionBookmarks.shared.count(title) > 0) ?? true
+            && completed?.admits(title.isCompleted) ?? true
+            && tracked?.admits(
+                ExtensionServices.trackers?.hasAuthenticatedLink(for: ExtensionReadState.media(title.source, title.entry.url)) ?? false
+            ) ?? true
+    }
+}
+
+/// How the Library is ordered.
+enum LibrarySort: String, CaseIterable {
+    case recentlyRead
+    case recentlyAdded
+    case recentlyUpdated
+    case title
+    case unread
+    case total
+
+    var title: LocalizedStringKey {
+        switch self {
+        case .recentlyRead: "Last Read"
+        case .recentlyAdded: "Date Added"
+        case .recentlyUpdated: "Last Update"
+        case .title: "Title"
+        case .unread: "Unread"
+        case .total: "Total Chapters"
+        }
+    }
+
+    /// In the order's usual direction: newest, most, or A to Z first.
+    func areInOrder(_ lhs: SavedTitle, _ rhs: SavedTitle) -> Bool {
+        switch self {
+        case .recentlyRead:
+            return (lhs.lastOpened ?? lhs.dateAdded) > (rhs.lastOpened ?? rhs.dateAdded)
+        case .recentlyAdded:
+            return lhs.dateAdded > rhs.dateAdded
+        case .recentlyUpdated:
+            return (lhs.lastUpdated ?? .distantPast, lhs.dateAdded) > (rhs.lastUpdated ?? .distantPast, rhs.dateAdded)
+        case .title:
+            return lhs.entry.title.localizedStandardCompare(rhs.entry.title) == .orderedAscending
+        case .unread:
+            return (lhs.unreadCount ?? 0) > (rhs.unreadCount ?? 0)
+        case .total:
+            return (lhs.itemCount ?? 0) > (rhs.itemCount ?? 0)
+        }
+    }
+}
+
+/// The Library tab: manga and anime saved with the heart, by category, with unread counts, filters,
+/// sorting, selection and downloads.
 struct ExtensionLibraryView: View {
     var readerFactory: MediaDetailReaderViewFactory?
 
     @State private var library = ExtensionLibrary.shared
     @State private var downloads = ExtensionDownloads.shared
+    @State private var preferences = LibraryPreferences.shared
     @State private var kind: ExtensionKind?
+    /// The category shown; nil is every title.
+    @State private var category: String?
     @State private var query = ""
     @State private var showingDownloads = false
-    @AppStorage("nobu_library_sort") private var sortRaw = LibrarySort.recentlyRead.rawValue
-
-    private let columns = [GridItem(.adaptive(minimum: 108), spacing: 12)]
-
-    private var sort: LibrarySort { LibrarySort(rawValue: sortRaw) ?? .recentlyRead }
+    @State private var showingOptions = false
+    @State private var isSelecting = false
+    @State private var selection: Set<String> = []
+    @State private var showingCategories = false
+    @State private var confirmingRemoval = false
+    @State private var showingManager = false
+    @State private var randomTitle: SavedTitle?
 
     private var titles: [SavedTitle] {
-        library.titles
+        let shown = library.titles
             .filter { kind == nil || $0.source.kind == kind }
-            .filter { query.isEmpty || $0.entry.title.localizedCaseInsensitiveContains(query) }
-            .sorted(by: sort.areInIncreasingOrder)
+            .filter { category == nil || inCategory($0, category ?? "") }
+            .filter { query.isEmpty || matches($0, query) }
+            .filter { preferences.admits($0) }
+            .sorted(by: preferences.sort.areInOrder)
+        return preferences.ascending ? shown.reversed() : shown
+    }
+
+    /// The default category holds titles in none.
+    private static let defaultCategory = "default"
+
+    private func inCategory(_ title: SavedTitle, _ id: String) -> Bool {
+        let ids = title.categories ?? []
+        return id == Self.defaultCategory ? ids.isEmpty : ids.contains(id)
+    }
+
+    private func matches(_ title: SavedTitle, _ query: String) -> Bool {
+        title.entry.title.localizedCaseInsensitiveContains(query)
+            || title.entry.author?.localizedCaseInsensitiveContains(query) == true
+            || title.source.name.localizedCaseInsensitiveContains(query)
+            || title.entry.genres.contains { $0.localizedCaseInsensitiveContains(query) }
     }
 
     var body: some View {
@@ -35,69 +184,231 @@ struct ExtensionLibraryView: View {
                     .pickerStyle(.segmented)
                     .padding(.horizontal, 16)
 
-                    if library.isRefreshing {
-                        HStack(spacing: 8) {
-                            ProgressView()
-                            Text("Checking \(library.refreshedCount) of \(library.titles.count) for new chapters")
-                                .font(.footnote)
-                                .foregroundStyle(.secondary)
-                        }
-                        .padding(.horizontal, 16)
-                    }
+                    if !library.categories.isEmpty { categoryBar }
+                    if library.isRefreshing { refreshStatus }
 
                     if library.titles.isEmpty {
                         emptyState
                     } else if titles.isEmpty {
-                        Text("Nothing matches.")
-                            .foregroundStyle(.secondary)
-                            .frame(maxWidth: .infinity)
-                            .padding(.top, 40)
+                        nothingMatches
+                    } else {
+                        grid
                     }
-
-                    LazyVGrid(columns: columns, spacing: 16) {
-                        ForEach(titles) { title in
-                            NavigationLink {
-                                ExtensionEntryView(source: title.source, entry: title.entry, readerFactory: readerFactory)
-                            } label: {
-                                LibraryCover(title: title, downloadedCount: downloads.downloads(for: title.source, entryURL: title.entry.url).count)
-                            }
-                            .buttonStyle(.plain)
-                            .contextMenu {
-                                Button(role: .destructive) {
-                                    library.remove(title.source, entryURL: title.entry.url)
-                                } label: {
-                                    Label("Remove from Library", systemImage: "heart.slash")
-                                }
-                            }
-                        }
-                    }
-                    .padding(.horizontal, 16)
                 }
                 .padding(.vertical, 12)
             }
-            .navigationTitle("Library")
+            .navigationTitle(isSelecting ? Text("\(selection.count) Selected") : Text("Library"))
             .searchable(text: $query, prompt: Text("Search your library"))
-            .refreshable { await refresh() }
-            .toolbar {
-                ToolbarItemGroup(placement: .topBarTrailing) {
-                    Menu {
-                        Picker("Sort", selection: $sortRaw) {
-                            ForEach(LibrarySort.allCases, id: \.rawValue) { option in
-                                Label(option.title, systemImage: option.systemImage).tag(option.rawValue)
-                            }
-                        }
-                    } label: {
-                        Label("Sort", systemImage: "arrow.up.arrow.down")
-                    }
-                    Button {
-                        showingDownloads = true
-                    } label: {
-                        Label("Downloads", systemImage: downloads.queue.isEmpty ? "arrow.down.circle" : "arrow.down.circle.dotted")
-                    }
-                }
+            .refreshable { await library.refresh(only: category == Self.defaultCategory ? nil : category) }
+            .toolbar { toolbar }
+            .safeAreaInset(edge: .bottom) {
+                if isSelecting { selectionBar }
             }
             .sheet(isPresented: $showingDownloads) {
                 ExtensionDownloadsView(readerFactory: readerFactory)
+            }
+            .sheet(isPresented: $showingOptions) {
+                LibraryOptionsSheet()
+                    .presentationDetents([.medium, .large])
+            }
+            .sheet(isPresented: $showingCategories, onDismiss: endSelecting) {
+                ExtensionCategoriesSheet(titleIDs: selection)
+            }
+            .confirmationDialog(
+                "Remove \(selection.count) titles from the Library?",
+                isPresented: $confirmingRemoval,
+                titleVisibility: .visible
+            ) {
+                Button("Remove", role: .destructive) {
+                    for title in selectedTitles { library.remove(title.source, entryURL: title.entry.url) }
+                    endSelecting()
+                }
+            }
+            .navigationDestination(isPresented: $showingManager) { ExtensionCategoryManagerView() }
+            .navigationDestination(item: $randomTitle) { title in
+                ExtensionEntryView(source: title.source, entry: title.entry, readerFactory: readerFactory)
+            }
+            .task { await library.repairMissingCovers() }
+        }
+    }
+
+    // MARK: - Parts
+
+    private var categoryBar: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                categoryButton(String(localized: "All"), id: nil)
+                if library.titles.contains(where: { $0.categories?.isEmpty ?? true }) {
+                    categoryButton(String(localized: "Default"), id: Self.defaultCategory)
+                }
+                ForEach(library.categories) { category in
+                    categoryButton(category.name, id: category.id)
+                }
+            }
+            .padding(.horizontal, 16)
+        }
+    }
+
+    private func categoryButton(_ name: String, id: String?) -> some View {
+        let isShown = category == id
+        return Button {
+            category = id
+        } label: {
+            Text(name)
+                .font(.subheadline.weight(.semibold))
+                .padding(.horizontal, 14)
+                .padding(.vertical, 7)
+                .background(isShown ? Color.accentColor : Color(.secondarySystemFill), in: Capsule())
+                .foregroundStyle(isShown ? Color.nobuOnAccent : Color.primary)
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isShown ? .isSelected : [])
+    }
+
+    private var refreshStatus: some View {
+        HStack(spacing: 8) {
+            ProgressView()
+            Text("Checking \(library.refreshedCount) of \(library.refreshTotal) for new chapters")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+        }
+        .padding(.horizontal, 16)
+    }
+
+    private var nothingMatches: some View {
+        VStack(spacing: 10) {
+            Text("Nothing matches.")
+                .foregroundStyle(.secondary)
+            if preferences.isFiltering {
+                Button("Clear Filters") { preferences.clearFilters() }
+                    .buttonStyle(.bordered)
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.top, 40)
+    }
+
+    @ViewBuilder
+    private var grid: some View {
+        if preferences.display == .list {
+            LazyVStack(spacing: 0) {
+                ForEach(titles) { title in
+                    item(title) { LibraryListRow(title: title, isSelected: isSelected(title)) }
+                    Divider().padding(.leading, 78)
+                }
+            }
+        } else {
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: preferences.coverWidth), spacing: 12)], spacing: 16) {
+                ForEach(titles) { title in
+                    item(title) { LibraryCover(title: title, display: preferences.display, isSelected: isSelected(title)) }
+                }
+            }
+            .padding(.horizontal, 16)
+        }
+    }
+
+    private func isSelected(_ title: SavedTitle) -> Bool? {
+        isSelecting ? selection.contains(title.id) : nil
+    }
+
+    @ViewBuilder
+    private func item(_ title: SavedTitle, @ViewBuilder label: () -> some View) -> some View {
+        if isSelecting {
+            Button {
+                selection.formSymmetricDifference([title.id])
+            } label: {
+                label()
+            }
+            .buttonStyle(.plain)
+        } else {
+            NavigationLink {
+                ExtensionEntryView(source: title.source, entry: title.entry, readerFactory: readerFactory)
+            } label: {
+                label()
+            }
+            .buttonStyle(.plain)
+            .contextMenu { menu(title) }
+        }
+    }
+
+    @ViewBuilder
+    private func menu(_ title: SavedTitle) -> some View {
+        Button {
+            isSelecting = true
+            selection = [title.id]
+        } label: {
+            Label("Select", systemImage: "checkmark.circle")
+        }
+        Button {
+            selection = [title.id]
+            showingCategories = true
+        } label: {
+            Label("Categories", systemImage: "folder")
+        }
+        Button {
+            mark([title], read: true)
+        } label: {
+            Label("Mark All as Read", systemImage: "checkmark.circle.fill")
+        }
+        Button {
+            downloadUnread([title], limit: 5)
+        } label: {
+            Label("Download Next 5 Unread", systemImage: "arrow.down.circle")
+        }
+        Button(role: .destructive) {
+            library.remove(title.source, entryURL: title.entry.url)
+        } label: {
+            Label("Remove from Library", systemImage: "heart.slash")
+        }
+    }
+
+    @ToolbarContentBuilder
+    private var toolbar: some ToolbarContent {
+        if isSelecting {
+            ToolbarItem(placement: .topBarLeading) {
+                Button("Select All") { selection = Set(titles.map(\.id)) }
+            }
+            ToolbarItem(placement: .topBarTrailing) {
+                Button("Done") { endSelecting() }
+            }
+        } else {
+            ToolbarItemGroup(placement: .topBarTrailing) {
+                Button {
+                    showingOptions = true
+                } label: {
+                    Label("Sort and Filter", systemImage: preferences.isFiltering
+                          ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
+                }
+                Button {
+                    showingDownloads = true
+                } label: {
+                    Label("Downloads", systemImage: downloads.queue.isEmpty ? "arrow.down.circle" : "arrow.down.circle.dotted")
+                }
+                Menu {
+                    Button {
+                        Task { await library.refresh() }
+                    } label: {
+                        Label("Check for New Chapters", systemImage: "arrow.clockwise")
+                    }
+                    Button {
+                        isSelecting = true
+                    } label: {
+                        Label("Select", systemImage: "checkmark.circle")
+                    }
+                    Button {
+                        showingManager = true
+                    } label: {
+                        Label("Edit Categories", systemImage: "folder")
+                    }
+                    Button {
+                        randomTitle = titles.randomElement()
+                    } label: {
+                        Label("Open a Random Title", systemImage: "dice")
+                    }
+                    .disabled(titles.isEmpty)
+                } label: {
+                    Label("More", systemImage: "ellipsis.circle")
+                }
             }
         }
     }
@@ -119,89 +430,220 @@ struct ExtensionLibraryView: View {
         .padding(.top, 60)
     }
 
-    private func refresh() async {
-        let progress = readerFactory?.readProgress
-        await library.refresh { title, item in
-            let media = MediaIdentity(
-                pluginId: ExtensionPluginID.make(title.source),
-                canonicalMediaId: title.entry.url,
-                mediaKind: title.source.kind == .anime ? .anime : .manga
-            )
-            return progress?.isRead(media: media, chapterId: item.url, chapterNum: item.number >= 0 ? item.number : nil) ?? false
+    // MARK: - Selection
+
+    private var selectedTitles: [SavedTitle] { library.titles.filter { selection.contains($0.id) } }
+
+    private func endSelecting() {
+        isSelecting = false
+        selection = []
+    }
+
+    private var selectionBar: some View {
+        HStack(spacing: 0) {
+            selectionButton("folder", label: "Categories") { showingCategories = true }
+            selectionButton("checkmark.circle", label: "Mark as Read") {
+                mark(selectedTitles, read: true)
+                endSelecting()
+            }
+            selectionButton("circle", label: "Mark as Unread") {
+                mark(selectedTitles, read: false)
+                endSelecting()
+            }
+            selectionButton("arrow.down.circle", label: "Download Unread") {
+                downloadUnread(selectedTitles, limit: nil)
+                endSelecting()
+            }
+            selectionButton("trash", label: "Remove") { confirmingRemoval = true }
+        }
+        .padding(.vertical, 10)
+        .background(.bar)
+    }
+
+    private func selectionButton(_ systemImage: String, label: LocalizedStringKey, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: systemImage)
+                .font(.title3)
+                .frame(maxWidth: .infinity, minHeight: 36)
+        }
+        .accessibilityLabel(Text(label))
+        .disabled(selection.isEmpty)
+    }
+
+    private func mark(_ marked: [SavedTitle], read: Bool) {
+        Task {
+            for title in marked {
+                let items = ExtensionItemCache.load(title.source, entryURL: title.entry.url) ?? []
+                await ExtensionReadState.setRead(read, title.source, title.entry.url, items)
+            }
         }
     }
+
+    private func downloadUnread(_ chosen: [SavedTitle], limit: Int?) {
+        for title in chosen {
+            let items = ExtensionItemCache.load(title.source, entryURL: title.entry.url) ?? []
+            let filter = ItemFilter.load(source: title.source, entryURL: title.entry.url)
+            let unread = ItemOrder(field: .number, descending: false).sorted(items.filter { filter.admitsGroup($0) })
+                .filter { !ExtensionReadState.isRead(title.source, title.entry.url, $0) }
+            downloads.enqueue(title.source, entry: title.entry, items: limit.map { Array(unread.prefix($0)) } ?? unread)
+        }
+    }
+
 }
 
 private struct LibraryCover: View {
     let title: SavedTitle
-    let downloadedCount: Int
+    let display: LibraryPreferences.Display
+    let isSelected: Bool?
 
     var body: some View {
-        EntryCover(entry: title.entry)
-            .overlay(alignment: .topLeading) {
-                HStack(spacing: 4) {
-                    if let unread = title.unreadCount, unread > 0 {
-                        Text("\(unread)")
-                            .font(.caption2.weight(.bold))
-                            .foregroundStyle(.white)
-                            .padding(.horizontal, 6)
-                            .padding(.vertical, 2)
-                            .background(Color.accentColor, in: Capsule())
+        VStack(alignment: .leading, spacing: 6) {
+            cover
+                .overlay(alignment: .topLeading) { LibraryBadges(title: title).padding(6) }
+                .overlay {
+                    if let isSelected {
+                        RoundedRectangle(cornerRadius: 12, style: .continuous)
+                            .strokeBorder(Color.accentColor, lineWidth: isSelected ? 4 : 0)
                     }
-                    if downloadedCount > 0 {
-                        Image(systemName: "arrow.down.circle.fill")
-                            .font(.caption.weight(.bold))
-                            .foregroundStyle(.white, .green)
-                    }
-                    Spacer()
-                    Image(systemName: title.source.kind == .anime ? "play.rectangle.fill" : "book.closed.fill")
-                        .font(.caption2)
-                        .foregroundStyle(.white)
-                        .padding(4)
-                        .background(.black.opacity(0.45), in: Circle())
                 }
-                .padding(6)
+            if display == .comfortable {
+                Text(title.entry.title)
+                    .font(.caption.weight(.semibold))
+                    .lineLimit(2)
+                    .multilineTextAlignment(.leading)
             }
+        }
+    }
+
+    @ViewBuilder
+    private var cover: some View {
+        if display == .compact {
+            EntryCover(entry: title.entry, source: title.source)
+        } else {
+            CoverImage(url: title.entry.thumbnailUrl, source: title.source, entryURL: title.entry.url)
+                .aspectRatio(2 / 3, contentMode: .fit)
+                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+        }
     }
 }
 
-/// How the Library is ordered.
-enum LibrarySort: String, CaseIterable {
-    case recentlyRead
-    case recentlyAdded
-    case title
-    case unread
+private struct LibraryListRow: View {
+    let title: SavedTitle
+    let isSelected: Bool?
 
-    var title: LocalizedStringKey {
-        switch self {
-        case .recentlyRead: "Recently Read"
-        case .recentlyAdded: "Recently Added"
-        case .title: "Title"
-        case .unread: "Unread"
+    var body: some View {
+        HStack(spacing: 12) {
+            if let isSelected {
+                Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
+                    .foregroundStyle(isSelected ? Color.accentColor : Color.secondary)
+            }
+            CoverImage(url: title.entry.thumbnailUrl, source: title.source, entryURL: title.entry.url)
+                .frame(width: 46, height: 66)
+                .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+            VStack(alignment: .leading, spacing: 3) {
+                Text(title.entry.title)
+                    .font(.subheadline.weight(.semibold))
+                    .lineLimit(2)
+                    .multilineTextAlignment(.leading)
+                Text(title.source.name)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            Spacer(minLength: 0)
+            LibraryBadges(title: title)
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 8)
+        .contentShape(Rectangle())
+    }
+}
+
+/// Unread and downloaded counts, the language, and whether it is anime.
+private struct LibraryBadges: View {
+    let title: SavedTitle
+
+    @State private var preferences = LibraryPreferences.shared
+    @State private var downloads = ExtensionDownloads.shared
+
+    var body: some View {
+        HStack(spacing: 4) {
+            if preferences.showsUnread, let unread = title.unreadCount, unread > 0 {
+                badge(Text("\(unread)"), color: .accentColor)
+            }
+            if preferences.showsDownloaded {
+                let count = downloads.downloads(for: title.source, entryURL: title.entry.url).count
+                if count > 0 { badge(Text("\(count)"), color: .green) }
+            }
+            if preferences.showsLanguage, !title.source.lang.isEmpty {
+                badge(Text(title.source.lang.uppercased()), color: .black.opacity(0.55))
+            }
+            Image(systemName: title.source.kind == .anime ? "play.rectangle.fill" : "book.closed.fill")
+                .font(.caption2)
+                .foregroundStyle(.white)
+                .padding(4)
+                .background(.black.opacity(0.45), in: Circle())
         }
     }
 
-    var systemImage: String {
-        switch self {
-        case .recentlyRead: "clock"
-        case .recentlyAdded: "calendar.badge.plus"
-        case .title: "textformat"
-        case .unread: "circle.badge"
-        }
+    private func badge(_ text: Text, color: Color) -> some View {
+        text
+            .font(.caption2.weight(.bold))
+            .foregroundStyle(.white)
+            .padding(.horizontal, 6)
+            .padding(.vertical, 2)
+            .background(color, in: Capsule())
     }
+}
 
-    func areInIncreasingOrder(_ lhs: SavedTitle, _ rhs: SavedTitle) -> Bool {
-        switch self {
-        case .recentlyRead:
-            let left = lhs.lastOpened ?? lhs.dateAdded, right = rhs.lastOpened ?? rhs.dateAdded
-            return left > right
-        case .recentlyAdded:
-            return lhs.dateAdded > rhs.dateAdded
-        case .title:
-            return lhs.entry.title.localizedCaseInsensitiveCompare(rhs.entry.title) == .orderedAscending
-        case .unread:
-            let left = lhs.unreadCount ?? 0, right = rhs.unreadCount ?? 0
-            return left != right ? left > right : lhs.entry.title < rhs.entry.title
+/// Filters, order and look of the Library.
+private struct LibraryOptionsSheet: View {
+    @State private var preferences = LibraryPreferences.shared
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section("Show") {
+                    MatchPicker(title: "Unread", match: $preferences.unread)
+                    MatchPicker(title: "Downloaded", match: $preferences.downloaded)
+                    MatchPicker(title: "Started", match: $preferences.started)
+                    MatchPicker(title: "Bookmarked", match: $preferences.bookmarked)
+                    MatchPicker(title: "Completed", match: $preferences.completed)
+                    MatchPicker(title: "Tracked", match: $preferences.tracked)
+                    if preferences.isFiltering {
+                        Button("Clear Filters") { preferences.clearFilters() }
+                    }
+                }
+                Section("Sort By") {
+                    Picker("Sort By", selection: $preferences.sort) {
+                        ForEach(LibrarySort.allCases, id: \.self) { Text($0.title).tag($0) }
+                    }
+                    .pickerStyle(.inline)
+                    .labelsHidden()
+                    Toggle("Reverse", isOn: $preferences.ascending)
+                }
+                Section("Display") {
+                    Picker("Layout", selection: $preferences.display) {
+                        ForEach(LibraryPreferences.Display.allCases, id: \.self) { Text($0.title).tag($0) }
+                    }
+                    if preferences.display != .list {
+                        HStack {
+                            Text("Cover Size")
+                            Slider(value: $preferences.coverWidth, in: 80...200, step: 4)
+                        }
+                    }
+                    Toggle("Unread Count", isOn: $preferences.showsUnread)
+                    Toggle("Download Count", isOn: $preferences.showsDownloaded)
+                    Toggle("Language", isOn: $preferences.showsLanguage)
+                }
+            }
+            .navigationTitle("Library")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") { dismiss() }
+                }
+            }
         }
     }
 }

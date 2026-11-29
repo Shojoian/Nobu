@@ -128,7 +128,7 @@ private struct AvailabilityRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            CoverImage(url: hit.entry.thumbnailUrl)
+            CoverImage(url: hit.entry.thumbnailUrl, source: hit.source)
                 .frame(width: 46, height: 66)
                 .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
             VStack(alignment: .leading, spacing: 3) {
@@ -212,7 +212,7 @@ final class ExtensionAvailabilityModel {
         let names = Self.distinctNames(titles)
         guard let primary = names.first else { return }
         let preferences = ContentLanguagePreferences.shared
-        let sources = store.sources.filter { $0.kind == kind && preferences.isEnabled($0.lang) }
+        let sources = store.sources.filter { $0.kind == kind && !$0.isLocal && preferences.isEnabled($0.lang) }
 
         hits = []
         misses = []

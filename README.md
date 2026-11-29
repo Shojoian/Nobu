@@ -3,7 +3,7 @@
 
   <h1>Nobuyomi</h1>
 
-  <p><strong>Anime and manga in one native iOS app, powered by Mihon and Aniyomi extensions.</strong></p>
+  <p><strong>Anime and manga in one native iOS app, with the extensions you add.</strong></p>
   <p>For iPhone and iPad. Free and open source.</p>
 </div>
 
@@ -11,9 +11,12 @@
 
 ## What it is
 
-Nobuyomi is a native SwiftUI app for reading manga and watching anime. Its sources are the same
-extensions Mihon (manga) and Aniyomi (anime) use on Android: add an extension repository, install
-extensions, and browse, read and watch from them on iOS.
+Nobuyomi is a native SwiftUI app for reading manga and watching anime. It is a reader and player
+only: it comes with **no extensions, no repositories and no content**. People add the repositories
+they choose, in the formats Mihon (manga) and Aniyomi (anime) use.
+
+Nobuyomi isn't affiliated with Mihon, Aniyomi, any extension or repository, or any site an extension
+reads, and hosts no content.
 
 The extensions run **on the device**. Nobuyomi carries a small Java runtime (OpenJDK's iOS port,
 interpreter only) and an extension host that loads each extension, so no server is needed. See
@@ -23,8 +26,7 @@ interpreter only) and an extension host that loads each extension, so no server 
 
 * Manga reader with right-to-left, left-to-right, vertical and webtoon modes.
 * Video player with subtitles, picture in picture, AirPlay, speed, skip intro and forced landscape.
-* Mihon/Tachiyomi and Aniyomi extension repositories, with each extension's own settings and
-  language filters.
+* Extension repositories you add, with each extension's own settings and language filters.
 * Global: browse anime and manga, and see which of your extensions have a title.
 * A library, history, and downloads for reading and watching offline.
 * Progress tracking with AniList, MyAnimeList and MangaBaka.

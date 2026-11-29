@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 import Observation
 
@@ -21,6 +22,11 @@ nonisolated enum ExtensionDataFile {
         guard let data = try? JSONEncoder().encode(value) else { return }
         try? data.write(to: directory.appendingPathComponent(name), options: .atomic)
     }
+
+    /// A short, file-safe name for a key.
+    static func hash(_ key: String) -> String {
+        SHA256.hash(data: Data(key.utf8)).prefix(12).map { String(format: "%02x", $0) }.joined()
+    }
 }
 
 /// A title saved to the Library from an extension source.
@@ -34,6 +40,23 @@ nonisolated struct SavedTitle: Codable, Sendable, Identifiable, Hashable {
     var unreadCount: Int?
     var itemCount: Int?
     var lastChecked: Date?
+    /// Ids of the categories it is in; none is the default category.
+    var categories: [String]?
+    /// When a new chapter or episode was last found.
+    var lastUpdated: Date?
+    /// Downloads new chapters by itself: nil follows the setting.
+    var downloadsNew: Bool?
+    /// The file of a cover the person chose, under ExtensionData/covers.
+    var customCover: String?
+
+    var isCompleted: Bool { [2, 4, 5].contains(entry.status) }
+    var isStarted: Bool { (itemCount ?? 0) > 0 && (unreadCount ?? 0) < (itemCount ?? 0) }
+}
+
+/// A named group of Library titles.
+nonisolated struct ExtensionCategory: Codable, Sendable, Identifiable, Hashable {
+    let id: String
+    var name: String
 }
 
 /// The Library: titles saved with the heart on their page.
@@ -42,77 +65,478 @@ final class ExtensionLibrary {
     static let shared = ExtensionLibrary()
 
     private(set) var titles: [SavedTitle]
+    private(set) var categories: [ExtensionCategory]
     private(set) var isRefreshing = false
     private(set) var refreshedCount = 0
+    private(set) var refreshTotal = 0
+    /// Sources that failed in the last refresh, by name.
+    private(set) var failedSources: [String: Int] = [:]
+    private var repairedThisSession = false
 
     private static let file = "library.json"
+    private static let categoriesFile = "categories.json"
 
     private init() {
         titles = ExtensionDataFile.load([SavedTitle].self, from: Self.file) ?? []
+        categories = ExtensionDataFile.load([ExtensionCategory].self, from: Self.categoriesFile) ?? []
+        ExtensionCovers.keep(titles.compactMap { title in title.entry.thumbnailUrl.map { (title.source.id, $0) } })
     }
 
     nonisolated static func key(_ source: ExtensionSource, _ url: String) -> String { source.id + "|" + url }
 
+    func title(_ source: ExtensionSource, _ entryURL: String) -> SavedTitle? {
+        let key = Self.key(source, entryURL)
+        return titles.first { $0.id == key }
+    }
+
     func contains(_ source: ExtensionSource, _ entry: ExtensionEntry) -> Bool {
-        titles.contains { $0.id == Self.key(source, entry.url) }
+        title(source, entry.url) != nil
     }
 
     func toggle(_ source: ExtensionSource, _ entry: ExtensionEntry) {
         if contains(source, entry) {
             remove(source, entryURL: entry.url)
         } else {
-            titles.insert(SavedTitle(source: source, entry: entry, dateAdded: Date()), at: 0)
-            save()
+            add(source, entry)
         }
+    }
+
+    func add(_ source: ExtensionSource, _ entry: ExtensionEntry, categories: [String] = []) {
+        guard !contains(source, entry) else { return }
+        var title = SavedTitle(source: source, entry: entry, dateAdded: Date())
+        if !categories.isEmpty { title.categories = categories }
+        if let items = ExtensionItemCache.load(source, entryURL: entry.url) {
+            title.itemCount = items.count
+            title.unreadCount = Self.unread(items, source, entry.url)
+        }
+        titles.insert(title, at: 0)
+        if let cover = entry.thumbnailUrl { ExtensionCovers.keep([(source.id, cover)]) }
+        save()
+        if entry.thumbnailUrl?.isEmpty ?? true { Task { await repair(title) } }
     }
 
     func remove(_ source: ExtensionSource, entryURL: String) {
         titles.removeAll { $0.id == Self.key(source, entryURL) }
+        ExtensionUpdates.shared.remove(source, entryURL: entryURL)
         save()
     }
 
-    /// Keeps the saved copy's title, cover and description current when the page loads them.
-    func update(_ source: ExtensionSource, entry: ExtensionEntry, items: [ExtensionItem]? = nil, unread: Int? = nil) {
-        guard let index = titles.firstIndex(where: { $0.id == Self.key(source, entry.url) }) else { return }
-        titles[index].entry = entry
-        if let items { titles[index].itemCount = items.count }
-        if let unread { titles[index].unreadCount = unread }
+    /// Restores one title as it was (a backup, a migration).
+    func restore(_ title: SavedTitle) {
+        if let index = titles.firstIndex(where: { $0.id == title.id }) {
+            var merged = title
+            merged.entry = title.entry.filled(with: titles[index].entry)
+            titles[index] = merged
+        } else {
+            titles.append(title)
+        }
+        if let cover = title.entry.thumbnailUrl { ExtensionCovers.keep([(title.source.id, cover)]) }
+        save()
+    }
+
+    /// Keeps the saved copy's title, cover and description current when the page loads them. What
+    /// the source leaves out (often the cover) stays as it was.
+    func update(_ source: ExtensionSource, entry: ExtensionEntry) {
+        guard let index = index(source.id, entry.url) else { return }
+        titles[index].entry = titles[index].entry.filled(with: entry)
+        titles[index].source = source
+        if let cover = titles[index].entry.thumbnailUrl { ExtensionCovers.keep([(source.id, cover)]) }
         save()
     }
 
     func markOpened(_ source: ExtensionSource, entryURL: String) {
-        guard let index = titles.firstIndex(where: { $0.id == Self.key(source, entryURL) }) else { return }
+        guard let index = index(source.id, entryURL) else { return }
         titles[index].lastOpened = Date()
         save()
     }
 
-    /// Checks every saved title for chapters or episodes, one at a time, and counts the unread ones.
-    func refresh(isRead: (SavedTitle, ExtensionItem) -> Bool) async {
-        guard !isRefreshing else { return }
-        let store = ExtensionStore.shared
-        await store.bootstrap()
-        guard store.status == .ready else { return }
-        isRefreshing = true
-        refreshedCount = 0
-        defer { isRefreshing = false }
-        for title in titles {
-            if Task.isCancelled { break }
-            let source = store.sources.first { $0.id == title.source.id } ?? title.source
-            if let items = try? await store.items(source, entry: title.entry),
-               let index = titles.firstIndex(where: { $0.id == title.id }) {
-                titles[index].itemCount = items.count
-                titles[index].unreadCount = items.filter { !isRead(title, $0) }.count
-                titles[index].lastChecked = Date()
+    private func index(_ sourceID: String, _ entryURL: String) -> Int? {
+        titles.firstIndex { $0.source.id == sourceID && $0.entry.url == entryURL }
+    }
+
+    // MARK: - Chapters and episodes
+
+    /// Keeps a title's list for offline use and counts it. New chapters of a saved title go to
+    /// Updates, and are downloaded if the person asked for that.
+    func itemsLoaded(_ source: ExtensionSource, entry: ExtensionEntry, items: [ExtensionItem]) {
+        guard !items.isEmpty else { return }
+        let before = ExtensionItemCache.load(source, entryURL: entry.url)
+        ExtensionItemCache.save(items, source, entryURL: entry.url)
+        guard let index = index(source.id, entry.url) else { return }
+        titles[index].itemCount = items.count
+        titles[index].unreadCount = Self.unread(items, source, entry.url)
+        titles[index].lastChecked = Date()
+        if let before, !before.isEmpty {
+            let known = Set(before.map(\.url))
+            let filter = ItemFilter.load(source: source, entryURL: entry.url)
+            let added = items.filter { !known.contains($0.url) && filter.admitsGroup($0) }
+            // A source that changed all its addresses isn't a page of new chapters.
+            if !added.isEmpty, added.count < items.count || added.count <= 3 {
+                titles[index].lastUpdated = Date()
+                ExtensionUpdates.shared.add(titles[index], items: added)
+                if titles[index].downloadsNew ?? DownloadPreferences.shared.downloadsNew {
+                    let unread = added.filter { !ExtensionReadState.isRead(source, entry.url, $0) }
+                    ExtensionDownloads.shared.enqueue(
+                        source, entry: titles[index].entry,
+                        items: ItemOrder(field: .number, descending: false).sorted(unread)
+                    )
+                }
             }
-            refreshedCount += 1
         }
         save()
     }
 
+    func recountUnread(_ source: ExtensionSource, entryURL: String) {
+        recountUnread(sourceID: source.id, entryURL: entryURL)
+    }
+
+    func recountUnread(sourceID: String, entryURL: String) {
+        guard let index = index(sourceID, entryURL) else { return }
+        let source = titles[index].source
+        guard let items = ExtensionItemCache.load(source, entryURL: entryURL) else { return }
+        titles[index].unreadCount = Self.unread(items, source, entryURL)
+        save()
+    }
+
+    /// Unread chapters, without those from groups the person hid.
+    private static func unread(_ items: [ExtensionItem], _ source: ExtensionSource, _ entryURL: String) -> Int {
+        let filter = ItemFilter.load(source: source, entryURL: entryURL)
+        return items.filter { filter.admitsGroup($0) && !ExtensionReadState.isRead(source, entryURL, $0) }.count
+    }
+
+    // MARK: - Checking for new chapters
+
+    /// Checks saved titles for new chapters and episodes, one at a time, least recently checked first
+    /// when there is a time budget. Returns the titles that got new ones, with how many.
+    @discardableResult
+    func refresh(budget: TimeInterval? = nil, only category: String? = nil) async -> [(SavedTitle, Int)] {
+        guard !isRefreshing else { return [] }
+        let store = ExtensionStore.shared
+        await store.bootstrap()
+        guard store.status == .ready else { return [] }
+        isRefreshing = true
+        refreshedCount = 0
+        failedSources = [:]
+        defer { isRefreshing = false }
+
+        let skipsCompleted = ExtensionServices.settings?.skipCompleted ?? false
+        var queue = titles.filter { !(skipsCompleted && $0.isCompleted) }
+        if let category { queue = queue.filter { $0.categories?.contains(category) == true } }
+        if budget != nil { queue.sort { ($0.lastChecked ?? .distantPast) < ($1.lastChecked ?? .distantPast) } }
+        refreshTotal = queue.count
+        let started = Date()
+        var updated: [(SavedTitle, Int)] = []
+        for title in queue {
+            if Task.isCancelled { break }
+            if let budget, Date().timeIntervalSince(started) > budget { break }
+            let source = store.sources.first { $0.id == title.source.id } ?? title.source
+            let before = ExtensionUpdates.shared.records.count
+            do {
+                let items = try await store.items(source, entry: title.entry)
+                itemsLoaded(source, entry: title.entry, items: items)
+                let found = ExtensionUpdates.shared.records.count - before
+                if found > 0, let current = self.title(source, title.entry.url) { updated.append((current, found)) }
+            } catch is CancellationError {
+                break
+            } catch {
+                failedSources[source.name, default: 0] += 1
+            }
+            refreshedCount += 1
+        }
+        UserDefaults.standard.set(Date(), forKey: Self.lastRefreshKey)
+        return updated
+    }
+
+    private static let lastRefreshKey = "nobu_library_last_refresh"
+
+    /// Checks by itself when the app opens, if the person turned checks on and one is due.
+    func refreshIfDue() async {
+        guard let settings = ExtensionServices.settings, settings.backgroundUpdatesEnabled, !titles.isEmpty,
+              ExtensionServices.allowsAutomaticChecks else { return }
+        let last = UserDefaults.standard.object(forKey: Self.lastRefreshKey) as? Date ?? .distantPast
+        guard Date().timeIntervalSince(last) > TimeInterval(settings.updateInterval.rawValue * 3_600) else { return }
+        await refresh()
+    }
+
+    // MARK: - Covers
+
+    /// Finds covers for saved titles that have none, once per launch.
+    func repairMissingCovers() async {
+        guard !repairedThisSession else { return }
+        let broken = titles.filter { $0.entry.thumbnailUrl?.isEmpty ?? true }
+        guard !broken.isEmpty else { return }
+        await ExtensionStore.shared.bootstrap()
+        guard ExtensionStore.shared.status == .ready else { return }
+        repairedThisSession = true
+        for title in broken {
+            if Task.isCancelled { return }
+            await repair(title)
+        }
+    }
+
+    /// Asks the source for the title's details, then looks for it in the source's search, which nearly
+    /// always lists covers.
+    private func repair(_ title: SavedTitle) async {
+        let store = ExtensionStore.shared
+        let source = store.sources.first { $0.id == title.source.id } ?? title.source
+        if let details = try? await store.details(source, entry: title.entry) {
+            update(source, entry: details)
+            if !(details.thumbnailUrl?.isEmpty ?? true) { return }
+        }
+        let name = title.entry.title
+        guard !name.isEmpty, let page = try? await store.browse(source, mode: .search, query: name, page: 1) else { return }
+        let match = page.entries.first { $0.url == title.entry.url }
+            ?? page.entries.first { ExtensionAvailabilityModel.similarity($0.title, [name]) == 1 }
+        guard let cover = match?.thumbnailUrl, !cover.isEmpty, let index = index(source.id, title.entry.url) else { return }
+        titles[index].entry = titles[index].entry.withCover(cover)
+        ExtensionCovers.keep([(source.id, cover)])
+        save()
+    }
+
+    func setCustomCover(_ data: Data?, _ source: ExtensionSource, entryURL: String) {
+        guard let index = index(source.id, entryURL) else { return }
+        if let old = titles[index].customCover { ExtensionCovers.deleteCustom(old) }
+        titles[index].customCover = data.flatMap { ExtensionCovers.saveCustom($0) }
+        save()
+    }
+
+    // MARK: - Categories
+
+    func addCategory(_ name: String) -> ExtensionCategory? {
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return nil }
+        if let existing = categories.first(where: { $0.name.localizedCaseInsensitiveCompare(trimmed) == .orderedSame }) {
+            return existing
+        }
+        let category = ExtensionCategory(id: UUID().uuidString, name: trimmed)
+        categories.append(category)
+        saveCategories()
+        return category
+    }
+
+    func renameCategory(_ id: String, to name: String) {
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty, let index = categories.firstIndex(where: { $0.id == id }) else { return }
+        categories[index].name = trimmed
+        saveCategories()
+    }
+
+    func deleteCategory(_ id: String) {
+        categories.removeAll { $0.id == id }
+        for index in titles.indices { titles[index].categories?.removeAll { $0 == id } }
+        saveCategories()
+        save()
+    }
+
+    func moveCategories(_ offsets: IndexSet, to destination: Int) {
+        var moved = categories
+        let items = offsets.map { moved[$0] }
+        let before = offsets.filter { $0 < destination }.count
+        for offset in offsets.sorted(by: >) { moved.remove(at: offset) }
+        moved.insert(contentsOf: items, at: destination - before)
+        categories = moved
+        saveCategories()
+    }
+
+    func restoreCategories(_ list: [ExtensionCategory]) {
+        for category in list where !categories.contains(where: { $0.id == category.id }) {
+            categories.append(category)
+        }
+        saveCategories()
+    }
+
+    func setCategories(_ ids: Set<String>, for titleIDs: Set<String>) {
+        for index in titles.indices where titleIDs.contains(titles[index].id) {
+            titles[index].categories = categories.map(\.id).filter { ids.contains($0) }
+        }
+        save()
+    }
+
+    func setDownloadsNew(_ value: Bool?, _ source: ExtensionSource, entryURL: String) {
+        guard let index = index(source.id, entryURL) else { return }
+        titles[index].downloadsNew = value
+        save()
+    }
+
+    // MARK: - Saving
+
     private func save() {
         ExtensionDataFile.save(titles, to: Self.file)
     }
+
+    private func saveCategories() {
+        ExtensionDataFile.save(categories, to: Self.categoriesFile)
+    }
+
+    /// Forgets everything, before a backup replaces it.
+    func removeAll() {
+        titles = []
+        categories = []
+        save()
+        saveCategories()
+    }
 }
+
+extension ExtensionEntry {
+    /// This entry with what `details` adds. Sources often return only what changed: what they leave
+    /// empty (the cover, the author) stays as it was, as in Mihon.
+    nonisolated func filled(with details: ExtensionEntry) -> ExtensionEntry {
+        func pick(_ new: String?, _ old: String?) -> String? {
+            guard let new, !new.isEmpty else { return old }
+            return new
+        }
+        return ExtensionEntry(
+            url: url,
+            title: details.title.isEmpty ? title : details.title,
+            thumbnailUrl: pick(details.thumbnailUrl, thumbnailUrl),
+            author: pick(details.author, author),
+            artist: pick(details.artist, artist),
+            description: pick(details.description, description),
+            genres: details.genres.isEmpty ? genres : details.genres,
+            status: details.status == 0 ? status : details.status,
+            initialized: initialized || details.initialized,
+            memo: details.memo ?? memo
+        )
+    }
+
+    nonisolated func withCover(_ cover: String) -> ExtensionEntry {
+        ExtensionEntry(
+            url: url, title: title, thumbnailUrl: cover, author: author, artist: artist, description: description,
+            genres: genres, status: status, initialized: initialized, memo: memo
+        )
+    }
+}
+
+// MARK: - Chapter lists
+
+/// Each title's last chapter or episode list, so a saved title opens at once and offline.
+nonisolated enum ExtensionItemCache {
+    private static func name(_ source: ExtensionSource, _ entryURL: String) -> String {
+        "items/" + ExtensionDataFile.hash(ExtensionLibrary.key(source, entryURL)) + ".json"
+    }
+
+    static func load(_ source: ExtensionSource, entryURL: String) -> [ExtensionItem]? {
+        ExtensionDataFile.load([ExtensionItem].self, from: name(source, entryURL))
+    }
+
+    static func save(_ items: [ExtensionItem], _ source: ExtensionSource, entryURL: String) {
+        let folder = ExtensionDataFile.directory.appendingPathComponent("items", isDirectory: true)
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        ExtensionDataFile.save(items, to: name(source, entryURL))
+    }
+}
+
+// MARK: - Updates
+
+/// A chapter or episode found after its title was saved.
+nonisolated struct UpdateRecord: Codable, Sendable, Identifiable, Hashable {
+    var id: String { ExtensionLibrary.key(source, entry.url) + "|" + item.url }
+    var source: ExtensionSource
+    var entry: ExtensionEntry
+    var item: ExtensionItem
+    var date: Date
+}
+
+/// Updates: new chapters and episodes of saved titles, newest first.
+@Observable
+final class ExtensionUpdates {
+    static let shared = ExtensionUpdates()
+
+    private(set) var records: [UpdateRecord]
+    /// When Updates was last looked at; later records are new.
+    private(set) var lastSeen: Date
+
+    private static let file = "updates.json"
+    private static let seenKey = "nobu_updates_last_seen"
+    private static let limit = 600
+
+    private init() {
+        records = ExtensionDataFile.load([UpdateRecord].self, from: Self.file) ?? []
+        lastSeen = UserDefaults.standard.object(forKey: Self.seenKey) as? Date ?? .distantPast
+    }
+
+    var newCount: Int { records.filter { $0.date > lastSeen }.count }
+
+    func add(_ title: SavedTitle, items: [ExtensionItem]) {
+        let now = Date()
+        let known = Set(records.map(\.id))
+        let added = items
+            .map { UpdateRecord(source: title.source, entry: title.entry, item: $0, date: now) }
+            .filter { !known.contains($0.id) }
+        records.insert(contentsOf: added, at: 0)
+        if records.count > Self.limit { records.removeLast(records.count - Self.limit) }
+        save()
+    }
+
+    func remove(_ source: ExtensionSource, entryURL: String) {
+        records.removeAll { $0.source.id == source.id && $0.entry.url == entryURL }
+        save()
+    }
+
+    func clear() {
+        records = []
+        save()
+    }
+
+    func restore(_ list: [UpdateRecord]) {
+        let known = Set(records.map(\.id))
+        records = (records + list.filter { !known.contains($0.id) }).sorted { $0.date > $1.date }
+        save()
+    }
+
+    func markSeen() {
+        lastSeen = Date()
+        UserDefaults.standard.set(lastSeen, forKey: Self.seenKey)
+    }
+
+    private func save() {
+        ExtensionDataFile.save(records, to: Self.file)
+    }
+}
+
+// MARK: - Bookmarks
+
+/// Bookmarked chapters and episodes, by title.
+@Observable
+final class ExtensionBookmarks {
+    static let shared = ExtensionBookmarks()
+
+    /// Chapter or episode addresses, by library key.
+    private(set) var marks: [String: Set<String>]
+
+    private static let file = "bookmarks.json"
+
+    private init() {
+        marks = ExtensionDataFile.load([String: Set<String>].self, from: Self.file) ?? [:]
+    }
+
+    func contains(_ source: ExtensionSource, _ entryURL: String, _ item: ExtensionItem) -> Bool {
+        marks[ExtensionLibrary.key(source, entryURL)]?.contains(item.url) == true
+    }
+
+    func count(_ title: SavedTitle) -> Int { marks[title.id]?.count ?? 0 }
+
+    func set(_ bookmarked: Bool, _ source: ExtensionSource, _ entryURL: String, _ items: [ExtensionItem]) {
+        let key = ExtensionLibrary.key(source, entryURL)
+        var set = marks[key] ?? []
+        for item in items {
+            if bookmarked { set.insert(item.url) } else { set.remove(item.url) }
+        }
+        marks[key] = set.isEmpty ? nil : set
+        save()
+    }
+
+    func restore(_ restored: [String: Set<String>]) {
+        marks.merge(restored) { $0.union($1) }
+        save()
+    }
+
+    private func save() {
+        ExtensionDataFile.save(marks, to: Self.file)
+    }
+}
+
+// MARK: - History
 
 /// The last chapter or episode opened of a title.
 nonisolated struct HistoryRecord: Codable, Sendable, Identifiable, Hashable {
@@ -137,11 +561,34 @@ final class ExtensionHistory {
         records = ExtensionDataFile.load([HistoryRecord].self, from: Self.file) ?? []
     }
 
+    /// Records an opened chapter or episode, unless Incognito Mode is on.
     func record(_ source: ExtensionSource, entry: ExtensionEntry, item: ExtensionItem) {
-        let record = HistoryRecord(source: source, entry: entry, item: item, date: Date())
+        guard ExtensionServices.settings?.incognitoMode != true else { return }
+        insert(HistoryRecord(source: source, entry: entry, item: item, date: Date()))
+    }
+
+    /// The reader went on to another chapter of a title it has open.
+    func continued(sourceID: String, entryURL: String, itemURL: String) {
+        guard ExtensionServices.settings?.incognitoMode != true,
+              let current = records.first(where: { $0.source.id == sourceID && $0.entry.url == entryURL }),
+              current.item.url != itemURL,
+              let item = ExtensionItemCache.load(current.source, entryURL: entryURL)?.first(where: { $0.url == itemURL }) else { return }
+        insert(HistoryRecord(source: current.source, entry: current.entry, item: item, date: Date()))
+    }
+
+    private func insert(_ record: HistoryRecord) {
         records.removeAll { $0.id == record.id }
         records.insert(record, at: 0)
         if records.count > Self.limit { records.removeLast(records.count - Self.limit) }
+        save()
+    }
+
+    func restore(_ list: [HistoryRecord]) {
+        for record in list where !records.contains(where: { $0.id == record.id && $0.date >= record.date }) {
+            records.removeAll { $0.id == record.id }
+            records.append(record)
+        }
+        records.sort { $0.date > $1.date }
         save()
     }
 

@@ -13,6 +13,10 @@ struct ReaderView: View {
     @State private var showSettings = false
     @State private var showUI = true
     @State private var showSignIn = false
+    @State private var preferences = ReaderPreferences.shared
+    @State private var isLandscape = false
+    @State private var sharedPage: SharedPage?
+    @State private var notice: String?
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
@@ -39,8 +43,11 @@ struct ReaderView: View {
                     ? geometry.safeAreaInsets.bottom
                     : 34
             )
+            .onAppear { isLandscape = geometry.size.width > geometry.size.height }
+            .onChange(of: geometry.size) { size in isLandscape = size.width > size.height }
         }
         .navigationBarHidden(true)
+        .sheet(item: $sharedPage) { ActivityView(items: [$0.image]) }
         .statusBarHidden(!showUI)
         .sheet(isPresented: $showSettings) {
             ReaderSettingsView(
@@ -65,8 +72,17 @@ struct ReaderView: View {
             }
         }
         .task { viewModel.start() }
-        .onAppear { viewModel.appear() }
-        .onDisappear { viewModel.disappear() }
+        .onAppear {
+            viewModel.appear()
+            UIApplication.shared.isIdleTimerDisabled = preferences.keepsScreenOn
+        }
+        .onDisappear {
+            viewModel.disappear()
+            UIApplication.shared.isIdleTimerDisabled = false
+        }
+        .onChange(of: preferences.keepsScreenOn) { keepsOn in
+            UIApplication.shared.isIdleTimerDisabled = keepsOn
+        }
         .onChange(of: scenePhase) { phase in
             if phase != .active { viewModel.cancelGroupSwitch() }
         }
@@ -127,6 +143,29 @@ struct ReaderView: View {
             case .content:
                 readComponent
                     .ignoresSafeArea()
+                    .modifier(ReaderColorModifier())
+            }
+
+            if !showUI, preferences.showsPageNumber, displayTotal > 0 {
+                Text("\(min(displayIndex, displayTotal - 1) + 1) / \(displayTotal)")
+                    .font(.caption2.weight(.semibold).monospacedDigit())
+                    .foregroundColor(.white)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 3)
+                    .background(.black.opacity(0.5), in: Capsule())
+                    .frame(maxHeight: .infinity, alignment: .bottom)
+                    .padding(.bottom, 4)
+                    .allowsHitTesting(false)
+            }
+
+            if let notice {
+                Text(notice)
+                    .font(.footnote.weight(.semibold))
+                    .foregroundColor(.white)
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 8)
+                    .background(.black.opacity(0.75), in: Capsule())
+                    .allowsHitTesting(false)
             }
 
             if showUI {
@@ -137,18 +176,17 @@ struct ReaderView: View {
                             title: viewModel.currentChapter.title,
                             number: viewModel.currentChapter.chapterNumber
                         ),
-                        onDismiss: { dismiss() }
+                        onDismiss: { dismiss() },
+                        onSavePage: savePage,
+                        onSharePage: sharePage,
+                        onSetCover: canSetCover ? setCover : nil
                     )
 
                     Spacer()
 
                     ReaderFooterView(
-                        displayIndex: viewModel.isPaged
-                            ? viewModel.pagedDisplayIndex
-                            : viewModel.continuousChapterPage.index,
-                        displayTotal: viewModel.isPaged
-                            ? viewModel.pagedPages.count
-                            : viewModel.continuousChapterPage.count,
+                        displayIndex: displayIndex,
+                        displayTotal: displayTotal,
                         hasPrev: viewModel.boundaryBefore(viewModel.currentChapter).canNavigate,
                         hasNext: viewModel.boundaryAfter(viewModel.currentChapter).canNavigate,
                         overrideViewer: Binding(
@@ -157,18 +195,122 @@ struct ReaderView: View {
                         ),
                         safeAreaBottom: safeAreaBottom,
                         // Paged right-to-left turns pages leftwards; the footer follows.
-                        isRightToLeft: viewModel.isPaged
-                            && (viewModel.activeViewer == .Rtl || viewModel.activeViewer == .Default),
+                        isRightToLeft: viewModel.isPaged && isRightToLeft,
                         onPrevChapter: { viewModel.goToPreviousChapter() },
                         onNextChapter: { viewModel.goToNextChapter() },
-                        onPrevPage: { viewModel.previousPage() },
-                        onNextPage: { viewModel.nextPage() },
+                        onPrevPage: { turnPage(forward: false) },
+                        onNextPage: { turnPage(forward: true) },
                         onSettings: { showSettings.toggle() }
                     )
                 }
                 .transition(.opacity)
                 .ignoresSafeArea(edges: .bottom)
             }
+        }
+    }
+
+    private var displayIndex: Int {
+        viewModel.isPaged ? viewModel.pagedDisplayIndex : viewModel.continuousChapterPage.index
+    }
+
+    private var displayTotal: Int {
+        viewModel.isPaged ? viewModel.pagedPages.count : viewModel.continuousChapterPage.count
+    }
+
+    private var isRightToLeft: Bool {
+        viewModel.activeViewer == .Rtl || viewModel.activeViewer == .Default
+    }
+
+    // MARK: - Pages
+
+    /// Two pages at a time: in landscape, in the paged modes.
+    private var showsSpreads: Bool { preferences.doublePages && isLandscape && viewModel.isPaged }
+
+    private func turnPage(forward: Bool) {
+        guard showsSpreads else {
+            if forward { viewModel.nextPage() } else { viewModel.previousPage() }
+            return
+        }
+        let count = viewModel.pagedPages.count
+        let spread = spreadIndex(of: viewModel.pagedIndex, count: count) + (forward ? 1 : -1)
+        guard spread >= 0, spread < spreadCount(count) else { return }
+        viewModel.setPagedIndex(pageIndex(ofSpread: spread, count: count))
+    }
+
+    /// Taps on the outer thirds turn the page, if the person turned that on.
+    private func handleTap(at fraction: CGFloat) -> Bool {
+        guard preferences.tapTurnsPages, !showUI, fraction < 0.3 || fraction > 0.7 else { return false }
+        let forward = (fraction > 0.7) != isRightToLeft
+        let last = viewModel.pagedPages.count - 1
+        if forward, viewModel.pagedIndex >= last {
+            viewModel.goToNextChapter()
+        } else if !forward, viewModel.pagedIndex <= 0 {
+            viewModel.goToPreviousChapter()
+        } else {
+            turnPage(forward: forward)
+        }
+        return true
+    }
+
+    private func spreadCount(_ count: Int) -> Int { (count + 1) / 2 }
+
+    private func spreadIndex(of page: Int, count: Int) -> Int {
+        if page < 0 { return -1 }
+        return page >= count ? spreadCount(count) : page / 2
+    }
+
+    /// A spread is at its last page, so the chapter counts as read on the last spread.
+    private func pageIndex(ofSpread spread: Int, count: Int) -> Int {
+        if spread < 0 { return -1 }
+        return spread >= spreadCount(count) ? count : min(spread * 2 + 1, count - 1)
+    }
+
+    /// The image on screen, when it has loaded.
+    private var currentImage: UIImage? {
+        let page: Page?
+        if viewModel.isPaged {
+            page = viewModel.pagedPages.indices.contains(viewModel.pagedIndex) ? viewModel.pagedPages[viewModel.pagedIndex] : nil
+        } else {
+            let index = viewModel.continuousPageIndex
+            page = viewModel.flatPages.indices.contains(index) ? viewModel.flatPages[index].page : nil
+        }
+        guard let page, case .url(let address) = page.content, let url = URL(string: address) else { return nil }
+        let request = NukeMangaReaderImagePrefetcher.urlRequest(url: url, headers: page.headers)
+        guard case .ready(let image) = viewModel.imageSession.state(for: ReaderPageImageKey(request: request)).phase else { return nil }
+        return image
+    }
+
+    private func savePage() {
+        guard let image = currentImage else { return show(String(localized: "The page hasn't loaded yet.")) }
+        UIImageWriteToSavedPhotosAlbum(image, nil, nil, nil)
+        show(String(localized: "Saved to Photos"))
+    }
+
+    private func sharePage() {
+        guard let image = currentImage else { return show(String(localized: "The page hasn't loaded yet.")) }
+        sharedPage = SharedPage(image: image)
+    }
+
+    private var savedTitle: SavedTitle? {
+        guard let sourceID = ExtensionPluginID.sourceID(viewModel.pluginID) else { return nil }
+        return ExtensionLibrary.shared.titles.first { $0.source.id == sourceID && $0.entry.url == viewModel.entry.key }
+    }
+
+    private var canSetCover: Bool { savedTitle != nil }
+
+    private func setCover() {
+        guard let title = savedTitle, let data = currentImage?.jpegData(compressionQuality: 0.9) else {
+            return show(String(localized: "The page hasn't loaded yet."))
+        }
+        ExtensionLibrary.shared.setCustomCover(data, title.source, entryURL: title.entry.url)
+        show(String(localized: "Cover changed"))
+    }
+
+    private func show(_ text: String) {
+        notice = text
+        Task {
+            try? await Task.sleep(for: .seconds(1.6))
+            if notice == text { notice = nil }
         }
     }
 
@@ -192,21 +334,55 @@ struct ReaderView: View {
         let pages = viewModel.pagedPages
         let previous = viewModel.boundaryBefore(chapter)
         let next = viewModel.boundaryAfter(chapter)
-        let isRightToLeft = viewModel.activeViewer == .Rtl || viewModel.activeViewer == .Default
+        let spreads = showsSpreads
+        let count = pages.count
         return MangaPagedReaderView(
-            chapterKey: chapter.key,
-            pageCount: pages.count,
+            // Another layout is another set of pages: it resets the pager.
+            chapterKey: chapter.key + (spreads ? "#spreads" : ""),
+            pageCount: spreads ? spreadCount(count) : count,
             hasPrevious: !previous.isEnd,
             hasNext: !next.isEnd,
-            index: viewModel.pagedIndex,
+            index: spreads ? spreadIndex(of: viewModel.pagedIndex, count: count) : viewModel.pagedIndex,
             isRightToLeft: isRightToLeft,
             content: { position in
                 // Pages keep a left-to-right layout: the reading direction only orders them, and
                 // a right-to-left environment would mirror the page's UIKit zoom view.
-                pagedPosition(position, chapter: chapter, pages: pages, previous: previous, next: next)
+                Group {
+                    if spreads {
+                        spread(position, chapter: chapter, pages: pages, previous: previous, next: next)
+                    } else {
+                        pagedPosition(position, chapter: chapter, pages: pages, previous: previous, next: next)
+                    }
+                }
+                .environment(\.readerTapZone, handleTap)
             },
-            onIndexChange: { viewModel.setPagedIndex($0) }
+            onIndexChange: { viewModel.setPagedIndex(spreads ? pageIndex(ofSpread: $0, count: count) : $0) }
         )
+    }
+
+    /// Two pages side by side, in reading order.
+    @ViewBuilder
+    private func spread(
+        _ position: Int,
+        chapter: Manga.Chapter,
+        pages: [Page],
+        previous: ReaderChapterBoundary<Manga.Chapter>,
+        next: ReaderChapterBoundary<Manga.Chapter>
+    ) -> some View {
+        if position < 0 {
+            neighborView(previous, isNext: false)
+        } else if position >= spreadCount(pages.count) {
+            neighborView(next, isNext: true)
+        } else {
+            let first = position * 2
+            let order = [first, first + 1].filter { pages.indices.contains($0) }
+            HStack(spacing: 0) {
+                ForEach(isRightToLeft ? order.reversed() : order, id: \.self) { index in
+                    pagedPosition(index, chapter: chapter, pages: pages, previous: previous, next: next)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                }
+            }
+        }
     }
 
     /// A pager position: the previous chapter's loading page (-1) or where reading stops before it, a
@@ -396,6 +572,8 @@ struct ReaderSettingsView: View {
                     .pickerStyle(.inline)
                 }
 
+                ReaderDisplaySections()
+
                 Section(
                     header: Text("Preloading"),
                     footer: Text("Number of images ahead of your current position to preload. Higher values use more data but reduce loading times.")
@@ -448,6 +626,10 @@ private struct ReaderHeaderView: View {
     let title: String
     let chapterTitle: String
     let onDismiss: () -> Void
+    let onSavePage: () -> Void
+    let onSharePage: () -> Void
+    /// Nil for a title that isn't in the Library.
+    let onSetCover: (() -> Void)?
 
     var body: some View {
         HStack(alignment: .top) {
@@ -468,6 +650,23 @@ private struct ReaderHeaderView: View {
             .environment(\.colorScheme, .dark)
 
             Spacer()
+
+            Menu {
+                Button(action: onSavePage) { Label("Save Page", systemImage: "square.and.arrow.down") }
+                Button(action: onSharePage) { Label("Share Page", systemImage: "square.and.arrow.up") }
+                if let onSetCover {
+                    Button(action: onSetCover) { Label("Use as Cover", systemImage: "photo") }
+                }
+            } label: {
+                Image(systemName: "ellipsis")
+                    .font(.body.weight(.bold))
+                    .foregroundColor(.white)
+                    .frame(width: 20, height: 20)
+                    .padding(12)
+                    .background(.ultraThinMaterial, in: Circle())
+                    .environment(\.colorScheme, .dark)
+            }
+            .accessibilityLabel("Page Options")
 
             Button(action: onDismiss) {
                 Image(systemName: "xmark")

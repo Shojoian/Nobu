@@ -1,3 +1,5 @@
+// The capitalized cases are part of saved data and used across the app.
+// swiftlint:disable identifier_name
 import Foundation
 
 /// What a title is. The raw values are stored in the database, in backups and in repository indexes.

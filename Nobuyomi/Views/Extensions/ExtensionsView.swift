@@ -1,8 +1,8 @@
 import NukeUI
 import SwiftUI
 
-/// The Browse tab: installed Mihon/Aniyomi sources, in the languages the user enabled, and the
-/// repositories to install from.
+/// The Browse tab: installed sources, pinned and last used first, in the languages the user enabled,
+/// updates to extensions, and the repositories to install from.
 struct ExtensionsView: View {
     /// The app's reader and player, for opening chapters and episodes.
     var readerFactory: MediaDetailReaderViewFactory?
@@ -13,14 +13,22 @@ struct ExtensionsView: View {
     @State private var query = ""
     @State private var settingsSource: ExtensionSource?
     @State private var showingSearch = false
+    @State private var pins = SourcePins.shared
+    @State private var isUpdating = false
+    @State private var updateFailures: [String] = []
 
     var body: some View {
         NavigationStack {
             List {
                 statusSection
+                updatesSection
+                if query.isEmpty {
+                    sourceList(String(localized: "Last Used"), sources: pins.lastUsed(among: shownSources))
+                    sourceList(String(localized: "Pinned"), sources: pins.pinned(among: shownSources))
+                }
                 sourceSection(String(localized: "Anime"), kind: .anime)
                 sourceSection(String(localized: "Manga"), kind: .manga)
-                if store.status == .ready && store.sources.isEmpty {
+                if store.status == .ready && store.installed.isEmpty {
                     Section {
                         Button {
                             showingRepos = true
@@ -104,7 +112,7 @@ struct ExtensionsView: View {
             ContentUnavailableView(
                 "Extensions aren't available in this build",
                 systemImage: "puzzlepiece.extension",
-                description: Text("Install the IPA built by the iOS workflow to use Mihon and Aniyomi extensions.")
+                description: Text("Install the IPA built by the iOS workflow to use extensions.")
             )
         case .failed(let message):
             Section {
@@ -126,25 +134,90 @@ struct ExtensionsView: View {
     }
 
     @ViewBuilder
-    private func sourceSection(_ title: String, kind: ExtensionKind) -> some View {
-        let sources = store.sources
-            .filter { $0.kind == kind && languages.isEnabled($0.lang) }
+    private var updatesSection: some View {
+        let updates = store.availableUpdates
+        if !updates.isEmpty {
+            Section {
+                ForEach(updates, id: \.update.packageName) { item in
+                    HStack(spacing: 12) {
+                        ExtensionIcon(url: item.update.iconUrl.flatMap { URL(string: $0) }, kind: item.update.kind)
+                            .frame(width: 32, height: 32)
+                        Text(item.update.name)
+                        Spacer()
+                        Text("v\(item.update.versionName)")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                if isUpdating {
+                    HStack(spacing: 12) {
+                        ProgressView()
+                        Text("Updating…")
+                            .foregroundStyle(.secondary)
+                    }
+                } else {
+                    Button("Update All") {
+                        Task {
+                            isUpdating = true
+                            updateFailures = await store.updateAll()
+                            isUpdating = false
+                        }
+                    }
+                }
+                if !updateFailures.isEmpty {
+                    Text("Couldn't update \(updateFailures.formatted()).")
+                        .font(.footnote)
+                        .foregroundStyle(.red)
+                }
+            } header: {
+                Text("Extension Updates")
+            }
+        }
+    }
+
+    /// Sources in the enabled languages that match the filter, by name.
+    private var shownSources: [ExtensionSource] {
+        store.sources
+            .filter { languages.isEnabled($0.lang) }
             .filter { query.isEmpty || $0.name.localizedCaseInsensitiveContains(query) }
             .sorted { lhs, rhs in
                 if lhs.name != rhs.name { return lhs.name.localizedCaseInsensitiveCompare(rhs.name) == .orderedAscending }
                 return lhs.lang < rhs.lang
             }
+    }
+
+    private func sourceSection(_ title: String, kind: ExtensionKind) -> some View {
+        sourceList(title, sources: shownSources.filter { $0.kind == kind })
+    }
+
+    @ViewBuilder
+    private func sourceList(_ title: String, sources: [ExtensionSource]) -> some View {
         if !sources.isEmpty {
             Section {
                 ForEach(sources) { source in
                     NavigationLink(value: source) {
-                        SourceRow(source: source, iconURL: store.iconURL(for: source.packageName))
+                        SourceRow(source: source, iconURL: store.iconURL(for: source.packageName), isPinned: pins.isPinned(source))
+                    }
+                    .swipeActions(edge: .leading) {
+                        Button {
+                            pins.toggle(source)
+                        } label: {
+                            Label(pins.isPinned(source) ? "Unpin" : "Pin", systemImage: pins.isPinned(source) ? "pin.slash" : "pin")
+                        }
+                        .tint(.accentColor)
                     }
                     .contextMenu {
                         Button {
-                            settingsSource = source
+                            pins.toggle(source)
                         } label: {
-                            Label("Settings", systemImage: "gearshape")
+                            Label(pins.isPinned(source) ? "Unpin" : "Pin to Top", systemImage: pins.isPinned(source) ? "pin.slash" : "pin")
+                        }
+                        if !source.isLocal {
+                            Button {
+                                settingsSource = source
+                            } label: {
+                                Label("Settings", systemImage: "gearshape")
+                            }
                         }
                     }
                 }
@@ -163,6 +236,7 @@ struct ExtensionsView: View {
 private struct SourceRow: View {
     let source: ExtensionSource
     let iconURL: URL?
+    let isPinned: Bool
 
     var body: some View {
         HStack(spacing: 12) {
@@ -179,6 +253,12 @@ private struct SourceRow: View {
                             .foregroundStyle(.secondary)
                     }
                 }
+            }
+            Spacer(minLength: 0)
+            if isPinned {
+                Image(systemName: "pin.fill")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
             }
         }
         .padding(.vertical, 2)
@@ -295,19 +375,7 @@ struct ExtensionReposView: View {
                     Button("Add Repository", action: addRepo)
                         .disabled(newRepoURL.trimmingCharacters(in: .whitespaces).isEmpty)
                 } footer: {
-                    Text("Mihon (manga) and Aniyomi (anime) repositories. Installing an extension runs its code on this device, so only add repositories you trust.")
-                }
-
-                if store.repoURLs.isEmpty {
-                    Section("Suggested") {
-                        ForEach(ExtensionStore.suggestedRepos, id: \.url) { repo in
-                            Button {
-                                store.addRepo(repo.url)
-                            } label: {
-                                Label(repo.name, systemImage: "plus")
-                            }
-                        }
-                    }
+                    Text("Nobuyomi comes without extensions or repositories. Add the address of one you trust: installing an extension runs its code on this device.")
                 }
 
                 Section("Repositories") {

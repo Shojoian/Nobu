@@ -1,4 +1,5 @@
 #include "NobuJVM.h"
+#include "NobuHostServicesJNI.h"
 
 #include <dlfcn.h>
 #include <pthread.h>
@@ -126,6 +127,7 @@ char *nobu_jvm_start(const char *class_path, const char *data_dir, const char *t
         goto done;
     }
 
+    nobu_register_host_services(env);
     jclass local = (*env)->FindClass(env, "nobuyomi/host/NativeBridge");
     if (!local) { result = exception_json(env, "FindClass"); goto done; }
     bridge = (jclass)(*env)->NewGlobalRef(env, local);

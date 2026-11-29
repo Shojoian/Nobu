@@ -1,10 +1,10 @@
 name: iOS
 
-# Builds the parts that let Nobuyomi run Mihon/Aniyomi extensions on iOS, tests them on the
+# Builds the parts that let Nobuyomi run extensions on iOS, tests them on the
 # Simulator, and packages the unsigned IPA:
 #   jvm    OpenJDK's iOS port (Zero interpreter) as static libraries + java.home, cached per version
 #   host   the extension host's JARs (ExtensionHost/)
-#   smoke  boots the runtime on the Simulator and runs real extensions through it
+#   smoke  boots the runtime on the Simulator and runs the host's self-test through it
 on:
   push:
     branches:
@@ -124,7 +124,7 @@ jobs:
           retention-days: 7
 
   smoke:
-    name: Extensions on the Simulator
+    name: Runtime on the Simulator
     needs: [jvm, host]
     runs-on: macos-15
     timeout-minutes: 45
@@ -153,10 +153,12 @@ jobs:
           cp artifacts/host-jars/*.jar smoke/lib/app/
           s=jvm/static
           xcrun --sdk iphonesimulator clang -target arm64-apple-ios17.0-simulator -O1 \
-            -I jvm/include .github/ios/smoke/launcher.c -o smoke/launcher \
+            -I jvm/include -I Nobuyomi/ExtensionRuntime .github/ios/smoke/launcher.c \
+            Nobuyomi/ExtensionRuntime/NobuHostServices.c -o smoke/launcher \
             $(for f in $s/*.a; do echo "-Wl,-force_load,$f"; done) \
             -Wl,-export_dynamic -lz -lc++ \
             -framework Foundation -framework CoreFoundation -framework Security -framework SystemConfiguration \
+            -framework JavaScriptCore \
             2>&1 | tee link.log
           ls -la smoke smoke/lib
 
@@ -184,27 +186,22 @@ jobs:
           xcrun simctl bootstatus "$udid" -b
           echo "udid=$udid" >> "$GITHUB_OUTPUT"
 
-      - name: Run extensions through the runtime
+      - name: Run the host through the runtime
         env:
           UDID: ${{ steps.sim.outputs.udid }}
         run: |
           set -euo pipefail
           data="$RUNNER_TEMP/host-data"
-          keiyoushi=https://github.com/keiyoushi/extensions/raw/repo/index.pb
-          yuzono=https://raw.githubusercontent.com/yuzono/anime-repo/repo/index.min.json
           SIMCTL_CHILD_JAVA_HOME="$PWD/smoke-home" xcrun simctl spawn "$UDID" "$PWD/smoke/launcher" "$data" \
-            repo "{\"url\":\"$yuzono\"}" \
-            install "{\"repo\":\"$keiyoushi\",\"package\":\"eu.kanade.tachiyomi.extension.all.mangadex\"}" \
-            popular '{"source":"2499283573021220255"}' \
-            install "{\"repo\":\"$yuzono\",\"package\":\"eu.kanade.tachiyomi.animeextension.all.animeonsen\"}" \
-            search '{"source":"8542735178285060053","query":"frieren"}' \
+            installed '{}' \
+            selfTest '{}' \
             2>&1 | tee smoke.log
 
       - name: Report results
         if: always()
         run: |
           [ -f smoke.log ] || exit 0
-          grep -E '^(start|repo|install|popular|search|JVM created|Class path|exit status)|error|Exception|Error' smoke.log | head -30             | while IFS= read -r line; do echo "::warning title=smoke::${line:0:1000}"; done
+          grep -E '^(start|installed|selfTest|JVM created|Class path|exit status)|error|Exception|Error' smoke.log | head -30             | while IFS= read -r line; do echo "::warning title=smoke::${line:0:1000}"; done
 
       - name: Upload log
         if: always()
@@ -258,7 +255,7 @@ jobs:
             # Every static library the runtime ships: the VM, the JDK's natives and libffi.
             printf 'OTHER_LDFLAGS = $(inherited)'
             for f in "$s"/*.a; do printf ' -force_load %s' "$f"; done
-            printf ' -Wl,-export_dynamic -lz -lc++ -framework Security -framework SystemConfiguration\n'
+            printf ' -Wl,-export_dynamic -lz -lc++ -framework Security -framework SystemConfiguration -framework JavaScriptCore\n'
             echo 'STRIP_STYLE = non-global'
             echo 'DEAD_CODE_STRIPPING = NO'
           } > "$RUNNER_TEMP/runtime.xcconfig"
@@ -352,7 +349,7 @@ jobs:
           set -euo pipefail
           tag="v$VERSION"
           title="Nobuyomi $VERSION"
-          notes="Unsigned build $BUILD (${GITHUB_SHA:0:7}). Sideload with AltStore, SideStore or Feather (.ipa), or TrollStore (.tipa). Includes the extension runtime for Mihon and Aniyomi extensions."
+          notes="Unsigned build $BUILD (${GITHUB_SHA:0:7}). Sideload with AltStore, SideStore or Feather (.ipa), or TrollStore (.tipa). Includes no extensions or repositories."
           # The previous build's files have other names (they carry the build number).
           if gh release view "$tag" >/dev/null 2>&1; then
             for old in $(gh release view "$tag" --json assets --jq '.assets[].name'); do

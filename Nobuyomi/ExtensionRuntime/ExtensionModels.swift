@@ -65,6 +65,8 @@ nonisolated struct ExtensionSource: Codable, Sendable, Identifiable, Hashable {
     let packageName: String
     let supportsLatest: Bool
     let baseUrl: String?
+    /// Headers for loading covers (Referer, user agent).
+    var headers: [String: String]?
 }
 
 nonisolated struct ExtensionEntry: Codable, Sendable, Identifiable, Hashable {
@@ -173,4 +175,18 @@ nonisolated struct ExtensionPreference: Codable, Sendable, Identifiable, Hashabl
     let value: String?
     let checked: Bool?
     let values: [String]
+}
+
+/// One of a source's search filters (ExtensionHost's FilterDto), with the value chosen for it.
+nonisolated struct ExtensionFilter: Codable, Sendable, Hashable {
+    /// "header", "separator", "select", "text", "checkbox", "tristate", "sort" or "group".
+    let type: String
+    let name: String
+    let values: [String]
+    /// A select's or sort's choice; a tristate's 0 (any), 1 (include) or 2 (exclude).
+    var index: Int?
+    var text: String?
+    /// A checkbox's value; for a sort, ascending.
+    var checked: Bool?
+    var children: [ExtensionFilter]
 }
