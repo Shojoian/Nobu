@@ -1,5 +1,9 @@
 # Network transport enforcement
 
+> This describes the older source system and the app's own requests. Extensions make theirs inside the
+> extension host; downloads of extension titles and automatic checks follow the same network settings
+> (`ExtensionServices`). See [ARCHITECTURE.md](ARCHITECTURE.md).
+
 Network decisions remain owned by `NetworkPolicy` and the runtime's `NetworkPolicyCenter`. `NetworkRequestAuthority` carries the initiating host context to a transport; it is not a second policy. A stale policy revision or source/account scope is refused rather than upgraded. Permission for an exact download batch does not authorize reader prefetch, another batch, or a verification page.
 
 ## Implemented admission boundaries
