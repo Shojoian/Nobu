@@ -79,6 +79,7 @@ struct SettingsView: View {
                         Text(verbatim: "\(AppVersion.marketing) (\(AppVersion.build))")
                             .foregroundStyle(.secondary)
                     }
+                    AppUpdateRows()
                 }
             }
             .navigationTitle("Settings")

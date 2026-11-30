@@ -22,6 +22,35 @@ final class LibraryPreferences {
         }
     }
 
+    /// What the Library is divided by.
+    enum Grouping: String, CaseIterable {
+        case nothing
+        case source
+        case status
+        case language
+
+        var title: LocalizedStringKey {
+            switch self {
+            case .nothing: "Nothing"
+            case .source: "Source"
+            case .status: "Status"
+            case .language: "Language"
+            }
+        }
+
+        func name(of title: SavedTitle) -> String {
+            switch self {
+            case .nothing: ""
+            case .source: title.source.name
+            case .status: ExtensionEntryView.statusLabel(title.entry.status) ?? String(localized: "Unknown")
+            case .language: ContentLanguagePreferences.displayName(title.source.lang)
+            }
+        }
+    }
+
+    var grouping: Grouping { didSet { defaults.set(grouping.rawValue, forKey: "nobu_library_grouping") } }
+    /// Only titles with all of these genres.
+    var genres: Set<String> { didSet { defaults.set(Array(genres), forKey: "nobu_library_genres") } }
     var sort: LibrarySort { didSet { defaults.set(sort.rawValue, forKey: "nobu_library_sort") } }
     var ascending: Bool { didSet { defaults.set(ascending, forKey: "nobu_library_ascending") } }
     var display: Display { didSet { defaults.set(display.rawValue, forKey: "nobu_library_display") } }
@@ -38,7 +67,7 @@ final class LibraryPreferences {
     var tracked: ItemFilter.Match? { didSet { save(tracked, "nobu_library_filter_tracked") } }
 
     var isFiltering: Bool {
-        [unread, downloaded, started, bookmarked, completed, tracked].contains { $0 != nil }
+        [unread, downloaded, started, bookmarked, completed, tracked].contains { $0 != nil } || !genres.isEmpty
     }
 
     private let defaults: UserDefaults
@@ -46,6 +75,8 @@ final class LibraryPreferences {
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         func match(_ key: String) -> ItemFilter.Match? { defaults.string(forKey: key).flatMap(ItemFilter.Match.init(rawValue:)) }
+        grouping = defaults.string(forKey: "nobu_library_grouping").flatMap(Grouping.init(rawValue:)) ?? .nothing
+        genres = Set(defaults.stringArray(forKey: "nobu_library_genres") ?? [])
         sort = defaults.string(forKey: "nobu_library_sort").flatMap(LibrarySort.init(rawValue:)) ?? .recentlyRead
         ascending = defaults.bool(forKey: "nobu_library_ascending")
         display = defaults.string(forKey: "nobu_library_display").flatMap(Display.init(rawValue:)) ?? .compact
@@ -72,10 +103,12 @@ final class LibraryPreferences {
         bookmarked = nil
         completed = nil
         tracked = nil
+        genres = []
     }
 
     func admits(_ title: SavedTitle) -> Bool {
         let downloads = ExtensionDownloads.shared
+        guard genres.isSubset(of: title.entry.genres) else { return false }
         return unread?.admits((title.unreadCount ?? 0) > 0) ?? true
             && downloaded?.admits(!downloads.downloads(for: title.source, entryURL: title.entry.url).isEmpty) ?? true
             && started?.admits(title.isStarted) ?? true
@@ -134,7 +167,7 @@ struct ExtensionLibraryView: View {
     @State private var library = ExtensionLibrary.shared
     @State private var downloads = ExtensionDownloads.shared
     @State private var preferences = LibraryPreferences.shared
-    @State private var kind: ExtensionKind?
+    @State private var kind: LibraryKind = .all
     /// The category shown; nil is every title.
     @State private var category: String?
     @State private var query = ""
@@ -146,15 +179,43 @@ struct ExtensionLibraryView: View {
     @State private var confirmingRemoval = false
     @State private var showingManager = false
     @State private var randomTitle: SavedTitle?
+    @State private var showingMigration = false
+    @State private var showingUpcoming = false
+    @State private var showingStatistics = false
+
+    private enum LibraryKind: Hashable {
+        case all
+        case anime
+        case manga
+        case novels
+
+        func admits(_ source: ExtensionSource) -> Bool {
+            switch self {
+            case .all: true
+            case .anime: source.kind == .anime
+            case .manga: source.kind == .manga && !source.isNovel
+            case .novels: source.isNovel
+            }
+        }
+    }
 
     private var titles: [SavedTitle] {
         let shown = library.titles
-            .filter { kind == nil || $0.source.kind == kind }
+            .filter { kind.admits($0.source) }
             .filter { category == nil || inCategory($0, category ?? "") }
             .filter { query.isEmpty || matches($0, query) }
             .filter { preferences.admits($0) }
             .sorted(by: preferences.sort.areInOrder)
-        return preferences.ascending ? shown.reversed() : shown
+        let ordered = preferences.ascending ? shown.reversed() : shown
+        return ordered.filter { $0.pinned == true } + ordered.filter { $0.pinned != true }
+    }
+
+    private var groups: [(name: String, titles: [SavedTitle])] {
+        guard preferences.grouping != .nothing else { return [("", titles)] }
+        let grouping = preferences.grouping
+        return Dictionary(grouping: titles) { grouping.name(of: $0) }
+            .map { (name: $0.key, titles: $0.value) }
+            .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
     }
 
     /// The default category holds titles in none.
@@ -177,15 +238,27 @@ struct ExtensionLibraryView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
                     Picker("Kind", selection: $kind) {
-                        Text("All").tag(ExtensionKind?.none)
-                        Text("Anime").tag(ExtensionKind?.some(.anime))
-                        Text("Manga").tag(ExtensionKind?.some(.manga))
+                        Text("All").tag(LibraryKind.all)
+                        Text("Anime").tag(LibraryKind.anime)
+                        Text("Manga").tag(LibraryKind.manga)
+                        if library.titles.contains(where: { $0.source.isNovel }) {
+                            Text("Novels").tag(LibraryKind.novels)
+                        }
                     }
                     .pickerStyle(.segmented)
                     .padding(.horizontal, 16)
 
                     if !library.categories.isEmpty { categoryBar }
                     if library.isRefreshing { refreshStatus }
+                    if !library.isRefreshing, !library.refreshFailures.isEmpty {
+                        NavigationLink {
+                            RefreshFailuresView(readerFactory: readerFactory)
+                        } label: {
+                            Label("\(library.refreshFailures.count) titles couldn't be checked", systemImage: "exclamationmark.triangle")
+                                .font(.footnote)
+                        }
+                        .padding(.horizontal, 16)
+                    }
 
                     if library.titles.isEmpty {
                         emptyState
@@ -211,6 +284,9 @@ struct ExtensionLibraryView: View {
                 LibraryOptionsSheet()
                     .presentationDetents([.medium, .large])
             }
+            .sheet(isPresented: $showingMigration, onDismiss: endSelecting) {
+                MassMigrationView(titles: selectedTitles.filter { !$0.source.isLocal })
+            }
             .sheet(isPresented: $showingCategories, onDismiss: endSelecting) {
                 ExtensionCategoriesSheet(titleIDs: selection)
             }
@@ -225,6 +301,8 @@ struct ExtensionLibraryView: View {
                 }
             }
             .navigationDestination(isPresented: $showingManager) { ExtensionCategoryManagerView() }
+            .navigationDestination(isPresented: $showingUpcoming) { UpcomingView(readerFactory: readerFactory) }
+            .navigationDestination(isPresented: $showingStatistics) { StatisticsView() }
             .navigationDestination(item: $randomTitle) { title in
                 ExtensionEntryView(source: title.source, entry: title.entry, readerFactory: readerFactory)
             }
@@ -290,16 +368,29 @@ struct ExtensionLibraryView: View {
 
     @ViewBuilder
     private var grid: some View {
+        ForEach(groups, id: \.name) { group in
+            if !group.name.isEmpty {
+                Text(group.name)
+                    .font(.headline)
+                    .padding(.horizontal, 16)
+                    .padding(.top, 6)
+            }
+            grid(of: group.titles)
+        }
+    }
+
+    @ViewBuilder
+    private func grid(of shown: [SavedTitle]) -> some View {
         if preferences.display == .list {
             LazyVStack(spacing: 0) {
-                ForEach(titles) { title in
+                ForEach(shown) { title in
                     item(title) { LibraryListRow(title: title, isSelected: isSelected(title)) }
                     Divider().padding(.leading, 78)
                 }
             }
         } else {
             LazyVGrid(columns: [GridItem(.adaptive(minimum: preferences.coverWidth), spacing: 12)], spacing: 16) {
-                ForEach(titles) { title in
+                ForEach(shown) { title in
                     item(title) { LibraryCover(title: title, display: preferences.display, isSelected: isSelected(title)) }
                 }
             }
@@ -344,6 +435,11 @@ struct ExtensionLibraryView: View {
             showingCategories = true
         } label: {
             Label("Categories", systemImage: "folder")
+        }
+        Button {
+            library.setPinned(title.pinned != true, title.source, entryURL: title.entry.url)
+        } label: {
+            Label(title.pinned == true ? "Unpin" : "Pin to Top", systemImage: title.pinned == true ? "pin.slash" : "pin")
         }
         Button {
             mark([title], read: true)
@@ -406,6 +502,17 @@ struct ExtensionLibraryView: View {
                         Label("Open a Random Title", systemImage: "dice")
                     }
                     .disabled(titles.isEmpty)
+                    Divider()
+                    Button {
+                        showingUpcoming = true
+                    } label: {
+                        Label("Upcoming", systemImage: "calendar")
+                    }
+                    Button {
+                        showingStatistics = true
+                    } label: {
+                        Label("Statistics", systemImage: "chart.bar")
+                    }
                 } label: {
                     Label("More", systemImage: "ellipsis.circle")
                 }
@@ -454,6 +561,7 @@ struct ExtensionLibraryView: View {
                 downloadUnread(selectedTitles, limit: nil)
                 endSelecting()
             }
+            selectionButton("arrow.left.arrow.right", label: "Move to Other Extensions") { showingMigration = true }
             selectionButton("trash", label: "Remove") { confirmingRemoval = true }
         }
         .padding(.vertical, 10)
@@ -598,7 +706,12 @@ private struct LibraryBadges: View {
 /// Filters, order and look of the Library.
 private struct LibraryOptionsSheet: View {
     @State private var preferences = LibraryPreferences.shared
+    @State private var library = ExtensionLibrary.shared
     @Environment(\.dismiss) private var dismiss
+
+    private var knownGenres: [String] {
+        Set(library.titles.flatMap(\.entry.genres)).union(preferences.genres).sorted { $0.localizedStandardCompare($1) == .orderedAscending }
+    }
 
     var body: some View {
         NavigationStack {
@@ -610,8 +723,18 @@ private struct LibraryOptionsSheet: View {
                     MatchPicker(title: "Bookmarked", match: $preferences.bookmarked)
                     MatchPicker(title: "Completed", match: $preferences.completed)
                     MatchPicker(title: "Tracked", match: $preferences.tracked)
+                    NavigationLink {
+                        genreList
+                    } label: {
+                        LabeledContent("Genres", value: preferences.genres.sorted().joined(separator: ", "))
+                    }
                     if preferences.isFiltering {
                         Button("Clear Filters") { preferences.clearFilters() }
+                    }
+                }
+                Section {
+                    Picker("Group By", selection: $preferences.grouping) {
+                        ForEach(LibraryPreferences.Grouping.allCases, id: \.self) { Text($0.title).tag($0) }
                     }
                 }
                 Section("Sort By") {
@@ -645,5 +768,22 @@ private struct LibraryOptionsSheet: View {
                 }
             }
         }
+    }
+
+    private var genreList: some View {
+        List(knownGenres, id: \.self) { genre in
+            Button {
+                preferences.genres.formSymmetricDifference([genre])
+            } label: {
+                HStack {
+                    Text(genre).foregroundStyle(.primary)
+                    Spacer()
+                    if preferences.genres.contains(genre) {
+                        Image(systemName: "checkmark").foregroundStyle(Color.accentColor)
+                    }
+                }
+            }
+        }
+        .navigationTitle("Genres")
     }
 }

@@ -71,6 +71,7 @@ final class ExtensionStore {
         do {
             try await runtime.start()
             status = .ready
+            await applyDNS()
             await syncUserAgent()
             await refreshInstalled()
             // The indexes give Browse its extension icons and the language filter its languages.
@@ -96,9 +97,11 @@ final class ExtensionStore {
 
     /// Gives the host WebKit's user agent. Cloudflare ties a clearance to the browser that earned it,
     /// so the host's requests and the challenge web view must present the same one.
-    private func syncUserAgent() async {
+    func syncUserAgent() async {
         let probe = WKWebView(frame: .zero)
-        guard let agent = try? await probe.evaluateJavaScript("navigator.userAgent") as? String, !agent.isEmpty else { return }
+        let custom = NetworkExtras.shared.userAgent.trimmingCharacters(in: .whitespacesAndNewlines)
+        let own = custom.isEmpty ? try? await probe.evaluateJavaScript("navigator.userAgent") as? String : custom
+        guard let agent = own, !agent.isEmpty else { return }
         do {
             let _: String = try await runtime.call("setUserAgent", ["userAgent": agent])
             userAgent = agent
@@ -147,6 +150,48 @@ final class ExtensionStore {
         ]
         if let expires = cookie.expiresDate { item["expiresAt"] = Int64(expires.timeIntervalSince1970 * 1000) }
         return item
+    }
+
+    /// The cookies extensions have for the site of `url`.
+    func hostCookies(for url: URL) async -> [HTTPCookie] {
+        guard status == .ready,
+              let found: [HostCookie] = try? await runtime.call("cookies", ["url": url.absoluteString]) else { return [] }
+        return found.compactMap(\.cookie)
+    }
+
+    /// Signs out of the site of `url`, or of every site: forgets its cookies here and in the extensions.
+    func clearCookies(for url: URL?) async {
+        let cookieStore = WKWebsiteDataStore.default().httpCookieStore
+        var here = await cookieStore.allCookies()
+        if let url { here = await webViewCookies(for: url) }
+        for cookie in here {
+            await cookieStore.deleteCookie(cookie)
+            HTTPCookieStorage.shared.deleteCookie(cookie)
+        }
+        guard status == .ready else { return }
+        _ = try? await runtime.call("clearCookies", url.map { ["url": $0.absoluteString] } ?? [:], as: Int.self)
+    }
+
+    /// Has the extensions look names up with `NetworkExtras`' DNS provider.
+    func applyDNS() async {
+        guard status == .ready else { return }
+        _ = try? await runtime.call("setDns", ["provider": NetworkExtras.shared.dns.rawValue], as: Bool.self)
+    }
+
+    /// The page of a title, or of one of its chapters or episodes, on the source's site.
+    func webURL(_ source: ExtensionSource, entry: ExtensionEntry, item: ExtensionItem? = nil) async throws -> URL {
+        var params: [String: String]
+        if let item {
+            params = itemParams(source, item)
+            params["item"] = "true"
+        } else {
+            params = entryParams(source, entry)
+        }
+        let address: String = try await sourceCall("webUrl", params)
+        guard let url = URL(string: address) else {
+            throw ExtensionRuntime.RuntimeError.invalidResponse(address)
+        }
+        return url
     }
 
     // MARK: - Repositories
@@ -300,19 +345,36 @@ final class ExtensionStore {
         return params
     }
 
-    func pages(_ source: ExtensionSource, chapter: ExtensionItem) async throws -> [ExtensionPage] {
-        // The whole chapter, as Mihon passes it: sources read its name, scanlator and memo.
+    /// The seasons of an anime that has those instead of episodes.
+    func seasons(_ source: ExtensionSource, entry: ExtensionEntry) async throws -> [ExtensionEntry] {
+        if source.isLocal { return [] }
+        return try await sourceCall("seasons", entryParams(source, entry))
+    }
+
+    /// The whole chapter or episode, as Mihon passes it: sources read its name, scanlator and memo.
+    private func itemParams(_ source: ExtensionSource, _ item: ExtensionItem) -> [String: String] {
         var params = [
             "source": source.id,
-            "url": chapter.url,
-            "name": chapter.name,
-            "number": String(chapter.number),
-            "dateUpload": String(chapter.dateUpload)
+            "url": item.url,
+            "name": item.name,
+            "number": String(item.number),
+            "dateUpload": String(item.dateUpload)
         ]
-        if let scanlator = chapter.scanlator { params["scanlator"] = scanlator }
+        if let scanlator = item.scanlator { params["scanlator"] = scanlator }
+        if let summary = item.summary { params["summary"] = summary }
+        if let preview = item.previewUrl { params["previewUrl"] = preview }
         // Some sources keep data they need in the chapter's memo.
-        if let memo = chapter.memo { params["memo"] = memo }
-        return try await sourceCall("pages", params)
+        if let memo = item.memo { params["memo"] = memo }
+        return params
+    }
+
+    func pages(_ source: ExtensionSource, chapter: ExtensionItem) async throws -> [ExtensionPage] {
+        try await sourceCall("pages", itemParams(source, chapter))
+    }
+
+    /// A novel chapter's text, as HTML.
+    func text(_ source: ExtensionSource, chapter: ExtensionItem) async throws -> String {
+        try await sourceCall("text", itemParams(source, chapter))
     }
 
     func image(_ source: ExtensionSource, page: ExtensionPage) async throws -> ExtensionImage {
@@ -322,10 +384,32 @@ final class ExtensionStore {
     }
 
     func videos(_ source: ExtensionSource, episode: ExtensionItem) async throws -> [ExtensionHoster] {
-        try await sourceCall("videos", ["source": source.id, "url": episode.url, "name": episode.name])
+        try await sourceCall("videos", itemParams(source, episode))
+    }
+
+    /// The videos of a server that wasn't asked with the others.
+    func videos(_ source: ExtensionSource, server key: String) async throws -> ExtensionHoster {
+        try await sourceCall("hoster", ["source": source.id, "hoster": key])
     }
 
     // MARK: - Settings
+
+    /// A cookie as the extension host gives it.
+    private nonisolated struct HostCookie: Decodable, Sendable {
+        let name: String
+        let value: String
+        let domain: String
+        let path: String
+        let expiresAt: Int64?
+        let secure: Bool
+
+        var cookie: HTTPCookie? {
+            var properties: [HTTPCookiePropertyKey: Any] = [.name: name, .value: value, .domain: domain, .path: path]
+            if let expiresAt { properties[.expires] = Date(timeIntervalSince1970: TimeInterval(expiresAt) / 1000) }
+            if secure { properties[.secure] = "TRUE" }
+            return HTTPCookie(properties: properties)
+        }
+    }
 
     /// The source's settings, empty when it has none.
     func preferences(_ source: ExtensionSource) async throws -> [ExtensionPreference] {

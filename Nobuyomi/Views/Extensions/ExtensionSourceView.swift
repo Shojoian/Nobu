@@ -7,6 +7,8 @@ struct ExtensionSourceView: View {
     let source: ExtensionSource
     /// The app's reader and player; nil falls back to the simple ones here.
     var readerFactory: MediaDetailReaderViewFactory?
+    /// Searched for when the page opens.
+    var initialQuery: String?
     @State private var store = ExtensionStore.shared
     @State private var library = ExtensionLibrary.shared
     @State private var mode: ExtensionStore.BrowseMode = .popular
@@ -21,6 +23,7 @@ struct ExtensionSourceView: View {
     @State private var showingFilters = false
     @State private var filters: [ExtensionFilter] = []
     @State private var pins = SourcePins.shared
+    @State private var browserPage: BrowserPage?
 
     private let columns = [GridItem(.adaptive(minimum: 108), spacing: 12)]
 
@@ -125,7 +128,19 @@ struct ExtensionSourceView: View {
                         }
                     }
                     if let base = source.baseUrl, let url = URL(string: base) {
-                        Link(destination: url) { Label("Open Website", systemImage: "safari") }
+                        Button {
+                            browserPage = BrowserPage(url: url)
+                        } label: {
+                            Label("Open Website or Sign In", systemImage: "safari")
+                        }
+                        Button {
+                            Task {
+                                await store.clearCookies(for: url)
+                                await reload()
+                            }
+                        } label: {
+                            Label("Sign Out and Clear Cookies", systemImage: "rectangle.portrait.and.arrow.right")
+                        }
                     }
                 } label: {
                     Label("More", systemImage: "ellipsis.circle")
@@ -138,6 +153,7 @@ struct ExtensionSourceView: View {
                 Task { await reload() }
             }
         }
+        .sheet(item: $browserPage, onDismiss: { Task { await reload() } }) { SourceBrowser(url: $0.url) }
         .sheet(isPresented: $showingSettings, onDismiss: { Task { await reload() } }) {
             ExtensionSettingsView(source: source)
         }
@@ -156,7 +172,14 @@ struct ExtensionSourceView: View {
         }
         .task {
             pins.markUsed(source)
-            if entries.isEmpty { await reload() }
+            guard entries.isEmpty else { return }
+            if let initialQuery, query.isEmpty {
+                query = initialQuery
+                // Changing the mode loads the list.
+                mode = .search
+            } else {
+                await reload()
+            }
         }
         .refreshable { await reload() }
     }

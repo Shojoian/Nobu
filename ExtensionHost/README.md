@@ -42,17 +42,26 @@ repo index ──► APK ──► check signer ──► dex2jar ──► JAR 
 | `sources` | Installed sources, with the headers their covers need |
 | `popular`, `latest`, `search` | Listings; `search` takes a source's filters with the chosen values |
 | `filters` | A source's search filters: headers, choices, text, checkboxes, three-state, sort and groups |
-| `details`, `chapters`, `episodes` | One title, and its list |
+| `details`, `chapters`, `episodes`, `seasons` | One title, and its list |
 | `pages`, `image`, `cover` | A chapter's pages, and images downloaded **through the extension** |
-| `videos` | An episode's videos by hoster, with subtitles, audio and intro times |
+| `text` | A novel chapter's text, as HTML |
+| `videos`, `hoster` | An episode's videos by hoster, with subtitles, audio and intro times; a hoster that is only asked when picked |
+| `webUrl` | The page of a title, chapter or episode on its site |
 | `preferences`, `setPreference` | An extension's own settings |
-| `userAgent`, `setUserAgent`, `setCookies` | The web view's user agent and cookies, for Cloudflare |
+| `userAgent`, `setUserAgent` | The web view's user agent, for Cloudflare |
+| `cookies`, `setCookies`, `clearCookies` | Cookies shared with the app's web views |
+| `setDns` | DNS over HTTPS for everything the host loads |
+| `certificates` | The certificate authorities Java trusts, as a PEM file |
 | `webViewEvent` | What a page in an extension's web view did |
 | `selfTest` | Checks JavaScript, HTML and HTTPS without any extension |
 
 `pages` returns opaque page keys. Apps must not fetch `imageUrl` directly: many sources build the real
 request in the extension (some pick a server and report back; others unscramble images in an
 interceptor). Covers are loaded with the source's headers first, and with `cover` when a site refuses.
+
+`videos` asks hosters side by side, and one that fails doesn't take the others down: it comes back with
+its error and no videos. `seasons` is for anime whose `details` say `hasSeasons` (extension-lib 16).
+Novel extensions are manga extensions with `fetchPageText` (see `NovelSources.kt`).
 
 Extensions may answer `details` with only what changed. The app keeps what they leave out, such as the
 cover.

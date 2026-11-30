@@ -42,7 +42,7 @@ private final class UserAgentTestClock: @unchecked Sendable {
 
 @MainActor
 struct WebKitUserAgentTests {
-    private let url = URL(string: "https://comix.to/title/1")!
+    private let url = URL(string: "https://reader.example/title/1")!
 
     @Test func theProbeRunsOnceAndItsAnswerIsKept() async throws {
         let probe = HeldUserAgentProbe()

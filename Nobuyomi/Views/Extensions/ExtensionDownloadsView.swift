@@ -147,15 +147,15 @@ struct ExtensionDownloadsView: View {
             return
         }
         let siblings = downloads.downloads(for: item.source, entryURL: item.entry.url).map(\.item)
-        readerDestination = .pages(
-            id: UUID(),
+        readerDestination = .reading(
+            item.item.asChapter(of: item.source),
+            of: .manga(item.entry.asManga(chapters: siblings, source: item.source)),
             content: ReaderContentSource(
                 remote: nil,
-                extensionPages: ExtensionMangaPageLoader(source: item.source, chapters: siblings)
+                extensionPages: ExtensionMangaPageLoader(source: item.source, chapters: siblings),
+                extensionText: ExtensionTextLoader(source: item.source, chapters: siblings)
             ),
-            pluginID: ExtensionPluginID.make(item.source),
-            entry: .manga(item.entry.asManga(chapters: siblings)),
-            chapter: item.item.asChapter
+            pluginID: ExtensionPluginID.make(item.source)
         )
     }
 }

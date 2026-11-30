@@ -104,7 +104,7 @@ struct MediaDetailReaderViewFactory {
             } ?? content.extensionPages,
             remoteNovel: content.remote.map {
                 SourceRunnerNovelChapterLoader(runner: $0, pluginID: pluginID, contexts: networkContexts) as any NovelChapterLoading
-            }
+            } ?? content.extensionText
         )
     }
 

@@ -103,6 +103,21 @@ if [[ -n "$RUNTIME_DIR" ]]; then
     "$(du -sh "$PACKAGED_APP/Runtime" | cut -f1)" "$(find "$PACKAGED_APP/Runtime" -type f | wc -l | tr -d ' ')"
 fi
 
+# The video engine's libraries are linked into the app, but Xcode also copies their frameworks. Nothing
+# loads those, and re-signing tools would have to sign each one.
+linked=$(otool -L "$PACKAGED_APP/Nobuyomi")
+for framework in "$PACKAGED_APP"/Frameworks/*.framework; do
+  [[ -d "$framework" ]] || continue
+  name=$(basename "$framework" .framework)
+  if ! grep -q "@rpath/$name.framework/" <<<"$linked"; then
+    printf 'Removed the copy of %s\n' "$name"
+    rm -r "${framework:?}"
+  fi
+done
+if [[ -d "$PACKAGED_APP/Frameworks" ]] && [[ -z "$(ls -A "$PACKAGED_APP/Frameworks")" ]]; then
+  rmdir "$PACKAGED_APP/Frameworks"
+fi
+
 # Ensure the public artifact contains neither a provisioning profile nor stale
 # signatures. Alternative stores can then apply the user's own signature.
 find "$PACKAGED_APP" -name embedded.mobileprovision -delete

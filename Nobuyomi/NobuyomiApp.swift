@@ -33,9 +33,11 @@ struct NobuyomiApp: App {
             switch phase {
             case .background:
                 bootstrap.setCompletionForeground(false)
+                ExtensionDownloads.shared.enteredBackground()
                 Task { await Self.scheduleAppRefresh(bootstrap: bootstrap) }
             case .active:
                 bootstrap.setCompletionForeground(true)
+                ExtensionDownloads.shared.enteredForeground()
                 // Notifications may have been allowed in iOS Settings since the last check.
                 Task { await bootstrap.notificationManager?.checkStatus() }
             default:
@@ -259,6 +261,7 @@ private struct DurableApplicationView: View {
         await ExtensionBackups.makeAutomaticIfDue()
         if !ExtensionDownloads.shared.isPaused { ExtensionDownloads.shared.resume() }
         ExtensionItemCache.prune(keeping: ExtensionLibrary.shared.titles)
+        await AppUpdateCheck.shared.checkIfDue()
         await ExtensionLibrary.shared.refreshIfDue()
     }
 

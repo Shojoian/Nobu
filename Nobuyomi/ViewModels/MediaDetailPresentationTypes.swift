@@ -58,9 +58,11 @@ struct ReaderContentSource {
     /// An extension source's pages (Mihon/Aniyomi extensions run by the extension host), for openings
     /// that have no source runner.
     var extensionPages: (any MangaPageLoading)?
+    /// An extension source's text, for novels.
+    var extensionText: (any NovelChapterLoading)?
 
     /// Whether anything can load chapters that aren't saved on the device.
-    var hasRemote: Bool { remote != nil || extensionPages != nil }
+    var hasRemote: Bool { remote != nil || extensionPages != nil || extensionText != nil }
 }
 
 enum MediaDetailReaderDestination: Identifiable {

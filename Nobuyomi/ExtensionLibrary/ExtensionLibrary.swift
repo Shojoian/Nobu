@@ -48,6 +48,10 @@ nonisolated struct SavedTitle: Codable, Sendable, Identifiable, Hashable {
     var downloadsNew: Bool?
     /// The file of a cover the person chose, under ExtensionData/covers.
     var customCover: String?
+    /// What the person wrote about it.
+    var notes: String?
+    /// Comes before the others.
+    var pinned: Bool?
 
     var isCompleted: Bool { [2, 4, 5].contains(entry.status) }
     var isStarted: Bool { (itemCount ?? 0) > 0 && (unreadCount ?? 0) < (itemCount ?? 0) }
@@ -69,8 +73,17 @@ final class ExtensionLibrary {
     private(set) var isRefreshing = false
     private(set) var refreshedCount = 0
     private(set) var refreshTotal = 0
-    /// Sources that failed in the last refresh, by name.
-    private(set) var failedSources: [String: Int] = [:]
+    /// Titles that couldn't be checked in the last refresh, and why.
+    private(set) var refreshFailures: [RefreshFailure] = []
+    private var refreshQueue: [SavedTitle] = []
+    /// Titles checked side by side. The extension host takes three calls at once; one stays free.
+    private static let parallelChecks = 2
+
+    nonisolated struct RefreshFailure: Identifiable, Hashable, Sendable {
+        var id: String { title.id }
+        let title: SavedTitle
+        let message: String
+    }
     private var repairedThisSession = false
 
     private static let file = "library.json"
@@ -118,6 +131,30 @@ final class ExtensionLibrary {
     func remove(_ source: ExtensionSource, entryURL: String) {
         titles.removeAll { $0.id == Self.key(source, entryURL) }
         ExtensionUpdates.shared.remove(source, entryURL: entryURL)
+        save()
+    }
+
+    /// A saved title with the same name from another source, or from another address of this one.
+    func duplicate(of name: String, source: ExtensionSource) -> SavedTitle? {
+        let wanted = ExtensionAvailabilityModel.normalized(name)
+        guard !wanted.isEmpty else { return nil }
+        return titles.first { $0.source.kind == source.kind && ExtensionAvailabilityModel.normalized($0.entry.title) == wanted }
+    }
+
+    func setNotes(_ notes: String, _ source: ExtensionSource, entryURL: String) {
+        guard let index = index(source.id, entryURL) else { return }
+        let trimmed = notes.trimmingCharacters(in: .whitespacesAndNewlines)
+        titles[index].notes = trimmed.isEmpty ? nil : trimmed
+        save()
+    }
+
+    func isPinned(_ source: ExtensionSource, _ entryURL: String) -> Bool {
+        title(source, entryURL)?.pinned == true
+    }
+
+    func setPinned(_ pinned: Bool, _ source: ExtensionSource, entryURL: String) {
+        guard let index = index(source.id, entryURL) else { return }
+        titles[index].pinned = pinned ? true : nil
         save()
     }
 
@@ -216,34 +253,58 @@ final class ExtensionLibrary {
         guard store.status == .ready else { return [] }
         isRefreshing = true
         refreshedCount = 0
-        failedSources = [:]
-        defer { isRefreshing = false }
+        refreshFailures = []
+        defer {
+            isRefreshing = false
+            refreshQueue = []
+        }
 
+        let rules = LibraryUpdateRules.shared
         let skipsCompleted = ExtensionServices.settings?.skipCompleted ?? false
         var queue = titles.filter { !(skipsCompleted && $0.isCompleted) }
-        if let category { queue = queue.filter { $0.categories?.contains(category) == true } }
+        if let category {
+            // Asked for this category: its own rules don't matter.
+            queue = queue.filter { $0.categories?.contains(category) == true }
+        } else {
+            queue = queue.filter { rules.admits($0) }
+        }
         if budget != nil { queue.sort { ($0.lastChecked ?? .distantPast) < ($1.lastChecked ?? .distantPast) } }
         refreshTotal = queue.count
-        let started = Date()
+        refreshQueue = queue
+        let deadline = budget.map { Date().addingTimeInterval($0) }
+        let updated = await withTaskGroup(of: [(SavedTitle, Int)].self) { group in
+            for _ in 0..<Self.parallelChecks {
+                group.addTask { await self.checkQueue(until: deadline) }
+            }
+            var found: [(SavedTitle, Int)] = []
+            for await part in group { found += part }
+            return found
+        }
+        UserDefaults.standard.set(Date(), forKey: Self.lastRefreshKey)
+        return updated
+    }
+
+    /// Checks titles from the queue until it is empty or time is up.
+    private func checkQueue(until deadline: Date?) async -> [(SavedTitle, Int)] {
+        let store = ExtensionStore.shared
         var updated: [(SavedTitle, Int)] = []
-        for title in queue {
-            if Task.isCancelled { break }
-            if let budget, Date().timeIntervalSince(started) > budget { break }
+        while !refreshQueue.isEmpty, !Task.isCancelled {
+            if let deadline, Date() > deadline { break }
+            let title = refreshQueue.removeFirst()
             let source = store.sources.first { $0.id == title.source.id } ?? title.source
-            let before = ExtensionUpdates.shared.records.count
             do {
                 let items = try await store.items(source, entry: title.entry)
+                let before = ExtensionUpdates.shared.count(of: title)
                 itemsLoaded(source, entry: title.entry, items: items)
-                let found = ExtensionUpdates.shared.records.count - before
+                let found = ExtensionUpdates.shared.count(of: title) - before
                 if found > 0, let current = self.title(source, title.entry.url) { updated.append((current, found)) }
             } catch is CancellationError {
                 break
             } catch {
-                failedSources[source.name, default: 0] += 1
+                refreshFailures.append(RefreshFailure(title: title, message: error.localizedDescription))
             }
             refreshedCount += 1
         }
-        UserDefaults.standard.set(Date(), forKey: Self.lastRefreshKey)
         return updated
     }
 
@@ -395,14 +456,17 @@ extension ExtensionEntry {
             genres: details.genres.isEmpty ? genres : details.genres,
             status: details.status == 0 ? status : details.status,
             initialized: initialized || details.initialized,
-            memo: details.memo ?? memo
+            memo: details.memo ?? memo,
+            hasSeasons: details.hasSeasons ?? hasSeasons,
+            seasonNumber: details.seasonNumber ?? seasonNumber
         )
     }
 
     nonisolated func withCover(_ cover: String) -> ExtensionEntry {
         ExtensionEntry(
             url: url, title: title, thumbnailUrl: cover, author: author, artist: artist, description: description,
-            genres: genres, status: status, initialized: initialized, memo: memo
+            genres: genres, status: status, initialized: initialized, memo: memo,
+            hasSeasons: hasSeasons, seasonNumber: seasonNumber
         )
     }
 }
@@ -469,6 +533,10 @@ final class ExtensionUpdates {
     }
 
     var newCount: Int { records.filter { $0.date > lastSeen }.count }
+
+    func count(of title: SavedTitle) -> Int {
+        records.filter { $0.source.id == title.source.id && $0.entry.url == title.entry.url }.count
+    }
 
     func add(_ title: SavedTitle, items: [ExtensionItem]) {
         let now = Date()

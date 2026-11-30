@@ -81,7 +81,7 @@ nonisolated final class PluginPublicationRevisionMirror: @unchecked Sendable {
 /// Manages the state of installed plugins to provide fast, synchronous O(1) lookups
 /// for the UI (like RepositoriesView) without blocking the main thread parsing ZIP files.
 public class PluginManager: ObservableObject {
-    // Key: Plugin ID (e.g., Na.Shojoian.Nobu.hianime)
+    // Key: Plugin ID (e.g., Na.Shojoian.Nobu.example)
     // Value: The parsed manifest info for that plugin
     @Published public private(set) var installedPlugins: [String: InstalledPlugin] = [:]
     @Published private(set) var installedPluginsPublicationRevision: UInt64 = 0

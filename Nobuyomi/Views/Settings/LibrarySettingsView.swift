@@ -81,6 +81,8 @@ struct LibrarySettingsView: View {
             } footer: {
                 Text("Completed and cancelled series are not checked for new chapters, in the background or when you refresh the library.")
             }
+
+            LibraryUpdateRulesSection()
         }
         .navigationTitle("Library")
         .navigationBarTitleDisplayMode(.inline)

@@ -35,8 +35,14 @@ struct ExtensionEntryView: View {
     @State private var showingMigration = false
     @State private var pickedCover: PhotosPickerItem?
     @State private var showingCoverPicker = false
-
-    @Environment(\.openURL) private var openURL
+    /// The seasons, for an anime that has those instead of episodes.
+    @State private var seasons: [ExtensionEntry] = []
+    /// The title's page as the extension gives it.
+    @State private var siteURL: URL?
+    @State private var browserPage: BrowserPage?
+    @State private var commentsTarget: CommentsTarget?
+    @State private var showingNotes = false
+    @State private var duplicate: SavedTitle?
 
     /// Opens this chapter or episode once the list has loaded (resuming from History).
     private let resumeItemURL: String?
@@ -116,6 +122,20 @@ struct ExtensionEntryView: View {
             .sheet(isPresented: $showingMigration) {
                 ExtensionMigrationView(source: source, entry: shown, items: items)
             }
+            .sheet(item: $browserPage, onDismiss: { Task { await load() } }) { SourceBrowser(url: $0.url) }
+            .sheet(item: $commentsTarget) { CommentsView(target: $0) }
+            .sheet(isPresented: $showingNotes) {
+                TitleNotesSheet(source: source, entry: shown)
+            }
+            .alert("Already in Your Library", isPresented: Binding(
+                get: { duplicate != nil },
+                set: { if !$0 { duplicate = nil } }
+            ), presenting: duplicate) { _ in
+                Button("Add Anyway") { addToLibrary() }
+                Button("Cancel", role: .cancel) {}
+            } message: { saved in
+                Text("\(saved.entry.title) is saved from \(saved.source.name). Move to Another Extension, in its menu, takes it here with its read marks.")
+            }
             .task { await load() }
             .refreshable { await load() }
             .onChange(of: order) { newValue in newValue.save(for: source.kind) }
@@ -130,6 +150,9 @@ struct ExtensionEntryView: View {
             .sheet(isPresented: $showingOtherSources) { otherSources }
             .fullScreenCover(item: $readerDestination, onDismiss: readingEnded) { destination in
                 readerFactory?.destination(for: destination)
+                    .environment(\.readerComments, { [items, source, entry] key in
+                        items.first { $0.url == key }.flatMap { CommentsTarget(source: source, entry: entry, item: $0) }
+                    })
             }
             .fullScreenCover(item: $playingEpisode, onDismiss: readingEnded) { player(for: $0) }
     }
@@ -164,7 +187,10 @@ struct ExtensionEntryView: View {
                     anime: shown.asAnime(episodes: items),
                     episode: episode.asEpisode
                 ),
-                onNextEpisode: nextEpisode(after: episode).map { next -> () -> Void in { playingEpisode = next } }
+                onNextEpisode: nextEpisode(after: episode).map { next -> () -> Void in { play(next) } },
+                onPlayEpisode: { key in
+                    if let item = items.first(where: { $0.url == key }) { play(item) }
+                }
             )
             .id(episode.id)
         }
@@ -180,10 +206,15 @@ struct ExtensionEntryView: View {
                 about
                     .padding(.horizontal, 16)
                     .padding(.top, 16)
-                itemsHeader
-                    .padding(.horizontal, 16)
-                    .padding(.top, 22)
-                    .padding(.bottom, 6)
+                if hasSeasons {
+                    SeasonsSection(source: source, seasons: seasons, isLoading: loading, readerFactory: readerFactory)
+                        .padding(.top, 22)
+                } else {
+                    itemsHeader
+                        .padding(.horizontal, 16)
+                        .padding(.top, 22)
+                        .padding(.bottom, 6)
+                }
                 itemsList
             }
             .padding(.bottom, 32)
@@ -314,10 +345,10 @@ struct ExtensionEntryView: View {
                 showingTracker = true
             }
 
-            if let url = webURL {
-                squareButton("safari", label: "Open in Browser") {
-                    openURL(url)
-                }
+            if let target = CommentsTarget(source: source, entry: shown) {
+                squareButton("text.bubble", label: "Comments") { commentsTarget = target }
+            } else if let url = webURL {
+                squareButton("safari", label: "Open Website or Sign In") { browserPage = BrowserPage(url: url) }
             }
         }
     }
@@ -361,13 +392,24 @@ struct ExtensionEntryView: View {
     // MARK: - Library
 
     private func toggleSaved() {
-        let adding = !isSaved
+        if isSaved {
+            library.toggle(source, shown)
+        } else if let saved = library.duplicate(of: shown.title, source: source) {
+            duplicate = saved
+        } else {
+            addToLibrary()
+        }
+    }
+
+    private func addToLibrary() {
         library.toggle(source, shown)
         // Settings > Library > Choose List on Save.
-        if adding, !library.categories.isEmpty, ExtensionServices.settings?.alwaysShowCategoryPicker == true {
+        if !library.categories.isEmpty, ExtensionServices.settings?.alwaysShowCategoryPicker == true {
             showingCategories = true
         }
     }
+
+    private var hasSeasons: Bool { shown.hasSeasons == true }
 
     private var moreMenu: some View {
         Menu {
@@ -389,6 +431,19 @@ struct ExtensionEntryView: View {
                     Label("Move to Another Extension", systemImage: "arrow.left.arrow.right")
                 }
                 Button {
+                    showingNotes = true
+                } label: {
+                    Label("Notes", systemImage: "note.text")
+                }
+                Button {
+                    library.setPinned(!library.isPinned(source, entry.url), source, entryURL: entry.url)
+                } label: {
+                    Label(
+                        library.isPinned(source, entry.url) ? "Unpin" : "Pin to Top",
+                        systemImage: library.isPinned(source, entry.url) ? "pin.slash" : "pin"
+                    )
+                }
+                Button {
                     showingCoverPicker = true
                 } label: {
                     Label("Choose Cover", systemImage: "photo")
@@ -408,6 +463,11 @@ struct ExtensionEntryView: View {
                 Label("Other Extensions", systemImage: "square.stack.3d.up")
             }
             if let url = webURL {
+                Button {
+                    browserPage = BrowserPage(url: url)
+                } label: {
+                    Label("Open Website or Sign In", systemImage: "safari")
+                }
                 ShareLink(item: url) { Label("Share", systemImage: "square.and.arrow.up") }
             }
             Button {
@@ -451,6 +511,7 @@ struct ExtensionEntryView: View {
     }
 
     private func readingEnded() {
+        ReadingClock.shared.stop()
         progressRevision += 1
         library.recountUnread(source, entryURL: entry.url)
         downloads.deleteFinished()
@@ -478,6 +539,13 @@ struct ExtensionEntryView: View {
             bookmarks.set(!bookmarked, source, entry.url, [item])
         } label: {
             Label(bookmarked ? "Remove Bookmark" : "Bookmark", systemImage: bookmarked ? "bookmark.slash" : "bookmark")
+        }
+        if let target = CommentsTarget(source: source, entry: shown, item: item) {
+            Button {
+                commentsTarget = target
+            } label: {
+                Label("Comments", systemImage: "text.bubble")
+            }
         }
         if !source.isLocal {
             if downloads.state(source, item) == .downloaded {
@@ -566,6 +634,7 @@ struct ExtensionEntryView: View {
 
     /// The entry's page on the source's site.
     private var webURL: URL? {
+        if let siteURL { return siteURL }
         if let absolute = URL(string: shown.url), absolute.scheme?.hasPrefix("http") == true { return absolute }
         guard let base = source.baseUrl, let baseURL = URL(string: base) else { return nil }
         return URL(string: shown.url, relativeTo: baseURL)?.absoluteURL
@@ -586,15 +655,34 @@ struct ExtensionEntryView: View {
                     .font(.caption.weight(.semibold))
                 }
             }
+            if let notes = library.title(source, entry.url)?.notes, !notes.isEmpty {
+                Button {
+                    showingNotes = true
+                } label: {
+                    Label(notes, systemImage: "note.text")
+                        .font(.callout)
+                        .multilineTextAlignment(.leading)
+                        .lineLimit(5)
+                        .padding(12)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(Color(.secondarySystemFill), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                }
+                .buttonStyle(.plain)
+            }
             if !shown.genres.isEmpty {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 6) {
                         ForEach(shown.genres, id: \.self) { genre in
-                            Text(genre)
-                                .font(.caption.weight(.medium))
-                                .padding(.horizontal, 10)
-                                .padding(.vertical, 5)
-                                .background(Color(.secondarySystemFill), in: Capsule())
+                            NavigationLink {
+                                ExtensionSourceView(source: source, readerFactory: readerFactory, initialQuery: genre)
+                            } label: {
+                                Text(genre)
+                                    .font(.caption.weight(.medium))
+                                    .padding(.horizontal, 10)
+                                    .padding(.vertical, 5)
+                                    .background(Color(.secondarySystemFill), in: Capsule())
+                            }
+                            .buttonStyle(.plain)
                         }
                     }
                 }
@@ -613,6 +701,11 @@ struct ExtensionEntryView: View {
                     Text("Offline: showing downloads")
                         .font(.caption)
                         .foregroundStyle(.orange)
+                }
+                if missingCount > 0 {
+                    Text("About \(missingCount) missing")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
                 }
             }
             Spacer()
@@ -669,6 +762,9 @@ struct ExtensionEntryView: View {
         }
     }
 
+    /// Whole numbers the list skips over, such as 4 and 5 between 3 and 6.
+    private var missingCount: Int { ChapterGaps.missing(in: items.map(\.number)) }
+
     private var itemCountLabel: String {
         let count = visibleItems.count
         let total = items.count
@@ -720,6 +816,7 @@ struct ExtensionEntryView: View {
                         }
                     } label: {
                         ItemRow(
+                            source: source,
                             item: item,
                             isAnime: isAnime,
                             isRead: isRead(item),
@@ -760,22 +857,30 @@ struct ExtensionEntryView: View {
     /// Opens a chapter in the app's manga reader (modes, zoom, progress, next chapter) or an episode
     /// in its player (quality, subtitles, resume, picture in picture).
     private func open(_ item: ExtensionItem) {
+        ReadingClock.shared.start(source.kind)
         ExtensionHistory.shared.record(source, entry: shown, item: item)
         library.markOpened(source, entryURL: entry.url)
         if source.kind == .manga {
-            readerDestination = .pages(
-                id: UUID(),
+            let chapters = ReaderChapterList.chapters(items, opening: item, filter: filter, isRead: isRead)
+            readerDestination = .reading(
+                item.asChapter(of: source),
+                of: .manga(shown.asManga(chapters: chapters, source: source)),
                 content: ReaderContentSource(
                     remote: nil,
-                    extensionPages: ExtensionMangaPageLoader(source: source, chapters: items)
+                    extensionPages: ExtensionMangaPageLoader(source: source, chapters: items),
+                    extensionText: ExtensionTextLoader(source: source, chapters: items)
                 ),
-                pluginID: ExtensionPluginID.make(source),
-                entry: .manga(shown.asManga(chapters: items)),
-                chapter: item.asChapter
+                pluginID: ExtensionPluginID.make(source)
             )
         } else {
             playingEpisode = item
         }
+    }
+
+    /// Goes on to another episode without leaving the player.
+    private func play(_ episode: ExtensionItem) {
+        ExtensionHistory.shared.record(source, entry: shown, item: episode)
+        playingEpisode = episode
     }
 
     /// The episode after `episode` in watching order, among those the filters show.
@@ -792,8 +897,15 @@ struct ExtensionEntryView: View {
         if items.isEmpty, isSaved, let cached = ExtensionItemCache.load(source, entryURL: entry.url) { items = cached }
         // Details and the item list are separate requests; let them run side by side.
         let detailsTask = Task { try? await store.details(source, entry: entry) }
+        if !source.isLocal, siteURL == nil {
+            Task { siteURL = try? await store.webURL(source, entry: entry) }
+        }
         do {
-            items = try await store.items(source, entry: entry)
+            if hasSeasons {
+                seasons = try await store.seasons(source, entry: entry)
+            } else {
+                items = try await store.items(source, entry: entry)
+            }
             error = nil
             challenge = nil
             isOffline = false
@@ -812,6 +924,16 @@ struct ExtensionEntryView: View {
         if let fetched = await detailsTask.value {
             details = fetched
             library.update(source, entry: fetched)
+            // Only the details say that an anime has seasons instead of episodes.
+            if fetched.hasSeasons == true, seasons.isEmpty {
+                items = []
+                error = nil
+                do {
+                    seasons = try await store.seasons(source, entry: entry)
+                } catch {
+                    self.error = error.localizedDescription
+                }
+            }
         }
         if !isOffline, error == nil, !items.isEmpty {
             library.itemsLoaded(source, entry: shown, items: items)
@@ -838,139 +960,6 @@ struct ExtensionEntryView: View {
         case 5: String(localized: "Cancelled")
         case 6: String(localized: "On hiatus")
         default: nil
-        }
-    }
-}
-
-// MARK: - Row
-
-private struct ItemRow: View {
-    let item: ExtensionItem
-    let isAnime: Bool
-    let isRead: Bool
-    let isBookmarked: Bool
-    let position: String?
-
-    var body: some View {
-        HStack(spacing: 12) {
-            VStack(alignment: .leading, spacing: 3) {
-                HStack(alignment: .firstTextBaseline, spacing: 5) {
-                    if isBookmarked {
-                        Image(systemName: "bookmark.fill")
-                            .font(.caption)
-                            .foregroundStyle(Color.accentColor)
-                            .accessibilityLabel(Text("Bookmarked"))
-                    }
-                    Text(item.name)
-                        .font(.subheadline.weight(.medium))
-                        .foregroundStyle(isRead ? .secondary : .primary)
-                        .lineLimit(2)
-                        .multilineTextAlignment(.leading)
-                }
-                HStack(spacing: 6) {
-                    if let position {
-                        Text(position)
-                            .foregroundStyle(Color.accentColor)
-                    }
-                    if item.dateUpload > 0 {
-                        Text(Date(timeIntervalSince1970: TimeInterval(item.dateUpload) / 1000), style: .date)
-                    }
-                    if let scanlator = item.scanlator, !scanlator.isEmpty {
-                        if item.dateUpload > 0 { Text("·") }
-                        Text(scanlator)
-                            .lineLimit(1)
-                    }
-                    if item.filler {
-                        Text("Filler")
-                            .font(.caption2.weight(.bold))
-                            .padding(.horizontal, 5)
-                            .padding(.vertical, 1)
-                            .background(Color.orange.opacity(0.2), in: Capsule())
-                            .foregroundStyle(.orange)
-                    }
-                }
-                .font(.caption)
-                .foregroundStyle(.secondary)
-            }
-            Spacer(minLength: 0)
-            if isRead {
-                Image(systemName: "checkmark")
-                    .font(.caption.weight(.bold))
-                    .foregroundStyle(.tertiary)
-                    .accessibilityLabel(Text(isAnime ? "Watched" : "Read"))
-            }
-        }
-        .padding(.leading, 16)
-        .padding(.trailing, 6)
-        .padding(.vertical, 11)
-    }
-}
-
-/// Downloads a chapter or episode, shows its progress, or offers to delete it once saved.
-private struct DownloadButton: View {
-    let state: ItemDownloadState
-    let onDownload: () -> Void
-    let onCancel: () -> Void
-    let onDelete: () -> Void
-
-    var body: some View {
-        Group {
-            switch state {
-            case .none:
-                Button(action: onDownload) {
-                    Image(systemName: "arrow.down.circle")
-                        .foregroundStyle(.secondary)
-                }
-                .accessibilityLabel(Text("Download"))
-            case .queued:
-                Button(action: onCancel) {
-                    Image(systemName: "clock")
-                        .foregroundStyle(.secondary)
-                }
-                .accessibilityLabel(Text("Queued, tap to cancel"))
-            case .downloading(let progress):
-                Button(action: onCancel) {
-                    ProgressRing(progress: progress)
-                        .frame(width: 20, height: 20)
-                }
-                .accessibilityLabel(Text("Downloading, tap to cancel"))
-            case .downloaded:
-                Menu {
-                    Button(role: .destructive, action: onDelete) {
-                        Label("Delete Download", systemImage: "trash")
-                    }
-                } label: {
-                    Image(systemName: "arrow.down.circle.fill")
-                        .foregroundStyle(.green)
-                }
-                .accessibilityLabel(Text("Downloaded"))
-            case .failed:
-                Button(action: onDownload) {
-                    Image(systemName: "exclamationmark.arrow.circlepath")
-                        .foregroundStyle(.orange)
-                }
-                .accessibilityLabel(Text("Download failed, tap to retry"))
-            }
-        }
-        .font(.title3)
-        .buttonStyle(.plain)
-        .frame(width: 40, height: 40)
-        .contentShape(Rectangle())
-    }
-}
-
-/// A circular progress indicator.
-struct ProgressRing: View {
-    let progress: Double
-
-    var body: some View {
-        ZStack {
-            Circle()
-                .stroke(Color.secondary.opacity(0.25), lineWidth: 2.5)
-            Circle()
-                .trim(from: 0, to: max(0.02, progress))
-                .stroke(Color.accentColor, style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
-                .rotationEffect(.degrees(-90))
         }
     }
 }

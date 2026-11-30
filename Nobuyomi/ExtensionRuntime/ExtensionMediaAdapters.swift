@@ -19,7 +19,7 @@ nonisolated enum ExtensionPluginID {
 
 extension ExtensionEntry {
     /// As a manga, with the source's chapters for the reader's previous/next navigation.
-    func asManga(chapters: [ExtensionItem]) -> Manga {
+    func asManga(chapters: [ExtensionItem], source: ExtensionSource? = nil) -> Manga {
         Manga(
             key: url,
             title: title,
@@ -30,7 +30,7 @@ extension ExtensionEntry {
             cover: thumbnailUrl,
             url: url,
             status: Manga.Status(extensionStatus: status),
-            chapters: chapters.map(\.asChapter)
+            chapters: chapters.map { $0.asChapter(of: source) }
         )
     }
 
@@ -63,15 +63,19 @@ private extension Manga.Status {
 }
 
 extension ExtensionItem {
-    var asChapter: Chapter {
-        Chapter(
+    var asChapter: Chapter { asChapter(of: nil) }
+
+    /// As a chapter; novels' and text EPUBs' are text.
+    func asChapter(of source: ExtensionSource?) -> Chapter {
+        let isText = source.map { $0.isNovel || ($0.isLocal && LocalLibrary.isText(self)) } ?? false
+        return Chapter(
             key: url,
             title: name,
             chapter: number >= 0 ? Double(number) : nil,
             dateUpdated: dateUpload > 0 ? Double(dateUpload) / 1000 : nil,
             scanlator: scanlator,
             url: url,
-            kind: .images
+            kind: isText ? .text : .images
         )
     }
 
@@ -122,11 +126,39 @@ final class ExtensionMangaPageLoader: MangaPageLoading {
     }
 }
 
+/// Loads a novel's chapters, or a local book's, for the app's text reader.
+@MainActor
+final class ExtensionTextLoader: NovelChapterLoading {
+    private let source: ExtensionSource
+    private let chapters: [String: ExtensionItem]
+
+    init(source: ExtensionSource, chapters: [ExtensionItem]) {
+        self.source = source
+        self.chapters = Dictionary(chapters.map { ($0.url, $0) }, uniquingKeysWith: { first, _ in first })
+    }
+
+    func content(for entry: MediaEntry, chapter: Chapter, operation: PluginNetworkOperation) async throws -> [Page] {
+        guard let item = chapters[chapter.key] else { throw CocoaError(.fileNoSuchFile) }
+        if source.isLocal {
+            let parts = try LocalLibrary.text(of: item)
+            return parts.enumerated().map { Page(index: Int32($0.offset), content: .text($0.element)) }
+        }
+        let html: String
+        if let file = ExtensionDownloads.shared.localPages(source, chapterURL: chapter.key)?.first {
+            html = try String(contentsOf: file, encoding: .utf8)
+        } else {
+            html = try await ExtensionStore.shared.text(source, chapter: item)
+        }
+        return [Page(index: 0, content: .text(HTMLText.plain(html)))]
+    }
+}
+
 /// Loads an episode's videos from an extension source for the app's player.
 @MainActor
 final class ExtensionVideoStreamLoader: VideoStreamLoading {
     private let source: ExtensionSource
     private let episodes: [String: ExtensionItem]
+    private(set) var moreServers: [VideoServer] = []
 
     init(source: ExtensionSource, episodes: [ExtensionItem]) {
         self.source = source
@@ -151,23 +183,64 @@ final class ExtensionVideoStreamLoader: VideoStreamLoading {
         )
         if source.isLocal { return LocalLibrary.videos(of: item) }
         let hosters = try await ExtensionStore.shared.videos(source, episode: item)
-        return hosters.flatMap { hoster in
-            hoster.videos.map { video in
-                let label = hoster.name == "no_hoster_list" || hoster.name.isEmpty
-                    ? video.quality
-                    : "\(hoster.name) · \(video.quality)"
-                return Anime.Video(
-                    url: video.url,
-                    quality: label,
-                    headers: video.headers.isEmpty ? nil : video.headers,
-                    audioTracks: video.audio.isEmpty ? nil : video.audio.map { Anime.AudioTrack(url: $0.url, language: $0.lang) },
-                    subtitles: video.subtitles.isEmpty ? nil : video.subtitles.map {
-                        Anime.Subtitle(url: $0.url, language: $0.lang, format: Self.subtitleFormat($0.url))
-                    },
-                    segments: video.timestamps?.compactMap(\.asSegment)
-                )
-            }
+        moreServers = hosters.compactMap { hoster in
+            hoster.lazyKey.map { VideoServer(name: hoster.name, key: $0) }
         }
+        return hosters.flatMap { Self.videos(of: $0) }
+    }
+
+    func videos(from server: VideoServer) async throws -> [Anime.Video] {
+        let hoster = try await ExtensionStore.shared.videos(source, server: server.key)
+        return Self.videos(of: hoster)
+    }
+
+    private static func videos(of hoster: ExtensionHoster) -> [Anime.Video] {
+        hoster.videos.map { video in
+            let label = hoster.name == "no_hoster_list" || hoster.name.isEmpty
+                ? video.quality
+                : "\(hoster.name) · \(video.quality)"
+            return Anime.Video(
+                url: video.url,
+                quality: label,
+                headers: video.headers.isEmpty ? nil : video.headers,
+                audioTracks: video.audio.isEmpty ? nil : video.audio.map { Anime.AudioTrack(url: $0.url, language: $0.lang) },
+                subtitles: video.subtitles.isEmpty ? nil : video.subtitles.map {
+                    Anime.Subtitle(url: $0.url, language: $0.lang, format: subtitleFormat($0.url))
+                },
+                segments: video.timestamps?.compactMap(\.asSegment),
+                isPreferred: video.preferred,
+                options: video.playerOptions?.isEmpty == false ? video.playerOptions : nil
+            )
+        }
+    }
+
+    // MARK: - Which plays first
+
+    private var choiceKey: String { "nobu_video_choice_" + source.id }
+
+    /// What was picked last in this extension, then what the extension prefers.
+    func initialVideo(among videos: [Anime.Video]) -> Anime.Video? {
+        let preferred = videos.first(where: \.isPreferred) ?? videos.first
+        guard PlaybackPreferences.shared.remembersQuality,
+              let last = UserDefaults.standard.string(forKey: choiceKey) else { return preferred }
+        if let same = videos.first(where: { $0.quality == last }) { return same }
+        // The same server and size, whatever else the label says this time.
+        let server = last.components(separatedBy: " · ").first ?? ""
+        let size = Self.size(in: last)
+        let sameServer = last.contains(" · ") ? videos.filter { $0.quality.hasPrefix(server + " · ") } : videos
+        if let size, let match = sameServer.first(where: { Self.size(in: $0.quality) == size }) { return match }
+        if last.contains(" · "), let match = sameServer.first { return match }
+        return preferred
+    }
+
+    func didChoose(_ video: Anime.Video) {
+        guard PlaybackPreferences.shared.remembersQuality else { return }
+        UserDefaults.standard.set(video.quality, forKey: choiceKey)
+    }
+
+    /// "1080" in "Server · 1080p".
+    private static func size(in label: String) -> String? {
+        label.firstMatch(of: /([0-9]{3,4})p/).map { String($0.1) }
     }
 
     static func subtitleFormat(_ url: String) -> String {
@@ -235,6 +308,9 @@ nonisolated enum ExtensionImageURL {
                     mimeType = nil
                 } else if let entry = params["archive"] {
                     data = try LocalLibrary.page(archive: entry, name: params["name"] ?? "")
+                    mimeType = nil
+                } else if let book = params["pdf"] {
+                    data = try LocalLibrary.page(pdf: book, number: Int(params["number"] ?? "") ?? 0)
                     mimeType = nil
                 } else {
                     let image: ExtensionImage = try await ExtensionRuntime.shared.call("image", params)

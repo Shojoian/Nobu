@@ -19,6 +19,7 @@
 		3D0A11E02FF2000000000004 /* mal in Frameworks */ = {isa = PBXBuildFile; productRef = 3D0A11E02FF2000000000005 /* mal */; };
 		3D0A11E02FF2000000000007 /* MangaBakaSDK in Frameworks */ = {isa = PBXBuildFile; productRef = 3D0A11E02FF2000000000008 /* MangaBakaSDK */; };
 		3C0A71F02FF1000000000001 /* NobuyomiAVIF in Frameworks */ = {isa = PBXBuildFile; productRef = 3C0A71F02FF1000000000002 /* NobuyomiAVIF */; };
+		3E5B60012FF3000000000001 /* MPV in Frameworks */ = {isa = PBXBuildFile; productRef = 3E5B60012FF3000000000002 /* MPV */; };
 		4E1A0C0D2F80000000000003 /* ZIPFoundation in Frameworks */ = {isa = PBXBuildFile; productRef = 4E1A0C0D2F80000000000002 /* ZIPFoundation */; };
 /* End PBXBuildFile section */
 
@@ -90,6 +91,7 @@
 				3A7509552F57FFE40057955D /* SourceKit in Frameworks */,
 				3AC825702F5FD9300054AD29 /* Nuke in Frameworks */,
 				3C0A71F02FF1000000000001 /* NobuyomiAVIF in Frameworks */,
+				3E5B60012FF3000000000001 /* MPV in Frameworks */,
 				4E1A0C0D2F80000000000003 /* ZIPFoundation in Frameworks */,
 				3D0A11E02FF2000000000001 /* anilist in Frameworks */,
 				3D0A11E02FF2000000000004 /* mal in Frameworks */,
@@ -174,6 +176,7 @@
 				391483252FE4B140002F5EA7 /* GRDB */,
 				397BF7232FE6F4E600EFFFC4 /* SourceKit */,
 				3C0A71F02FF1000000000002 /* NobuyomiAVIF */,
+				3E5B60012FF3000000000002 /* MPV */,
 				4E1A0C0D2F80000000000002 /* ZIPFoundation */,
 				3D0A11E02FF2000000000002 /* anilist */,
 				3D0A11E02FF2000000000005 /* mal */,
@@ -271,6 +274,7 @@
 				3D0A11E02FF2000000000006 /* XCLocalSwiftPackageReference "Packages/MyAnimeList" */,
 				3D0A11E02FF2000000000009 /* XCLocalSwiftPackageReference "Packages/MangaBaka" */,
 				3C0A71F02FF1000000000003 /* XCLocalSwiftPackageReference "Packages/NobuyomiAVIF" */,
+				3E5B60012FF3000000000003 /* XCLocalSwiftPackageReference "Packages/MPV" */,
 				4E1A0C0D2F80000000000001 /* XCRemoteSwiftPackageReference "ZIPFoundation" */,
 			);
 			preferredProjectObjectVersion = 77;
@@ -692,6 +696,10 @@
 			isa = XCLocalSwiftPackageReference;
 			relativePath = Packages/NobuyomiAVIF;
 		};
+		3E5B60012FF3000000000003 /* XCLocalSwiftPackageReference "Packages/MPV" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/MPV;
+		};
 		397BF7222FE6F4E600EFFFC4 /* XCLocalSwiftPackageReference "Packages/SourceKit" */ = {
 			isa = XCLocalSwiftPackageReference;
 			relativePath = Packages/SourceKit;
@@ -789,6 +797,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 3C0A71F02FF1000000000003 /* XCLocalSwiftPackageReference "Packages/NobuyomiAVIF" */;
 			productName = NobuyomiAVIF;
+		};
+		3E5B60012FF3000000000002 /* MPV */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 3E5B60012FF3000000000003 /* XCLocalSwiftPackageReference "Packages/MPV" */;
+			productName = MPV;
 		};
 		3D0A11E02FF2000000000002 /* anilist */ = {
 			isa = XCSwiftPackageProductDependency;

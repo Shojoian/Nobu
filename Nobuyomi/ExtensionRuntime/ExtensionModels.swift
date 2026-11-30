@@ -67,6 +67,10 @@ nonisolated struct ExtensionSource: Codable, Sendable, Identifiable, Hashable {
     let baseUrl: String?
     /// Headers for loading covers (Referer, user agent).
     var headers: [String: String]?
+    /// Its chapters are text.
+    var novel: Bool?
+
+    var isNovel: Bool { novel == true }
 }
 
 nonisolated struct ExtensionEntry: Codable, Sendable, Identifiable, Hashable {
@@ -82,6 +86,9 @@ nonisolated struct ExtensionEntry: Codable, Sendable, Identifiable, Hashable {
     let initialized: Bool
     /// Data the extension keeps with the entry; passed back unchanged (extension-lib 1.6).
     let memo: String?
+    /// The anime has seasons, each an entry of its own with the episodes.
+    var hasSeasons: Bool?
+    var seasonNumber: Double?
 }
 
 nonisolated struct ExtensionEntriesPage: Codable, Sendable {
@@ -152,6 +159,8 @@ nonisolated struct ExtensionVideo: Codable, Sendable, Identifiable, Hashable {
     let audio: [ExtensionTrack]
     let preferred: Bool
     let timestamps: [ExtensionTimestamp]?
+    /// Player options the extension asks for, by mpv's names.
+    var playerOptions: [String: String]?
 }
 
 nonisolated struct ExtensionHoster: Codable, Sendable, Identifiable, Hashable {
@@ -159,6 +168,10 @@ nonisolated struct ExtensionHoster: Codable, Sendable, Identifiable, Hashable {
     let name: String
     let url: String
     let videos: [ExtensionVideo]
+    /// Why this server gave no videos.
+    var error: String?
+    /// A server that is only asked when picked.
+    var lazyKey: String?
 }
 
 /// One of a source's settings (ExtensionHost's PreferenceDto).

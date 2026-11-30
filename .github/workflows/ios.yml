@@ -332,6 +332,7 @@ jobs:
           note() { echo "::warning title=sign-check::$1"; }
           note "executable $(stat -f %z "$app/Nobuyomi") bytes, $(nm -gU "$app/Nobuyomi" | wc -l | tr -d ' ') exported symbols, $(find "$app" -type f | wc -l | tr -d ' ') files"
           note "load commands: $(otool -l "$app/Nobuyomi" | grep -c '^Load command')"
+          note "embedded: $(ls "$app" "$app/Frameworks" "$app/PlugIns" 2>/dev/null | tr '\n' ' ' | cut -c1-900)"
           if codesign --force --deep --sign - "$app" 2> codesign.log && codesign --verify --strict --deep --verbose=2 "$app" 2>> codesign.log; then
             note "codesign: signed and verified"
           else

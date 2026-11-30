@@ -1,7 +1,7 @@
 // The app version for every target.
 //
 // MARKETING_VERSION becomes CFBundleShortVersionString: numeric X.Y.Z only.
-MARKETING_VERSION = 0.5.0
+MARKETING_VERSION = 0.6.0
 
 // CI overrides this with the commit count of the built commit
 // (`git rev-list --count HEAD`). Local builds use 1.

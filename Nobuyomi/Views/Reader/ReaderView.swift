@@ -17,7 +17,10 @@ struct ReaderView: View {
     @State private var isLandscape = false
     @State private var sharedPage: SharedPage?
     @State private var notice: String?
+    @State private var autoScrolls = false
+    @State private var commentsTarget: CommentsTarget?
 
+    @Environment(\.readerComments) private var readerComments
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
 
@@ -47,7 +50,11 @@ struct ReaderView: View {
             .onChange(of: geometry.size) { size in isLandscape = size.width > size.height }
         }
         .navigationBarHidden(true)
+        .background { keyCommands }
         .sheet(item: $sharedPage) { ActivityView(items: [$0.image]) }
+        .sheet(item: $commentsTarget) { CommentsView(target: $0) }
+        .onChange(of: viewModel.activeViewer) { _ in keepLayout() }
+        .onChange(of: viewModel.currentChapter.key) { [old = viewModel.currentChapter] _ in warnOfGap(from: old) }
         .statusBarHidden(!showUI)
         .sheet(isPresented: $showSettings) {
             ReaderSettingsView(
@@ -73,6 +80,7 @@ struct ReaderView: View {
         }
         .task { viewModel.start() }
         .onAppear {
+            keepLayout()
             viewModel.appear()
             preferences.holdScreen(true)
         }
@@ -95,6 +103,22 @@ struct ReaderView: View {
         } message: { consent in
             Text(consent.message)
         }
+    }
+
+    /// A keyboard's arrows, space and escape.
+    private var keyCommands: some View {
+        Group {
+            Button("Left Page") { turnPage(forward: isRightToLeft) }
+                .keyboardShortcut(.leftArrow, modifiers: [])
+            Button("Right Page") { turnPage(forward: !isRightToLeft) }
+                .keyboardShortcut(.rightArrow, modifiers: [])
+            Button("Next Page") { turnPage(forward: true) }
+                .keyboardShortcut(.space, modifiers: [])
+            Button("Close Reader") { dismiss() }
+                .keyboardShortcut(.escape, modifiers: [])
+        }
+        .opacity(0)
+        .accessibilityHidden(true)
     }
 
     private func readerBody(safeAreaBottom: CGFloat) -> some View {
@@ -158,7 +182,9 @@ struct ReaderView: View {
                         onDismiss: { dismiss() },
                         onSavePage: savePage,
                         onSharePage: sharePage,
-                        onSetCover: coverAction
+                        onSetCover: coverAction,
+                        onComments: commentsAction,
+                        autoScrolls: viewModel.isPaged ? nil : $autoScrolls
                     )
 
                     Spacer()
@@ -244,10 +270,15 @@ struct ReaderView: View {
         viewModel.setPagedIndex(pageIndex(ofSpread: spread, count: count))
     }
 
-    /// Taps on the outer thirds turn the page, if the person turned that on.
-    private func handleTap(at fraction: CGFloat) -> Bool {
-        guard preferences.tapTurnsPages, !showUI, fraction < 0.3 || fraction > 0.7 else { return false }
-        let forward = (fraction > 0.7) != isRightToLeft
+    /// Taps turn the page where the chosen layout says so.
+    private func handleTap(at point: CGPoint) -> Bool {
+        guard !showUI else { return false }
+        let forward: Bool
+        switch preferences.tapLayout.action(at: point, isRightToLeft: isRightToLeft) {
+        case .menu: return false
+        case .forward: forward = true
+        case .back: forward = false
+        }
         let last = viewModel.pagedPages.count - 1
         if forward, viewModel.pagedIndex >= last {
             viewModel.goToNextChapter()
@@ -315,6 +346,31 @@ struct ReaderView: View {
         }
         ExtensionLibrary.shared.setCustomCover(data, title.source, entryURL: title.entry.url)
         show(String(localized: "Cover changed"))
+    }
+
+    private var commentsAction: (() -> Void)? {
+        guard let target = readerComments?(viewModel.currentChapter.key) else { return nil }
+        return { commentsTarget = target }
+    }
+
+    /// Wide pages are handled by mode, before they are drawn.
+    private func keepLayout() {
+        let rightToLeft = viewModel.defaultViewer == .Rtl || viewModel.defaultViewer == .Default
+        switch viewModel.activeViewer {
+        case .Rtl, .Default: ReaderImageProcessing.setLayout(.rightToLeft)
+        case .Ltr: ReaderImageProcessing.setLayout(.leftToRight)
+        case .Vertical, .Webtoon: ReaderImageProcessing.setLayout(rightToLeft ? .stripRightToLeft : .strip)
+        }
+    }
+
+    /// Says when chapters are missing between the one before and this one.
+    private func warnOfGap(from old: Manga.Chapter) {
+        let new = viewModel.currentChapter
+        let numbers = [old.chapter, new.chapter].compactMap { $0 }.sorted()
+        guard numbers.count == 2 else { return }
+        let missing = ChapterGaps.between(numbers[0], numbers[1])
+        guard missing > 0 else { return }
+        show(missing == 1 ? String(localized: "1 chapter is missing here") : String(localized: "\(missing) chapters are missing here"))
     }
 
     private func show(_ text: String) {
@@ -436,12 +492,19 @@ struct ReaderView: View {
     /// Handles every tap itself: a SwiftUI tap gesture around a UIKit view would also fire for
     /// taps the pages already handle.
     private var continuousReader: some View {
-        MangaContinuousReaderView(
-            viewModel: viewModel,
-            onToggleUI: toggleUI,
-            onInitialLayout: reportInitialContinuousLayout,
-            onImageVisibleLease: reportRendererImageLease
-        )
+        GeometryReader { geometry in
+            MangaContinuousReaderView(
+                viewModel: viewModel,
+                onToggleUI: toggleUI,
+                onInitialLayout: reportInitialContinuousLayout,
+                onImageVisibleLease: reportRendererImageLease,
+                autoScrollSpeed: autoScrolls && !showUI ? preferences.autoScrollSpeed : 0,
+                tapAction: { point in
+                    showUI ? .menu : preferences.tapLayout.action(at: point, isRightToLeft: false)
+                }
+            )
+            .padding(.horizontal, geometry.size.width * preferences.sidePadding)
+        }
     }
 
     /// The continuous renderer applied the destination's first position.
@@ -641,6 +704,10 @@ private struct ReaderHeaderView: View {
     let onSharePage: () -> Void
     /// Nil for a title that isn't in the Library.
     let onSetCover: (() -> Void)?
+    /// Nil where there are no comments.
+    let onComments: (() -> Void)?
+    /// Nil in the paged modes.
+    let autoScrolls: Binding<Bool>?
 
     var body: some View {
         HStack(alignment: .top) {
@@ -662,7 +729,24 @@ private struct ReaderHeaderView: View {
 
             Spacer()
 
+            if let onComments {
+                Button(action: onComments) {
+                    Image(systemName: "text.bubble")
+                        .font(.body.weight(.bold))
+                        .foregroundColor(.white)
+                        .frame(width: 20, height: 20)
+                        .padding(12)
+                        .background(.ultraThinMaterial, in: Circle())
+                        .environment(\.colorScheme, .dark)
+                }
+                .accessibilityLabel("Comments")
+            }
+
             Menu {
+                if let autoScrolls {
+                    Toggle(isOn: autoScrolls) { Label("Auto-Scroll", systemImage: "arrow.down.to.line.compact") }
+                    Divider()
+                }
                 Button(action: onSavePage) { Label("Save Page", systemImage: "square.and.arrow.down") }
                 Button(action: onSharePage) { Label("Share Page", systemImage: "square.and.arrow.up") }
                 if let onSetCover {

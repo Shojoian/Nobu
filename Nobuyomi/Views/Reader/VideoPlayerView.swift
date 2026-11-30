@@ -10,6 +10,8 @@ struct VideoPlayerView: View {
     @StateObject private var chrome = PlayerChromeModel()
     /// Plays the next episode; nil when there is none.
     private let onNextEpisode: (() -> Void)?
+    /// Plays another episode of the series.
+    private let onPlayEpisode: ((String) -> Void)?
 
     @State private var controlsVisible = true
     @State private var hideTask: Task<Void, Never>?
@@ -21,19 +23,78 @@ struct VideoPlayerView: View {
     @State private var usedFixedSkip = false
     /// Where each opening skipped by itself began: going back into one plays it.
     @State private var skippedOpenings: Set<Double> = []
+    @State private var adjustment: PlayerAdjustment?
+    /// The value a swipe began at.
+    @State private var adjustmentStart: Double = 0
+    @State private var showingEpisodes = false
+    @State private var showingSubtitleStyle = false
+    @State private var countdown: Int?
+    @State private var countdownTask: Task<Void, Never>?
+    @State private var nowPlaying = NowPlaying()
+    @State private var sleepTimer = SleepTimer.shared
+    @State private var screenshot: SharedPage?
+    /// The sheets pause the video and resume it when they close.
+    @State private var resumesAfterSheet = false
 
     @Environment(\.dismiss) private var dismiss
 
     /// `viewModel` is evaluated once, when SwiftUI first creates this view's state.
     init(
         viewModel: @autoclosure @escaping () -> VideoPlayerViewModel,
-        onNextEpisode: (() -> Void)? = nil
+        onNextEpisode: (() -> Void)? = nil,
+        onPlayEpisode: ((String) -> Void)? = nil
     ) {
         _viewModel = StateObject(wrappedValue: viewModel())
         self.onNextEpisode = onNextEpisode
+        self.onPlayEpisode = onPlayEpisode
     }
 
     var body: some View {
+        player
+            .sheet(isPresented: $showingEpisodes, onDismiss: sheetClosed) {
+                PlayerEpisodesSheet(
+                    episodes: viewModel.anime.episodes ?? [],
+                    currentKey: viewModel.episode.key,
+                    play: { onPlayEpisode?($0) }
+                )
+            }
+            .sheet(isPresented: $showingSubtitleStyle) {
+                SubtitleStyleSheet(delay: $viewModel.subtitleDelay)
+                    .presentationDetents([.medium, .large])
+                    .presentationBackgroundInteraction(.enabled(upThrough: .medium))
+            }
+            .sheet(item: $screenshot, onDismiss: sheetClosed) { ActivityView(items: [$0.image]) }
+            .onChange(of: preferences.subtitleStyle) { _ in applySubtitleStyle() }
+            .onChange(of: viewModel.subtitleDelay) { _ in applySubtitleStyle() }
+            .onChange(of: viewModel.hasEnded) { ended in
+                if ended { episodeEnded() }
+            }
+            .onChange(of: chrome.isPlaying) { playing in
+                UIApplication.shared.isIdleTimerDisabled = playing
+                updateNowPlaying()
+                if playing, countdown == nil { viewModel.continued() }
+            }
+            .task { await watchSleepTimer() }
+            .background { keyCommands }
+    }
+
+    /// A keyboard's space, arrows and escape.
+    private var keyCommands: some View {
+        Group {
+            Button("Play or Pause") { chrome.togglePlay() }
+                .keyboardShortcut(.space, modifiers: [])
+            Button("Back 10 Seconds") { chrome.skip(by: -10) }
+                .keyboardShortcut(.leftArrow, modifiers: [])
+            Button("Forward 10 Seconds") { chrome.skip(by: 10) }
+                .keyboardShortcut(.rightArrow, modifiers: [])
+            Button("Close", action: close)
+                .keyboardShortcut(.escape, modifiers: [])
+        }
+        .opacity(0)
+        .accessibilityHidden(true)
+    }
+
+    private var player: some View {
         ZStack {
             Color.black.ignoresSafeArea()
 
@@ -79,6 +140,8 @@ struct VideoPlayerView: View {
             viewModel.appear()
             scheduleHide()
             if preferences.forcesLandscape { OrientationLock.lockLandscape() }
+            SystemVolume.shared.show()
+            beginNowPlaying()
         }
         .onChange(of: viewModel.episode.key) { _ in
             viewModel.episodeDidChange()
@@ -88,7 +151,11 @@ struct VideoPlayerView: View {
         }
         .onDisappear {
             hideTask?.cancel()
+            countdownTask?.cancel()
             viewModel.disappear()
+            nowPlaying.end()
+            SystemVolume.shared.hide()
+            UIApplication.shared.isIdleTimerDisabled = false
             OrientationLock.release()
         }
     }
@@ -131,8 +198,13 @@ struct VideoPlayerView: View {
                     .foregroundStyle(.white.opacity(0.7))
                     .multilineTextAlignment(.center)
                     .textSelection(.enabled)
-                Button("Close", action: close)
-                    .buttonStyle(.borderedProminent)
+                HStack(spacing: 12) {
+                    Button("Try Again") { viewModel.retry() }
+                        .buttonStyle(.borderedProminent)
+                    Button("Close", action: close)
+                        .buttonStyle(.bordered)
+                        .tint(.white)
+                }
             }
             .padding(.horizontal, 32)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -144,17 +216,20 @@ struct VideoPlayerView: View {
 
     @ViewBuilder
     private var contentView: some View {
-        if let surface = viewModel.playbackSurface as? AVPlayerVideoPlaybackSurface,
+        if let playing = viewModel.playbackSurface as? any PlaybackControlling,
            let video = viewModel.selectedVideo {
             ZStack {
-                PlayerSurfaceView(player: surface.player, gravity: chrome.gravity, chrome: chrome)
+                surfaceView(playing)
                     .ignoresSafeArea()
-                    .onAppear { chrome.attach(surface.player) }
-                    .onChange(of: ObjectIdentifier(surface.player)) { _ in chrome.attach(surface.player) }
+                    .onAppear { attach(playing) }
+                    .onChange(of: ObjectIdentifier(playing)) { _ in attach(playing) }
 
                 subtitleLayer
 
                 gestureLayer
+
+                if let adjustment { PlayerAdjustmentView(adjustment: adjustment) }
+                messages
 
                 if let seekFlash {
                     SeekFlashView(flash: seekFlash)
@@ -170,8 +245,12 @@ struct VideoPlayerView: View {
                     }
                 }
 
-                if !locked, let offer = skipOffer {
+                if !locked, countdown == nil, let offer = skipOffer {
                     skipButton(offer)
+                }
+
+                if let countdown {
+                    NextEpisodeCard(seconds: countdown, playNow: playNext, cancel: cancelCountdown)
                 }
             }
             .animation(.easeInOut(duration: 0.2), value: controlsVisible)
@@ -182,10 +261,20 @@ struct VideoPlayerView: View {
             VStack(spacing: 16) {
                 Text("No playable streams found.")
                     .foregroundStyle(.white)
+                Text("The extension found no videos for this episode. An update of it, or another extension, may have them.")
+                    .font(.footnote)
+                    .foregroundStyle(.white.opacity(0.7))
+                    .multilineTextAlignment(.center)
+                ForEach(viewModel.moreServers) { server in
+                    Button(server.name) { viewModel.load(server) }
+                        .buttonStyle(.bordered)
+                        .tint(.white)
+                }
                 Button("Close", action: close)
                     .buttonStyle(.bordered)
                     .tint(.white)
             }
+            .padding(.horizontal, 32)
         }
     }
 
@@ -197,17 +286,18 @@ struct VideoPlayerView: View {
             VStack {
                 Spacer()
                 if let text = viewModel.currentSubtitleText {
+                    let style = preferences.subtitleStyle
                     Text(text)
-                        .font(.system(size: landscape ? 22 : 17, weight: .semibold, design: .default))
-                        .foregroundStyle(.white)
+                        .font(.system(size: (landscape ? 22 : 17) * style.scale, weight: style.isBold ? .semibold : .regular))
+                        .foregroundStyle(style.swiftUIColor)
                         .multilineTextAlignment(.center)
                         .shadow(color: .black, radius: 1)
                         .shadow(color: .black, radius: 2)
                         .padding(.horizontal, 10)
                         .padding(.vertical, 4)
-                        .background(.black.opacity(0.35), in: RoundedRectangle(cornerRadius: 6))
+                        .background(.black.opacity(style.hasBackground ? 0.35 : 0), in: RoundedRectangle(cornerRadius: 6))
                         .padding(.horizontal, landscape ? 60 : 16)
-                        .padding(.bottom, controlsVisible && !locked ? (landscape ? 96 : 120) : 18)
+                        .padding(.bottom, (controlsVisible && !locked ? (landscape ? 96 : 120) : 18) + geometry.size.height * 0.6 * style.raise)
                         .animation(.easeOut(duration: 0.2), value: controlsVisible)
                 }
             }
@@ -277,19 +367,70 @@ struct VideoPlayerView: View {
 
     // MARK: - Gestures
 
-    /// Tap shows or hides the controls; a double tap on either half seeks 10 seconds.
     private var gestureLayer: some View {
-        HStack(spacing: 0) {
-            Color.clear
-                .contentShape(Rectangle())
-                .onTapGesture(count: 2) { doubleTapSeek(-10) }
-                .onTapGesture { toggleControls() }
-            Color.clear
-                .contentShape(Rectangle())
-                .onTapGesture(count: 2) { doubleTapSeek(10) }
-                .onTapGesture { toggleControls() }
-        }
+        PlayerGestureView(handlers: PlayerGestureView.Handlers(
+            tap: { toggleControls() },
+            doubleTap: { place in
+                // The middle pauses; the sides jump.
+                if place > 0.35, place < 0.65 {
+                    if !locked { chrome.togglePlay() }
+                } else {
+                    doubleTapSeek(Double(preferences.doubleTapLength) * (place < 0.5 ? -1 : 1))
+                }
+            },
+            holdBegan: { if !locked { chrome.hold(at: Float(preferences.holdRate)) } },
+            holdEnded: { chrome.releaseHold() },
+            verticalBegan: { place in beginVerticalSwipe(at: place) },
+            verticalMoved: { moved in moveVerticalSwipe(moved) },
+            horizontalBegan: { beginSeekSwipe() },
+            horizontalMoved: { moved in moveSeekSwipe(moved) },
+            swipeEnded: { endSwipe() },
+            pinched: { out in if !locked { setFillsScreen(out) } }
+        ))
         .ignoresSafeArea()
+    }
+
+    private func beginVerticalSwipe(at place: CGFloat) {
+        guard !locked, preferences.swipesBrightnessAndVolume else { return }
+        if place < 0.5 {
+            adjustmentStart = UIScreen.main.brightness
+            adjustment = .brightness(adjustmentStart)
+        } else {
+            adjustmentStart = SystemVolume.shared.value
+            adjustment = .volume(adjustmentStart)
+        }
+    }
+
+    private func moveVerticalSwipe(_ moved: CGFloat) {
+        let value = min(max(adjustmentStart + Double(moved) * 1.3, 0), 1)
+        switch adjustment {
+        case .brightness:
+            UIScreen.main.brightness = value
+            adjustment = .brightness(value)
+        case .volume:
+            SystemVolume.shared.value = value
+            adjustment = .volume(value)
+        case .seek, nil:
+            break
+        }
+    }
+
+    private func beginSeekSwipe() {
+        guard !locked, preferences.swipesToSeek, viewModel.duration > 0 else { return }
+        adjustmentStart = chrome.pendingSeek ?? viewModel.currentTime
+        adjustment = .seek(adjustmentStart)
+    }
+
+    /// A full-width swipe covers three minutes, or the whole of a shorter video.
+    private func moveSeekSwipe(_ moved: CGFloat) {
+        guard case .seek = adjustment else { return }
+        let span = min(viewModel.duration, 180)
+        adjustment = .seek(min(max(adjustmentStart + Double(moved) * span, 0), viewModel.duration))
+    }
+
+    private func endSwipe() {
+        if case .seek(let target) = adjustment { chrome.seek(to: target) }
+        adjustment = nil
     }
 
     private func doubleTapSeek(_ seconds: Double) {
@@ -301,6 +442,150 @@ struct VideoPlayerView: View {
             try? await Task.sleep(for: .milliseconds(650))
             if seekFlash?.id == flash.id { seekFlash = nil }
         }
+    }
+
+    // MARK: - Surface
+
+    @ViewBuilder
+    private func surfaceView(_ playing: any PlaybackControlling) -> some View {
+        if let surface = playing as? AVPlayerVideoPlaybackSurface {
+            PlayerSurfaceView(player: surface.player, gravity: chrome.gravity, chrome: chrome)
+        } else {
+            #if canImport(Libmpv)
+            if let surface = playing as? MPVPlaybackSurface { MPVSurfaceView(surface: surface) }
+            #endif
+        }
+    }
+
+    private func attach(_ playing: any PlaybackControlling) {
+        chrome.attach(playing)
+        if !(playing is AVPlayerVideoPlaybackSurface) { chrome.detachLayer() }
+        setFillsScreen(chrome.fillsScreen)
+        applySubtitleStyle()
+        updateNowPlaying()
+    }
+
+    private func setFillsScreen(_ fills: Bool) {
+        chrome.setFillsScreen(fills)
+        #if canImport(Libmpv)
+        (viewModel.playbackSurface as? MPVPlaybackSurface)?.setFillsScreen(fills)
+        #endif
+    }
+
+    private func applySubtitleStyle() {
+        #if canImport(Libmpv)
+        var style = preferences.subtitleStyle
+        style.delay = viewModel.subtitleDelay
+        (viewModel.playbackSurface as? MPVPlaybackSurface)?.apply(style)
+        #endif
+    }
+
+    /// A stream that was replaced, the hold speed, and the server being asked.
+    private var messages: some View {
+        VStack(spacing: 8) {
+            if let rate = chrome.heldRate {
+                Label(String(format: "%gx", rate), systemImage: "forward.fill")
+                    .playerMessage()
+            }
+            if let server = viewModel.loadingServer {
+                Text("Asking \(server.name)…")
+                    .playerMessage()
+            }
+            if let notice = viewModel.notice {
+                Text(notice)
+                    .playerMessage()
+            }
+            Spacer()
+        }
+        .padding(.top, 60)
+        .allowsHitTesting(false)
+    }
+
+    // MARK: - End of the episode
+
+    private func episodeEnded() {
+        controlsVisible = true
+        hideTask?.cancel()
+        if sleepTimer.stopsAtEnd() { return }
+        guard preferences.playsNext, onNextEpisode != nil else { return }
+        countdownTask?.cancel()
+        countdownTask = Task {
+            for second in stride(from: 5, through: 1, by: -1) {
+                countdown = second
+                try? await Task.sleep(for: .seconds(1))
+                if Task.isCancelled { return }
+            }
+            playNext()
+        }
+    }
+
+    private func playNext() {
+        cancelCountdown()
+        onNextEpisode?()
+    }
+
+    private func cancelCountdown() {
+        countdownTask?.cancel()
+        countdownTask = nil
+        countdown = nil
+    }
+
+    private func watchSleepTimer() async {
+        while !Task.isCancelled {
+            try? await Task.sleep(for: .seconds(5))
+            if sleepTimer.isDue() {
+                cancelCountdown()
+                chrome.pause()
+                controlsVisible = true
+            }
+            updateNowPlaying()
+        }
+    }
+
+    // MARK: - Sheets
+
+    private func present(_ sheet: Binding<Bool>) {
+        resumesAfterSheet = chrome.isPlaying
+        chrome.pause()
+        sheet.wrappedValue = true
+    }
+
+    private func sheetClosed() {
+        if resumesAfterSheet { chrome.play() }
+        resumesAfterSheet = false
+    }
+
+    private func takeScreenshot() {
+        Task {
+            guard let image = await chrome.screenshot() else { return }
+            resumesAfterSheet = chrome.isPlaying
+            chrome.pause()
+            screenshot = SharedPage(image: image)
+        }
+    }
+
+    // MARK: - Lock screen
+
+    private func beginNowPlaying() {
+        var next: (@MainActor () -> Void)?
+        if onNextEpisode != nil { next = { onNextEpisode?() } }
+        nowPlaying.begin(
+            title: episodeLabel,
+            series: viewModel.anime.title,
+            actions: NowPlaying.Actions(
+                play: { chrome.play() },
+                pause: { chrome.pause() },
+                skip: { chrome.skip(by: $0) },
+                seek: { chrome.seek(to: $0) },
+                next: next
+            )
+        )
+    }
+
+    private func updateNowPlaying() {
+        nowPlaying.update(
+            position: viewModel.currentTime, length: viewModel.duration, isPlaying: chrome.isPlaying, rate: chrome.rate
+        )
     }
 
     private func toggleControls() {
@@ -362,11 +647,17 @@ struct VideoPlayerView: View {
             .foregroundStyle(.white)
             .frame(maxWidth: .infinity, alignment: .leading)
 
-            AirPlayButton()
-                .frame(width: 32, height: 32)
+            if viewModel.playbackSurface is AVPlayerVideoPlaybackSurface {
+                AirPlayButton()
+                    .frame(width: 32, height: 32)
+            }
 
             if chrome.isPictureInPicturePossible {
                 iconButton("pip.enter", label: "Picture in Picture") { chrome.togglePictureInPicture() }
+            }
+
+            if onPlayEpisode != nil {
+                iconButton("list.bullet", label: "Episodes") { present($showingEpisodes) }
             }
 
             settingsMenu(video: video)
@@ -383,70 +674,10 @@ struct VideoPlayerView: View {
 
     private func settingsMenu(video: Anime.Video) -> some View {
         Menu {
-            if viewModel.videos.count > 1 {
-                Picker(selection: Binding(
-                    get: { viewModel.videos.firstIndex(where: { $0.url == video.url && $0.quality == video.quality }) ?? 0 },
-                    set: { index in
-                        if viewModel.videos.indices.contains(index) { viewModel.selectVideo(viewModel.videos[index]) }
-                    }
-                )) {
-                    ForEach(Array(viewModel.videos.enumerated()), id: \.offset) { index, item in
-                        Text(item.quality).tag(index)
-                    }
-                } label: {
-                    Label("Quality", systemImage: "sparkles.tv")
-                    Text(video.quality)
-                }
-                .pickerStyle(.menu)
-            }
-
-            if let tracks = video.audioTracks, tracks.count > 1 {
-                Picker(selection: Binding(
-                    get: { tracks.firstIndex(where: { $0.url == viewModel.selectedAudioTrack?.url }) ?? -1 },
-                    set: { index in
-                        if tracks.indices.contains(index) { viewModel.selectAudioTrack(tracks[index]) }
-                    }
-                )) {
-                    ForEach(Array(tracks.enumerated()), id: \.offset) { index, track in
-                        Text(track.language).tag(index)
-                    }
-                } label: {
-                    Label("Audio", systemImage: "speaker.wave.2")
-                    Text(viewModel.selectedAudioTrack?.language ?? "")
-                }
-                .pickerStyle(.menu)
-            }
-
-            if let subtitles = video.subtitles, !subtitles.isEmpty {
-                Picker(selection: Binding(
-                    get: { subtitles.firstIndex(where: { $0.url == viewModel.selectedSubtitle?.url }) ?? -1 },
-                    set: { index in
-                        viewModel.selectSubtitle(subtitles.indices.contains(index) ? subtitles[index] : nil)
-                    }
-                )) {
-                    Text("Off").tag(-1)
-                    ForEach(Array(subtitles.enumerated()), id: \.offset) { index, subtitle in
-                        Text(subtitle.isHardsub
-                             ? String(localized: "\(subtitle.language) (burned in)", comment: "Subtitle track drawn into the video")
-                             : subtitle.language)
-                            .tag(index)
-                    }
-                } label: {
-                    Label("Subtitles", systemImage: "captions.bubble")
-                    Text(viewModel.selectedSubtitle?.language ?? String(localized: "Off"))
-                }
-                .pickerStyle(.menu)
-            }
-
-            Picker(selection: Binding(get: { chrome.rate }, set: { chrome.setRate($0) })) {
-                ForEach(PlayerChromeModel.rates, id: \.self) { rate in
-                    Text(PlayerChromeModel.rateLabel(rate)).tag(rate)
-                }
-            } label: {
-                Label("Speed", systemImage: "gauge.with.dots.needle.67percent")
-                Text(PlayerChromeModel.rateLabel(chrome.rate))
-            }
-            .pickerStyle(.menu)
+            streamItems(video)
+            audioItems(video)
+            subtitleItems(video)
+            playbackItems
         } label: {
             Image(systemName: "gearshape.fill")
                 .font(.system(size: 17, weight: .semibold))
@@ -456,6 +687,154 @@ struct VideoPlayerView: View {
         }
         .accessibilityLabel(Text("Playback Settings"))
         .simultaneousGesture(TapGesture().onEnded { hideTask?.cancel() })
+    }
+
+    @ViewBuilder
+    private func streamItems(_ video: Anime.Video) -> some View {
+        if viewModel.videos.count > 1 {
+            Picker(selection: Binding(
+                get: { viewModel.videos.firstIndex(where: { $0.url == video.url && $0.quality == video.quality }) ?? 0 },
+                set: { index in
+                    if viewModel.videos.indices.contains(index) { viewModel.selectVideo(viewModel.videos[index]) }
+                }
+            )) {
+                ForEach(Array(viewModel.videos.enumerated()), id: \.offset) { index, item in
+                    Text(item.quality).tag(index)
+                }
+            } label: {
+                Label("Quality", systemImage: "sparkles.tv")
+                Text(video.quality)
+            }
+            .pickerStyle(.menu)
+        }
+
+        if !viewModel.moreServers.isEmpty {
+            Menu {
+                ForEach(viewModel.moreServers) { server in
+                    Button(server.name) { viewModel.load(server) }
+                }
+            } label: {
+                Label("More Servers", systemImage: "server.rack")
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func audioItems(_ video: Anime.Video) -> some View {
+        trackPicker(.audio, label: "Audio", systemImage: "speaker.wave.2")
+
+        if let tracks = video.audioTracks, tracks.count > 1 {
+            Picker(selection: Binding(
+                get: { tracks.firstIndex(where: { $0.url == viewModel.selectedAudioTrack?.url }) ?? -1 },
+                set: { index in
+                    if tracks.indices.contains(index) { viewModel.selectAudioTrack(tracks[index]) }
+                }
+            )) {
+                ForEach(Array(tracks.enumerated()), id: \.offset) { index, track in
+                    Text(track.language).tag(index)
+                }
+            } label: {
+                Label("Audio", systemImage: "speaker.wave.2")
+                Text(viewModel.selectedAudioTrack?.language ?? "")
+            }
+            .pickerStyle(.menu)
+        }
+    }
+
+    @ViewBuilder
+    private func subtitleItems(_ video: Anime.Video) -> some View {
+        if let subtitles = video.subtitles, !subtitles.isEmpty {
+            Picker(selection: Binding(
+                get: { subtitles.firstIndex(where: { $0.url == viewModel.selectedSubtitle?.url }) ?? -1 },
+                set: { index in
+                    viewModel.selectSubtitle(subtitles.indices.contains(index) ? subtitles[index] : nil)
+                }
+            )) {
+                Text("Off").tag(-1)
+                ForEach(Array(subtitles.enumerated()), id: \.offset) { index, subtitle in
+                    Text(subtitle.isHardsub
+                         ? String(localized: "\(subtitle.language) (burned in)", comment: "Subtitle track drawn into the video")
+                         : subtitle.language)
+                        .tag(index)
+                }
+            } label: {
+                Label("Subtitles", systemImage: "captions.bubble")
+                Text(viewModel.selectedSubtitle?.language ?? String(localized: "Off"))
+            }
+            .pickerStyle(.menu)
+        }
+
+        trackPicker(.subtitles, label: "Built-in Subtitles", systemImage: "captions.bubble.fill")
+
+        Button {
+            showingSubtitleStyle = true
+        } label: {
+            Label("Subtitle Look and Delay", systemImage: "textformat.size")
+        }
+    }
+
+    @ViewBuilder
+    private var playbackItems: some View {
+        Picker(selection: Binding(get: { chrome.rate }, set: { chrome.setRate($0) })) {
+            ForEach(PlayerChromeModel.rates, id: \.self) { rate in
+                Text(PlayerChromeModel.rateLabel(rate)).tag(rate)
+            }
+        } label: {
+            Label("Speed", systemImage: "gauge.with.dots.needle.67percent")
+            Text(PlayerChromeModel.rateLabel(chrome.rate))
+        }
+        .pickerStyle(.menu)
+
+        Picker(selection: Binding(get: { sleepTimer.choice }, set: { sleepTimer.set($0) })) {
+            Text("Off").tag(SleepTimer.Choice.off)
+            ForEach(SleepTimer.minutes, id: \.self) { Text("\($0) minutes").tag(SleepTimer.Choice.minutes($0)) }
+            Text("End of Episode").tag(SleepTimer.Choice.endOfEpisode)
+        } label: {
+            Label("Sleep Timer", systemImage: "moon.zzz")
+        }
+        .pickerStyle(.menu)
+
+        Toggle(isOn: $preferences.playsNext) {
+            Label("Play Next Episode", systemImage: "forward.end")
+        }
+
+        Button(action: takeScreenshot) {
+            Label("Screenshot", systemImage: "camera")
+        }
+
+        Button {
+            viewModel.switchEngine()
+        } label: {
+            Label(
+                viewModel.playbackSurface is AVPlayerVideoPlaybackSurface ? "Play with mpv" : "Play with Apple's Player",
+                systemImage: "arrow.triangle.swap"
+            )
+        }
+    }
+
+    /// Tracks inside the video, when there is a choice.
+    @ViewBuilder
+    private func trackPicker(_ kind: PlaybackTrack.Kind, label: LocalizedStringKey, systemImage: String) -> some View {
+        let tracks = chrome.tracks.filter { $0.kind == kind }
+        if tracks.count > (kind == .audio ? 1 : 0) {
+            Picker(selection: Binding(
+                get: { tracks.first(where: \.isSelected)?.id ?? "" },
+                set: { id in
+                    if let track = tracks.first(where: { $0.id == id }) {
+                        chrome.select(track)
+                    } else {
+                        chrome.deselectSubtitles()
+                    }
+                }
+            )) {
+                if kind == .subtitles { Text("Off").tag("") }
+                ForEach(tracks) { Text($0.name).tag($0.id) }
+            } label: {
+                Label(label, systemImage: systemImage)
+                Text(tracks.first(where: \.isSelected)?.name ?? String(localized: "Off"))
+            }
+            .pickerStyle(.menu)
+        }
     }
 
     private var centerControls: some View {
@@ -520,11 +899,11 @@ struct VideoPlayerView: View {
                     scheduleHide()
                 }
                 pillButton(
-                    chrome.gravity == .resizeAspectFill ? "rectangle.arrowtriangle.2.inward" : "rectangle.arrowtriangle.2.outward",
+                    chrome.fillsScreen ? "rectangle.arrowtriangle.2.inward" : "rectangle.arrowtriangle.2.outward",
                     title: nil,
                     label: "Fill Screen"
                 ) {
-                    chrome.toggleGravity()
+                    setFillsScreen(!chrome.fillsScreen)
                 }
                 pillButton("rotate.right", title: nil, label: "Rotate") {
                     OrientationLock.toggle()
@@ -620,183 +999,4 @@ struct VideoPlayerView: View {
     static func formattedNumber(_ number: Float) -> String {
         number.rounded() == number ? String(Int(number)) : String(number)
     }
-}
-
-// MARK: - Seek flash
-
-private struct SeekFlash: Equatable {
-    let id = UUID()
-    let seconds: Double
-}
-
-private struct SeekFlashView: View {
-    let flash: SeekFlash
-
-    var body: some View {
-        HStack {
-            if flash.seconds > 0 { Spacer() }
-            Label(
-                flash.seconds > 0 ? "+\(Int(flash.seconds))s" : "\(Int(flash.seconds))s",
-                systemImage: flash.seconds > 0 ? "goforward" : "gobackward"
-            )
-            .font(.headline)
-            .foregroundStyle(.white)
-            .padding(.horizontal, 18)
-            .padding(.vertical, 12)
-            .background(.black.opacity(0.45), in: Capsule())
-            .padding(.horizontal, 48)
-            if flash.seconds < 0 { Spacer() }
-        }
-    }
-}
-
-// MARK: - Player model
-
-/// The player's state for the controls: playing or not, buffering, speed, fit or fill, a seek in flight,
-/// and picture in picture.
-final class PlayerChromeModel: ObservableObject {
-    static let rates: [Float] = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2]
-
-    @Published private(set) var isPlaying = false
-    @Published private(set) var isBuffering = false
-    @Published private(set) var rate: Float = 1
-    @Published private(set) var gravity: AVLayerVideoGravity = .resizeAspect
-    /// Where a seek is going, until it lands, so the scrubber doesn't jump back.
-    @Published private(set) var pendingSeek: Double?
-    @Published private(set) var isPictureInPicturePossible = false
-
-    private weak var player: AVPlayer?
-    private var statusObservation: NSKeyValueObservation?
-    private var pictureInPicture: AVPictureInPictureController?
-    private var possibleObservation: NSKeyValueObservation?
-
-    func attach(_ player: AVPlayer) {
-        guard self.player !== player else { return }
-        self.player = player
-        // Playback (not ambient) audio keeps sound with the mute switch on and allows picture in picture.
-        try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .moviePlayback)
-        try? AVAudioSession.sharedInstance().setActive(true)
-        statusObservation = player.observe(\.timeControlStatus, options: [.initial, .new]) { @Sendable [weak self] _, _ in
-            // AVFoundation may call this on any thread.
-            Task { @MainActor [weak self] in self?.refreshStatus() }
-        }
-    }
-
-    private func refreshStatus() {
-        let status = player?.timeControlStatus ?? .paused
-        isPlaying = status != .paused
-        isBuffering = status == .waitingToPlayAtSpecifiedRate
-    }
-
-    func attachLayer(_ layer: AVPlayerLayer) {
-        guard pictureInPicture == nil, AVPictureInPictureController.isPictureInPictureSupported(),
-              let controller = AVPictureInPictureController(playerLayer: layer) else { return }
-        controller.canStartPictureInPictureAutomaticallyFromInline = true
-        pictureInPicture = controller
-        possibleObservation = controller.observe(\.isPictureInPicturePossible, options: [.initial, .new]) { @Sendable [weak self] _, change in
-            // From the change, not the controller: AVKit may only allow reading it on the main actor.
-            let possible = change.newValue ?? false
-            Task { @MainActor [weak self] in
-                self?.isPictureInPicturePossible = possible
-            }
-        }
-    }
-
-    func togglePlay() {
-        guard let player else { return }
-        if player.timeControlStatus == .paused {
-            player.playImmediately(atRate: rate)
-        } else {
-            player.pause()
-        }
-    }
-
-    func skip(by seconds: Double) {
-        guard let player else { return }
-        let now = pendingSeek ?? player.currentTime().seconds
-        guard now.isFinite else { return }
-        var target = max(0, now + seconds)
-        let duration = player.currentItem?.duration.seconds ?? .nan
-        if duration.isFinite, duration > 0 { target = min(target, duration - 1) }
-        seek(to: target)
-    }
-
-    func seek(to seconds: Double) {
-        guard let player else { return }
-        pendingSeek = seconds
-        let target = CMTime(seconds: seconds, preferredTimescale: 600)
-        player.seek(to: target, toleranceBefore: .zero, toleranceAfter: .zero) { [weak self] _ in
-            Task { @MainActor [weak self] in
-                if self?.pendingSeek == seconds { self?.pendingSeek = nil }
-            }
-        }
-    }
-
-    func setRate(_ newRate: Float) {
-        rate = newRate
-        guard let player else { return }
-        player.defaultRate = newRate
-        if player.timeControlStatus != .paused { player.rate = newRate }
-    }
-
-    func toggleGravity() {
-        gravity = gravity == .resizeAspect ? .resizeAspectFill : .resizeAspect
-    }
-
-    func togglePictureInPicture() {
-        guard let pictureInPicture else { return }
-        if pictureInPicture.isPictureInPictureActive {
-            pictureInPicture.stopPictureInPicture()
-        } else {
-            pictureInPicture.startPictureInPicture()
-        }
-    }
-
-    static func rateLabel(_ rate: Float) -> String {
-        rate == 1 ? String(localized: "Normal") : String(format: "%gx", rate)
-    }
-}
-
-// MARK: - Video surface
-
-/// The video, drawn by an AVPlayerLayer, which also backs picture in picture.
-private struct PlayerSurfaceView: UIViewRepresentable {
-    let player: AVPlayer
-    let gravity: AVLayerVideoGravity
-    let chrome: PlayerChromeModel
-
-    func makeUIView(context: Context) -> PlayerLayerView {
-        let view = PlayerLayerView()
-        view.backgroundColor = .black
-        view.playerLayer.player = player
-        view.playerLayer.videoGravity = gravity
-        chrome.attachLayer(view.playerLayer)
-        return view
-    }
-
-    func updateUIView(_ view: PlayerLayerView, context: Context) {
-        if view.playerLayer.player !== player { view.playerLayer.player = player }
-        if view.playerLayer.videoGravity != gravity { view.playerLayer.videoGravity = gravity }
-    }
-}
-
-private final class PlayerLayerView: UIView {
-    override static var layerClass: AnyClass { AVPlayerLayer.self }
-
-    var playerLayer: AVPlayerLayer {
-        (layer as? AVPlayerLayer) ?? AVPlayerLayer()
-    }
-}
-
-/// The system AirPlay button.
-private struct AirPlayButton: UIViewRepresentable {
-    func makeUIView(context: Context) -> AVRoutePickerView {
-        let view = AVRoutePickerView()
-        view.tintColor = .white
-        view.activeTintColor = UIColor.tintColor
-        view.prioritizesVideoDevices = true
-        return view
-    }
-
-    func updateUIView(_ view: AVRoutePickerView, context: Context) {}
 }

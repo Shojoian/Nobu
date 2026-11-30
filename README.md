@@ -27,12 +27,14 @@ reads, and it hosts no content.
 ### Library
 
 * Save manga and anime with the heart, in categories you name.
-* Filter by unread, downloaded, started, bookmarked, completed or tracked; six orders; grids or a list.
-* Select several titles to mark, download, move between categories or remove.
+* Filter by unread, downloaded, started, bookmarked, completed, tracked or genre; six orders; grids or a
+  list; divided by source, status or language.
+* Select several titles to mark, download, move between categories, move to other extensions or remove.
 * New chapters and episodes in **Updates**, checked by hand, when the app opens or while it is closed,
-  with notifications.
+  with notifications, rules for which titles to check, and a list of those that couldn't be.
+* **Upcoming**, when the next chapters are likely, and **Statistics**.
 * History with resume, and an Incognito Mode that leaves none.
-* Your own covers, from Photos or a page in the reader.
+* Your own covers, from Photos or a page in the reader, pins, notes, and a warning about doubles.
 
 ### Extensions
 
@@ -40,25 +42,43 @@ reads, and it hosts no content.
 * Popular, latest and search, with each source's own search filters.
 * One search across every extension, and **Global**, which shows which of your extensions have a title.
 * Each extension's own settings, language filters, pinned sources, and updates one by one or all at once.
-* Moving a title to another extension, with its read marks, bookmarks, categories and trackers.
+* Moving titles to other extensions, one or many, with read marks, bookmarks, categories and trackers.
+* Anime with seasons, and novel extensions in the text reader.
 * Cloudflare checks passed in a hidden web view, with a visible one when a tap is needed.
-* Local Manga and Local Anime: folders, `.cbz`, `.zip` and videos you put in the app's folder in Files.
+* An in-app browser that shares cookies with extensions, so signing in to a site signs the extension in.
+* DNS over HTTPS and a custom user agent for extensions.
+* Local Manga and Local Anime: folders, `.cbz`, `.zip`, `.epub`, `.pdf` and videos you put in the app's
+  folder in Files.
+
+### Comments
+
+* The comments on a manga's or a chapter's own page, found and shown by themselves, from the title page,
+  a chapter's menu and the reader. Most comment systems work.
+* AniList's discussions about the manga, with the chapter's first and spoilers hidden.
 
 ### Reading
 
 * Right to left, left to right, vertical and webtoon, remembered for each title.
-* Crop borders, two pages in landscape, taps to turn pages, color filters, dimming and a warm tint.
+* Crop borders, two pages in landscape, rotating or splitting wide pages, five tap layouts, side padding,
+  auto-scroll, color filters, dimming and a warm tint.
+* Skipping chapters already read and other uploads of a chapter, and a notice where chapters are missing.
 * Save or share a page, or use it as the title's cover.
 * Read marks and bookmarks, by chapter or many at once, and filters by translation group.
 
 ### Watching
 
-* Subtitles (VTT, SRT, ASS), audio tracks, qualities, speed, picture in picture and AirPlay.
+* Two engines: Apple's, with picture in picture and AirPlay, and mpv for what it can't play (DASH, MKV,
+  WebM, separate audio, styled subtitles). The player switches by itself.
+* A stream that fails gives way to the next one, and the server and quality you pick are remembered.
+* Subtitles (VTT, SRT, ASS) with your own look and delay, audio tracks, qualities and speed.
+* The next episode by itself, an episode list, a sleep timer, lock screen controls and screenshots.
+* Swipes for brightness, volume and seeking, double taps, holding to speed up, pinching to fill.
 * Skip intro, exact when the extension gives times, and forced landscape.
 
 ### Downloads
 
-* Chapters and episodes for offline use, with a queue you can pause and reorder.
+* Chapters and episodes for offline use, several at once, with a queue you can pause and reorder.
+* Videos go on downloading while the app is closed.
 * Automatic downloads of new chapters, downloading ahead while reading, and deleting after reading.
 * Only on the networks you allow.
 
@@ -85,8 +105,8 @@ Apple's App Store doesn't allow apps that download and run code, which is what e
 To use your own files, put them in Files under *On My iPhone > Nobuyomi*:
 
 ```
-Local Manga/<Series>/<Chapter folder, .cbz or .zip>
-Local Anime/<Series>/<Episode>.mp4
+Local Manga/<Series>/<Chapter folder, .cbz, .zip, .epub or .pdf>
+Local Anime/<Series>/<Episode>.mp4 (or .mkv, .webm, ...)
 ```
 
 ### Trackers
@@ -97,8 +117,9 @@ ID. Reopen the app after filling it in. Discord Rich Presence works the same way
 
 ## What doesn't work
 
-* Torrent extensions.
-* Video offered only as DASH, since iOS plays HLS and MP4.
+* Torrents. Torrent extensions install, and their direct (debrid) streams play.
+* Downloading DASH streams, which only stream.
+* Picture in picture and AirPlay in mpv.
 * Extensions that replace a web page's responses with their own.
 
 ## Build from source
@@ -120,6 +141,8 @@ the `iOS` workflow in `.github/workflows`; see it for the steps to reproduce the
 Nobuyomi is licensed under the [Mozilla Public License 2.0](LICENSE). It includes code under
 MPL-2.0, Apache-2.0 and MIT from other open-source projects, whose license notices are kept with that
 code (the extension host's sources are listed in [ExtensionHost/README.md](ExtensionHost/README.md)).
+Builds also link mpv and FFmpeg, under the LGPL; [Packages/MPV](Packages/MPV/README.md) says from where,
+and how to relink with other builds of them.
 
 ## Content notice
 

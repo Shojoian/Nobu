@@ -441,7 +441,7 @@ class WebviewManager: NSObject, WKNavigationDelegate {
         declinedOrigins.removeAll()
     }
 
-    /// The key a page's origin is declined by, such as `https://comix.to:443`.
+    /// The key a page's origin is declined by, such as `https://reader.example:443`.
     private static func originKey(_ origin: WKSecurityOrigin) -> String {
         "\(origin.protocol)://\(origin.host):\(origin.port)"
     }

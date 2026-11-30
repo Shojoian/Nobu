@@ -2,8 +2,8 @@ import Foundation
 import SourceKit
 import ZIPFoundation
 
-/// Files the person put on the device, as sources: `Local Manga/<Series>/<chapter folder, .cbz or .zip>`
-/// and `Local Anime/<Series>/<episode>.mp4` in the app's folder in Files. A series' `cover` image, or
+/// Files the person put on the device, as sources: `Local Manga/<Series>/<chapter folder, .cbz, .zip, .epub
+/// or .pdf>` and `Local Anime/<Series>/<episode>.mp4` in the app's folder in Files. A series' `cover` image, or
 /// its first one, is its cover. Addresses are paths below the folder, so they survive reinstalls.
 nonisolated enum LocalLibrary {
     static let manga = ExtensionSource(
@@ -19,7 +19,8 @@ nonisolated enum LocalLibrary {
 
     private static let imageTypes: Set<String> = ["jpg", "jpeg", "png", "webp", "gif", "avif", "heic"]
     private static let archiveTypes: Set<String> = ["cbz", "zip"]
-    private static let videoTypes: Set<String> = ["mp4", "m4v", "mov"]
+    private static let bookTypes: Set<String> = [LocalBooks.epubType, LocalBooks.pdfType]
+    private static let videoTypes: Set<String> = ["mp4", "m4v", "mov", "mkv", "webm", "avi", "ts", "flv", "wmv"]
     private static let subtitleTypes = ["vtt", "srt", "ass", "ssa"]
 
     static func root(_ kind: ExtensionKind) -> URL {
@@ -69,7 +70,7 @@ nonisolated enum LocalLibrary {
             if isDirectory(file), let image = contents(of: file).first(where: { imageTypes.contains($0.pathExtension.lowercased()) }) {
                 return [folder.lastPathComponent, file.lastPathComponent, image.lastPathComponent].joined(separator: "/")
             }
-            if archiveTypes.contains(file.pathExtension.lowercased()) {
+            if archiveTypes.union(bookTypes).contains(file.pathExtension.lowercased()) {
                 return folder.lastPathComponent + "/" + file.lastPathComponent
             }
         }
@@ -78,7 +79,13 @@ nonisolated enum LocalLibrary {
 
     static func cover(_ sourceID: String, path: String) throws -> Data {
         let file = root(sourceID == anime.id ? .anime : .manga).appendingPathComponent(path)
-        if archiveTypes.contains(file.pathExtension.lowercased()) {
+        let type = file.pathExtension.lowercased()
+        if type == LocalBooks.pdfType { return try LocalBooks.image(page: 0, ofPDF: file) }
+        if type == LocalBooks.epubType {
+            guard let first = try LocalBooks.book(file).images.first else { throw CocoaError(.fileNoSuchFile) }
+            return try data(of: first, in: file)
+        }
+        if archiveTypes.contains(type) {
             guard let first = try imageNames(in: file).first else { throw CocoaError(.fileNoSuchFile) }
             return try data(of: first, in: file)
         }
@@ -90,7 +97,7 @@ nonisolated enum LocalLibrary {
         let files = contents(of: folder).filter { file in
             let type = file.pathExtension.lowercased()
             if source.kind == .anime { return videoTypes.contains(type) }
-            return isDirectory(file) || archiveTypes.contains(type)
+            return isDirectory(file) || archiveTypes.contains(type) || bookTypes.contains(type)
         }
         // Newest first, as sources list them.
         return files.reversed().map { file in
@@ -130,14 +137,43 @@ nonisolated enum LocalLibrary {
                 .filter { imageTypes.contains($0.pathExtension.lowercased()) }
                 .map { ExtensionImageURL.local($0) }
         }
-        let names = (try? imageNames(in: file)) ?? []
-        return names.map { name in
+        func address(_ query: [URLQueryItem]) -> URL {
             var components = URLComponents()
             components.scheme = ExtensionImageURL.scheme
             components.host = "page"
-            components.queryItems = [URLQueryItem(name: "archive", value: item.url), URLQueryItem(name: "name", value: name)]
+            components.queryItems = query
             return components.url ?? ExtensionImageURL.local(file)
         }
+        switch file.pathExtension.lowercased() {
+        case LocalBooks.pdfType:
+            return (0..<LocalBooks.pageCount(ofPDF: file)).map {
+                address([URLQueryItem(name: "pdf", value: item.url), URLQueryItem(name: "number", value: String($0))])
+            }
+        case LocalBooks.epubType:
+            return ((try? LocalBooks.book(file).images) ?? []).map {
+                address([URLQueryItem(name: "archive", value: item.url), URLQueryItem(name: "name", value: $0)])
+            }
+        default:
+            return ((try? imageNames(in: file)) ?? []).map {
+                address([URLQueryItem(name: "archive", value: item.url), URLQueryItem(name: "name", value: $0)])
+            }
+        }
+    }
+
+    /// Whether a chapter is text rather than pictures: an EPUB that isn't a comic.
+    static func isText(_ item: ExtensionItem) -> Bool {
+        let file = root(.manga).appendingPathComponent(item.url)
+        guard file.pathExtension.lowercased() == LocalBooks.epubType else { return false }
+        return (try? LocalBooks.book(file).isComic) == false
+    }
+
+    static func text(of item: ExtensionItem) throws -> [String] {
+        try LocalBooks.text(of: root(.manga).appendingPathComponent(item.url))
+    }
+
+    /// One page of a PDF, for the image pipeline.
+    static func page(pdf path: String, number: Int) throws -> Data {
+        try LocalBooks.image(page: number, ofPDF: root(.manga).appendingPathComponent(path))
     }
 
     /// One page of an archive, for the image pipeline.

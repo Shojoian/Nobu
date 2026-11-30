@@ -2,6 +2,7 @@ import AVFoundation
 import Foundation
 import Observation
 import SourceKit
+import UIKit
 
 /// A chapter or episode saved on the device.
 nonisolated struct DownloadedItem: Codable, Sendable, Identifiable, Hashable {
@@ -50,6 +51,10 @@ final class DownloadPreferences {
     var deletesBookmarked: Bool {
         didSet { defaults.set(deletesBookmarked, forKey: Keys.deleteBookmarked) }
     }
+    /// How many download side by side.
+    var parallel: Int {
+        didSet { defaults.set(parallel, forKey: Keys.parallel) }
+    }
 
     private let defaults: UserDefaults
 
@@ -58,6 +63,7 @@ final class DownloadPreferences {
         static let ahead = "nobu_downloads_ahead"
         static let delete = "nobu_downloads_delete_after_reading"
         static let deleteBookmarked = "nobu_downloads_delete_bookmarked"
+        static let parallel = "nobu_downloads_parallel"
     }
 
     init(defaults: UserDefaults = .standard) {
@@ -66,6 +72,7 @@ final class DownloadPreferences {
         downloadAhead = defaults.integer(forKey: Keys.ahead)
         deletesAfterReading = defaults.bool(forKey: Keys.delete)
         deletesBookmarked = defaults.bool(forKey: Keys.deleteBookmarked)
+        parallel = min(max(defaults.object(forKey: Keys.parallel) as? Int ?? 2, 1), 4)
     }
 }
 
@@ -79,7 +86,8 @@ enum ItemDownloadState: Equatable {
 }
 
 /// Downloads chapters (their pages, through the extension) and episodes (the video and its subtitles),
-/// one at a time, and serves them back to the reader and player.
+/// a few at a time, and serves them back to the reader and player. Videos go on while the app is closed:
+/// iOS downloads them, and the queue picks them up again when the app is next open.
 @Observable
 final class ExtensionDownloads {
     static let shared = ExtensionDownloads()
@@ -102,7 +110,9 @@ final class ExtensionDownloads {
     /// Waiting for a network the person allows downloads on (Settings > Network).
     private(set) var isWaitingForNetwork = false
     private(set) var isPaused = false
-    private var worker: Task<Void, Never>?
+    /// The downloads going on, by job.
+    private var active: [String: Task<Void, Never>] = [:]
+    private var backgroundTime: UIBackgroundTaskIdentifier = .invalid
     /// Finished chapters to delete once nothing shows them.
     private var finishedKeys: Set<String>
 
@@ -127,7 +137,7 @@ final class ExtensionDownloads {
         guard let index = queue.firstIndex(where: { $0.id == key }) else { return .none }
         let job = queue[index]
         if let failure = job.failure { return .failed(failure) }
-        return index == 0 && worker != nil ? .downloading(job.progress) : .queued
+        return active[key] != nil ? .downloading(job.progress) : .queued
     }
 
     /// Saved chapters and episodes of one title, in the order they were listed.
@@ -157,22 +167,20 @@ final class ExtensionDownloads {
     }
 
     func cancel(_ id: String) {
-        if queue.first?.id == id {
-            worker?.cancel()
-        }
+        active[id]?.cancel()
         queue.removeAll { $0.id == id }
         saveQueue()
     }
 
     func cancelAll() {
-        worker?.cancel()
+        for task in active.values { task.cancel() }
         queue.removeAll()
         saveQueue()
     }
 
     func pause() {
         isPaused = true
-        worker?.cancel()
+        for task in active.values { task.cancel() }
     }
 
     /// Goes on with the queue: after a pause, or one left from the last time the app ran.
@@ -248,49 +256,70 @@ final class ExtensionDownloads {
     }
 
     private func startIfNeeded() {
-        guard worker == nil, !isPaused, queue.contains(where: { $0.failure == nil }) else { return }
-        worker = Task { [weak self] in
-            await self?.work()
-            self?.worker = nil
-            // Cancelling one download ends the worker; the rest of the queue goes on.
-            self?.startIfNeeded()
+        guard !isPaused else { return }
+        while active.count < DownloadPreferences.shared.parallel,
+              let job = queue.first(where: { $0.failure == nil && active[$0.id] == nil }) {
+            active[job.id] = Task { [weak self] in
+                await self?.work(on: job)
+                self?.active[job.id] = nil
+                // Cancelling one download doesn't end the others; the rest of the queue goes on.
+                self?.startIfNeeded()
+                self?.endBackgroundTimeIfIdle()
+            }
         }
     }
 
-    private func work() async {
-        while let job = queue.first(where: { $0.failure == nil }) {
-            if Task.isCancelled { return }
-            while !ExtensionServices.allowsDownloads {
-                isWaitingForNetwork = true
-                try? await Task.sleep(for: .seconds(4))
-                if Task.isCancelled {
-                    isWaitingForNetwork = false
-                    return
-                }
-            }
-            isWaitingForNetwork = false
-            // The job being worked on goes first, so the state reads "downloading".
-            if let index = queue.firstIndex(where: { $0.id == job.id }), index != 0 {
-                queue.swapAt(0, index)
-            }
-            do {
-                let result = try await download(job)
-                completed[result.id] = result
-                save()
-                queue.removeAll { $0.id == job.id }
-                saveQueue()
-            } catch is CancellationError {
+    private func work(on job: Job) async {
+        while !ExtensionServices.allowsDownloads {
+            isWaitingForNetwork = true
+            try? await Task.sleep(for: .seconds(4))
+            if Task.isCancelled {
+                isWaitingForNetwork = false
                 return
-            } catch let error as URLError where error.code == .cancelled {
-                return
-            } catch {
-                if let index = queue.firstIndex(where: { $0.id == job.id }) {
-                    queue[index].failure = error.localizedDescription
-                    // Failed jobs wait at the end until retried.
-                    queue.append(queue.remove(at: index))
-                }
             }
         }
+        isWaitingForNetwork = false
+        do {
+            let result = try await download(job)
+            completed[result.id] = result
+            save()
+            queue.removeAll { $0.id == job.id }
+            saveQueue()
+        } catch is CancellationError {
+            return
+        } catch let error as URLError where error.code == .cancelled {
+            return
+        } catch {
+            if let index = queue.firstIndex(where: { $0.id == job.id }) {
+                queue[index].failure = error.localizedDescription
+                // Failed jobs wait at the end until retried.
+                queue.append(queue.remove(at: index))
+            }
+        }
+    }
+
+    // MARK: - In the background
+
+    /// The app went to the background: asks iOS for a little time to finish what is going on.
+    func enteredBackground() {
+        guard !active.isEmpty, backgroundTime == .invalid else { return }
+        backgroundTime = UIApplication.shared.beginBackgroundTask(withName: "Downloads") { [weak self] in
+            self?.endBackgroundTime()
+        }
+    }
+
+    func enteredForeground() {
+        endBackgroundTime()
+    }
+
+    private func endBackgroundTimeIfIdle() {
+        if active.isEmpty { endBackgroundTime() }
+    }
+
+    private func endBackgroundTime() {
+        guard backgroundTime != .invalid else { return }
+        UIApplication.shared.endBackgroundTask(backgroundTime)
+        backgroundTime = .invalid
     }
 
     private func setProgress(_ id: String, _ progress: Double) {
@@ -314,6 +343,17 @@ final class ExtensionDownloads {
 
     /// Every page, downloaded through the extension (which picks servers and unscrambles images).
     private func downloadChapter(_ job: Job, into folder: URL, store: ExtensionStore) async throws -> DownloadedItem {
+        if job.source.isNovel {
+            let text = try await store.text(job.source, chapter: job.item)
+            guard !text.isEmpty else { throw DownloadError.empty }
+            let target = folder.appendingPathComponent("chapter.html")
+            let data = Data(text.utf8)
+            try data.write(to: target, options: .atomic)
+            return DownloadedItem(
+                source: job.source, entry: job.entry, item: job.item,
+                files: [Self.relative(target)], subtitles: [], bytes: Int64(data.count), date: Date()
+            )
+        }
         let pages = try await store.pages(job.source, chapter: job.item)
         guard !pages.isEmpty else { throw DownloadError.empty }
         var files: [String] = []
@@ -339,25 +379,40 @@ final class ExtensionDownloads {
     /// itself) and its subtitles.
     private func downloadEpisode(_ job: Job, into folder: URL, store: ExtensionStore) async throws -> DownloadedItem {
         let hosters = try await store.videos(job.source, episode: job.item)
-        let videos = hosters.flatMap(\.videos)
-        guard let video = videos.first(where: \.preferred) ?? Self.best(videos),
-              let url = URL(string: video.url) else { throw DownloadError.noVideo }
+        let videos = hosters.flatMap(\.videos).filter { !$0.url.hasPrefix("magnet:") }
+        // DASH streams come in parts this can't put together.
+        let whole = videos.filter { !VideoEngine.isDASH($0.url) }
+        guard let video = whole.first(where: \.preferred) ?? Self.best(whole), let url = URL(string: video.url) else {
+            throw videos.isEmpty ? DownloadError.noVideo : DownloadError.streamOnly
+        }
         let id = job.id
         let progress: @Sendable (Double) -> Void = { [weak self] value in
             Task { @MainActor [weak self] in self?.setProgress(id, value * 0.95) }
         }
 
-        let videoFile: URL
-        if Self.isHLS(url) {
-            let location = try await HLSDownloader().download(
-                url: url, headers: video.headers, title: job.item.name, progress: progress
+        func stream() async throws -> URL {
+            try await HLSDownloader().download(
+                id: job.id, url: url, headers: video.headers, title: job.item.name, progress: progress
             )
-            videoFile = location
+        }
+        var videoFile: URL
+        if Self.isHLS(url) {
+            videoFile = try await stream()
         } else {
             let ext = url.pathExtension.isEmpty || url.pathExtension.count > 4 ? "mp4" : url.pathExtension
-            let target = folder.appendingPathComponent("video.\(ext)")
-            try await FileDownloader().download(url: url, headers: video.headers, to: target, progress: progress)
-            videoFile = target
+            videoFile = folder.appendingPathComponent("video.\(ext)")
+            try await FileDownloader().download(id: job.id, url: url, headers: video.headers, to: videoFile, progress: progress)
+            // Some servers give a playlist under another name.
+            switch Self.beginning(of: videoFile) {
+            case let text where text.hasPrefix("#EXTM3U"):
+                try? FileManager.default.removeItem(at: videoFile)
+                videoFile = try await stream()
+            case let text where text.contains("<MPD"):
+                try? FileManager.default.removeItem(at: videoFile)
+                throw DownloadError.streamOnly
+            default:
+                break
+            }
         }
 
         var subtitles: [DownloadedSubtitle] = []
@@ -383,6 +438,13 @@ final class ExtensionDownloads {
 
     private static func best(_ videos: [ExtensionVideo]) -> ExtensionVideo? {
         videos.max { ($0.resolution ?? 0) < ($1.resolution ?? 0) } ?? videos.first
+    }
+
+    private static func beginning(of file: URL) -> String {
+        guard let handle = try? FileHandle(forReadingFrom: file) else { return "" }
+        defer { try? handle.close() }
+        let data = (try? handle.read(upToCount: 400)) ?? Data()
+        return String(bytes: data, encoding: .utf8)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
     }
 
     private static func isHLS(_ url: URL) -> Bool {
@@ -467,11 +529,13 @@ final class ExtensionDownloads {
     enum DownloadError: LocalizedError {
         case empty
         case noVideo
+        case streamOnly
 
         var errorDescription: String? {
             switch self {
             case .empty: String(localized: "The chapter has no pages.")
             case .noVideo: String(localized: "No video to download.")
+            case .streamOnly: String(localized: "This source only streams (DASH), which can't be downloaded.")
             }
         }
     }
@@ -479,24 +543,39 @@ final class ExtensionDownloads {
 
 // MARK: - Downloaders
 
-/// Downloads one file with progress, sending the stream's headers.
+/// Downloads one file with progress, sending the stream's headers. iOS does it, so it goes on while the
+/// app is closed; the same `id` finds it again.
 nonisolated final class FileDownloader: NSObject, URLSessionDownloadDelegate, @unchecked Sendable {
     private let lock = NSLock()
     private var continuation: CheckedContinuation<Void, Error>?
     private var target: URL?
     private var moveError: Error?
     private var progress: (@Sendable (Double) -> Void)?
+    /// The file was there already: it finished while the app was closed.
+    private var finishedEarly = false
 
-    func download(url: URL, headers: [String: String], to target: URL, progress: @escaping @Sendable (Double) -> Void) async throws {
+    func download(
+        id: String, url: URL, headers: [String: String], to target: URL, progress: @escaping @Sendable (Double) -> Void
+    ) async throws {
         var request = URLRequest(url: url)
         for (name, value) in headers { request.setValue(value, forHTTPHeaderField: name) }
-        let session = URLSession(configuration: .default, delegate: self, delegateQueue: nil)
-        defer { session.finishTasksAndInvalidate() }
-        let task = session.downloadTask(with: request)
         lock.withLock {
             self.target = target
             self.progress = progress
         }
+        let configuration = URLSessionConfiguration.background(withIdentifier: BackgroundDownloads.identifier("file", id))
+        configuration.httpAdditionalHeaders = headers
+        configuration.sessionSendsLaunchEvents = false
+        let session = URLSession(configuration: configuration, delegate: self, delegateQueue: nil)
+        defer { session.finishTasksAndInvalidate() }
+        // One left from before the app was closed goes on.
+        let running = await session.allTasks.compactMap { $0 as? URLSessionDownloadTask }.first { $0.state == .running || $0.state == .suspended }
+        if running == nil {
+            // One that finished meanwhile reports it as the session starts.
+            try await Task.sleep(for: .milliseconds(300))
+            if lock.withLock({ finishedEarly }) { return }
+        }
+        let task = running ?? session.downloadTask(with: request)
         try await withTaskCancellationHandler {
             try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
                 lock.withLock { self.continuation = continuation }
@@ -525,6 +604,7 @@ nonisolated final class FileDownloader: NSObject, URLSessionDownloadDelegate, @u
         do {
             try? FileManager.default.removeItem(at: target)
             try FileManager.default.moveItem(at: location, to: target)
+            lock.withLock { finishedEarly = continuation == nil }
         } catch {
             lock.withLock { moveError = error }
         }
@@ -543,6 +623,13 @@ nonisolated final class FileDownloader: NSObject, URLSessionDownloadDelegate, @u
     }
 }
 
+/// Names of the sessions iOS downloads with, the same every time for the same download.
+nonisolated enum BackgroundDownloads {
+    static func identifier(_ kind: String, _ id: String) -> String {
+        "Na.Shojoian.Nobu.\(kind)." + ExtensionDataFile.hash(id)
+    }
+}
+
 /// Downloads an HLS stream for offline playback with AVFoundation, sending the stream's headers.
 nonisolated final class HLSDownloader: NSObject, AVAssetDownloadDelegate, @unchecked Sendable {
     private let lock = NSLock()
@@ -550,16 +637,27 @@ nonisolated final class HLSDownloader: NSObject, AVAssetDownloadDelegate, @unche
     private var location: URL?
     private var progress: (@Sendable (Double) -> Void)?
 
-    func download(url: URL, headers: [String: String], title: String, progress: @escaping @Sendable (Double) -> Void) async throws -> URL {
+    func download(
+        id: String, url: URL, headers: [String: String], title: String, progress: @escaping @Sendable (Double) -> Void
+    ) async throws -> URL {
+        lock.withLock { self.progress = progress }
         // AVFoundation downloads streams only through a background session.
-        let configuration = URLSessionConfiguration.background(withIdentifier: "Na.Shojoian.Nobu.hls." + UUID().uuidString)
+        let configuration = URLSessionConfiguration.background(withIdentifier: BackgroundDownloads.identifier("hls", id))
+        configuration.sessionSendsLaunchEvents = false
         let session = AVAssetDownloadURLSession(configuration: configuration, assetDownloadDelegate: self, delegateQueue: nil)
         defer { session.finishTasksAndInvalidate() }
+        // One left from before the app was closed goes on.
+        let running = await session.allTasks.compactMap { $0 as? AVAssetDownloadTask }.first { $0.state == .running || $0.state == .suspended }
+        if running == nil {
+            // One that finished meanwhile reports it as the session starts.
+            try await Task.sleep(for: .milliseconds(300))
+            if let location = lock.withLock({ self.location }) { return location }
+        }
         let asset = AVURLAsset(url: url, options: headers.isEmpty ? nil : ["AVURLAssetHTTPHeaderFieldsKey": headers])
-        guard let task = session.makeAssetDownloadTask(asset: asset, assetTitle: title, assetArtworkData: nil, options: nil) else {
+        guard let task = running
+            ?? session.makeAssetDownloadTask(asset: asset, assetTitle: title, assetArtworkData: nil, options: nil) else {
             throw URLError(.cannotCreateFile)
         }
-        lock.withLock { self.progress = progress }
         return try await withTaskCancellationHandler {
             try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<URL, Error>) in
                 lock.withLock { self.continuation = continuation }

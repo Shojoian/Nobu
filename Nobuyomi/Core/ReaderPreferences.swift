@@ -27,8 +27,20 @@ final class ReaderPreferences {
     var cropsBorders: Bool { didSet { defaults.set(cropsBorders, forKey: ReaderImageProcessing.cropKey) } }
     /// Two pages side by side in landscape, in the paged modes.
     var doublePages: Bool { didSet { defaults.set(doublePages, forKey: Keys.double) } }
-    /// Tapping the left or right side turns the page, in the paged modes.
-    var tapTurnsPages: Bool { didSet { defaults.set(tapTurnsPages, forKey: Keys.tap) } }
+    /// Where taps turn pages (or, in webtoons, scroll).
+    var tapLayout: ReaderTapLayout { didSet { defaults.set(tapLayout.rawValue, forKey: Keys.tapLayout) } }
+    /// Wide pages turn sideways to fill the screen, in the paged modes.
+    var rotatesWidePages: Bool { didSet { defaults.set(rotatesWidePages, forKey: ReaderImageProcessing.rotateKey) } }
+    /// Wide pages are cut in two, one half above the other, in the long strip modes.
+    var splitsWidePages: Bool { didSet { defaults.set(splitsWidePages, forKey: ReaderImageProcessing.splitKey) } }
+    /// Points a second webtoons scroll by themselves.
+    var autoScrollSpeed: Double { didSet { defaults.set(autoScrollSpeed, forKey: Keys.autoScroll) } }
+    /// The part of the width left free on each side of a long strip.
+    var sidePadding: Double { didSet { defaults.set(sidePadding, forKey: Keys.sidePadding) } }
+    /// The next chapter is the next one not read yet.
+    var skipsRead: Bool { didSet { defaults.set(skipsRead, forKey: Keys.skipsRead) } }
+    /// Other uploads of the same chapter are passed over.
+    var skipsDuplicates: Bool { didSet { defaults.set(skipsDuplicates, forKey: Keys.skipsDuplicates) } }
     var keepsScreenOn: Bool { didSet { defaults.set(keepsScreenOn, forKey: Keys.awake) } }
     var showsPageNumber: Bool { didSet { defaults.set(showsPageNumber, forKey: Keys.pageNumber) } }
     var colorFilter: ColorFilter { didSet { defaults.set(colorFilter.rawValue, forKey: Keys.filter) } }
@@ -47,6 +59,11 @@ final class ReaderPreferences {
     private enum Keys {
         static let double = "nobu_reader_double_pages"
         static let tap = "nobu_reader_tap_turns"
+        static let tapLayout = "nobu_reader_tap_layout"
+        static let autoScroll = "nobu_reader_auto_scroll_speed"
+        static let sidePadding = "nobu_reader_side_padding"
+        static let skipsRead = "nobu_reader_skips_read"
+        static let skipsDuplicates = "nobu_reader_skips_duplicates"
         static let awake = "nobu_reader_keeps_screen_on"
         static let pageNumber = "nobu_reader_page_number"
         static let filter = "nobu_reader_color_filter"
@@ -58,7 +75,15 @@ final class ReaderPreferences {
         self.defaults = defaults
         cropsBorders = defaults.bool(forKey: ReaderImageProcessing.cropKey)
         doublePages = defaults.bool(forKey: Keys.double)
-        tapTurnsPages = defaults.object(forKey: Keys.tap) as? Bool ?? false
+        // Before layouts there was only a switch for the sides.
+        tapLayout = defaults.string(forKey: Keys.tapLayout).flatMap(ReaderTapLayout.init(rawValue:))
+            ?? (defaults.bool(forKey: Keys.tap) ? .sides : .off)
+        rotatesWidePages = defaults.bool(forKey: ReaderImageProcessing.rotateKey)
+        splitsWidePages = defaults.bool(forKey: ReaderImageProcessing.splitKey)
+        autoScrollSpeed = defaults.object(forKey: Keys.autoScroll) as? Double ?? 60
+        sidePadding = defaults.double(forKey: Keys.sidePadding)
+        skipsRead = defaults.bool(forKey: Keys.skipsRead)
+        skipsDuplicates = defaults.bool(forKey: Keys.skipsDuplicates)
         keepsScreenOn = defaults.object(forKey: Keys.awake) as? Bool ?? true
         showsPageNumber = defaults.bool(forKey: Keys.pageNumber)
         colorFilter = defaults.string(forKey: Keys.filter).flatMap(ColorFilter.init(rawValue:)) ?? .none
@@ -70,10 +95,72 @@ final class ReaderPreferences {
 /// What happens to a page's image between download and display.
 nonisolated enum ReaderImageProcessing {
     static let cropKey = "nobu_reader_crops_borders"
+    static let rotateKey = "nobu_reader_rotates_wide"
+    static let splitKey = "nobu_reader_splits_wide"
+    /// How the open reader lays pages out, kept by the reader: wide pages are handled differently in each.
+    static let layoutKey = "nobu_reader_layout"
+
+    nonisolated enum Layout: String, Sendable {
+        case leftToRight
+        case rightToLeft
+        case strip
+        case stripRightToLeft
+    }
+
+    static func setLayout(_ layout: Layout) {
+        UserDefaults.standard.set(layout.rawValue, forKey: layoutKey)
+    }
 
     static var processors: [any ImageProcessing] {
-        guard UserDefaults.standard.bool(forKey: cropKey) else { return [] }
-        return [ImageProcessors.Anonymous(id: "nobu.reader.crop.1") { image in cropped(image) }]
+        let defaults = UserDefaults.standard
+        var processors: [any ImageProcessing] = []
+        if defaults.bool(forKey: cropKey) {
+            processors.append(ImageProcessors.Anonymous(id: "nobu.reader.crop.1") { image in cropped(image) })
+        }
+        switch defaults.string(forKey: layoutKey).flatMap(Layout.init(rawValue:)) {
+        case .leftToRight?, .rightToLeft?:
+            if defaults.bool(forKey: rotateKey) {
+                processors.append(ImageProcessors.Anonymous(id: "nobu.reader.rotate.1") { image in rotated(image) })
+            }
+        case .strip?:
+            if defaults.bool(forKey: splitKey) {
+                processors.append(ImageProcessors.Anonymous(id: "nobu.reader.split.ltr.1") { image in stacked(image, rightFirst: false) })
+            }
+        case .stripRightToLeft?:
+            if defaults.bool(forKey: splitKey) {
+                processors.append(ImageProcessors.Anonymous(id: "nobu.reader.split.rtl.1") { image in stacked(image, rightFirst: true) })
+            }
+        case nil:
+            break
+        }
+        return processors
+    }
+
+    private static func isWide(_ image: UIImage) -> Bool { image.size.width > image.size.height * 1.15 }
+
+    /// A wide page turned a quarter, so it fills an upright screen.
+    static func rotated(_ image: UIImage) -> UIImage {
+        guard isWide(image), let source = image.cgImage else { return image }
+        return UIImage(cgImage: source, scale: image.scale, orientation: .right)
+    }
+
+    /// A wide page's halves, one above the other, in reading order.
+    static func stacked(_ image: UIImage, rightFirst: Bool) -> UIImage {
+        guard isWide(image), let source = image.cgImage else { return image }
+        let half = source.width / 2
+        let height = source.height
+        guard half > 0, let left = source.cropping(to: CGRect(x: 0, y: 0, width: half, height: height)),
+              let right = source.cropping(to: CGRect(x: source.width - half, y: 0, width: half, height: height)) else { return image }
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        format.opaque = true
+        let size = CGSize(width: half, height: height * 2)
+        return UIGraphicsImageRenderer(size: size, format: format).image { _ in
+            let order = rightFirst ? [right, left] : [left, right]
+            for (index, part) in order.enumerated() {
+                UIImage(cgImage: part).draw(in: CGRect(x: 0, y: CGFloat(index * height), width: CGFloat(half), height: CGFloat(height)))
+            }
+        }
     }
 
     /// The image without its plain white or black borders. It looks at a small copy: a row or column
@@ -177,13 +264,37 @@ struct ReaderDisplaySections: View {
         Section {
             Toggle("Crop Borders", isOn: $preferences.cropsBorders)
             Toggle("Two Pages in Landscape", isOn: $preferences.doublePages)
-            Toggle("Tap Sides to Turn Pages", isOn: $preferences.tapTurnsPages)
+            Picker("Tap to Turn Pages", selection: $preferences.tapLayout) {
+                ForEach(ReaderTapLayout.allCases, id: \.self) { Text($0.title).tag($0) }
+            }
+            Toggle("Rotate Wide Pages", isOn: $preferences.rotatesWidePages)
             Toggle("Keep Screen On", isOn: $preferences.keepsScreenOn)
             Toggle("Always Show Page Number", isOn: $preferences.showsPageNumber)
         } header: {
             Text("Pages")
         } footer: {
-            Text("Two pages and tapping the sides work in the right to left and left to right modes. Cropping applies to pages loaded after you change it.")
+            Text("Two pages and rotating work in the right to left and left to right modes; in webtoons taps scroll. Cropping and rotating apply to pages loaded after you change them.")
+        }
+        Section {
+            Toggle("Split Wide Pages", isOn: $preferences.splitsWidePages)
+            HStack {
+                Text("Side Padding")
+                Slider(value: $preferences.sidePadding, in: 0...0.25, step: 0.05)
+            }
+            HStack {
+                Text("Auto-Scroll Speed")
+                Slider(value: $preferences.autoScrollSpeed, in: 20...400, step: 10)
+            }
+        } header: {
+            Text("Webtoon and Vertical")
+        } footer: {
+            Text("Auto-scroll starts from the menu at the top of the reader, and waits while you touch the screen.")
+        }
+        Section {
+            Toggle("Skip Chapters Already Read", isOn: $preferences.skipsRead)
+            Toggle("Skip Other Uploads of a Chapter", isOn: $preferences.skipsDuplicates)
+        } header: {
+            Text("Next Chapter")
         }
         Section {
             Picker("Color Filter", selection: $preferences.colorFilter) {
@@ -205,13 +316,13 @@ struct ReaderDisplaySections: View {
 
 // MARK: - Tapping
 
-/// Handles a tap at a fraction of a page's width; returns whether it did.
+/// Handles a tap at fractions of a page's width and height; returns whether it did.
 private nonisolated struct ReaderTapZoneKey: EnvironmentKey {
-    nonisolated(unsafe) static let defaultValue: ((CGFloat) -> Bool)? = nil
+    nonisolated(unsafe) static let defaultValue: ((CGPoint) -> Bool)? = nil
 }
 
 extension EnvironmentValues {
-    var readerTapZone: ((CGFloat) -> Bool)? {
+    var readerTapZone: ((CGPoint) -> Bool)? {
         get { self[ReaderTapZoneKey.self] }
         set { self[ReaderTapZoneKey.self] = newValue }
     }

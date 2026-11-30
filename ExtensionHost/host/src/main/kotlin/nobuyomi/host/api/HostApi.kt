@@ -4,9 +4,12 @@ import eu.kanade.tachiyomi.animesource.AnimeCatalogueSource
 import eu.kanade.tachiyomi.animesource.AnimeSource
 import eu.kanade.tachiyomi.animesource.model.AnimeFilter
 import eu.kanade.tachiyomi.animesource.model.AnimeFilterList
+import eu.kanade.tachiyomi.animesource.model.FetchType
 import eu.kanade.tachiyomi.animesource.model.Hoster
 import eu.kanade.tachiyomi.animesource.model.SAnime
 import eu.kanade.tachiyomi.animesource.model.SEpisode
+import eu.kanade.tachiyomi.animesource.model.SerializableHoster.Companion.serialize
+import eu.kanade.tachiyomi.animesource.model.SerializableHoster.Companion.toHosterList
 import eu.kanade.tachiyomi.animesource.model.Video
 import eu.kanade.tachiyomi.animesource.online.AnimeHttpSource
 import eu.kanade.tachiyomi.animesource.online.ParsedAnimeHttpSource
@@ -27,7 +30,14 @@ import eu.kanade.tachiyomi.source.model.Page
 import eu.kanade.tachiyomi.source.model.SChapter
 import eu.kanade.tachiyomi.source.model.SManga
 import eu.kanade.tachiyomi.source.online.HttpSource
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -41,7 +51,9 @@ import nobuyomi.host.ExtensionRegistry
 import nobuyomi.host.HostRuntime
 import nobuyomi.host.LoadedSource
 import nobuyomi.host.NativeServices
+import nobuyomi.host.NovelSources
 import nobuyomi.host.RepoIndex
+import nobuyomi.host.net.SecureDns
 import nobuyomi.host.web.HostWebViews
 import eu.kanade.tachiyomi.network.interceptor.CloudflareChallengeException
 import eu.kanade.tachiyomi.network.interceptor.CloudflareInterceptor
@@ -61,8 +73,9 @@ import uy.kohesive.injekt.api.get
  * call [call] through JNI (one function, so the native bridge stays tiny).
  *
  * Methods: repo, installed, install, uninstall, sources, popular, latest, search, details,
- * chapters, pages, image, cover, episodes, videos, filters, preferences, setPreference, userAgent,
- * setUserAgent, setCookies, webViewEvent, selfTest.
+ * chapters, pages, image, cover, text, episodes, seasons, videos, hoster, webUrl, filters,
+ * preferences, setPreference, userAgent, setUserAgent, cookies, setCookies, clearCookies, setDns,
+ * certificates, webViewEvent, selfTest.
  */
 object HostApi {
     /** Shared with extensions: reads parameters and repo files. */
@@ -137,6 +150,18 @@ object HostApi {
                 network.cookieStore.addAll(url, cookies)
                 encode(cookies.size)
             }
+            // The host's cookies for a site, for the app's web view (a sign-in made by an extension).
+            "cookies" -> encode(
+                network.cookieStore.get(p.string("url").toHttpUrl()).map { c ->
+                    CookieDto(c.name, c.value, c.domain, c.path, c.expiresAt.takeIf { c.persistent }, c.secure, c.httpOnly)
+                },
+            )
+            "clearCookies" -> encode(clearCookies(p.stringOrNull("url")))
+            "setDns" -> {
+                SecureDns.use(p.stringOrNull("provider").orEmpty())
+                encode(true)
+            }
+            "certificates" -> encode(certificates())
             "popular" -> encode(browse(p.source(), p.page(), BrowseKind.POPULAR))
             "latest" -> encode(browse(p.source(), p.page(), BrowseKind.LATEST))
             "search" -> encode(browse(p.source(), p.page(), BrowseKind.SEARCH, p.stringOrNull("query").orEmpty(), p.filters()))
@@ -153,8 +178,12 @@ object HostApi {
                 ),
             )
             "cover" -> encode(cover(p.source(), p.string("url")))
+            "text" -> encode(text(p.mangaSource(), p.chapter()))
             "episodes" -> encode(episodes(p.animeSource(), p.string("url"), p.stringOrNull("title").orEmpty()))
-            "videos" -> encode(videos(p.animeSource(), p.string("url"), p.stringOrNull("name").orEmpty()))
+            "seasons" -> encode(seasons(p.animeSource(), p.string("url"), p.stringOrNull("title").orEmpty()))
+            "videos" -> encode(videos(p.animeSource(), p.episode()))
+            "hoster" -> encode(hosterVideos(p.animeSource(), p.string("hoster").toHosterList().first()))
+            "webUrl" -> encode(webUrl(p.source(), p))
             "preferences" -> encode(preferences(p.source()))
             "setPreference" -> encode(setPreference(p.source(), p.string("key"), p.string("value")))
             "webViewEvent" -> HostWebViews.event(p.string("id"), p.string("type"), json.parseToJsonElement(p.string("data")).jsonObject)
@@ -179,6 +208,7 @@ object HostApi {
                     supportsLatest = loaded.source.supportsLatest,
                     baseUrl = (loaded.source as? HttpSource)?.let { runCatching { it.baseUrl }.getOrNull() },
                     headers = imageHeaders(loaded),
+                    novel = NovelSources.isNovel(loaded.source),
                 )
                 is LoadedSource.Anime -> SourceDto(
                     id = loaded.id.toString(),
@@ -291,6 +321,10 @@ object HostApi {
         }
     }
 
+    /** A novel chapter's text, as HTML. */
+    private suspend fun text(loaded: LoadedSource.Manga, chapter: SChapter): String =
+        loaded.source.getPageList(chapter).map { NovelSources.text(loaded.source, it) }.joinToString("\n")
+
     private fun sha1(s: String) = MessageDigest.getInstance("SHA-1").digest(s.toByteArray()).joinToString("") { "%02x".format(it) }
 
     /**
@@ -333,6 +367,56 @@ object HostApi {
             file.outputStream().use { response.body.byteStream().copyTo(it) }
             return ImageDto(file.absolutePath, type?.toString(), file.length())
         }
+    }
+
+    // ---- site pages, cookies, certificates ----
+
+    /** The page of an entry (or, with `item`, of a chapter or episode) on the source's site. */
+    private fun webUrl(loaded: LoadedSource, p: Params): String {
+        val isItem = p.boolean("item")
+        fun title() = p.stringOrNull("title").orEmpty()
+        val (found, base) = when (loaded) {
+            is LoadedSource.Manga -> {
+                val source = loaded.source as? HttpSource ?: error("${loaded.name} has no site.")
+                val url = if (isItem) source.getChapterUrl(p.chapter()) else source.getMangaUrl(manga(p.string("url"), title(), p.stringOrNull("memo")))
+                url to source.baseUrl
+            }
+            is LoadedSource.Anime -> {
+                val source = loaded.source as? AnimeHttpSource ?: error("${loaded.name} has no site.")
+                val url = if (isItem) source.getEpisodeUrl(p.episode()) else source.getAnimeUrl(anime(p.string("url"), title()))
+                url to source.baseUrl
+            }
+        }
+        // Many sources return the path alone.
+        return found.toHttpUrlOrNull()?.toString() ?: base.toHttpUrl().resolve(found)?.toString() ?: error("Not an address: $found")
+    }
+
+    /** Forgets a site's cookies (its parent domains' too), or every cookie. Returns how many. */
+    private fun clearCookies(url: String?): Int {
+        val store = network.cookieStore
+        if (url == null) {
+            val count = store.cookies.size
+            store.removeAll()
+            return count
+        }
+        val address = url.toHttpUrl()
+        // An expired cookie takes the place of each.
+        val found = store.get(address)
+        store.addAll(address, found.map { it.newBuilder().expiresAt(0).build() })
+        return found.size
+    }
+
+    /** The certificate authorities Java trusts, as a PEM file the app's video engine reads. */
+    private fun certificates(): String {
+        val file = File(HostRuntime.dataDir, "cacert.pem")
+        val factory = javax.net.ssl.TrustManagerFactory.getInstance(javax.net.ssl.TrustManagerFactory.getDefaultAlgorithm())
+        factory.init(null as java.security.KeyStore?)
+        val encoder = java.util.Base64.getMimeEncoder(64, "\n".toByteArray())
+        val text = factory.trustManagers.filterIsInstance<javax.net.ssl.X509TrustManager>()
+            .flatMap { it.acceptedIssuers.toList() }
+            .joinToString("") { "-----BEGIN CERTIFICATE-----\n${encoder.encodeToString(it.encoded)}\n-----END CERTIFICATE-----\n" }
+        file.writeText(text)
+        return file.absolutePath
     }
 
     // ---- search filters ----
@@ -443,6 +527,8 @@ object HostApi {
                 check("js spread", 9) { js("Math.max(...[1, 9, 4])") }
                 check("js async", "function") { js("async function h() { return 1 } typeof h") }
             }
+            check("certificates", true) { File(certificates()).readText().contains("BEGIN CERTIFICATE") }
+            check("dns message", listOf("192.0.2.7")) { SecureDns.selfTest() }
             check("html", "two") { org.jsoup.Jsoup.parse("<p>one<p class=a>two").selectFirst("p.a")?.text() }
             // The network may be unavailable where this runs, so it is reported but doesn't fail the test.
             put(
@@ -573,34 +659,74 @@ object HostApi {
             }
         }
 
-    /** Mirrors Nekoyomi's EpisodeLoader: hosters when the extension implements them, plain videos otherwise. */
-    private suspend fun videos(loaded: LoadedSource.Anime, episodeUrl: String, name: String): List<HosterDto> {
-        val source = loaded.source
-        // Extensions may read the episode's name (Aniyomi always passes the stored episode).
-        val episode = SEpisode.create().also {
-            it.url = episodeUrl
-            it.name = name
-        }
-        val http = source as? AnimeHttpSource
-        val defaultHeaders = http?.headers
+    /** The seasons of an anime that lists those instead of episodes (extension-lib 16). */
+    private suspend fun seasons(loaded: LoadedSource.Anime, url: String, title: String): List<EntryDto> =
+        loaded.source.getSeasonList(anime(url, title).also { it.fetch_type = FetchType.Seasons }).map { it.toDto() }
 
+    /** Mirrors Nekoyomi's EpisodeLoader: hosters when the extension implements them, plain videos otherwise. */
+    private suspend fun videos(loaded: LoadedSource.Anime, episode: SEpisode): List<HosterDto> {
+        val source = loaded.source
+        val http = source as? AnimeHttpSource
         val hosters: List<Hoster> =
             if (http != null && hasHosters(http)) {
                 with(http) { getHosterList(episode).sortHosters() }
             } else {
-                val videos = source.getVideoList(episode)
-                listOf(Hoster(hosterName = Hoster.NO_HOSTER_LIST, videoList = http?.run { videos.sortVideos() } ?: videos))
+                listOf(Hoster(hosterName = Hoster.NO_HOSTER_LIST, videoList = source.getVideoList(episode)))
             }
 
-        return hosters.map { hoster ->
-            val videos = hoster.videoList ?: source.getVideoList(hoster)
-            // resolveVideo returns null for a video the extension rejects; a failure keeps the original.
-            val resolved = videos.mapNotNull { video ->
-                if (http == null) video else runCatching { http.resolveVideo(video) }.getOrElse { video }
-            }
-            HosterDto(hoster.hosterName, hoster.hosterUrl, resolved.map { it.toDto(defaultHeaders) })
+        // Servers are asked side by side, and one that fails doesn't take the others down with it.
+        val (later, now) = hosters.partition { it.lazy && it.videoList == null }
+        val found = load(loaded, now)
+        if (found.any { it.videos.isNotEmpty() }) {
+            return found + later.map { HosterDto(it.hosterName, it.hosterUrl, emptyList(), lazyKey = listOf(it).serialize()) }
         }
+        val all = found + load(loaded, later)
+        if (all.all { it.videos.isEmpty() }) all.firstNotNullOfOrNull { it.error }?.let { error(it) }
+        return all
     }
+
+    private suspend fun load(loaded: LoadedSource.Anime, hosters: List<Hoster>): List<HosterDto> = coroutineScope {
+        val gate = Semaphore(MAX_PARALLEL)
+        hosters.map { hoster ->
+            async(Dispatchers.IO) {
+                gate.withPermit {
+                    runCatching { hosterVideos(loaded, hoster) }.getOrElse {
+                        HosterDto(hoster.hosterName, hoster.hosterUrl, emptyList(), error = it.message ?: it.toString())
+                    }
+                }
+            }
+        }.awaitAll()
+    }
+
+    private suspend fun hosterVideos(loaded: LoadedSource.Anime, hoster: Hoster): HosterDto {
+        val source = loaded.source
+        val http = source as? AnimeHttpSource
+        val listed = hoster.videoList ?: source.getVideoList(hoster)
+        if (http == null) return HosterDto(hoster.hosterName, hoster.hosterUrl, listed.map { it.toDto(null) })
+
+        val sorted = with(http) { listed.sortVideos() }
+        val gate = Semaphore(MAX_PARALLEL)
+        val results = coroutineScope {
+            sorted.map { video ->
+                async(Dispatchers.IO) { gate.withPermit { runCatching { withTimeoutOrNull(RESOLVE_TIMEOUT) { resolve(http, video) } } } }
+            }.awaitAll()
+        }
+        val resolved = results.mapNotNull { it.getOrNull() }
+        if (resolved.isEmpty()) results.firstNotNullOfOrNull { it.exceptionOrNull() }?.let { throw it }
+        return HosterDto(hoster.hosterName, hoster.hosterUrl, resolved.map { it.toDto(http.headers) })
+    }
+
+    /** The video with its address: extensions may leave finding it until the video is chosen. */
+    private suspend fun resolve(source: AnimeHttpSource, video: Video): Video? {
+        // "null" marks the extension-lib 14 way, where the address comes from a page of its own.
+        val addressed = if (video.videoUrl == "null") video.copy(videoUrl = source.getVideoUrl(video)) else video
+        // A failure keeps the original; null is a video the extension rejects.
+        val resolved = if (addressed.initialized) addressed else runCatching { source.resolveVideo(addressed) }.getOrElse { addressed }
+        return resolved?.takeIf { it.videoUrl.isNotBlank() && it.videoUrl != "null" }
+    }
+
+    private const val MAX_PARALLEL = 4
+    private const val RESOLVE_TIMEOUT = 40_000L
 
     private fun hasHosters(source: AnimeHttpSource): Boolean {
         var current: Class<*> = source.javaClass
@@ -638,6 +764,8 @@ object HostApi {
         genres = genre.splitGenres(),
         status = status,
         initialized = initialized,
+        hasSeasons = fetch_type == FetchType.Seasons,
+        seasonNumber = season_number.takeIf { it >= 0 },
     )
 
     private fun String?.splitGenres() = orEmpty().split(',').map { it.trim() }.filter { it.isNotEmpty() }
@@ -655,6 +783,7 @@ object HostApi {
         audio = audioTracks.map { TrackDto(it.url, it.lang) },
         preferred = preferred,
         timestamps = timestamps.map { TimestampDto(it.start, it.end, it.name, it.type.name) },
+        playerOptions = mpvArgs.toMap(),
     )
 
     private fun Headers.toMap(): Map<String, String> = names().associateWith { get(it).orEmpty() }
@@ -682,6 +811,17 @@ object HostApi {
             it.chapter_number = stringOrNull("number")?.toFloatOrNull() ?: -1f
             it.date_upload = stringOrNull("dateUpload")?.toLongOrNull() ?: 0L
             stringOrNull("memo")?.let { memo -> it.memo = parseMemo(memo) }
+        }
+
+        /** The episode as the app stored it: extensions read its name and number too. */
+        fun episode(): SEpisode = SEpisode.create().also {
+            it.url = string("url")
+            it.name = stringOrNull("name").orEmpty()
+            it.scanlator = stringOrNull("scanlator")
+            it.episode_number = stringOrNull("number")?.toFloatOrNull() ?: -1f
+            it.date_upload = stringOrNull("dateUpload")?.toLongOrNull() ?: 0L
+            it.summary = stringOrNull("summary")
+            it.preview_url = stringOrNull("previewUrl")
         }
 
         fun animeSource(): LoadedSource.Anime = source() as? LoadedSource.Anime ?: error("Not an anime source.")

@@ -147,6 +147,8 @@ jobs:
         run: |
           { grep -hE ': error: ' build.log 2>/dev/null | sort -u || true; } > test-report.txt
           [ -f test.log ] && python3 .github/scripts/test_report.py test.log >> test-report.txt
+          [ -f test.log ] && { grep -nE 'Assertion failed|Fatal error|validation|mpv|MoltenVK|VK_|libc\+\+abi' test.log | tail -25 >> test-report.txt || true; }
+          python3 .github/scripts/crash_summary.py >> test-report.txt || true
           gh release view build-errors >/dev/null 2>&1 || gh release create build-errors --prerelease \
             --target "$GITHUB_SHA" --title "Build errors" --notes "Errors from the latest failed builds."
           gh release upload build-errors test-report.txt --clobber

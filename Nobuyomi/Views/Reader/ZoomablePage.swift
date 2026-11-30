@@ -42,8 +42,8 @@ final class NativeReaderImageZoomController: UIViewController, UIScrollViewDeleg
     let doubleTap = UITapGestureRecognizer()
     private var viewportSize: CGSize = .zero
     private var onTap: () -> Void = {}
-    /// Offered a tap first, as a fraction of the page's width, while the page isn't zoomed.
-    var onTapZone: ((CGFloat) -> Bool)?
+    /// Offered a tap first, as fractions of the page's width and height, while the page isn't zoomed.
+    var onTapZone: ((CGPoint) -> Bool)?
     private var layingOutImage = false
 
     override func loadView() {
@@ -147,9 +147,11 @@ final class NativeReaderImageZoomController: UIViewController, UIScrollViewDeleg
     }
 
     @objc private func singleTapped(_ recognizer: UITapGestureRecognizer) {
-        if scrollView.zoomScale <= scrollView.minimumZoomScale, scrollView.bounds.width > 0, let onTapZone {
-            let x = recognizer.location(in: scrollView).x - scrollView.bounds.minX
-            if onTapZone(x / scrollView.bounds.width) { return }
+        let bounds = scrollView.bounds
+        if scrollView.zoomScale <= scrollView.minimumZoomScale, bounds.width > 0, bounds.height > 0, let onTapZone {
+            let place = recognizer.location(in: scrollView)
+            let point = CGPoint(x: (place.x - bounds.minX) / bounds.width, y: (place.y - bounds.minY) / bounds.height)
+            if onTapZone(point) { return }
         }
         onTap()
     }

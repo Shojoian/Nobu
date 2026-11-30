@@ -20,6 +20,13 @@ struct DownloadsSettingsView: View {
                 Text("Finishing a chapter of a title in your Library downloads the next unread ones.")
             }
             Section {
+                Stepper(value: $preferences.parallel, in: 1...4) {
+                    LabeledContent("Downloads at Once", value: "\(preferences.parallel)")
+                }
+            } footer: {
+                Text("Videos go on downloading while Nobuyomi is closed. Manga pages need it open, or just closed.")
+            }
+            Section {
                 Toggle("Delete After Reading", isOn: $preferences.deletesAfterReading)
                 if preferences.deletesAfterReading {
                     Toggle("Also Delete Bookmarked", isOn: $preferences.deletesBookmarked)

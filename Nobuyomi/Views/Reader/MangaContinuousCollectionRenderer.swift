@@ -11,6 +11,10 @@ struct MangaContinuousReaderView: UIViewControllerRepresentable {
     let onInitialLayout: () -> Void
     /// Told with the request's key each time an image of the renderer holds a visible lease.
     let onImageVisibleLease: (ReaderPageImageKey) -> Void
+    /// Points a second; 0 is off.
+    var autoScrollSpeed: CGFloat = 0
+    /// What a tap does, at fractions of the width and height.
+    var tapAction: (CGPoint) -> ReaderTapLayout.Action = { _ in .menu }
 
     func makeUIViewController(context: Context) -> MangaContinuousCollectionViewController {
         let controller = MangaContinuousCollectionViewController(viewModel: viewModel, onToggleUI: onToggleUI)
@@ -23,6 +27,8 @@ struct MangaContinuousReaderView: UIViewControllerRepresentable {
         controller.onToggleUI = onToggleUI
         controller.onInitialLayout = onInitialLayout
         controller.onImageVisibleLease = onImageVisibleLease
+        controller.tapAction = tapAction
+        controller.setAutoScroll(autoScrollSpeed)
     }
 
     static func dismantleUIViewController(_ controller: MangaContinuousCollectionViewController, coordinator: ()) {
@@ -53,6 +59,8 @@ final class MangaContinuousCollectionViewController: UIViewController,
     let viewModel: MangaReaderViewModel
     private let viewportRetention: MangaContinuousViewportRetention
     var onToggleUI: () -> Void
+    var tapAction: (CGPoint) -> ReaderTapLayout.Action = { _ in .menu }
+    private let autoScroller = ReaderAutoScroller()
     let collectionView: UICollectionView
     let scrollView: UIScrollView
     private let documentView = UIView()
@@ -123,7 +131,7 @@ final class MangaContinuousCollectionViewController: UIViewController,
         )
         collectionView.dataSource = self
         collectionView.delegate = self
-        let tap = UITapGestureRecognizer(target: self, action: #selector(backgroundTapped))
+        let tap = UITapGestureRecognizer(target: self, action: #selector(backgroundTapped(_:)))
         tap.delegate = self
         doubleTap.numberOfTapsRequired = 2
         doubleTap.addTarget(self, action: #selector(doubleTapped(_:)))
@@ -149,7 +157,29 @@ final class MangaContinuousCollectionViewController: UIViewController,
 
     override func loadView() { view = scrollView }
 
-    @objc private func backgroundTapped() { onToggleUI() }
+    @objc private func backgroundTapped(_ recognizer: UITapGestureRecognizer) {
+        let bounds = scrollView.bounds
+        let place = recognizer.location(in: scrollView)
+        guard bounds.width > 0, bounds.height > 0, scrollView.zoomScale <= 1 else { return onToggleUI() }
+        switch tapAction(CGPoint(x: (place.x - bounds.minX) / bounds.width, y: (place.y - bounds.minY) / bounds.height)) {
+        case .menu: onToggleUI()
+        case .forward: scrollScreen(by: 0.75)
+        case .back: scrollScreen(by: -0.75)
+        }
+    }
+
+    private func scrollScreen(by part: CGFloat) {
+        let bottom = max(0, scrollView.contentSize.height - scrollView.bounds.height)
+        let target = min(max(scrollView.contentOffset.y + scrollView.bounds.height * part, 0), bottom)
+        scrollView.setContentOffset(CGPoint(x: scrollView.contentOffset.x, y: target), animated: true)
+        if part > 0 { appendIfNearEnd() }
+    }
+
+    func setAutoScroll(_ speed: CGFloat) {
+        guard autoScroller.speed != speed else { return }
+        autoScroller.onScroll = { [weak self] in self?.appendIfNearEnd() }
+        autoScroller.set(speed, on: scrollView)
+    }
 
     @objc private func doubleTapped(_ recognizer: UITapGestureRecognizer) {
         let physicalPoint = recognizer.location(in: scrollView)
@@ -247,6 +277,7 @@ final class MangaContinuousCollectionViewController: UIViewController,
     /// Stops every callback into the view model; the controller is being removed.
     func invalidate() {
         isInvalidated = true
+        autoScroller.stop()
         viewportRetention.invalidate()
         subscriptions.removeAll()
         cancelImageObservations { _ in true }

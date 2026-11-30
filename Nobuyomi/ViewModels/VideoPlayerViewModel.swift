@@ -26,6 +26,16 @@ final class VideoPlayerViewModel: ObservableObject {
     /// A saved time in seconds to offer when the episode opens; the view asks whether to
     /// continue from it or start over, and nothing plays until it is answered.
     @Published private(set) var resumeOffer: Double?
+    /// A short message over the video: a stream failed and another one is being tried.
+    @Published private(set) var notice: String?
+    /// The episode played to its end.
+    @Published private(set) var hasEnded = false
+    /// Subtitles show this many seconds later (or, negative, earlier).
+    @Published var subtitleDelay: Double = 0
+    /// Servers that weren't asked yet.
+    @Published private(set) var moreServers: [VideoServer] = []
+    /// The server being asked.
+    @Published private(set) var loadingServer: VideoServer?
 
     let streamLoader: any VideoStreamLoading
     let pluginID: String
@@ -62,6 +72,10 @@ final class VideoPlayerViewModel: ObservableObject {
         generation: UInt64
     )?
     private var lastKnownTime: Double?
+    /// Where a resumed episode starts, for a stream that takes over before any other played.
+    private var resumeTime: Double?
+    private var failedVideos: Set<Anime.Video> = []
+    private var noticeTask: Task<Void, Never>?
     private var lastSavedTime: Double?
     /// Time writes run one after another so an older write cannot land after a newer one.
     private var timeWriteTask: Task<Void, Never>?
@@ -95,6 +109,12 @@ final class VideoPlayerViewModel: ObservableObject {
         playbackCoordinator = dependencies.makePlaybackCoordinator()
         playbackCoordinator.networkRefusalHandler = { [weak self] outcome in
             self?.playbackWasRefused(outcome)
+        }
+        playbackCoordinator.failureHandler = { [weak self] failure in
+            self?.playbackFailed(failure)
+        }
+        playbackCoordinator.endHandler = { [weak self] in
+            self?.playbackEnded()
         }
     }
 
@@ -143,6 +163,7 @@ final class VideoPlayerViewModel: ObservableObject {
         }
         isActive = false
         hasPresentedPresence = false
+        noticeTask?.cancel()
         sessionID = UUID()
         resumeOffer = nil
         deferredActivation = nil
@@ -167,6 +188,8 @@ final class VideoPlayerViewModel: ObservableObject {
             // Saved now, so closing before the next periodic save does not ask again.
             lastKnownTime = 0
             saveTime(0)
+        } else {
+            resumeTime = offer
         }
         _ = activate(
             deferred.preparation,
@@ -180,8 +203,97 @@ final class VideoPlayerViewModel: ObservableObject {
 
     func selectVideo(_ video: Anime.Video) {
         guard isActive else { return }
+        failedVideos.remove(video)
+        streamLoader.didChoose(video)
+        switchTo(video)
+    }
+
+    private func switchTo(_ video: Anime.Video) {
         selectedVideo = video
+        hasEnded = false
+        if let tracks = video.audioTracks, !tracks.contains(where: { $0.url == selectedAudioTrack?.url }) {
+            selectedAudioTrack = tracks.first { $0.language == selectedAudioTrack?.language } ?? tracks.first
+        }
+        // Another server's subtitles are other files: the same language goes on.
+        if let shown = selectedSubtitle, let subtitles = video.subtitles, !subtitles.contains(shown) {
+            selectedSubtitle = subtitles.first { $0.language == shown.language } ?? Self.preferredSubtitle(in: subtitles)
+        }
         beginPreparation(for: video, completesInitialLoad: false)
+    }
+
+    /// Starts over after a failure.
+    func retry() {
+        guard isActive, case .failure = loadPhase else { return }
+        failedVideos = []
+        notice = nil
+        selectedVideo = nil
+        loadPhase = .idle
+        start()
+    }
+
+    /// Asks a server that wasn't asked yet, and plays its first video.
+    func load(_ server: VideoServer) {
+        guard isActive, loadingServer == nil else { return }
+        loadingServer = server
+        let session = sessionID
+        Task { [weak self, streamLoader] in
+            let found = try? await streamLoader.videos(from: server)
+            guard let self, self.sessionID == session else { return }
+            self.loadingServer = nil
+            self.moreServers.removeAll { $0 == server }
+            guard let found, let first = found.first else {
+                self.show(String(localized: "\(server.name) has no videos."))
+                return
+            }
+            self.videos += found
+            self.selectVideo(first)
+        }
+    }
+
+    // MARK: - Failure and end
+
+    /// Tries the other engine, then the remaining streams; with none left, says why.
+    private func playbackFailed(_ failure: VideoPlaybackFailure) {
+        guard isActive, let video = selectedVideo else { return }
+        if playbackCoordinator.useFallbackEngine(for: video) {
+            beginPreparation(for: video, completesInitialLoad: false)
+            return
+        }
+        failedVideos.insert(video)
+        if let next = videos.first(where: { !failedVideos.contains($0) }) {
+            show(String(localized: "\(video.quality) didn't play. Trying \(next.quality)."))
+            switchTo(next)
+            return
+        }
+        playbackCoordinator.shutdown()
+        playbackSurface = nil
+        loadPhase = .failure(failure.message)
+    }
+
+    /// Plays the video with the other engine from where it is.
+    func switchEngine() {
+        guard isActive, let video = selectedVideo, playbackCoordinator.toggleEngine(for: video) else { return }
+        beginPreparation(for: video, completesInitialLoad: false)
+    }
+
+    private func playbackEnded() {
+        guard isActive else { return }
+        hasEnded = true
+    }
+
+    /// Playback went on after the end (a seek back).
+    func continued() {
+        hasEnded = false
+    }
+
+    private func show(_ message: String) {
+        notice = message
+        noticeTask?.cancel()
+        noticeTask = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(5))
+            guard !Task.isCancelled else { return }
+            self?.notice = nil
+        }
     }
 
     /// The soft subtitle track to show first: one in the preferred subtitle language when there is one,
@@ -199,12 +311,14 @@ final class VideoPlayerViewModel: ObservableObject {
     func selectAudioTrack(_ track: Anime.AudioTrack) {
         guard isActive else { return }
         selectedAudioTrack = track
+        playbackCoordinator.selectAudio(track)
     }
 
     func selectSubtitle(_ subtitle: Anime.Subtitle?) {
         guard isActive else { return }
         selectedSubtitle = subtitle
         guard let subtitle else {
+            _ = playbackCoordinator.showSubtitle(nil)
             cancelSubtitleLoad(outcome: .cancelled)
             parsedSubtitles = []
             currentSubtitleText = nil
@@ -273,9 +387,10 @@ final class VideoPlayerViewModel: ObservableObject {
         streamLoadTask = nil
         streamLoadOperationID = nil
         videos = fetchedVideos
+        moreServers = streamLoader.moreServers
         logFinishedOnce(kind: .streamLoad, operationID: operationID, outcome: .succeeded)
 
-        guard let first = fetchedVideos.first else {
+        guard let first = streamLoader.initialVideo(among: fetchedVideos) else {
             loadPhase = .content
             return
         }
@@ -391,7 +506,7 @@ final class VideoPlayerViewModel: ObservableObject {
                 // A new quality or source carries on from the current time.
                 activated = activate(
                     preparation,
-                    startTime: completesInitialLoad ? nil : lastKnownTime,
+                    startTime: completesInitialLoad ? nil : lastKnownTime ?? resumeTime,
                     session: session,
                     generation: generation
                 )
@@ -537,6 +652,12 @@ final class VideoPlayerViewModel: ObservableObject {
 
     private func beginSubtitleLoad(_ subtitle: Anime.Subtitle) {
         guard isActive else { return }
+        if playbackCoordinator.showSubtitle(subtitle) {
+            cancelSubtitleLoad(outcome: .cancelled)
+            parsedSubtitles = []
+            currentSubtitleText = nil
+            return
+        }
         let token = VideoSubtitleToken(subtitle)
         if subtitleOperationID != nil, activeSubtitleToken == token { return }
 
@@ -679,7 +800,8 @@ final class VideoPlayerViewModel: ObservableObject {
 
         // Every cue showing now: speakers can overlap. A cue ends as the next begins, so a handover
         // never shows both.
-        let active = parsedSubtitles.filter { currentTime >= $0.start && currentTime < $0.end }
+        let shownTime = currentTime - subtitleDelay
+        let active = parsedSubtitles.filter { shownTime >= $0.start && shownTime < $0.end }
         let nextText = active.isEmpty ? nil : active.map(\.text).joined(separator: "\n")
         if currentSubtitleText != nextText {
             currentSubtitleText = nextText

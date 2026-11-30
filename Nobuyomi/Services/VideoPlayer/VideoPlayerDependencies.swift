@@ -6,6 +6,27 @@ import SourceKit
 @MainActor
 protocol VideoStreamLoading: AnyObject {
     func videos(for anime: Anime, episode: Anime.Episode, operation: PluginNetworkOperation) async throws -> [Anime.Video]
+    /// Which of the videos plays first.
+    func initialVideo(among videos: [Anime.Video]) -> Anime.Video?
+    /// The person picked this one.
+    func didChoose(_ video: Anime.Video)
+    /// Servers that are only asked when picked.
+    var moreServers: [VideoServer] { get }
+    func videos(from server: VideoServer) async throws -> [Anime.Video]
+}
+
+/// A server of an episode that hasn't been asked for its videos yet.
+nonisolated struct VideoServer: Identifiable, Hashable, Sendable {
+    var id: String { key }
+    let name: String
+    let key: String
+}
+
+extension VideoStreamLoading {
+    func initialVideo(among videos: [Anime.Video]) -> Anime.Video? { videos.first }
+    func didChoose(_ video: Anime.Video) {}
+    var moreServers: [VideoServer] { [] }
+    func videos(from server: VideoServer) async throws -> [Anime.Video] { [] }
 }
 
 @MainActor
@@ -111,6 +132,10 @@ protocol VideoPlaybackCoordinating: AnyObject {
 
     /// Called when a live policy change stops admitting the playing stream, after playback was stopped.
     var networkRefusalHandler: (@MainActor (HostNetworkPolicyOutcome) -> Void)? { get set }
+    /// Called when the video can't be played, or stops being playable.
+    var failureHandler: (@MainActor (VideoPlaybackFailure) -> Void)? { get set }
+    /// Called when the video played to its end.
+    var endHandler: (@MainActor () -> Void)? { get set }
 
     /// Admits and prepares `video`. A refusal by the network policy is thrown as its typed outcome before any
     /// remote asset exists; a nil result is a video that cannot be played for another reason.
@@ -124,15 +149,14 @@ protocol VideoPlaybackCoordinating: AnyObject {
     func play()
     func pause()
     func shutdown()
-}
-
-@MainActor
-final class AVPlayerVideoPlaybackSurface: VideoPlaybackSurface {
-    let player: AVPlayer
-
-    init(player: AVPlayer) {
-        self.player = player
-    }
+    /// Has the next `prepare` of `video` use another engine. False when it was already tried, or there is none.
+    func useFallbackEngine(for video: Anime.Video) -> Bool
+    /// Has the next `prepare` of `video` use the engine that isn't playing it. False when there is none.
+    func toggleEngine(for video: Anime.Video) -> Bool
+    /// Has the engine draw this subtitle file (nil for none). False when the app must draw it.
+    func showSubtitle(_ subtitle: Anime.Subtitle?) -> Bool
+    /// Plays one of the extension's separate audio files.
+    func selectAudio(_ track: Anime.AudioTrack)
 }
 
 @MainActor
@@ -147,6 +171,21 @@ final class AVPlayerVideoPlaybackPreparation: VideoPlaybackPreparation {
 }
 
 extension VideoPlaybackCoordinating {
+    var failureHandler: (@MainActor (VideoPlaybackFailure) -> Void)? {
+        get { nil }
+        set { _ = newValue }
+    }
+
+    var endHandler: (@MainActor () -> Void)? {
+        get { nil }
+        set { _ = newValue }
+    }
+
+    func useFallbackEngine(for video: Anime.Video) -> Bool { false }
+    func toggleEngine(for video: Anime.Video) -> Bool { false }
+    func showSubtitle(_ subtitle: Anime.Subtitle?) -> Bool { false }
+    func selectAudio(_ track: Anime.AudioTrack) {}
+
     func prepare(video: Anime.Video) async throws -> (any VideoPlaybackPreparation)? {
         try await prepare(video: video, authority: nil)
     }
@@ -165,6 +204,14 @@ extension VideoPlaybackCoordinating {
 final class AVPlayerVideoPlaybackCoordinator: VideoPlaybackCoordinating {
     private(set) var surface: (any VideoPlaybackSurface)?
     var networkRefusalHandler: (@MainActor (HostNetworkPolicyOutcome) -> Void)?
+    var failureHandler: (@MainActor (VideoPlaybackFailure) -> Void)?
+    var endHandler: (@MainActor () -> Void)?
+
+    private var failureObservation: NSKeyValueObservation?
+    private var itemNotifications: [AnyCancellable] = []
+    private var startWatch: Task<Void, Never>?
+    /// How long a stream may take to start.
+    static let startTimeout: TimeInterval = 25
 
     private var player: AVPlayer?
     private var periodicObserverToken: Any?
@@ -235,6 +282,7 @@ final class AVPlayerVideoPlaybackCoordinator: VideoPlaybackCoordinating {
             surface = AVPlayerVideoPlaybackSurface(player: player)
         }
         installPeriodicObserverIfNeeded()
+        watch(preparation.item)
         if let startTime, startTime > 0 {
             isSeekingToStart = true
             playWhenReady(preparation.item, from: startTime)
@@ -243,6 +291,67 @@ final class AVPlayerVideoPlaybackCoordinator: VideoPlaybackCoordinating {
             player?.play()
         }
         return true
+    }
+
+    // MARK: - Failure and end
+
+    private func watch(_ item: AVPlayerItem) {
+        failureObservation = item.observe(\.status, options: [.initial, .new]) { @Sendable [weak self] _, _ in
+            Task { @MainActor [weak self] in self?.itemStatusChanged() }
+        }
+        let center = NotificationCenter.default
+        itemNotifications = [
+            center.publisher(for: AVPlayerItem.didPlayToEndTimeNotification, object: item).sink { @Sendable [weak self] _ in
+                Task { @MainActor in self?.endHandler?() }
+            },
+            center.publisher(for: AVPlayerItem.failedToPlayToEndTimeNotification, object: item).sink { @Sendable [weak self] _ in
+                Task { @MainActor in self?.fail(self?.player?.currentItem?.error) }
+            }
+        ]
+        startWatch?.cancel()
+        startWatch = Task { [weak self] in await self?.watchStart(of: item) }
+    }
+
+    private func itemStatusChanged() {
+        guard let item = player?.currentItem, item.status == .failed else { return }
+        fail(item.error)
+    }
+
+    /// A stream that never starts, or plays sound without its picture (a video format AVPlayer doesn't know),
+    /// counts as failed.
+    private func watchStart(of item: AVPlayerItem) async {
+        var played = 0.0
+        for _ in 0..<Int(Self.startTimeout) {
+            try? await Task.sleep(for: .seconds(1))
+            guard !Task.isCancelled, let player, player.currentItem === item else { return }
+            if item.status == .readyToPlay {
+                if item.presentationSize != .zero { return }
+                if player.timeControlStatus == .playing { played += 1 }
+                if played >= 6 {
+                    fail(nil, message: String(localized: "The video's format isn't supported."))
+                    return
+                }
+                // Paused before the picture came: nothing to judge.
+                if player.timeControlStatus == .paused, !isSeekingToStart { return }
+            }
+        }
+        guard item.status != .readyToPlay else { return }
+        fail(nil, message: String(localized: "The server didn't send the video."))
+    }
+
+    private func fail(_ error: (any Error)?, message: String? = nil) {
+        startWatch?.cancel()
+        failureObservation = nil
+        itemNotifications = []
+        let text = message ?? error?.localizedDescription ?? String(localized: "The video stopped unexpectedly.")
+        failureHandler?(VideoPlaybackFailure(message: text))
+    }
+
+    private func stopWatching() {
+        startWatch?.cancel()
+        startWatch = nil
+        failureObservation = nil
+        itemNotifications = []
     }
 
     /// Seeks once the item can play, then starts playback; a seek before then may be dropped.
@@ -295,6 +404,7 @@ final class AVPlayerVideoPlaybackCoordinator: VideoPlaybackCoordinating {
     }
 
     private func stopForRefusal(_ outcome: HostNetworkPolicyOutcome) {
+        stopWatching()
         policyObservation = nil
         networkObservationID = nil
         player?.pause()
@@ -303,6 +413,7 @@ final class AVPlayerVideoPlaybackCoordinator: VideoPlaybackCoordinating {
     }
 
     func shutdown() {
+        stopWatching()
         policyObservation = nil
         networkObservationID = nil
         player?.pause()
@@ -481,7 +592,7 @@ struct PreparedVideoPlayerDependencies {
             presence: discordRPCManager,
             pluginMetadata: pluginManager,
             subtitleLoader: URLSessionVideoSubtitleLoader(authorities: authorities),
-            makePlaybackCoordinator: { AVPlayerVideoPlaybackCoordinator() },
+            makePlaybackCoordinator: { HybridVideoPlaybackCoordinator() },
             presentationLogger: presentationLogger,
             playbackAuthority: { pluginID, operation in
                 NetworkRequestAuthority(contexts: contexts, context: contexts.context(pluginID: pluginID, operation))

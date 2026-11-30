@@ -180,7 +180,7 @@ final class VideoPlayerDependencyBoundaryTests: XCTestCase {
         XCTAssertTrue(dependencies.presence as AnyObject === discord)
         XCTAssertTrue(dependencies.pluginMetadata as AnyObject === plugin)
         XCTAssertTrue(dependencies.subtitleLoader is URLSessionVideoSubtitleLoader)
-        XCTAssertTrue(dependencies.makePlaybackCoordinator() is AVPlayerVideoPlaybackCoordinator)
+        XCTAssertTrue(dependencies.makePlaybackCoordinator() is HybridVideoPlaybackCoordinator)
         XCTAssertTrue(dependencies.presentationLogger as AnyObject === logger)
     }
 

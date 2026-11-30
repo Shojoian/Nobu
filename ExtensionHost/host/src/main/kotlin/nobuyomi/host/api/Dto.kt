@@ -17,6 +17,8 @@ data class SourceDto(
     val baseUrl: String? = null,
     /** Headers for loading covers (Referer, user agent). */
     val headers: Map<String, String> = emptyMap(),
+    /** Its chapters are text ([HostApi]'s `text`), not images. */
+    val novel: Boolean = false,
 )
 
 /** A manga or anime as listed in browse/search. `url` is the source-relative key used in later calls. */
@@ -33,6 +35,10 @@ data class EntryDto(
     val initialized: Boolean = false,
     /** Data the extension keeps with the entry (extension-lib 1.6). Pass it back unchanged. */
     val memo: String? = null,
+    /** The anime has seasons, each an entry of its own with the episodes (extension-lib 16). */
+    val hasSeasons: Boolean = false,
+    /** Which season this is, when the source says. */
+    val seasonNumber: Double? = null,
 )
 
 @Serializable
@@ -79,6 +85,8 @@ data class VideoDto(
     val audio: List<TrackDto> = emptyList(),
     val preferred: Boolean = false,
     val timestamps: List<TimestampDto> = emptyList(),
+    /** Player options the extension asks for (mpv's names), e.g. to read a server's odd streams. */
+    val playerOptions: Map<String, String> = emptyMap(),
 )
 
 /** A part of an episode, in seconds. `type` is Opening, Ending, Recap, MixedOp or Other. */
@@ -86,7 +94,15 @@ data class VideoDto(
 data class TimestampDto(val start: Double, val end: Double, val name: String, val type: String)
 
 @Serializable
-data class HosterDto(val name: String, val url: String, val videos: List<VideoDto>)
+data class HosterDto(
+    val name: String,
+    val url: String,
+    val videos: List<VideoDto>,
+    /** Why this server gave no videos. */
+    val error: String? = null,
+    /** A server that is only asked when chosen: pass this to `hoster` to get its videos. */
+    val lazyKey: String? = null,
+)
 
 @Serializable
 data class ErrorDto(

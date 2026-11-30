@@ -19,6 +19,7 @@ private struct MainTabContentView: View {
     @ObservedObject var messageCenter: AppMessageCenter
     @State private var extensionStore = ExtensionStore.shared
     @State private var updates = ExtensionUpdates.shared
+    @State private var appUpdates = AppUpdateCheck.shared
 
     var body: some View {
         ZStack {
@@ -56,6 +57,7 @@ private struct MainTabContentView: View {
                     .tabItem {
                         Label("Settings", systemImage: "gearshape")
                     }
+                    .badge(appUpdates.available == nil ? 0 : 1)
                     .tag(AppRootTab.settings)
             }
             .minimizingTabBarOnScroll()

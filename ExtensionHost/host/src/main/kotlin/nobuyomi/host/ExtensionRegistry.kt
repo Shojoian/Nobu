@@ -99,8 +99,6 @@ object ExtensionRegistry {
         trustUnknownSigner: Boolean = false,
         forceDex2jar: Boolean = false,
     ): InstalledExtension {
-        if (ext.torrent) throw ExtensionInstallException("${ext.name} needs torrent support, which isn't implemented yet.")
-
         val apk = File(root, "${ext.packageName}.apk")
         download(ext.apkUrl, apk)
         try {

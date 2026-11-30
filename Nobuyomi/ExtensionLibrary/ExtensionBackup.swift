@@ -37,6 +37,8 @@ nonisolated struct ExtensionBackup: Codable, Sendable {
     var extensions: [Extension] = []
     /// The app's simple preferences (text, numbers, switches, lists).
     var preferences: [String: PreferenceValue] = [:]
+    /// Time read and watched, by day.
+    var readingTime: [ReadingClock.Day]?
 
     nonisolated enum PreferenceValue: Codable, Sendable {
         case bool(Bool)
@@ -128,6 +130,7 @@ enum ExtensionBackups {
             ExtensionBackup.Extension(packageName: $0.packageName, name: $0.name, repoBaseUrl: $0.repoBaseUrl)
         }
         backup.preferences = preferences()
+        backup.readingTime = ReadingClock.shared.days
         return backup
     }
 
@@ -216,6 +219,7 @@ enum ExtensionBackups {
         summary.history = backup.history.count
         ExtensionUpdates.shared.restore(backup.updates)
         ExtensionBookmarks.shared.restore(backup.bookmarks)
+        ReadingClock.shared.restore(backup.readingTime ?? [])
         for link in backup.trackerLinks {
             let media = MediaIdentity(pluginId: link.pluginId, canonicalMediaId: link.mediaId, mediaKind: link.kind)
             try? await ExtensionServices.trackers?.link(media: media, providerId: link.provider, remoteMediaId: link.remoteId)

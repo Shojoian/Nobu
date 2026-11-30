@@ -57,6 +57,8 @@ struct NetworkSettingsView: View {
                 Text("Automatic update checks are skipped on cellular data and personal hotspots. Refreshing the library by hand always checks.")
             }
 
+            ExtensionNetworkSection()
+
             Section {
                 Button(role: .destructive) {
                     showingClearConfirmation = true

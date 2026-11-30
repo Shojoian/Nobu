@@ -19,7 +19,7 @@ nonisolated struct SearchLink: Equatable, Sendable {
     }
 
     /// True when `siteURL` (a plugin manifest's website) is this link's site or a parent domain
-    /// of it: `https://mangafire.to` matches links on `mangafire.to` and `www.mangafire.to`.
+    /// of it: `https://shelf.example` matches links on `shelf.example` and `www.shelf.example`.
     func belongs(toSite siteURL: String?) -> Bool {
         guard let siteURL,
               let siteHost = Self.normalizedHost(URLComponents(string: siteURL)?.host) else { return false }

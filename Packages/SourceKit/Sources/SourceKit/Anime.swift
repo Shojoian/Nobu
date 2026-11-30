@@ -148,6 +148,10 @@ extension Anime {
         public var audioTracks: [AudioTrack]?
         public var subtitles: [Subtitle]?
         public var segments: [Segment]?
+        /// The source's own choice among the streams.
+        public var isPreferred: Bool
+        /// Player options the source asks for, by mpv's names.
+        public var options: [String: String]?
 
         public init(
             url: String,
@@ -155,7 +159,9 @@ extension Anime {
             headers: [String: String]? = nil,
             audioTracks: [AudioTrack]? = nil,
             subtitles: [Subtitle]? = nil,
-            segments: [Segment]? = nil
+            segments: [Segment]? = nil,
+            isPreferred: Bool = false,
+            options: [String: String]? = nil
         ) {
             self.url = url
             self.quality = quality
@@ -163,6 +169,8 @@ extension Anime {
             self.audioTracks = audioTracks
             self.subtitles = subtitles
             self.segments = segments
+            self.isPreferred = isPreferred
+            self.options = options
         }
     }
 

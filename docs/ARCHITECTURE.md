@@ -10,8 +10,9 @@ flowchart TB
     runtime -- JNI --> host["ExtensionHost/<br/>Kotlin on the embedded JVM"]
     host --> ext["Extensions the person installed"]
     host -- natives --> services["JavaScriptCore, WKWebView"]
-    views --> reader["Views/Reader<br/>manga reader, video player"]
+    views --> reader["Views/Reader<br/>manga and text readers, video player"]
     reader --> adapters["ExtensionMediaAdapters"]
+    reader --> engines["Services/VideoPlayer<br/>AVPlayer, mpv"]
     adapters --> store
     adapters --> data
 ```
@@ -27,6 +28,8 @@ flowchart TB
 | `ExtensionRuntime/CloudflareSolver.swift` | Passes Cloudflare checks in a hidden web view |
 | `ExtensionRuntime/ExtensionMediaAdapters.swift` | Turns source entries, chapters and videos into what the reader and player take |
 | `Views/Extensions/ExtensionStore.swift` | Repositories, installed extensions and source calls |
+| `Views/Extensions/SourceBrowser.swift` | The in-app browser, whose cookies extensions share |
+| `Views/Extensions/CommentsView.swift` | Comments: a page's own, found by `CommentFinder`, and AniList's |
 
 `ExtensionHost/README.md` describes the host. A build without the Java runtime (any but the `iOS`
 workflow's) says that extensions aren't available.
@@ -42,6 +45,7 @@ What a person builds up is in JSON files under `Application Support/ExtensionDat
 | `items/` | Each title's last chapter or episode list, for opening it at once and offline |
 | `covers/` | Covers of saved titles, and chosen ones |
 | `downloads.json`, `download-queue.json` | What is downloaded, and what is waiting |
+| `reading-time.json` | Time read and watched, by day |
 
 Downloads themselves are in `Documents/Downloads`. Read marks, reading places and tracker links are in
 the app's database (`ReadProgressManager`, `TrackerManager`), under plugin IDs that start with
@@ -51,6 +55,12 @@ the app's database (`ReadProgressManager`, `TrackerManager`), under plugin IDs t
 New fields in these files are optional, so files from earlier versions still load.
 
 ## Reader and player
+
+`Services/VideoPlayer/HybridVideoPlaybackCoordinator.swift` picks the engine for each video
+(`VideoEngine.first`) and the other one when it fails. `AVPlayerVideoPlaybackCoordinator` is AVPlayer;
+`MPVVideoPlaybackCoordinator`, over `MPVCore`, is mpv, whose libraries `Packages/MPV` links. The controls
+(`PlayerChromeModel`) work with either through `PlaybackControlling`. `VideoPlayerViewModel` moves to the
+next stream when one fails.
 
 `Views/Reader` shows pages through an image session (`Services/MangaReader/ReaderPageImageSession.swift`).
 Pages of extension sources have `nobuext://` addresses, which the image pipeline loads through the

@@ -49,9 +49,67 @@ final class PlaybackPreferences {
         didSet { defaults.set(skipLength, forKey: Keys.skipLength) }
     }
 
+    /// Which engine plays videos.
+    var engine: VideoEngine {
+        didSet { defaults.set(engine.rawValue, forKey: Keys.engine) }
+    }
+    /// Subtitles with their own fonts and places play in mpv, which draws them as made.
+    var stylesSubtitles: Bool {
+        didSet { defaults.set(stylesSubtitles, forKey: Keys.stylesSubtitles) }
+    }
+    /// The next episode starts when one ends.
+    var playsNext: Bool {
+        didSet { defaults.set(playsNext, forKey: Keys.playsNext) }
+    }
+    /// The server and quality picked last in an extension come first in its next episodes.
+    var remembersQuality: Bool {
+        didSet { defaults.set(remembersQuality, forKey: Keys.remembersQuality) }
+    }
+    /// Swiping up and down changes the brightness (left) and the volume (right).
+    var swipesBrightnessAndVolume: Bool {
+        didSet { defaults.set(swipesBrightnessAndVolume, forKey: Keys.swipes) }
+    }
+    /// Swiping sideways moves through the video.
+    var swipesToSeek: Bool {
+        didSet { defaults.set(swipesToSeek, forKey: Keys.swipesToSeek) }
+    }
+    /// Holding a finger on the video plays it this fast; 1 turns it off.
+    var holdRate: Double {
+        didSet { defaults.set(holdRate, forKey: Keys.holdRate) }
+    }
+    /// Seconds a double tap jumps.
+    var doubleTapLength: Int {
+        didSet { defaults.set(doubleTapLength, forKey: Keys.doubleTap) }
+    }
+    var subtitleStyle: SubtitleStyle {
+        didSet {
+            defaults.set(subtitleStyle.scale, forKey: Keys.subtitleScale)
+            defaults.set(subtitleStyle.raise, forKey: Keys.subtitleRaise)
+            defaults.set(subtitleStyle.isBold, forKey: Keys.subtitleBold)
+            defaults.set(subtitleStyle.hasBackground, forKey: Keys.subtitleBackground)
+            defaults.set(subtitleStyle.color, forKey: Keys.subtitleColor)
+        }
+    }
+
+    static let holdRates: [Double] = [1, 1.5, 2, 2.5, 3]
+    static let doubleTapLengths = [5, 10, 15, 30]
+
     private let defaults: UserDefaults
 
     private enum Keys {
+        static let engine = "nobu_player_engine"
+        static let stylesSubtitles = "nobu_player_styles_subtitles"
+        static let playsNext = "nobu_player_plays_next"
+        static let remembersQuality = "nobu_player_remembers_quality"
+        static let swipes = "nobu_player_swipes_brightness_volume"
+        static let swipesToSeek = "nobu_player_swipes_to_seek"
+        static let holdRate = "nobu_player_hold_rate"
+        static let doubleTap = "nobu_player_double_tap_length"
+        static let subtitleScale = "nobu_subtitle_scale"
+        static let subtitleRaise = "nobu_subtitle_raise"
+        static let subtitleBold = "nobu_subtitle_bold"
+        static let subtitleBackground = "nobu_subtitle_background"
+        static let subtitleColor = "nobu_subtitle_color"
         static let readingMode = "nobu_default_reading_mode"
         static let longStrips = "nobu_long_strips_as_webtoon"
         static let landscape = "nobu_player_forces_landscape"
@@ -68,6 +126,21 @@ final class PlaybackPreferences {
         showsSkipIntro = defaults.object(forKey: Keys.skipIntro) as? Bool ?? true
         skipsIntroAutomatically = defaults.object(forKey: Keys.autoSkip) as? Bool ?? false
         skipLength = defaults.object(forKey: Keys.skipLength) as? Int ?? 85
+        engine = defaults.string(forKey: Keys.engine).flatMap(VideoEngine.init(rawValue:)) ?? .automatic
+        stylesSubtitles = defaults.object(forKey: Keys.stylesSubtitles) as? Bool ?? false
+        playsNext = defaults.object(forKey: Keys.playsNext) as? Bool ?? true
+        remembersQuality = defaults.object(forKey: Keys.remembersQuality) as? Bool ?? true
+        swipesBrightnessAndVolume = defaults.object(forKey: Keys.swipes) as? Bool ?? true
+        swipesToSeek = defaults.object(forKey: Keys.swipesToSeek) as? Bool ?? true
+        holdRate = defaults.object(forKey: Keys.holdRate) as? Double ?? 2
+        doubleTapLength = defaults.object(forKey: Keys.doubleTap) as? Int ?? 10
+        var style = SubtitleStyle()
+        style.scale = defaults.object(forKey: Keys.subtitleScale) as? Double ?? style.scale
+        style.raise = defaults.object(forKey: Keys.subtitleRaise) as? Double ?? style.raise
+        style.isBold = defaults.object(forKey: Keys.subtitleBold) as? Bool ?? style.isBold
+        style.hasBackground = defaults.object(forKey: Keys.subtitleBackground) as? Bool ?? style.hasBackground
+        style.color = defaults.string(forKey: Keys.subtitleColor) ?? style.color
+        subtitleStyle = style
     }
 
     /// The mode a series with these genres opens in when it doesn't name one.

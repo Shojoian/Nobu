@@ -23,11 +23,43 @@ struct ReadingAndWatchingSettingsView: View {
 
             Section {
                 Toggle("Force Landscape", isOn: $preferences.forcesLandscape)
+                Toggle("Play Next Episode", isOn: $preferences.playsNext)
+                Toggle("Remember Server and Quality", isOn: $preferences.remembersQuality)
             } header: {
                 Text("Watching")
             } footer: {
-                Text("Episodes open in landscape and stay there however the phone is held. The player's rotate button still turns it.")
+                Text("Episodes open in landscape and stay there however the phone is held. The player's rotate button still turns it. The next episode starts five seconds after one ends.")
             }
+
+            Section {
+                Picker("Player", selection: $preferences.engine) {
+                    Text("Automatic").tag(VideoEngine.automatic)
+                    Text("Apple's").tag(VideoEngine.apple)
+                    Text(verbatim: "mpv").tag(VideoEngine.mpv)
+                }
+                Toggle("Draw Styled Subtitles", isOn: $preferences.stylesSubtitles)
+            } header: {
+                Text("Video Engine")
+            } footer: {
+                Text("Automatic uses Apple's player, which has picture in picture and AirPlay, and mpv for what it can't play: DASH, MKV, WebM and separate audio. Styled subtitles (ASS) keep their fonts and places in mpv.")
+            }
+
+            Section {
+                Toggle("Swipe for Brightness and Volume", isOn: $preferences.swipesBrightnessAndVolume)
+                Toggle("Swipe Sideways to Seek", isOn: $preferences.swipesToSeek)
+                Picker("Double Tap", selection: $preferences.doubleTapLength) {
+                    ForEach(PlaybackPreferences.doubleTapLengths, id: \.self) { Text("\($0) seconds").tag($0) }
+                }
+                Picker("Hold to Speed Up", selection: $preferences.holdRate) {
+                    ForEach(PlaybackPreferences.holdRates, id: \.self) { rate in
+                        Text(rate == 1 ? String(localized: "Off") : String(format: "%gx", rate)).tag(rate)
+                    }
+                }
+            } header: {
+                Text("Gestures")
+            }
+
+            SubtitleStyleSection()
 
             Section {
                 Toggle("Skip Intro Button", isOn: $preferences.showsSkipIntro)
