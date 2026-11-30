@@ -2,7 +2,8 @@ name: iOS
 
 # Builds the parts that let Nobuyomi run extensions on iOS, tests them on the
 # Simulator, and packages the unsigned IPA:
-#   jvm    OpenJDK's iOS port (Zero interpreter) as static libraries + java.home, cached per version
+#   cached the runtime from the cache, which needs no Mac
+#   jvm    OpenJDK's iOS port (Zero interpreter) as static libraries + java.home, when it isn't cached
 #   host   the extension host's JARs (ExtensionHost/)
 #   smoke  boots the runtime on the Simulator and runs the host's self-test through it
 on:
@@ -30,8 +31,62 @@ env:
   LIBFFI_SHA256: f3a3082a23b37c293a4fcd1053147b371f2ff91fa7ea1b2a52e335676bac82dc
 
 jobs:
+  cached:
+    name: Cached Java runtime
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      hit: ${{ steps.device.outputs.cache-hit == 'true' && steps.simulator.outputs.cache-hit == 'true' }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      # The same keys as the jvm job's.
+      - name: Cache keys
+        id: key
+        run: |
+          set -euo pipefail
+          script=$(shasum -a 256 .github/ios/build-jvm.sh | cut -c1-16)
+          modules=$(echo "$JVM_MODULES" | shasum -a 256 | cut -c1-16)
+          for target in ios-device ios-simulator; do
+            echo "$target=jvm-$target-$JDK_TAG-${RECIPE_COMMIT:0:12}-$modules-$script" >> "$GITHUB_OUTPUT"
+          done
+
+      - id: device
+        uses: actions/cache/restore@v6
+        with:
+          path: jvm-out
+          key: ${{ steps.key.outputs.ios-device }}
+
+      - id: simulator
+        uses: actions/cache/restore@v6
+        with:
+          path: jvm-out
+          key: ${{ steps.key.outputs.ios-simulator }}
+
+      - if: steps.device.outputs.cache-hit == 'true' && steps.simulator.outputs.cache-hit == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: jvm-ios-device
+          path: jvm-out/jvm-ios-device.tar.gz
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+
+      - if: steps.device.outputs.cache-hit == 'true' && steps.simulator.outputs.cache-hit == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: jvm-ios-simulator
+          path: jvm-out/jvm-ios-simulator.tar.gz
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+
   jvm:
     name: Java runtime (${{ matrix.target }})
+    needs: cached
+    if: needs.cached.outputs.hit != 'true'
     strategy:
       fail-fast: false
       matrix:
@@ -125,7 +180,8 @@ jobs:
 
   smoke:
     name: Runtime on the Simulator
-    needs: [jvm, host]
+    needs: [cached, jvm, host]
+    if: ${{ !cancelled() && needs.host.result == 'success' && (needs.cached.outputs.hit == 'true' || needs.jvm.result == 'success') }}
     runs-on: macos-15
     timeout-minutes: 45
     permissions:
@@ -233,7 +289,8 @@ jobs:
 
   ipa:
     name: Unsigned IPA
-    needs: [jvm, host]
+    needs: [cached, jvm, host]
+    if: ${{ !cancelled() && needs.host.result == 'success' && (needs.cached.outputs.hit == 'true' || needs.jvm.result == 'success') }}
     runs-on: macos-26
     timeout-minutes: 60
     permissions:
