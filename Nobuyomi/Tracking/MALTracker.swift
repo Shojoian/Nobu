@@ -261,7 +261,7 @@ public final class MALTracker: TrackerProvider, TrackerScoreEditing {
             username = user.name
             usernameDefaults.set(user.name, forKey: usernameKey)
         } catch {
-            AppLogger.auth.error("Failed to fetch the MyAnimeList user: \(error.localizedDescription)")
+            AppLogger.auth.error("Failed to fetch the MyAnimeList user: \(error)")
         }
     }
 

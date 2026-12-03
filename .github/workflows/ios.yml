@@ -427,7 +427,18 @@ jobs:
           set -euo pipefail
           tag="v$VERSION"
           title="Nobuyomi $VERSION"
-          notes="Unsigned build $BUILD (${GITHUB_SHA:0:7}). Sideload with AltStore, SideStore or Feather (.ipa), or TrollStore (.tipa). Includes no extensions or repositories."
+          # The version's section of CHANGELOG.md: from its "## <version>" heading to the next "## ".
+          changes=$(awk -v v="## $VERSION" '
+            $0 == v { on = 1; next }
+            on && /^## / { exit }
+            on && (n > 0 || NF > 0) { line[++n] = $0 }
+            END { while (n > 0 && line[n] == "") n--; for (i = 1; i <= n; i++) print line[i] }
+          ' CHANGELOG.md)
+          if [ -z "$changes" ]; then
+            echo "::warning title=release::CHANGELOG.md has no section for $VERSION"
+            changes="No changelog for this version."
+          fi
+          notes="## What's new"$'\n\n'"$changes"$'\n\n'"---"$'\n\n'"Unsigned build $BUILD (${GITHUB_SHA:0:7}). Sideload with AltStore, SideStore or Feather (.ipa), or TrollStore (.tipa). Includes no extensions or repositories."
           # The previous build's files have other names (they carry the build number).
           if gh release view "$tag" >/dev/null 2>&1; then
             for old in $(gh release view "$tag" --json assets --jq '.assets[].name'); do

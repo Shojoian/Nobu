@@ -64,6 +64,7 @@ nonisolated final class MPVCore: @unchecked Sendable {
             handle = nil
             return nil
         }
+        mpv_request_log_messages(created, "error")
         mpv_observe_property(created, Observed.position.rawValue, "time-pos", MPV_FORMAT_DOUBLE)
         mpv_observe_property(created, Observed.length.rawValue, "duration", MPV_FORMAT_DOUBLE)
         mpv_observe_property(created, Observed.pause.rawValue, "pause", MPV_FORMAT_FLAG)
@@ -179,6 +180,11 @@ nonisolated final class MPVCore: @unchecked Sendable {
             if end.reason == MPV_END_FILE_REASON_ERROR {
                 onEvent(.failed(Self.message(end.error)))
             }
+        case MPV_EVENT_LOG_MESSAGE:
+            guard let data = event.data else { return }
+            let log = data.assumingMemoryBound(to: mpv_event_log_message.self).pointee
+            let text = AppLogMessage.withoutAddresses(String(cString: log.text)).trimmingCharacters(in: .whitespacesAndNewlines)
+            AppLogger.player.error("mpv \(String(cString: log.prefix), privacy: .public): \(text, privacy: .public)")
         case MPV_EVENT_PROPERTY_CHANGE:
             guard let data = event.data else { return }
             changed(data.assumingMemoryBound(to: mpv_event_property.self).pointee, Observed(rawValue: event.reply_userdata))

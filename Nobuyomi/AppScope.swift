@@ -158,7 +158,7 @@ struct PreparedApplicationDependencies {
                 applicationSettingsOpener: SystemApplicationSettingsOpener(),
                 storageAccess: storageManager,
                 discordRPCManager: discordRPCManager,
-                logReader: SystemDebugLogReader(),
+                logReader: AppDebugLogReader(),
                 clipboardWriter: SystemClipboardWriter(),
                 siteDataClearer: SystemSiteDataClearer(
                     pluginCookies: pluginManager.pluginSettingsStore.cookies,

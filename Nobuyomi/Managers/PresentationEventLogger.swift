@@ -177,9 +177,9 @@ public enum PresentationLogFormatter {
 }
 
 public struct OSLogPresentationEventLogger: PresentationEventLogging {
-    private let logger: Logger
+    private let logger: AppLogChannel
 
-    public init(logger: Logger = AppLogger.ui) {
+    public init(logger: AppLogChannel = AppLogger.ui) {
         self.logger = logger
     }
 

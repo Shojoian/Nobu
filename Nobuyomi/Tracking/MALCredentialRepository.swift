@@ -84,7 +84,7 @@ actor MALCredentialRepository {
             bootstrapState = .retryableProtectedDataFailure
         } catch {
             // Unreadable credentials count as signed out, so signing in again replaces them.
-            AppLogger.auth.error("Stored MyAnimeList credentials are unreadable: \(error.localizedDescription)")
+            AppLogger.auth.error("Stored MyAnimeList credentials are unreadable: \(error)")
             token = nil
             bootstrapState = .ready
         }

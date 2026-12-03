@@ -179,7 +179,7 @@ public class DiscordRPCManager: NSObject, ObservableObject, URLSessionWebSocketD
             guard let self = self else { return }
             switch result {
             case .failure(let error):
-                AppLogger.general.error("DiscordRPC WebSocket error: \(error.localizedDescription)")
+                AppLogger.general.error("DiscordRPC WebSocket error: \(error)")
             case .success(let message):
                 switch message {
                 case .string(let text):
@@ -208,7 +208,7 @@ public class DiscordRPCManager: NSObject, ObservableObject, URLSessionWebSocketD
                 let message = URLSessionWebSocketTask.Message.string(jsonString)
                 webSocketTask?.send(message) { error in
                     if let error = error {
-                        AppLogger.general.error("DiscordRPC failed to send handshake: \(error.localizedDescription)")
+                        AppLogger.general.error("DiscordRPC failed to send handshake: \(error)")
                     }
                 }
             }
@@ -345,7 +345,7 @@ public class DiscordRPCManager: NSObject, ObservableObject, URLSessionWebSocketD
                 let message = URLSessionWebSocketTask.Message.string(jsonString)
                 self.webSocketTask?.send(message) { error in
                     if let err = error {
-                        AppLogger.general.error("DiscordRPC failed to send activity: \(err.localizedDescription)")
+                        AppLogger.general.error("DiscordRPC failed to send activity: \(err)")
                     }
                 }
             }

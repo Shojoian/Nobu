@@ -1,0 +1,106 @@
+# Changelog
+
+Each version is a release on the [Releases](https://github.com/Shojoian/Nobu/releases) page, with
+these notes.
+
+## 0.6.1
+
+* Comments are shown as a native list, with replies, likes and pictures, instead of the site's page.
+* When a chapter has no comments of its own, the series' comments are shown.
+* The app keeps its own log, for reporting problems.
+* Removed the last internal name left from the app Nobuyomi started from.
+
+## 0.6.0
+
+### Watching
+
+* A second player engine, mpv, for what Apple's player can't play: DASH (AnimeOnsen and others), MKV,
+  WebM, separate audio and styled subtitles. The player switches by itself.
+* A stream that fails gives way to the next one, and the server and quality you pick are remembered.
+* Subtitles with your own look and delay.
+* The next episode by itself, an episode list, a sleep timer, lock screen controls and screenshots.
+* Swipes for brightness, volume and seeking, double taps, holding to speed up, pinching to fill.
+* Keyboard commands in the player and the reader: arrows, space and escape.
+
+### Reading
+
+* Rotating or splitting wide pages, five tap layouts, side padding and auto-scroll.
+* Skipping chapters already read and other uploads of a chapter, and a notice where chapters are missing.
+
+### Comments
+
+* The comments on a manga's or a chapter's own page, from the title page, a chapter's menu and the
+  reader. Most comment systems work.
+* AniList's discussions about the manga, with spoilers hidden.
+
+### Library and extensions
+
+* Filter by genre, and divide the library by source, status or language.
+* Move many titles to other extensions at once.
+* **Upcoming**, when the next chapters are likely, and **Statistics**.
+* Update rules for which titles to check, and a list of those that couldn't be.
+* Pins, notes, and a warning about doubles.
+* Anime with seasons, and novel extensions in the text reader.
+* An in-app browser that shares cookies with extensions, so signing in to a site signs the extension in.
+* DNS over HTTPS and a custom user agent for extensions.
+* `.epub` and `.pdf` in Local Manga, and `.mkv` and `.webm` in Local Anime.
+* Several downloads at once, and videos go on downloading while the app is closed.
+* A check for new versions of the app.
+
+## 0.5.0
+
+* Categories, and library filters: unread, downloaded, started, bookmarked, completed or tracked; six
+  orders; grids or a list.
+* Select several titles to mark, download, move between categories or remove.
+* **Updates**: new chapters and episodes, checked by hand, when the app opens or while it is closed,
+  with notifications.
+* Incognito Mode, and your own covers from Photos or a page in the reader.
+* Moving a title to another extension, with its read marks, bookmarks, categories and trackers.
+* Each source's own search filters, pinned sources, and extension updates one by one or all at once.
+* Extensions that need a web view, and Cloudflare checks passed in a hidden web view (a visible one when
+  a tap is needed).
+* Local Manga and Local Anime from the app's folder in Files.
+* Reader: crop borders, two pages in landscape, color filters, dimming and a warm tint; save or share a
+  page; bookmarks; filters by translation group.
+* Downloads: a queue you can pause and reorder, automatic downloads of new chapters, downloading ahead
+  while reading, deleting after reading, and only on the networks you allow.
+* Backups with everything, a copy every day, and restoring from Mihon and Aniyomi (`.tachibk`).
+* Tracking with AniList, MyAnimeList and MangaBaka.
+* App lock with Face ID, Touch ID or the passcode.
+
+## 0.4.0
+
+* Settings has Reading and Watching: the default reading mode, webtoon mode for manhwa and manhua,
+  forcing landscape for episodes, and skip intro.
+* Skip intro uses the opening and ending times extensions give, and otherwise jumps a chosen length.
+* Extension JavaScript runs on Rhino, with default parameters and optional chaining.
+* Cancelling a download no longer stops the rest of the queue.
+
+## 0.3.0
+
+* All of the app's own code: no parts or names of the app it started from.
+* A new video player with its controls inside the safe area: seeking, double taps, one menu for quality,
+  audio, subtitles and speed, fit or fill, lock, rotate, skip 85 seconds and next episode. Picture in
+  picture and AirPlay stay.
+* Subtitles work: they download with the video's headers, and ASS/SSA work as well as WebVTT and SRT.
+* **Global** (was Discover): a title's page lists which of your extensions have it.
+* Each extension's own settings: servers, quality, language and logins.
+* Languages on or off, all at once or one by one, for extensions and the Global lookup.
+* Chapters and episodes sort by number, upload date or source order, and filter by group (often sub/dub)
+  and filler.
+* Library with the heart, History, and downloads for reading and watching offline.
+* Read and watched marks, and continuing from the first unread.
+* One search across every extension.
+
+## 0.2.0
+
+* Browse is the installed extensions, read in the app's reader and watched in its player.
+* Picture in picture, AirPlay, playback speed, and a rotate button for landscape.
+* Cloudflare checks passed in a web view.
+* The accent color is the logo's blue.
+
+## 0.1.x
+
+* Mihon and Aniyomi extensions run on the device, on a Java runtime inside the app.
+* Repositories, installing and removing extensions, browsing and searching sources.
+* The 伸 icon.

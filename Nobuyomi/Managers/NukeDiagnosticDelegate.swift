@@ -33,7 +33,8 @@ public final class NukeDiagnosticDelegate: ImagePipelineDelegate, @unchecked Sen
 
                 AppLogger.network.error(
                     """
-                    [Nuke] Image load failed scheme=\(scheme) host=\(host) ext=\(fileExtension) \(reason) \
+                    [Nuke] Image load failed scheme=\(scheme, privacy: .public) host=\(host, privacy: .public) \
+                    ext=\(fileExtension, privacy: .public) \(reason, privacy: .public) \
                     fds=\(descriptors.open, privacy: .public)/\(descriptors.limit, privacy: .public) \
                     sockets=\(descriptors.sockets, privacy: .public)
                     """

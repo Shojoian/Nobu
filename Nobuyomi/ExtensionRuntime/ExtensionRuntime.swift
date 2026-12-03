@@ -84,10 +84,16 @@ nonisolated final class ExtensionRuntime: @unchecked Sendable {
         _ params: [String: String] = [:],
         as type: Result.Type = Result.self
     ) async throws -> Result {
-        try await start()
-        let paramsJSON = String(bytes: try JSONEncoder().encode(params), encoding: .utf8) ?? "{}"
-        let data = await run { Self.take(nobu_jvm_call(method, paramsJSON)) }
-        return try Self.decode(Result.self, from: data)
+        do {
+            try await start()
+            let paramsJSON = String(bytes: try JSONEncoder().encode(params), encoding: .utf8) ?? "{}"
+            let data = await run { Self.take(nobu_jvm_call(method, paramsJSON)) }
+            return try Self.decode(Result.self, from: data)
+        } catch {
+            let message = AppLogMessage.withoutAddresses(error.localizedDescription)
+            AppLogger.plugin.error("The extension host's \(method, privacy: .public) failed: \(message, privacy: .public)")
+            throw error
+        }
     }
 
     /// Sends the host an event, in order, and passes its JSON answer to `then` on the event thread.

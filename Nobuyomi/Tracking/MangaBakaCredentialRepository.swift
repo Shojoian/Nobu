@@ -102,7 +102,7 @@ actor MangaBakaCredentialRepository {
             bootstrapState = .retryableProtectedDataFailure
         } catch {
             // Unreadable credentials count as signed out, so signing in again replaces them.
-            AppLogger.auth.error("Stored MangaBaka credentials are unreadable: \(error.localizedDescription)")
+            AppLogger.auth.error("Stored MangaBaka credentials are unreadable: \(error)")
             credential = nil
             bootstrapState = .ready
         }

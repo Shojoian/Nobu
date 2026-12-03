@@ -13,8 +13,8 @@ final class HybridVideoPlaybackCoordinator: VideoPlaybackCoordinating {
     }
     var failureHandler: (@MainActor (VideoPlaybackFailure) -> Void)? {
         didSet {
-            apple.failureHandler = failureHandler
-            other?.failureHandler = failureHandler
+            apple.failureHandler = reporting("AVPlayer")
+            other?.failureHandler = reporting("mpv")
         }
     }
     var endHandler: (@MainActor () -> Void)? {
@@ -39,12 +39,24 @@ final class HybridVideoPlaybackCoordinator: VideoPlaybackCoordinating {
         return first == .apple ? .mpv : .apple
     }
 
+    private func reporting(_ engine: String) -> @MainActor (VideoPlaybackFailure) -> Void {
+        { [weak self] failure in
+            AppLogger.player.error(
+                """
+                \(engine, privacy: .public) couldn't play the video: \
+                \(AppLogMessage.withoutAddresses(failure.message), privacy: .public) \(failure.reason, privacy: .public)
+                """
+            )
+            self?.failureHandler?(failure)
+        }
+    }
+
     private func mpv() -> (any VideoPlaybackCoordinating)? {
         #if canImport(Libmpv)
         if let other { return other }
         let made = MPVVideoPlaybackCoordinator()
         made.networkRefusalHandler = networkRefusalHandler
-        made.failureHandler = failureHandler
+        made.failureHandler = reporting("mpv")
         made.endHandler = endHandler
         other = made
         return made
@@ -54,7 +66,15 @@ final class HybridVideoPlaybackCoordinator: VideoPlaybackCoordinating {
     }
 
     func prepare(video: Anime.Video, authority: NetworkRequestAuthority?) async throws -> (any VideoPlaybackPreparation)? {
-        if engine(for: video) == .mpv, let mpv = mpv() {
+        let chosen = engine(for: video)
+        let address = URL(string: video.url)
+        AppLogger.player.info(
+            """
+            Opening \(address?.pathExtension.lowercased() ?? "", privacy: .public) from \
+            \(address?.host ?? "this device", privacy: .public) with \(chosen == .mpv ? "mpv" : "AVPlayer", privacy: .public)
+            """
+        )
+        if chosen == .mpv, let mpv = mpv() {
             return try await mpv.prepare(video: video, authority: authority)
         }
         return try await apple.prepare(video: video, authority: authority)

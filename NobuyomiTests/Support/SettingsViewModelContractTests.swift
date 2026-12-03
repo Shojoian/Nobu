@@ -83,27 +83,6 @@ extension SettingsViewModelTests {
         XCTAssertFalse(install.contains("DiscordRPCManager("))
     }
 
-    func testSystemDebugLogAdapterPreservesScopeFilterAndDomainConversion() throws {
-        let source = try source(at: "Nobuyomi/Services/Settings/DebugLogDependencies.swift")
-
-        XCTAssertTrue(source.contains("OSLogStore(scope: .currentProcessIdentifier)"))
-        XCTAssertTrue(source.contains("allowedSubsystems.contains(log.subsystem)"))
-        XCTAssertTrue(source.contains("return DebugLogEntry("))
-        XCTAssertTrue(source.contains("subsystem: log.subsystem"))
-        XCTAssertTrue(source.contains("category: log.category"))
-        XCTAssertTrue(source.contains("message: log.composedMessage"))
-        for mapping in [
-            "case .fault:\n            return .fault",
-            "case .error:\n            return .error",
-            "case .info:\n            return .info",
-            "case .notice:\n            return .notice",
-            "case .debug:\n            return .debug",
-            "default:\n            return .other"
-        ] {
-            XCTAssertTrue(source.contains(mapping), "Missing log conversion: \(mapping)")
-        }
-    }
-
     func testSettingsRouteContractPreservesLegacyAndExcludedBoundaries() throws {
         let settingsSource = try source(at: "Nobuyomi/Views/Settings/SettingsView.swift")
         let routeFactorySource = try source(

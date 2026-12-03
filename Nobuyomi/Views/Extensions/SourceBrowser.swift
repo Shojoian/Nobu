@@ -4,7 +4,7 @@ import WebKit
 
 /// A web view that shares cookies with the extensions, both ways: what a person signs in to here, the
 /// extension is signed in to as well.
-final class SourceBrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUIDelegate {
+final class SourceBrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler {
     @Published private(set) var title = ""
     @Published private(set) var url: URL?
     @Published private(set) var isLoading = false
@@ -13,22 +13,31 @@ final class SourceBrowserModel: NSObject, ObservableObject, WKNavigationDelegate
     @Published private(set) var failure: String?
 
     let webView: WKWebView
-    /// Called when a page finished loading.
-    var onFinish: (() -> Void)?
+    /// Called when a page begins to show.
+    var onCommit: (() -> Void)?
+    /// Called with what a script posts, and the frame it ran in.
+    var onMessage: ((Any, WKFrameInfo) -> Void)?
+    private let message: String?
     private var start: URL?
 
-    init(script: String? = nil) {
+    /// `script` runs in every page and its frames; `message` is the name it posts under.
+    init(script: String? = nil, message: String? = nil) {
+        self.message = message
         let configuration = WKWebViewConfiguration()
         configuration.websiteDataStore = .default()
         configuration.allowsInlineMediaPlayback = true
         configuration.preferences.javaScriptCanOpenWindowsAutomatically = false
         if let script {
             configuration.userContentController.addUserScript(
-                WKUserScript(source: script, injectionTime: .atDocumentEnd, forMainFrameOnly: true)
+                WKUserScript(source: script, injectionTime: .atDocumentEnd, forMainFrameOnly: message == nil)
             )
         }
         webView = WKWebView(frame: .zero, configuration: configuration)
         super.init()
+        if let message {
+            // The controller would keep this object alive.
+            configuration.userContentController.add(WeakMessageHandler(self), name: message)
+        }
         webView.navigationDelegate = self
         webView.uiDelegate = self
         webView.allowsBackForwardNavigationGestures = true
@@ -55,6 +64,11 @@ final class SourceBrowserModel: NSObject, ObservableObject, WKNavigationDelegate
         }
     }
 
+    func userContentController(_ controller: WKUserContentController, didReceive received: WKScriptMessage) {
+        guard received.name == message else { return }
+        onMessage?(received.body, received.frameInfo)
+    }
+
     private func refresh() {
         title = webView.title ?? ""
         url = webView.url
@@ -70,11 +84,11 @@ final class SourceBrowserModel: NSObject, ObservableObject, WKNavigationDelegate
 
     func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
         refresh()
+        onCommit?()
     }
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         refresh()
-        onFinish?()
     }
 
     func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: any Error) {
@@ -96,6 +110,19 @@ final class SourceBrowserModel: NSObject, ObservableObject, WKNavigationDelegate
     ) -> WKWebView? {
         if navigationAction.navigationType == .linkActivated { webView.load(navigationAction.request) }
         return nil
+    }
+}
+
+/// Passes messages on without keeping the one they go to.
+private final class WeakMessageHandler: NSObject, WKScriptMessageHandler {
+    private weak var target: (any WKScriptMessageHandler)?
+
+    init(_ target: any WKScriptMessageHandler) {
+        self.target = target
+    }
+
+    func userContentController(_ controller: WKUserContentController, didReceive received: WKScriptMessage) {
+        target?.userContentController(controller, didReceive: received)
     }
 }
 

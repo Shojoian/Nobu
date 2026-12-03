@@ -52,8 +52,8 @@ reads, and it hosts no content.
 
 ### Comments
 
-* The comments on a manga's or a chapter's own page, found and shown by themselves, from the title page,
-  a chapter's menu and the reader. Most comment systems work.
+* The comments on a manga's or a chapter's own page, read out of it and shown in the app with replies,
+  likes and pictures, from the title page, a chapter's menu and the reader. Most comment systems work.
 * AniList's discussions about the manga, with the chapter's first and spoilers hidden.
 
 ### Reading
@@ -92,7 +92,8 @@ reads, and it hosts no content.
 
 Nobuyomi is distributed as an unsigned IPA for sideloading (AltStore, SideStore, Feather or
 TrollStore). Download the latest from the [Releases](https://github.com/Shojoian/Nobu/releases) page;
-GitHub Actions builds every release from this repository.
+GitHub Actions builds every release from this repository. [CHANGELOG.md](CHANGELOG.md) lists what each
+version added.
 
 Apple's App Store doesn't allow apps that download and run code, which is what extensions do.
 

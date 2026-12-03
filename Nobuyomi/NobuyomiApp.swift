@@ -62,7 +62,12 @@ struct NobuyomiApp: App {
             )
             try BGTaskScheduler.shared.submit(request)
         } catch {
-            AppLogger.general.error("Failed to schedule app refresh: \(error)")
+            if (error as? BGTaskScheduler.Error)?.code == .unavailable {
+                // Not a fault of the app's: iOS won't run it in the background.
+                AppLogger.general.notice("Background updates aren't scheduled: Background App Refresh is off, or this way of installing Nobuyomi has none.")
+            } else {
+                AppLogger.general.error("Failed to schedule app refresh: \(error)")
+            }
         }
     }
 

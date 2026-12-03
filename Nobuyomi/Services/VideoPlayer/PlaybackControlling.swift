@@ -19,6 +19,8 @@ nonisolated struct PlaybackTrack: Identifiable, Hashable, Sendable {
 /// Why a video stopped or never started.
 nonisolated struct VideoPlaybackFailure: Equatable, Sendable {
     let message: String
+    /// The error's kind, for the log.
+    var reason = ""
 }
 
 /// How subtitles look, and when they show.

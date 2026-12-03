@@ -344,7 +344,9 @@ final class AVPlayerVideoPlaybackCoordinator: VideoPlaybackCoordinating {
         failureObservation = nil
         itemNotifications = []
         let text = message ?? error?.localizedDescription ?? String(localized: "The video stopped unexpectedly.")
-        failureHandler?(VideoPlaybackFailure(message: text))
+        var reason: AppLogMessage = ""
+        if let error { reason = "\(error)" }
+        failureHandler?(VideoPlaybackFailure(message: text, reason: reason.text))
     }
 
     private func stopWatching() {

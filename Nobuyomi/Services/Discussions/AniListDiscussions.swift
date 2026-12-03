@@ -53,6 +53,18 @@ nonisolated enum AniListDiscussions {
         let date: Date?
         /// How deep in a chain of replies; 0 answers the thread.
         let depth: Int
+
+        var content: CommentContent {
+            CommentContent(
+                author: author,
+                avatar: avatar,
+                time: date.map { $0.formatted(.relative(presentation: .named)) } ?? "",
+                likes: likes > 0 ? String(likes) : "",
+                text: text,
+                images: [],
+                depth: depth
+            )
+        }
     }
 
     nonisolated struct Page<Value: Sendable>: Sendable {

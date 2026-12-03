@@ -1,5 +1,4 @@
 import Foundation
-import OSLog
 
 nonisolated enum DebugLogLevel: Equatable, Sendable {
     case fault
@@ -42,42 +41,15 @@ nonisolated protocol DebugLogReading: Sendable {
     ) async throws -> [DebugLogEntry]
 }
 
-actor SystemDebugLogReader: DebugLogReading {
+/// Reads the app's own list. The system's log has no text for an app that was signed again ("compose failure").
+nonisolated struct AppDebugLogReader: DebugLogReading {
+    var store = AppLogStore.shared
+
     func readEntries(
         lookback: TimeInterval,
         allowedSubsystems: Set<String>
     ) async throws -> [DebugLogEntry] {
-        let store = try OSLogStore(scope: .currentProcessIdentifier)
-        let position = store.position(date: Date().addingTimeInterval(-lookback))
-        return try store.getEntries(at: position).compactMap { entry in
-            guard let log = entry as? OSLogEntryLog,
-                  allowedSubsystems.contains(log.subsystem) else {
-                return nil
-            }
-            return DebugLogEntry(
-                date: log.date,
-                subsystem: log.subsystem,
-                category: log.category,
-                message: log.composedMessage,
-                level: Self.level(for: log.level)
-            )
-        }
-    }
-
-    private static func level(for level: OSLogEntryLog.Level) -> DebugLogLevel {
-        switch level {
-        case .fault:
-            return .fault
-        case .error:
-            return .error
-        case .info:
-            return .info
-        case .notice:
-            return .notice
-        case .debug:
-            return .debug
-        default:
-            return .other
-        }
+        store.entries(since: Date().addingTimeInterval(-lookback))
+            .filter { allowedSubsystems.contains($0.subsystem) }
     }
 }

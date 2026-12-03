@@ -21,7 +21,7 @@ nonisolated struct CommentsTarget: Identifiable, Hashable, Sendable {
     }
 }
 
-/// What people say about a manga or a chapter: on the source's own site, and on AniList.
+/// What people say about a manga or a chapter: the source's own comments, and AniList's.
 struct CommentsView: View {
     let target: CommentsTarget
 
@@ -64,236 +64,317 @@ struct CommentsView: View {
 
 // MARK: - The source's site
 
-/// The comment section of the page, found in the page itself.
+/// The page's own comments, read out of it and shown here. The page itself stays behind the list, for
+/// writing one, signing in, or when its comments can't be read.
 private struct SiteComments: View {
     let target: CommentsTarget
 
-    @StateObject private var model = SourceBrowserModel(script: CommentFinder.script)
+    @StateObject private var model = SourceBrowserModel(script: CommentFinder.script, message: CommentFinder.message)
+    @State private var comments: [SiteComment] = []
     @State private var status: String?
     @State private var failure: String?
-    @State private var found = false
-    @State private var showsWholePage = false
+    @State private var isSearching = true
+    @State private var showsPage = false
+    /// Where the comments are, when a comment service shows them in a frame.
+    @State private var frame: WKFrameInfo?
+    @State private var hasMore = false
+    @State private var isLoadingMore = false
     @State private var search: Task<Void, Never>?
+    /// The whole series' comments instead of the chapter's.
+    @State private var showsSeries: Bool
+    /// The chapter's page had none, so the series' are shown.
+    @State private var fellBack = false
+    @State private var isOpen = false
     @Environment(\.openURL) private var openURL
 
-    var body: some View {
-        SourceWebView(webView: model.webView)
-            .ignoresSafeArea(edges: .bottom)
-            .overlay(alignment: .top) {
-                if let status {
-                    HStack(spacing: 8) {
-                        if !found { ProgressView() }
-                        Text(status)
-                            .font(.footnote.weight(.medium))
-                    }
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 8)
-                    .background(.thinMaterial, in: Capsule())
-                    .padding(.top, 10)
-                }
-            }
-            .overlay {
-                if let failure = failure ?? model.failure {
-                    ContentUnavailableView("No page to show", systemImage: "text.bubble", description: Text(failure))
-                        .background(Color(.systemBackground))
-                }
-            }
-            .toolbar {
-                ToolbarItemGroup(placement: .bottomBar) {
-                    Button { model.webView.goBack() } label: { Label("Back", systemImage: "chevron.left") }
-                        .disabled(!model.canGoBack)
-                    Spacer()
-                    Toggle(isOn: $showsWholePage) { Label("Whole Page", systemImage: "doc.richtext") }
-                        .disabled(!found)
-                    Spacer()
-                    Button {
-                        found = false
-                        model.webView.reload()
-                    } label: {
-                        Label("Reload", systemImage: "arrow.clockwise")
-                    }
-                    Spacer()
-                    if let url = model.url {
-                        Button { openURL(url) } label: { Label("Open in Safari", systemImage: "safari") }
-                    }
-                }
-            }
-            .onChange(of: showsWholePage) { whole in
-                Task { _ = await run("window.nobuComments && window.nobuComments.only(\(whole ? "false" : "true"))") }
-            }
-            .task { await open() }
-            .onDisappear {
-                search?.cancel()
-                model.shareCookies()
-            }
+    init(target: CommentsTarget) {
+        self.target = target
+        _showsSeries = State(initialValue: target.item == nil)
     }
 
+    var body: some View {
+        ZStack {
+            // Always there, so the page loads what it shows only when seen.
+            SourceWebView(webView: model.webView)
+                .ignoresSafeArea(edges: .bottom)
+                .accessibilityHidden(!showsPage)
+            if !showsPage {
+                list
+                    .background(Color(.systemGroupedBackground).ignoresSafeArea())
+            }
+        }
+        .toolbar {
+            ToolbarItemGroup(placement: .bottomBar) {
+                Button {
+                    showsPage.toggle()
+                    Task { _ = await run("window.nobuComments && window.nobuComments.only(\(showsPage ? "true" : "false"))") }
+                } label: {
+                    Label(showsPage ? "Show Comments" : "Show the Page", systemImage: showsPage ? "text.bubble" : "doc.richtext")
+                        .labelStyle(.titleAndIcon)
+                }
+                Spacer()
+                Button(action: reload) { Label("Reload", systemImage: "arrow.clockwise") }
+                Spacer()
+                if let url = model.url {
+                    Button { openURL(url) } label: { Label("Open in Safari", systemImage: "safari") }
+                }
+            }
+        }
+        .task {
+            guard !isOpen else { return }
+            isOpen = true
+            await open()
+        }
+        .onDisappear {
+            search?.cancel()
+            model.shareCookies()
+        }
+    }
+
+    private var list: some View {
+        List {
+            if target.item != nil {
+                Section {
+                    Picker("Comments On", selection: Binding(get: { showsSeries }, set: { choose(series: $0) })) {
+                        Text("This Chapter").tag(false)
+                        Text("The Series").tag(true)
+                    }
+                    .pickerStyle(.segmented)
+                    .listRowBackground(Color.clear)
+                    .listRowInsets(EdgeInsets())
+                } footer: {
+                    if fellBack { Text("The chapter's page showed no comments, so these are the series'.") }
+                }
+            }
+            if !comments.isEmpty {
+                Section {
+                    ForEach(comments) { comment in
+                        CommentRow(content: comment.content)
+                            .task {
+                                if comment.id == comments.last?.id { await loadMore() }
+                            }
+                    }
+                    if hasMore || isLoadingMore {
+                        Button {
+                            Task { await loadMore() }
+                        } label: {
+                            HStack {
+                                Text("More Comments")
+                                if isLoadingMore {
+                                    Spacer()
+                                    ProgressView()
+                                }
+                            }
+                        }
+                        .disabled(isLoadingMore)
+                    }
+                } header: {
+                    Text("\(comments.count) comments")
+                } footer: {
+                    Text("To write one or sign in, show the page.")
+                }
+            } else if let problem = failure ?? model.failure {
+                ContentUnavailableView {
+                    Label("The page didn't load", systemImage: "wifi.exclamationmark")
+                } description: {
+                    Text(problem)
+                } actions: {
+                    Button("Try Again", action: reload)
+                }
+            } else if isSearching {
+                VStack(spacing: 12) {
+                    ProgressView()
+                    Text(status ?? "")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 40)
+                .listRowBackground(Color.clear)
+            } else {
+                ContentUnavailableView {
+                    Label("No comments found", systemImage: "text.bubble")
+                } description: {
+                    Text("This page has none, or shows them in a way that can't be read. The page itself may have more.")
+                } actions: {
+                    Button("Show the Page") { showsPage = true }
+                }
+            }
+        }
+        .listStyle(.insetGrouped)
+    }
+
+    // MARK: - Loading
+
     private func open() async {
-        guard model.url == nil else { return }
+        isSearching = true
         status = String(localized: "Opening the page…")
-        model.onFinish = { look() }
+        // A chapter's page has many pictures: the comments are looked for while they load.
+        model.onCommit = { look() }
+        model.onMessage = { body, sender in receive(body, from: sender) }
         do {
-            let url = try await ExtensionStore.shared.webURL(target.source, entry: target.entry, item: target.item)
+            let url = try await ExtensionStore.shared.webURL(target.source, entry: target.entry, item: showsSeries ? nil : target.item)
             await model.open(url)
         } catch {
-            status = nil
+            isSearching = false
             failure = error.localizedDescription
         }
+    }
+
+    private func reload() {
+        search?.cancel()
+        failure = nil
+        comments = []
+        frame = nil
+        hasMore = false
+        showsPage = false
+        Task { await open() }
+    }
+
+    private func choose(series: Bool) {
+        guard series != showsSeries else { return }
+        showsSeries = series
+        fellBack = false
+        reload()
     }
 
     /// Looks for the comments for a while: many pages add them late, some only once scrolled to.
     private func look() {
         search?.cancel()
-        found = false
+        isSearching = true
         status = String(localized: "Looking for comments…")
+        // Reader pages are slow to start, and may ask for a check first; the series' page is there for that.
+        let canFallBack = !showsSeries && target.item != nil
         search = Task {
-            for _ in 0..<16 {
-                try? await Task.sleep(for: .milliseconds(900))
+            for attempt in 0..<(canFallBack ? 24 : 36) {
+                try? await Task.sleep(for: .milliseconds(700))
                 if Task.isCancelled { return }
-                guard await run("window.nobuComments ? window.nobuComments.look() : 'none'") as? String == "found" else { continue }
-                found = true
-                if !showsWholePage { _ = await run("window.nobuComments.only(true)") }
-                status = nil
-                return
+                let state = await run("window.nobuComments ? window.nobuComments.look() : 'none'") as? String
+                // A comment service's frame may have answered meanwhile.
+                if frame != nil { return }
+                guard state == "found" || attempt % 6 == 5 else { continue }
+                await read()
+                if !comments.isEmpty {
+                    await settle()
+                    return
+                }
             }
-            status = String(localized: "No comments found on this page.")
-            found = true
-            showsWholePage = true
-            try? await Task.sleep(for: .seconds(4))
-            if !Task.isCancelled { status = nil }
+            if canFallBack, !showsPage {
+                showsSeries = true
+                fellBack = true
+                await open()
+            } else {
+                isSearching = false
+            }
         }
     }
 
+    /// What a comment service's frame read.
+    private func receive(_ body: Any, from sender: WKFrameInfo) {
+        guard let json = body as? String, frame != nil || comments.isEmpty else { return }
+        if frame == nil {
+            search?.cancel()
+            frame = sender
+            isSearching = false
+        }
+        keep(json)
+    }
+
+    /// Comments often come in over a few seconds.
+    private func settle() async {
+        isSearching = false
+        _ = await run("window.nobuComments.unfold()")
+        for _ in 0..<5 {
+            try? await Task.sleep(for: .milliseconds(900))
+            if Task.isCancelled { return }
+            await read()
+        }
+    }
+
+    private func loadMore() async {
+        guard !isLoadingMore, await run("window.nobuComments ? window.nobuComments.more() : false") as? Bool == true else {
+            hasMore = false
+            return
+        }
+        isLoadingMore = true
+        defer { isLoadingMore = false }
+        let before = comments.count
+        for _ in 0..<8 {
+            try? await Task.sleep(for: .milliseconds(700))
+            if Task.isCancelled { return }
+            await read()
+            if comments.count > before {
+                _ = await run("window.nobuComments.unfold()")
+                return
+            }
+        }
+        hasMore = false
+    }
+
+    private func read() async {
+        if let json = await run("window.nobuComments ? window.nobuComments.read() : ''") as? String { keep(json) }
+    }
+
+    /// Keeps what was read when it is no less than before.
+    private func keep(_ json: String) {
+        guard let page = try? JSONDecoder().decode(SiteComment.Page.self, from: Data(json.utf8)),
+              page.comments.count >= comments.count else { return }
+        comments = SiteComment.numbered(page.comments)
+        hasMore = page.more
+    }
+
+    /// Runs a script where the comments are.
     private func run(_ script: String) async -> Any? {
-        try? await model.webView.evaluateJavaScript(script)
+        try? await model.webView.evaluateJavaScript(script, in: frame, contentWorld: .page)
     }
 }
 
-/// Finds a page's comment section, by the names comment services and sites give theirs.
-private enum CommentFinder {
-    static let script = #"""
-    (function () {
-      if (window.nobuComments) { return; }
+/// A comment read out of a page.
+nonisolated struct SiteComment: Identifiable, Hashable, Sendable {
+    /// What the reader gives.
+    nonisolated struct Page: Decodable, Sendable {
+        let comments: [Read]
+        let more: Bool
+    }
 
-      var known = '#disqus_thread, .giscus, .utterances, #remark42, #cusdis_thread, #hyvor-talk-view, ' +
-        'hyvor-talk-comments, .fb-comments, #commento, #isso-thread, #graphcomment, #waline, #vcomments, #twikoo, ' +
-        '#HCB_comment_box, #fastcomments-widget';
-      var named = '#comments, #comment, #comment-section, #comments-section, .comments-area, .comments, ' +
-        '.comment-section, .comments-section, .comment-list, .commentlist, [id*="comment" i], [class*="comment" i], ' +
-        '[data-comments], iframe[src*="comment" i], iframe[src*="disqus" i]';
-      var heading = /^\s*(\(?[\d.,kK]+\)?\s*)?(comments?|discussions?|komentar|commentaires?|comentarios?|comentários|kommentare|commenti|yorumlar|коммента\S+|コメント|댓글|评论|評論|bình luận)/i;
+    nonisolated struct Read: Decodable, Hashable, Sendable {
+        let author: String
+        let time: String
+        let text: String
+        let avatar: String
+        let likes: String
+        let images: [String]
+        let depth: Int
+    }
 
-      function visible(element) {
-        var style = getComputedStyle(element);
-        return style.display !== 'none' && style.visibility !== 'hidden';
-      }
+    let id: Int
+    let content: CommentContent
 
-      // A wrapper of the whole page is never the comment section, whatever its class is called.
-      function tooBig(element) {
-        if (element === document.body || element === document.documentElement || element.tagName === 'MAIN') { return true; }
-        var images = element.querySelectorAll('img').length;
-        var avatars = element.querySelectorAll('img[class*="avatar" i], [class*="avatar" i] img').length;
-        return images - avatars > 60 && element.querySelectorAll('textarea').length === 0;
-      }
-
-      function weight(element) {
-        var score = Math.min(element.innerText ? element.innerText.length : 0, 4000) / 10;
-        score += Math.min(element.offsetHeight, 2000) / 10;
-        score += element.querySelectorAll('textarea, [contenteditable="true"]').length * 150;
-        score += Math.min(element.querySelectorAll('[class*="avatar" i], time').length, 30) * 12;
-        if (/comments?([-_ ]?(section|area|list|widget|container|wrap))?$/i.test(element.id || '')) { score += 200; }
-        if (/^(A|BUTTON|SPAN|SVG)$/i.test(element.tagName)) { score -= 500; }
-        return score;
-      }
-
-      function find() {
-        var direct = document.querySelector(known);
-        if (direct && visible(direct)) { return direct; }
-        var found = [];
-        document.querySelectorAll(named).forEach(function (element) {
-          if (visible(element) && !tooBig(element)) { found.push(element); }
-        });
-        document.querySelectorAll('h1, h2, h3, h4, h5, summary, legend, [role="heading"], [class*="title"], [class*="head"]').forEach(function (element) {
-          var text = element.textContent || '';
-          if (text.length > 80 || !heading.test(text) || !visible(element)) { return; }
-          var section = element.closest('section, article, aside, form') || element.parentElement;
-          for (var i = 0; section && i < 3 && section.offsetHeight < 160; i++) { section = section.parentElement; }
-          if (section && !tooBig(section)) { found.push(section); }
-        });
-        document.querySelectorAll('textarea').forEach(function (element) {
-          if (!/comment|thought|reply|discuss/i.test(element.placeholder || element.name || '')) { return; }
-          var section = element.closest('section, [class*="widget" i]');
-          if (section && !tooBig(section)) { found.push(section); }
-        });
-        var best = null;
-        var top = 0;
-        found.forEach(function (element) {
-          var score = weight(element);
-          if (score > top) { top = score; best = element; }
-        });
-        return best;
-      }
-
-      // Opens a section that waits for a tap.
-      function open() {
-        var pattern = /^(show|load|view|open|see|read)?\s*(all\s*)?(\(?[\d.,kK]+\)?\s*)?comments?(\s*\(?[\d.,kK]*\)?)?$/i;
-        document.querySelectorAll('button, [role="button"], summary, a[href^="#"]').forEach(function (element) {
-          if (element.dataset.nobuOpened || !visible(element)) { return; }
-          var label = (element.getAttribute('aria-label') || element.textContent || '').trim();
-          if (pattern.test(label)) { element.dataset.nobuOpened = '1'; element.click(); }
-        });
-      }
-
-      var hidden = [];
-      var target = null;
-
-      function restore() {
-        hidden.forEach(function (entry) {
-          if (entry[1]) { entry[0].style.setProperty('display', entry[1], entry[2]); } else { entry[0].style.removeProperty('display'); }
-        });
-        hidden = [];
-      }
-
-      function isolate(element) {
-        restore();
-        for (var node = element; node && node !== document.body; node = node.parentElement) {
-          if (!node.parentElement) { break; }
-          Array.prototype.forEach.call(node.parentElement.children, function (sibling) {
-            if (sibling === node || /^(SCRIPT|STYLE|LINK|META)$/.test(sibling.tagName)) { return; }
-            hidden.push([sibling, sibling.style.getPropertyValue('display'), sibling.style.getPropertyPriority('display')]);
-            sibling.style.setProperty('display', 'none', 'important');
-          });
+    static func numbered(_ read: [Read]) -> [SiteComment] {
+        read.enumerated().map { index, comment in
+            SiteComment(id: index, content: CommentContent(
+                author: comment.author,
+                avatar: URL(string: comment.avatar),
+                time: comment.time,
+                likes: comment.likes == "0" ? "" : comment.likes,
+                text: comment.text,
+                images: comment.images.compactMap { URL(string: $0) },
+                depth: comment.depth
+            ))
         }
-      }
+    }
+}
 
-      window.nobuComments = {
-        // Looks for the comments and scrolls to them: 'found', 'loading' or 'none'.
-        look: function () {
-          open();
-          var next = find();
-          if (!next) {
-            window.scrollTo(0, document.documentElement.scrollHeight);
-            return 'none';
-          }
-          var moved = next !== target;
-          target = next;
-          target.scrollIntoView({ block: 'start' });
-          var length = (target.innerText || '').length;
-          return !moved && (length > 200 || target.querySelector('iframe')) ? 'found' : 'loading';
-        },
-        only: function (on) {
-          if (on && target) {
-            isolate(target);
-            window.scrollTo(0, 0);
-          } else {
-            restore();
-            if (target) { target.scrollIntoView({ block: 'start' }); }
-          }
-          return !!target;
-        }
-      };
-    })();
-    """#
+/// What a comment's row shows, wherever it comes from.
+nonisolated struct CommentContent: Hashable, Sendable {
+    let author: String
+    let avatar: URL?
+    let time: String
+    let likes: String
+    let text: String
+    let images: [URL]
+    /// How deep in a chain of replies.
+    let depth: Int
 }
 
 // MARK: - AniList
@@ -486,7 +567,7 @@ private struct AniListThreadView: View {
             }
             Section {
                 ForEach(comments) { comment in
-                    CommentRow(comment: comment)
+                    CommentRow(content: comment.content)
                         .task {
                             if comment.id == comments.last?.id { await load() }
                         }
@@ -533,38 +614,62 @@ private struct AniListThreadView: View {
 }
 
 private struct CommentRow: View {
-    let comment: AniListDiscussions.Comment
+    let content: CommentContent
 
     var body: some View {
         HStack(alignment: .top, spacing: 10) {
-            AsyncImage(url: comment.avatar) { image in
-                image.resizable().scaledToFill()
-            } placeholder: {
-                Color(.secondarySystemFill)
+            if content.depth > 0 {
+                RoundedRectangle(cornerRadius: 1)
+                    .fill(Color.accentColor.opacity(0.35))
+                    .frame(width: 2)
             }
-            .frame(width: 30, height: 30)
-            .clipShape(Circle())
-
+            avatar
             VStack(alignment: .leading, spacing: 5) {
                 HStack(spacing: 6) {
-                    Text(comment.author)
+                    Text(content.author)
                         .font(.subheadline.weight(.semibold))
-                    if let date = comment.date {
-                        Text(date, format: .relative(presentation: .named))
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
+                        .lineLimit(1)
+                    Text(content.time)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
                     Spacer(minLength: 0)
-                    if comment.likes > 0 {
-                        Label("\(comment.likes)", systemImage: "heart")
+                    if !content.likes.isEmpty {
+                        Label(content.likes, systemImage: "heart")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
                 }
-                CommentText(text: comment.text)
+                if !content.text.isEmpty { CommentText(text: content.text) }
+                ForEach(content.images, id: \.self) { image in
+                    AsyncImage(url: image) { loaded in
+                        loaded.resizable().scaledToFit()
+                    } placeholder: {
+                        Color(.secondarySystemFill).frame(height: 90)
+                    }
+                    .frame(maxWidth: 240, maxHeight: 240, alignment: .leading)
+                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                }
             }
         }
-        .padding(.leading, CGFloat(min(comment.depth, 6)) * 14)
+        .padding(.leading, CGFloat(min(max(content.depth - 1, 0), 5)) * 12)
+        .accessibilityElement(children: .contain)
+    }
+
+    private var avatar: some View {
+        AsyncImage(url: content.avatar) { image in
+            image.resizable().scaledToFill()
+        } placeholder: {
+            ZStack {
+                Color.accentColor.opacity(0.2)
+                Text(content.author.prefix(1).uppercased())
+                    .font(.caption.weight(.bold))
+                    .foregroundStyle(Color.accentColor)
+            }
+        }
+        .frame(width: 30, height: 30)
+        .clipShape(Circle())
+        .accessibilityHidden(true)
     }
 }
 

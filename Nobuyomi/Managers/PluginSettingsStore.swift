@@ -62,7 +62,7 @@ nonisolated public final class PluginSettingsStore: ObservableObject, @unchecked
     public var objectWillChange: ObservableObjectPublisher { publication.objectWillChange }
 
     private static let suitePrefix = "na.nobu.runners."
-    private static let suiteEvidenceKey = "__ito_internal_plugin_suite_evidence__"
+    private static let suiteEvidenceKey = "__nobu_internal_plugin_suite_evidence__"
 
     /// Values of the plugins' secret settings, kept in the Keychain rather than this database.
     public let secrets: PluginSecretStore

@@ -275,7 +275,7 @@ enum ExtensionBackups {
             UserDefaults.standard.set(Date(), forKey: lastAutomaticKey)
             for old in automaticBackups.dropFirst(keptAutomaticBackups) { try? FileManager.default.removeItem(at: old) }
         } catch {
-            AppLogger.general.error("The automatic backup couldn't be saved.")
+            AppLogger.general.error("The automatic backup couldn't be saved: \(error)")
         }
     }
 }
