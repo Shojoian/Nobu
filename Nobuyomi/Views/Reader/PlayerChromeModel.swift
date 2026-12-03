@@ -23,6 +23,8 @@ final class PlayerChromeModel: ObservableObject {
 
     private weak var surface: (any PlaybackControlling)?
     private var pictureInPicture: AVPictureInPictureController?
+    /// Starts or stops picture in picture run by the engine itself (mpv).
+    private var engineToggle: (@MainActor () -> Void)?
     private var possibleObservation: NSKeyValueObservation?
 
     var gravity: AVLayerVideoGravity { fillsScreen ? .resizeAspectFill : .resizeAspect }
@@ -51,6 +53,7 @@ final class PlayerChromeModel: ObservableObject {
         guard AVPictureInPictureController.isPictureInPictureSupported(),
               let controller = AVPictureInPictureController(playerLayer: layer) else { return }
         controller.canStartPictureInPictureAutomaticallyFromInline = true
+        engineToggle = nil
         pictureInPicture = controller
         possibleObservation = controller.observe(\.isPictureInPicturePossible, options: [.initial, .new]) { @Sendable [weak self] _, change in
             // From the change, not the controller: AVKit may only allow reading it on the main actor.
@@ -64,7 +67,15 @@ final class PlayerChromeModel: ObservableObject {
     func detachLayer() {
         possibleObservation = nil
         pictureInPicture = nil
+        engineToggle = nil
         isPictureInPicturePossible = false
+    }
+
+    /// Picture in picture the engine runs itself; it starts once the engine's frames are ready.
+    func attachEnginePictureInPicture(toggle: @escaping @MainActor () -> Void) {
+        detachLayer()
+        engineToggle = toggle
+        isPictureInPicturePossible = true
     }
 
     func togglePlay() {
@@ -121,6 +132,10 @@ final class PlayerChromeModel: ObservableObject {
     func screenshot() async -> UIImage? { await surface?.screenshot() }
 
     func togglePictureInPicture() {
+        if let engineToggle {
+            engineToggle()
+            return
+        }
         guard let pictureInPicture else { return }
         if pictureInPicture.isPictureInPictureActive {
             pictureInPicture.stopPictureInPicture()

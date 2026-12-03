@@ -1,5 +1,6 @@
 #if canImport(Libmpv)
 import Combine
+import CoreVideo
 import Foundation
 import SourceKit
 import UIKit
@@ -18,6 +19,13 @@ private nonisolated final class MPVLayer: CAMetalLayer {
 /// Shows mpv's picture.
 final class MPVVideoView: UIView {
     fileprivate let metalLayer = MPVLayer()
+    /// Picture in picture's layer, under mpv's.
+    fileprivate var underlay: CALayer? {
+        didSet {
+            oldValue?.removeFromSuperlayer()
+            if let underlay { layer.insertSublayer(underlay, below: metalLayer) }
+        }
+    }
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -40,6 +48,7 @@ final class MPVVideoView: UIView {
         CATransaction.begin()
         CATransaction.setDisableActions(true)
         metalLayer.frame = bounds
+        underlay?.frame = bounds
         metalLayer.drawableSize = CGSize(
             width: bounds.width * metalLayer.contentsScale,
             height: bounds.height * metalLayer.contentsScale
@@ -72,6 +81,9 @@ final class MPVPlaybackSurface: PlaybackControlling {
     private var audioURL: String?
     private var style = SubtitleStyle()
     private var backgroundObservers: [AnyCancellable] = []
+    private var rate: Float = 1
+    /// Nil where the device has no picture in picture.
+    private(set) var pictureInPicture: MPVPictureInPicture?
 
     init?(certificates: String?) {
         var options = Self.options
@@ -82,16 +94,31 @@ final class MPVPlaybackSurface: PlaybackControlling {
             Task { @MainActor [weak self] in self?.receive(event) }
         }) else { return nil }
         self.core = core
-        // Drawing in the background isn't allowed.
+        pictureInPicture = MPVPictureInPicture.isSupported ? MPVPictureInPicture() : nil
+        pictureInPicture?.surface = self
+        view.underlay = pictureInPicture?.displayLayer
+        // Drawing in the background isn't allowed, except into memory for picture in picture.
         backgroundObservers = [
             NotificationCenter.default.publisher(for: UIApplication.didEnterBackgroundNotification).sink { @Sendable [weak self] _ in
                 Task { @MainActor in self?.enterBackground() }
             },
             NotificationCenter.default.publisher(for: UIApplication.willEnterForegroundNotification).sink { @Sendable [weak self] _ in
-                Task { @MainActor in self?.core?.set("vid", "auto") }
+                Task { @MainActor in
+                    guard let self, self.pictureInPicture?.isActive != true else { return }
+                    self.core?.set("vid", "auto")
+                }
             }
         ]
     }
+
+    #if targetEnvironment(simulator)
+    private static let hwdec = "no"
+    private static let copyingHwdec = "no"
+    #else
+    private static let hwdec = "videotoolbox"
+    /// The software renderer needs frames in memory.
+    private static let copyingHwdec = "videotoolbox-copy"
+    #endif
 
     private static let kinds: [String: PlaybackTrack.Kind] = ["audio": .audio, "sub": .subtitles]
 
@@ -120,11 +147,7 @@ final class MPVPlaybackSurface: PlaybackControlling {
             ("demuxer-lavf-o", "extension_picky=0,allowed_segment_extensions=ALL"),
             ("screenshot-format", "png")
         ]
-        #if targetEnvironment(simulator)
-        options.append(("hwdec", "no"))
-        #else
-        options.append(("hwdec", "videotoolbox"))
-        #endif
+        options.append(("hwdec", hwdec))
         return options
     }()
 
@@ -221,10 +244,12 @@ final class MPVPlaybackSurface: PlaybackControlling {
     private func refresh() {
         isPlaying = !isPaused
         isBuffering = !isLoaded || waitsForCache
+        pictureInPicture?.update(position: position, length: length, paused: isPaused, rate: rate)
         onChange?()
     }
 
     private func enterBackground() {
+        guard pictureInPicture?.isActive != true else { return }
         core?.set("pause", "yes")
         core?.set("vid", "no")
     }
@@ -246,7 +271,23 @@ final class MPVPlaybackSurface: PlaybackControlling {
     }
 
     func setRate(_ rate: Float) {
+        self.rate = rate
         core?.set("speed", String(format: "%.2f", rate))
+    }
+
+    // MARK: - Picture in picture
+
+    /// Draws frames into memory for picture in picture, instead of into the view.
+    func startFrames(onFrame: @escaping @Sendable (CVPixelBuffer) -> Void) async -> Bool {
+        guard let core, isLoaded else { return false }
+        return await core.startFrames(maxWidth: 960, hwdec: Self.copyingHwdec, onFrame: onFrame)
+    }
+
+    /// Draws into the view again, or, with the app in the background, pauses with the video off.
+    func stopFrames() {
+        let inBackground = UIApplication.shared.applicationState == .background
+        core?.stopFrames(vo: "gpu-next", hwdec: Self.hwdec, showsVideo: !inBackground)
+        if inBackground { core?.set("pause", "yes") }
     }
 
     func setFillsScreen(_ fills: Bool) {
@@ -308,6 +349,7 @@ final class MPVPlaybackSurface: PlaybackControlling {
     }
 
     func shutdown() {
+        pictureInPicture?.end()
         backgroundObservers = []
         onFailure = nil
         onEnd = nil

@@ -3,6 +3,20 @@
 Each version is a release on the [Releases](https://github.com/Shojoian/Nobu/releases) page, with
 these notes.
 
+## 0.7.0
+
+### Watching
+
+* Picture in picture with mpv too, so DASH, MKV and other mpv streams keep playing over other apps.
+* Opening intros and endings are found with AniSkip when the extension gives no times; it can be
+  turned off under Reading and Watching.
+* Open in Another Player: VLC, Infuse, Outplayer, nPlayer or SenPlayer, or copy the stream's address.
+
+### Extensions
+
+* More extensions work: those that adjust page colors as they start, and those that sort by language.
+* An extension's error now says what caused it.
+
 ## 0.6.1
 
 * Comments are shown as a native list, with replies, likes and pictures, instead of the site's page.
@@ -14,7 +28,7 @@ these notes.
 
 ### Watching
 
-* A second player engine, mpv, for what Apple's player can't play: DASH (AnimeOnsen and others), MKV,
+* A second player engine, mpv, for what Apple's player can't play: DASH, MKV,
   WebM, separate audio and styled subtitles. The player switches by itself.
 * A stream that fails gives way to the next one, and the server and quality you pick are remembered.
 * Subtitles with your own look and delay.

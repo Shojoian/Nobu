@@ -23,6 +23,10 @@ struct VideoPlayerView: View {
     @State private var usedFixedSkip = false
     /// Where each opening skipped by itself began: going back into one plays it.
     @State private var skippedOpenings: Set<Double> = []
+    /// AniSkip's times for the episode, when its extension gives none.
+    @State private var aniSkipSegments: [Anime.Video.Segment] = []
+    /// The outside player that couldn't be opened, for the alert saying it isn't installed.
+    @State private var missingPlayer: ExternalPlayer?
     @State private var adjustment: PlayerAdjustment?
     /// The value a swipe began at.
     @State private var adjustmentStart: Double = 0
@@ -64,6 +68,14 @@ struct VideoPlayerView: View {
                     .presentationBackgroundInteraction(.enabled(upThrough: .medium))
             }
             .sheet(item: $screenshot, onDismiss: sheetClosed) { ActivityView(items: [$0.image]) }
+            .alert(
+                Text("\(missingPlayer?.name ?? "") Isn't Installed"),
+                isPresented: Binding(get: { missingPlayer != nil }, set: { if !$0 { missingPlayer = nil } })
+            ) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text("Install it from the App Store to open episodes in it.")
+            }
             .onChange(of: preferences.subtitleStyle) { _ in applySubtitleStyle() }
             .onChange(of: viewModel.subtitleDelay) { _ in applySubtitleStyle() }
             .onChange(of: viewModel.hasEnded) { ended in
@@ -75,6 +87,15 @@ struct VideoPlayerView: View {
                 if playing, countdown == nil { viewModel.continued() }
             }
             .task { await watchSleepTimer() }
+            // AniSkip is asked once the video's length is known, which it uses to match the cut.
+            .task(id: "\(viewModel.episode.key) \(viewModel.duration > 0)") {
+                aniSkipSegments = []
+                guard preferences.usesAniSkip else { return }
+                let found = await AniSkip.segments(
+                    for: viewModel.episode, of: viewModel.anime, video: viewModel.selectedVideo, length: viewModel.duration
+                )
+                if !Task.isCancelled { aniSkipSegments = found }
+            }
             .background { keyCommands }
     }
 
@@ -319,7 +340,6 @@ struct VideoPlayerView: View {
     private var skipOffer: SkipOffer? {
         guard preferences.showsSkipIntro, viewModel.duration > 0, chrome.pendingSeek == nil else { return nil }
         let now = viewModel.currentTime
-        let segments = viewModel.selectedVideo?.segments ?? []
         if let segment = segments.first(where: { now >= $0.start && now < $0.end - 1 }) {
             let label: LocalizedStringKey = switch segment.kind {
             case .opening: "Skip Intro"
@@ -331,6 +351,12 @@ struct VideoPlayerView: View {
         let knowsOpening = segments.contains { $0.kind == .opening }
         guard !knowsOpening, !usedFixedSkip, controlsVisible, viewModel.duration > 600, now < 300 else { return nil }
         return SkipOffer(label: "Skip Intro", target: now + Double(preferences.skipLength), isFixedJump: true)
+    }
+
+    /// The episode's skippable parts: the extension's, or else AniSkip's.
+    private var segments: [Anime.Video.Segment] {
+        if let own = viewModel.selectedVideo?.segments, !own.isEmpty { return own }
+        return aniSkipSegments
     }
 
     private func skipButton(_ offer: SkipOffer) -> some View {
@@ -358,7 +384,7 @@ struct VideoPlayerView: View {
 
     private func skipOpeningAutomatically(at now: Double) {
         guard preferences.skipsIntroAutomatically,
-              let opening = viewModel.selectedVideo?.segments?.first(where: {
+              let opening = segments.first(where: {
                   $0.kind == .opening && now >= $0.start && now < $0.end - 2
               }),
               skippedOpenings.insert(opening.start).inserted else { return }
@@ -460,6 +486,11 @@ struct VideoPlayerView: View {
     private func attach(_ playing: any PlaybackControlling) {
         chrome.attach(playing)
         if !(playing is AVPlayerVideoPlaybackSurface) { chrome.detachLayer() }
+        #if canImport(Libmpv)
+        if let pictureInPicture = (playing as? MPVPlaybackSurface)?.pictureInPicture {
+            chrome.attachEnginePictureInPicture { pictureInPicture.toggle() }
+        }
+        #endif
         setFillsScreen(chrome.fillsScreen)
         applySubtitleStyle()
         updateNowPlaying()
@@ -678,6 +709,7 @@ struct VideoPlayerView: View {
             audioItems(video)
             subtitleItems(video)
             playbackItems
+            ExternalPlayerMenu(video: video, pause: chrome.pause) { missingPlayer = $0 }
         } label: {
             Image(systemName: "gearshape.fill")
                 .font(.system(size: 17, weight: .semibold))

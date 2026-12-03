@@ -1,4 +1,5 @@
 #if canImport(Libmpv)
+import CoreVideo
 import Foundation
 private import Libmpv
 import QuartzCore
@@ -35,6 +36,8 @@ nonisolated final class MPVCore: @unchecked Sendable {
     /// Only used on `queue` once `init` is done.
     private var handle: OpaquePointer?
     private var lastPosition = -1.0
+    /// Draws the video into memory while picture in picture shows it. Only used on `queue`.
+    private var frames: MPVFrameRenderer?
 
     private enum Observed: UInt64 {
         case position = 1
@@ -84,6 +87,8 @@ nonisolated final class MPVCore: @unchecked Sendable {
         queue.async { [self] in
             if let handle {
                 self.handle = nil
+                frames?.close()
+                frames = nil
                 mpv_set_wakeup_callback(handle, nil, nil)
                 mpv_terminate_destroy(handle)
             }
@@ -153,6 +158,52 @@ nonisolated final class MPVCore: @unchecked Sendable {
 
     private static func message(_ status: Int32) -> String {
         String(cString: mpv_error_string(status))
+    }
+
+    // MARK: - Frames in memory
+
+    /// Draws the video into memory, at most `maxWidth` pixels wide, and hands each frame to `onFrame`
+    /// instead of the layer. `hwdec` is the decoder to use meanwhile: one that copies frames back.
+    func startFrames(maxWidth: Int, hwdec: String, onFrame: @escaping @Sendable (CVPixelBuffer) -> Void) async -> Bool {
+        await withCheckedContinuation { continuation in
+            queue.async { [self] in continuation.resume(returning: beginFrames(maxWidth, hwdec, onFrame)) }
+        }
+    }
+
+    private func beginFrames(_ maxWidth: Int, _ hwdec: String, _ onFrame: @escaping @Sendable (CVPixelBuffer) -> Void) -> Bool {
+        guard let handle else { return false }
+        if frames != nil { return true }
+        guard let width = read("dwidth").flatMap(Int.init), let height = read("dheight").flatMap(Int.init),
+              width > 0, height > 0 else { return false }
+        let scale = min(1, Double(maxWidth) / Double(width))
+        let size = (width: Int((Double(width) * scale / 2).rounded()) * 2, height: Int((Double(height) * scale / 2).rounded()) * 2)
+        guard let renderer = MPVFrameRenderer(handle: handle, width: size.width, height: size.height, onFrame: onFrame) else {
+            return false
+        }
+        frames = renderer
+        let video = read("vid") ?? "auto"
+        mpv_set_property_string(handle, "hwdec", hwdec)
+        mpv_set_property_string(handle, "vo", "libmpv")
+        // The video restarts on the new output.
+        mpv_set_property_string(handle, "vid", "no")
+        mpv_set_property_string(handle, "vid", video == "no" ? "auto" : video)
+        return true
+    }
+
+    /// Draws into the layer again; `vo` and `hwdec` are the usual ones. With `showsVideo` false the video
+    /// stays off, as it must while the app is in the background.
+    func stopFrames(vo: String, hwdec: String, showsVideo: Bool) {
+        queue.async { [self] in
+            guard let handle, let frames else { return }
+            self.frames = nil
+            let video = read("vid") ?? "auto"
+            mpv_set_property_string(handle, "vo", vo)
+            mpv_set_property_string(handle, "hwdec", hwdec)
+            // Freeing the renderer turns the video off; it comes back on the layer.
+            frames.close()
+            mpv_set_property_string(handle, "vid", "no")
+            if showsVideo { mpv_set_property_string(handle, "vid", video == "no" ? "auto" : video) }
+        }
     }
 
     // MARK: - Events
@@ -236,6 +287,98 @@ nonisolated final class MPVCore: @unchecked Sendable {
                 isSelected: read("track-list/\(index)/selected") == "yes",
                 isExternal: read("track-list/\(index)/external") == "yes"
             )
+        }
+    }
+}
+/// mpv's software renderer: frames drawn into pixel buffers on its own queue, at the video's pace.
+private nonisolated final class MPVFrameRenderer: @unchecked Sendable {
+    private let queue = DispatchQueue(label: "Nobuyomi.mpv.frames", qos: .userInteractive)
+    /// Only used on `queue` after `init`.
+    private var context: OpaquePointer?
+    private var pool: CVPixelBufferPool?
+    /// mpv's name of the pixel layout drawn: BGRA when it draws that, else BGR with a filler byte.
+    private var format = "bgra"
+    private let width: Int
+    private let height: Int
+    private let onFrame: @Sendable (CVPixelBuffer) -> Void
+
+    init?(handle: OpaquePointer, width: Int, height: Int, onFrame: @escaping @Sendable (CVPixelBuffer) -> Void) {
+        self.width = width
+        self.height = height
+        self.onFrame = onFrame
+        var created: OpaquePointer?
+        let status: Int32 = "sw".withCString { api in
+            var params = [
+                mpv_render_param(type: MPV_RENDER_PARAM_API_TYPE, data: UnsafeMutableRawPointer(mutating: api)),
+                mpv_render_param(type: MPV_RENDER_PARAM_INVALID, data: nil)
+            ]
+            return mpv_render_context_create(&created, handle, &params)
+        }
+        guard status >= 0, let created else { return nil }
+        context = created
+        let attributes: [String: Any] = [
+            kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA,
+            kCVPixelBufferWidthKey as String: width,
+            kCVPixelBufferHeightKey as String: height,
+            kCVPixelBufferBytesPerRowAlignmentKey as String: 64,
+            kCVPixelBufferIOSurfacePropertiesKey as String: [String: Any]()
+        ]
+        CVPixelBufferPoolCreate(nil, nil, attributes as CFDictionary, &pool)
+        mpv_render_context_set_update_callback(created, { context in
+            guard let context else { return }
+            Unmanaged<MPVFrameRenderer>.fromOpaque(context).takeUnretainedValue().frameReady()
+        }, Unmanaged.passUnretained(self).toOpaque())
+    }
+
+    /// Stops drawing and frees mpv's renderer. Waits for a frame being drawn.
+    func close() {
+        queue.sync {
+            guard let context else { return }
+            self.context = nil
+            mpv_render_context_set_update_callback(context, nil, nil)
+            mpv_render_context_free(context)
+        }
+    }
+
+    /// Called by mpv on its own thread: no mpv call may happen here.
+    private func frameReady() {
+        queue.async { [self] in draw() }
+    }
+
+    private func draw() {
+        guard let context, mpv_render_context_update(context) & UInt64(MPV_RENDER_UPDATE_FRAME.rawValue) != 0,
+              let pool else { return }
+        var created: CVPixelBuffer?
+        guard CVPixelBufferPoolCreatePixelBuffer(nil, pool, &created) == kCVReturnSuccess, let buffer = created else { return }
+        CVPixelBufferLockBaseAddress(buffer, [])
+        var status: Int32 = -1
+        if let base = CVPixelBufferGetBaseAddress(buffer) {
+            status = render(context, into: base, stride: CVPixelBufferGetBytesPerRow(buffer))
+            if status < 0, format == "bgra" {
+                format = "bgr0"
+                status = render(context, into: base, stride: CVPixelBufferGetBytesPerRow(buffer))
+            }
+        }
+        CVPixelBufferUnlockBaseAddress(buffer, [])
+        if status >= 0 { onFrame(buffer) }
+    }
+
+    private func render(_ context: OpaquePointer, into base: UnsafeMutableRawPointer, stride: Int) -> Int32 {
+        var size: [Int32] = [Int32(width), Int32(height)]
+        var bytesPerRow = stride
+        return size.withUnsafeMutableBufferPointer { size in
+            withUnsafeMutablePointer(to: &bytesPerRow) { bytesPerRow in
+                format.withCString { format in
+                    var params = [
+                        mpv_render_param(type: MPV_RENDER_PARAM_SW_SIZE, data: UnsafeMutableRawPointer(size.baseAddress)),
+                        mpv_render_param(type: MPV_RENDER_PARAM_SW_FORMAT, data: UnsafeMutableRawPointer(mutating: format)),
+                        mpv_render_param(type: MPV_RENDER_PARAM_SW_STRIDE, data: UnsafeMutableRawPointer(bytesPerRow)),
+                        mpv_render_param(type: MPV_RENDER_PARAM_SW_POINTER, data: base),
+                        mpv_render_param(type: MPV_RENDER_PARAM_INVALID, data: nil)
+                    ]
+                    return mpv_render_context_render(context, &params)
+                }
+            }
         }
     }
 }

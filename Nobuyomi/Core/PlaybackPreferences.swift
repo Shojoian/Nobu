@@ -44,6 +44,10 @@ final class PlaybackPreferences {
     var skipsIntroAutomatically: Bool {
         didSet { defaults.set(skipsIntroAutomatically, forKey: Keys.autoSkip) }
     }
+    /// Asks AniSkip for opening and ending times when the extension gives none.
+    var usesAniSkip: Bool {
+        didSet { defaults.set(usesAniSkip, forKey: Keys.aniSkip) }
+    }
     /// Seconds Skip Intro jumps when the extension doesn't say where the opening ends.
     var skipLength: Int {
         didSet { defaults.set(skipLength, forKey: Keys.skipLength) }
@@ -116,6 +120,7 @@ final class PlaybackPreferences {
         static let skipIntro = "nobu_player_shows_skip_intro"
         static let autoSkip = "nobu_player_skips_intro_automatically"
         static let skipLength = "nobu_player_skip_length"
+        static let aniSkip = "nobu_player_uses_aniskip"
     }
 
     init(defaults: UserDefaults = .standard) {
@@ -126,6 +131,7 @@ final class PlaybackPreferences {
         showsSkipIntro = defaults.object(forKey: Keys.skipIntro) as? Bool ?? true
         skipsIntroAutomatically = defaults.object(forKey: Keys.autoSkip) as? Bool ?? false
         skipLength = defaults.object(forKey: Keys.skipLength) as? Int ?? 85
+        usesAniSkip = defaults.object(forKey: Keys.aniSkip) as? Bool ?? true
         engine = defaults.string(forKey: Keys.engine).flatMap(VideoEngine.init(rawValue:)) ?? .automatic
         stylesSubtitles = defaults.object(forKey: Keys.stylesSubtitles) as? Bool ?? false
         playsNext = defaults.object(forKey: Keys.playsNext) as? Bool ?? true

@@ -35,6 +35,8 @@ object Sweep {
         val error: String? = null,
         val errorType: String? = null,
         val millis: Long,
+        /** Where the extension failed, as the host reports it. */
+        val trace: String? = null,
     )
 
     private val json = Json { ignoreUnknownKeys = true }
@@ -84,14 +86,14 @@ object Sweep {
     private fun langOf(ext: RepoExtension, langs: Set<String>?) =
         ext.sources.firstOrNull { langs == null || it.lang in langs }?.lang ?: ext.sources.firstOrNull()?.lang ?: "?"
 
-    private class StageFailure(val stage: String, val error: String, val type: String) : Exception(error)
+    private class StageFailure(val stage: String, val error: String, val type: String, val trace: String? = null) : Exception(error)
 
     private fun check(repoUrl: String, ext: RepoExtension, langs: Set<String>?): Result {
         val start = System.currentTimeMillis()
         val lang = langOf(ext, langs)
         var stage = "install"
         fun fail(e: StageFailure) = Result(ext.packageName, ext.name, ext.kind, lang, e.stage, false, e.error, e.type,
-            System.currentTimeMillis() - start)
+            System.currentTimeMillis() - start, e.trace)
 
         return try {
             stage("install") { call("install", "repo" to repoUrl, "package" to ext.packageName) }
@@ -142,7 +144,8 @@ object Sweep {
         } catch (e: StageFailure) {
             fail(e)
         } catch (e: Throwable) {
-            fail(StageFailure(stage, e.message ?: e.toString(), e.javaClass.simpleName))
+            fail(StageFailure(stage, e.message ?: e.toString(), e.javaClass.simpleName,
+                e.stackTraceToString().lines().take(14).joinToString("\n")))
         } finally {
             runCatching { ExtensionRegistry.uninstall(ext.packageName) }
         }
@@ -153,7 +156,8 @@ object Sweep {
         val result = block()
         val error = (result as? JsonObject)?.get("error")
         if (error != null) {
-            throw StageFailure(stage, error.jsonPrimitive.content, (result["type"]?.jsonPrimitive?.content ?: "Error"))
+            throw StageFailure(stage, error.jsonPrimitive.content, (result["type"]?.jsonPrimitive?.content ?: "Error"),
+                (result["trace"] as? kotlinx.serialization.json.JsonPrimitive)?.content)
         }
         return result
     }

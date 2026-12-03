@@ -73,7 +73,8 @@ reads, and it hosts no content.
 * Subtitles (VTT, SRT, ASS) with your own look and delay, audio tracks, qualities and speed.
 * The next episode by itself, an episode list, a sleep timer, lock screen controls and screenshots.
 * Swipes for brightness, volume and seeking, double taps, holding to speed up, pinching to fill.
-* Skip intro, exact when the extension gives times, and forced landscape.
+* Skip intro, exact when the extension gives times and otherwise from AniSkip, and forced landscape.
+* Open in Another Player (VLC, Infuse, Outplayer, nPlayer, SenPlayer) or copy the stream's address.
 
 ### Downloads
 
@@ -120,7 +121,7 @@ ID. Reopen the app after filling it in. Discord Rich Presence works the same way
 
 * Torrents. Torrent extensions install, and their direct (debrid) streams play.
 * Downloading DASH streams, which only stream.
-* Picture in picture and AirPlay in mpv.
+* AirPlay in mpv.
 * Extensions that replace a web page's responses with their own.
 
 ## Build from source

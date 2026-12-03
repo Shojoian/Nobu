@@ -69,10 +69,11 @@ struct ReadingAndWatchingSettingsView: View {
                     }
                 }
                 Toggle("Skip Intros Automatically", isOn: $preferences.skipsIntroAutomatically)
+                Toggle("Find Times with AniSkip", isOn: $preferences.usesAniSkip)
             } header: {
                 Text("Skip Intro")
             } footer: {
-                Text("Some extensions say where the opening and ending are, and the button jumps exactly past them. For the rest it jumps by the skip length. Automatic skipping needs the extension's times.")
+                Text("Some extensions say where the opening and ending are, and the button jumps exactly past them. Otherwise AniSkip, a list its users keep, is asked for the episode's times, which sends the title and episode number to aniskip.com and anilist.co. When neither knows, the button jumps by the skip length. Automatic skipping needs known times.")
             }
         }
         .navigationTitle("Reading and Watching")

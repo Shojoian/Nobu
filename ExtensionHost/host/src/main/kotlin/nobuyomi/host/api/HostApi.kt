@@ -95,11 +95,20 @@ object HostApi {
             out.encodeToString(JsonElement.serializer(), runBlocking { dispatch(method, Params(p)) })
         } catch (e: Throwable) {
             // A short trace says where an extension failed, for bug reports from the app.
-            val trace = e.stackTraceToString().lines().take(14).joinToString("\n")
+            val trace = shortTrace(e)
             val challenge = generateSequence(e) { it.cause }.filterIsInstance<CloudflareChallengeException>().firstOrNull()
             val shown = challenge ?: e
             out.encodeToString(ErrorDto(shown.message ?: shown.toString(), shown.javaClass.simpleName, trace, challenge?.url))
         }
+
+    /** The error's first frames and, when it wraps another, the innermost cause's: that one says why. */
+    fun shortTrace(e: Throwable): String {
+        val top = e.stackTraceToString().lines().take(10)
+        val root = generateSequence(e) { it.cause }.last()
+        if (root === e) return top.joinToString("\n")
+        val cause = listOf("Caused by: $root") + root.stackTrace.take(8).map { "\tat $it" }
+        return (top + cause).joinToString("\n")
+    }
 
     private suspend fun dispatch(method: String, p: Params): JsonElement =
         when (method) {
