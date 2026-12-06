@@ -35,7 +35,8 @@ repo index ──► APK ──► check signer ──► dex2jar ──► JAR 
    bytecode verifier (`VerifyError`). `install ... dex2jar=true` forces conversion.
 4. **Load**: each extension gets its own class loader. Extensions find the Android classes they
    expect (`SharedPreferences`, `Uri`, `WebView`, ...) in Suwayomi's AndroidCompat layer. Manga
-   extension-lib 1.3 to 1.6 and anime 12 to 17 are supported.
+   extension-lib 1.3 to 1.6 and anime 12 to 17 are implemented and tested. Other versions install
+   too; one that calls something the host lacks fails at that call with an error that says what.
 5. **Call**: everything goes through `HostApi.call(method, paramsJson) -> resultJson`, the one
    function the iOS app reaches through JNI. The JSON shapes are in `api/Dto.kt`.
 

@@ -155,6 +155,7 @@ nonisolated final class ExtensionRuntime: @unchecked Sendable {
         try fileManager.createDirectory(at: tmpDirectory, withIntermediateDirectories: true)
 
         HostWebViews.install()
+        HostTls.install()
         let classPath = jars.joined(separator: ":")
         let data = await run {
             Self.take(nobu_jvm_start(classPath, dataDirectory.path, tmpDirectory.path, Self.maxHeapMB))

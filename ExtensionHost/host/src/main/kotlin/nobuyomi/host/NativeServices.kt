@@ -18,11 +18,23 @@ object NativeServices {
     var hasWebView = false
         private set
 
+    /** Set by the native side when the app makes TLS connections for the host (see `net/NativeTls.kt`). */
+    @JvmStatic
+    @Volatile
+    var hasTls = false
+        private set
+
     /** Called by the native side after registering the natives. */
     @JvmStatic
     fun registered(webView: Boolean) {
         hasJavaScript = true
         hasWebView = webView
+    }
+
+    /** Called by the native side after registering the TLS natives. */
+    @JvmStatic
+    fun registeredTls() {
+        hasTls = true
     }
 
     // ---- JavaScriptCore ----
@@ -50,6 +62,56 @@ object NativeServices {
     /** Sends a web view command; returns at once. Events come back through HostApi "webViewEvent". */
     @JvmStatic
     external fun webView(command: String, params: String)
+
+    // ---- TLS (Apple's Network framework) ----
+
+    /**
+     * Connects to [address]:[port] with TLS for [serverName], offering the [alpn] protocols (comma
+     * separated). Returns "handle<TAB>version<TAB>cipher suite<TAB>agreed protocol<TAB>certificates"
+     * (numbers, and base64 DER certificates separated by commas), or "!" and why it failed.
+     */
+    @JvmStatic
+    external fun tlsOpen(address: String, port: Int, serverName: String, alpn: String, timeoutMillis: Int): String
+
+    /** Reads up to [length] bytes: the count, -1 at the end, -2 when [timeoutMillis] (0: none) passed, -3 on an error. */
+    @JvmStatic
+    external fun tlsRead(handle: Long, buffer: ByteArray, offset: Int, length: Int, timeoutMillis: Int): Int
+
+    /** Writes [length] bytes: 0, or -1 on an error. */
+    @JvmStatic
+    external fun tlsWrite(handle: Long, buffer: ByteArray, offset: Int, length: Int): Int
+
+    /** Closes the connection; a read waiting on it returns. */
+    @JvmStatic
+    external fun tlsClose(handle: Long)
+
+    /** The four TLS calls, so desktop tests can stand in for the app's (`tlsTest` in Main.kt). */
+    interface TlsBackend {
+        fun open(address: String, port: Int, serverName: String, alpn: String, timeoutMillis: Int): String
+        fun read(handle: Long, buffer: ByteArray, offset: Int, length: Int, timeoutMillis: Int): Int
+        fun write(handle: Long, buffer: ByteArray, offset: Int, length: Int): Int
+        fun close(handle: Long)
+    }
+
+    @Volatile
+    var tlsForTests: TlsBackend? = null
+
+    /** Whether TLS connections can go through the app (or a test's stand-in). */
+    val hasTlsBackend: Boolean get() = hasTls || tlsForTests != null
+
+    fun openTls(address: String, port: Int, serverName: String, alpn: String, timeoutMillis: Int): String =
+        tlsForTests?.open(address, port, serverName, alpn, timeoutMillis) ?: tlsOpen(address, port, serverName, alpn, timeoutMillis)
+
+    fun readTls(handle: Long, buffer: ByteArray, offset: Int, length: Int, timeoutMillis: Int): Int =
+        tlsForTests?.read(handle, buffer, offset, length, timeoutMillis) ?: tlsRead(handle, buffer, offset, length, timeoutMillis)
+
+    fun writeTls(handle: Long, buffer: ByteArray, offset: Int, length: Int): Int =
+        tlsForTests?.write(handle, buffer, offset, length) ?: tlsWrite(handle, buffer, offset, length)
+
+    fun closeTls(handle: Long) {
+        val test = tlsForTests
+        if (test != null) test.close(handle) else tlsClose(handle)
+    }
 
     /** Stands in for the app's web views in desktop tests. */
     @Volatile

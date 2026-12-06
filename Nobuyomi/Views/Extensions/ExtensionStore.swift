@@ -71,7 +71,7 @@ final class ExtensionStore {
         do {
             try await runtime.start()
             status = .ready
-            await applyDNS()
+            await applyNetwork()
             await syncUserAgent()
             await refreshInstalled()
             // The indexes give Browse its extension icons and the language filter its languages.
@@ -176,10 +176,12 @@ final class ExtensionStore {
         _ = try? await runtime.call("clearCookies", url.map { ["url": $0.absoluteString] } ?? [:], as: Int.self)
     }
 
-    /// Has the extensions look names up with `NetworkExtras`' DNS provider.
-    func applyDNS() async {
+    /// Has the extensions connect as Settings > Network says: `NetworkExtras`' DNS provider, and
+    /// iOS's TLS or Java's.
+    func applyNetwork() async {
         guard status == .ready else { return }
         _ = try? await runtime.call("setDns", ["provider": NetworkExtras.shared.dns.rawValue], as: Bool.self)
+        _ = try? await runtime.call("setNativeTls", ["enabled": String(NetworkExtras.shared.appleTls)], as: Bool.self)
     }
 
     /// The page of a title, or of one of its chapters or episodes, on the source's site.
@@ -346,7 +348,8 @@ final class ExtensionStore {
     }
 
     /// Calls a source. When its site shows a Cloudflare check, passes that in a hidden web view and
-    /// tries once more.
+    /// tries once more. A check the hidden view can't pass, because it wants a tap, opens over the screen
+    /// that asked, unless nobody is waiting on the call (`CloudflarePrompt.isQuiet`).
     private func sourceCall<Value: Decodable & Sendable>(
         _ method: String, _ params: [String: String], passesChallenges: Bool = true
     ) async throws -> Value {
@@ -354,9 +357,10 @@ final class ExtensionStore {
         do {
             return try await runtime.call(method, params)
         } catch let ExtensionRuntime.RuntimeError.cloudflare(url, message) {
-            guard passesChallenges, await CloudflareSolver.shared.solve(url) else {
-                throw ExtensionRuntime.RuntimeError.cloudflare(url: url, message: message)
-            }
+            guard passesChallenges else { throw ExtensionRuntime.RuntimeError.cloudflare(url: url, message: message) }
+            var passed = await CloudflareSolver.shared.solve(url)
+            if !passed { passed = await CloudflarePrompt.shared.ask(url) }
+            guard passed else { throw ExtensionRuntime.RuntimeError.cloudflare(url: url, message: message) }
             return try await runtime.call(method, params)
         }
     }

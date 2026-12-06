@@ -520,38 +520,19 @@ private struct NovelReaderHeaderView: View {
     let onDismiss: () -> Void
 
     var body: some View {
-        HStack(alignment: .top) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title)
-                    .font(.subheadline.weight(.bold))
-                    .foregroundColor(.white)
-                    .lineLimit(1)
-
-                Text(chapterTitle)
-                    .font(.caption.weight(.semibold))
-                    .foregroundColor(.white.opacity(0.8))
-                    .lineLimit(1)
-            }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 8)
-            .background(.ultraThinMaterial, in: Capsule())
-            .environment(\.colorScheme, .dark)
-
-            Spacer()
-
-            Button(action: onDismiss) {
-                Image(systemName: "xmark")
-                    .font(.body.weight(.bold))
-                    .foregroundColor(.white)
-                    .padding(12)
-                    .background(.ultraThinMaterial, in: Circle())
-                    .environment(\.colorScheme, .dark)
-            }
-            .accessibilityLabel("Close Reader")
+        HStack(spacing: 12) {
+            ReaderBackButton(action: onDismiss)
+            ReaderHeaderTitles(chapterTitle: chapterTitle, title: title)
+            Spacer(minLength: 0)
         }
         .padding(.horizontal)
         // The header's container already keeps clear of the top safe area.
         .padding(.top, 8)
+        .padding(.bottom, 14)
+        .background(
+            LinearGradient(colors: [.black.opacity(0.85), .clear], startPoint: .top, endPoint: .bottom)
+                .ignoresSafeArea(edges: .top)
+        )
     }
 }
 

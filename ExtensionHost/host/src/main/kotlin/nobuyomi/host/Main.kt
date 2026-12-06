@@ -35,6 +35,7 @@ Methods and their parameters:
   episodes   source=<id> url=<anime url>             anime only
   videos     source=<id> url=<episode url>           anime only
   selfTest                                           checks the host without any extension
+  tlsTest    urls=<url,url>                          fetches through the app's TLS path, the JDK standing in
 
 Data (installed extensions, emulated app files) goes in ./host-data unless --data is given.
 """
@@ -59,6 +60,15 @@ fun main(args: Array<String>) {
     // println) is sent to stderr. UTF-8 regardless of the console code page.
     val resultOut = PrintStream(FileOutputStream(FileDescriptor.out), true, Charsets.UTF_8)
     System.setOut(System.err)
+
+    if (method == "tlsTest") {
+        // tlsTest urls=<url,url>: fetches through NativeTls, with the JDK standing in for the app's TLS.
+        NativeServices.tlsForTests = nobuyomi.host.net.JavaTlsBackend()
+        HostRuntime.start(dataDir)
+        val urls = params["urls"]?.content?.split(',')?.map { it.trim() } ?: usage()
+        resultOut.println(nobuyomi.host.net.JavaTlsBackend.check(urls))
+        exitProcess(0)
+    }
 
     HostRuntime.start(dataDir)
 

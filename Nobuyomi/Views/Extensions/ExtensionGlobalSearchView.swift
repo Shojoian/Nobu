@@ -7,6 +7,8 @@ struct ExtensionGlobalSearchView: View {
     var readerFactory: MediaDetailReaderViewFactory?
     /// Shown as a sheet: a Done button closes it.
     var showsDone = false
+    /// Searched for when the page opens.
+    var initialQuery: String?
     @Environment(\.dismiss) private var dismiss
 
     @State private var model = GlobalSearchModel()
@@ -59,7 +61,13 @@ struct ExtensionGlobalSearchView: View {
             .onChange(of: kind) { newKind in
                 if !model.query.isEmpty { model.search(model.query, kind: newKind) }
             }
-            .task { await store.bootstrap() }
+            .task {
+                await store.bootstrap()
+                if let initialQuery, !initialQuery.isEmpty, model.query.isEmpty {
+                    query = initialQuery
+                    model.search(initialQuery, kind: kind)
+                }
+            }
         }
     }
 

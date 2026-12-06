@@ -48,7 +48,7 @@ data class ApkInfo(
 
     /** Extension-lib version: "1.4" for manga, "14" for anime (the part of versionName before the last dot). */
     val libVersion: Double
-        get() = versionName.substringBeforeLast('.').toDouble()
+        get() = versionName.substringBeforeLast('.').toDoubleOrNull() ?: 0.0
 }
 
 enum class ExtensionKind { MANGA, ANIME }

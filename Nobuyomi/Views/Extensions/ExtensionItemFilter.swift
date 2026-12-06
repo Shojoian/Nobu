@@ -119,16 +119,49 @@ nonisolated struct ItemFilter: Codable, Equatable, Sendable {
 }
 
 /// Any, only those, or only the others.
+/// A filter with a box that each tap moves on: show only these, hide them, then either.
 struct MatchPicker: View {
     let title: LocalizedStringKey
     @Binding var match: ItemFilter.Match?
 
+    /// What the footer under a list of these says.
+    static let explanation: LocalizedStringKey = "Tap once to show only these, again to hide them, and a third time for either."
+
     var body: some View {
-        Picker(title, selection: $match) {
-            Text("Any").tag(ItemFilter.Match?.none)
-            Text("Only").tag(ItemFilter.Match?.some(.only))
-            Text("Hide").tag(ItemFilter.Match?.some(.exclude))
+        Button {
+            switch match {
+            case .none: match = .only
+            case .some(.only): match = .exclude
+            case .some(.exclude): match = nil
+            }
+        } label: {
+            HStack {
+                Text(title)
+                    .foregroundStyle(Color.primary)
+                Spacer()
+                box
+            }
+            .contentShape(Rectangle())
         }
+        .buttonStyle(.plain)
+        .accessibilityValue(match == .only ? Text("Only") : match == .exclude ? Text("Hidden") : Text("Either"))
+    }
+
+    private var box: some View {
+        RoundedRectangle(cornerRadius: 7, style: .continuous)
+            .fill(match == .only ? Color.accentColor : match == .exclude ? Color.red : Color.clear)
+            .overlay {
+                if match == nil {
+                    RoundedRectangle(cornerRadius: 7, style: .continuous)
+                        .strokeBorder(Color(.systemGray3), lineWidth: 2)
+                } else {
+                    Image(systemName: match == .only ? "checkmark" : "minus")
+                        .font(.system(size: 13, weight: .heavy))
+                        .foregroundStyle(match == .only ? Color.nobuOnAccent : Color.white)
+                }
+            }
+            .frame(width: 24, height: 24)
+            .accessibilityHidden(true)
     }
 }
 
@@ -157,13 +190,17 @@ struct ItemOptionsSheet: View {
                     .pickerStyle(.segmented)
                 }
 
-                Section("Show") {
+                Section {
                     MatchPicker(title: isAnime ? "Unwatched" : "Unread", match: $filter.unread)
                     MatchPicker(title: "Downloaded", match: $filter.downloaded)
                     MatchPicker(title: "Bookmarked", match: $filter.bookmarked)
                     if isAnime {
                         Toggle("Hide Filler Episodes", isOn: $filter.hidesFiller)
                     }
+                } header: {
+                    Text("Show")
+                } footer: {
+                    Text(MatchPicker.explanation)
                 }
 
                 if groups.count > 1 {

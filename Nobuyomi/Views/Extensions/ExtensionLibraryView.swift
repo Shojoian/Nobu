@@ -166,6 +166,7 @@ struct ExtensionLibraryView: View {
 
     @State private var library = ExtensionLibrary.shared
     @State private var downloads = ExtensionDownloads.shared
+    @State private var history = ExtensionHistory.shared
     @State private var preferences = LibraryPreferences.shared
     @State private var kind: LibraryKind = .all
     /// The category shown; nil is every title.
@@ -188,6 +189,15 @@ struct ExtensionLibraryView: View {
         case anime
         case manga
         case novels
+
+        var title: String {
+            switch self {
+            case .all: String(localized: "All Kinds")
+            case .anime: String(localized: "Anime")
+            case .manga: String(localized: "Manga")
+            case .novels: String(localized: "Novels")
+            }
+        }
 
         func admits(_ source: ExtensionSource) -> Bool {
             switch self {
@@ -233,22 +243,30 @@ struct ExtensionLibraryView: View {
             || title.entry.genres.contains { $0.localizedCaseInsensitiveContains(query) }
     }
 
+    /// Library titles opened last, to pick up where reading or watching stopped.
+    private var continuing: [HistoryRecord] {
+        let shown = Set(library.titles.filter { kind.admits($0.source) }.map(\.id))
+        return Array(history.records.filter { shown.contains($0.id) }.prefix(10))
+    }
+
+    private var showsContinuing: Bool {
+        !isSelecting && query.isEmpty && category == nil && !continuing.isEmpty
+    }
+
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
-                    Picker("Kind", selection: $kind) {
-                        Text("All").tag(LibraryKind.all)
-                        Text("Anime").tag(LibraryKind.anime)
-                        Text("Manga").tag(LibraryKind.manga)
-                        if library.titles.contains(where: { $0.source.isNovel }) {
-                            Text("Novels").tag(LibraryKind.novels)
+                    header
+                    NobuSearchField(Text("Search your library"), text: $query) {
+                        NobuSearchFieldButton(
+                            label: "Sort and Filter",
+                            systemImage: preferences.isFiltering ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease"
+                        ) {
+                            showingOptions = true
                         }
                     }
-                    .pickerStyle(.segmented)
-                    .padding(.horizontal, 16)
-
-                    if !library.categories.isEmpty { categoryBar }
+                    chipBar
                     if library.isRefreshing { refreshStatus }
                     if !library.isRefreshing, !library.refreshFailures.isEmpty {
                         NavigationLink {
@@ -262,18 +280,20 @@ struct ExtensionLibraryView: View {
 
                     if library.titles.isEmpty {
                         emptyState
-                    } else if titles.isEmpty {
-                        nothingMatches
                     } else {
-                        grid
+                        if showsContinuing { continueShelf }
+                        if titles.isEmpty {
+                            nothingMatches
+                        } else {
+                            grid
+                        }
                     }
                 }
-                .padding(.vertical, 12)
+                .padding(.bottom, 12)
             }
-            .navigationTitle(isSelecting ? Text("\(selection.count) Selected") : Text("Library"))
-            .searchable(text: $query, prompt: Text("Search your library"))
+            .scrollDismissesKeyboard(.immediately)
+            .nobuTabRoot(Text("Library"))
             .refreshable { await library.refresh(only: category == Self.defaultCategory ? nil : category) }
-            .toolbar { toolbar }
             .safeAreaInset(edge: .bottom) {
                 if isSelecting { selectionBar }
             }
@@ -312,35 +332,104 @@ struct ExtensionLibraryView: View {
 
     // MARK: - Parts
 
-    private var categoryBar: some View {
+    /// The title, and Downloads and More in one pill; while selecting, Select All and Done.
+    @ViewBuilder
+    private var header: some View {
+        if isSelecting {
+            NobuTabHeader(Text("\(selection.count) Selected")) {
+                Button {
+                    selection = Set(titles.map(\.id))
+                } label: {
+                    NobuPillText(title: "Select All")
+                }
+                Button {
+                    endSelecting()
+                } label: {
+                    NobuPillText(title: "Done")
+                }
+            }
+        } else {
+            NobuTabHeader(Text("Library")) {
+                Button {
+                    showingDownloads = true
+                } label: {
+                    NobuPillIcon(systemImage: downloads.queue.isEmpty ? "arrow.down.circle" : "arrow.down.circle.dotted")
+                }
+                .accessibilityLabel(Text("Downloads"))
+                Menu {
+                    moreMenu
+                } label: {
+                    NobuPillIcon(systemImage: "ellipsis")
+                }
+                .accessibilityLabel(Text("More"))
+            }
+        }
+    }
+
+    /// The kind, as a menu, then the categories. Tapping the category shown again shows them all.
+    private var chipBar: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
-                categoryButton(String(localized: "All"), id: nil)
-                if library.titles.contains(where: { $0.categories?.isEmpty ?? true }) {
-                    categoryButton(String(localized: "Default"), id: Self.defaultCategory)
+                Menu {
+                    Picker("Kind", selection: $kind) {
+                        Text("All Kinds").tag(LibraryKind.all)
+                        Text("Anime").tag(LibraryKind.anime)
+                        Text("Manga").tag(LibraryKind.manga)
+                        if library.titles.contains(where: { $0.source.isNovel }) {
+                            Text("Novels").tag(LibraryKind.novels)
+                        }
+                    }
+                } label: {
+                    NobuChip(title: kind.title, isOn: kind != .all, opensMenu: true)
+                }
+                .accessibilityLabel(Text("Kind"))
+                .accessibilityValue(Text(kind.title))
+                if !library.categories.isEmpty, library.titles.contains(where: { $0.categories?.isEmpty ?? true }) {
+                    categoryChip(String(localized: "Default"), id: Self.defaultCategory)
                 }
                 ForEach(library.categories) { category in
-                    categoryButton(category.name, id: category.id)
+                    categoryChip(category.name, id: category.id)
                 }
             }
             .padding(.horizontal, 16)
         }
     }
 
-    private func categoryButton(_ name: String, id: String?) -> some View {
+    private func categoryChip(_ name: String, id: String) -> some View {
         let isShown = category == id
         return Button {
-            category = id
+            category = isShown ? nil : id
         } label: {
-            Text(name)
-                .font(.subheadline.weight(.semibold))
-                .padding(.horizontal, 14)
-                .padding(.vertical, 7)
-                .background(isShown ? Color.accentColor : Color(.secondarySystemFill), in: Capsule())
-                .foregroundStyle(isShown ? Color.nobuOnAccent : Color.primary)
+            NobuChip(title: name, isOn: isShown)
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isShown ? .isSelected : [])
+    }
+
+    /// What was read or watched last, as wide cards that resume it.
+    private var continueShelf: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            NobuSectionTitle(Text("Continue"))
+            ScrollView(.horizontal, showsIndicators: false) {
+                LazyHStack(alignment: .top, spacing: 12) {
+                    ForEach(continuing) { record in
+                        NavigationLink {
+                            ExtensionEntryView(
+                                source: record.source,
+                                entry: record.entry,
+                                readerFactory: readerFactory,
+                                resumeItemURL: record.item.url
+                            )
+                        } label: {
+                            ContinueCard(record: record)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                .padding(.horizontal, 16)
+            }
+        }
+        .padding(.top, 4)
     }
 
     private var refreshStatus: some View {
@@ -369,12 +458,11 @@ struct ExtensionLibraryView: View {
     @ViewBuilder
     private var grid: some View {
         ForEach(groups, id: \.name) { group in
-            if !group.name.isEmpty {
-                Text(group.name)
-                    .font(.headline)
-                    .padding(.horizontal, 16)
-                    .padding(.top, 6)
+            NobuSectionTitle(group.name.isEmpty ? Text("All Titles") : Text(verbatim: group.name)) {
+                Text(group.titles.count, format: .number)
+                    .monospacedDigit()
             }
+            .padding(.top, 6)
             grid(of: group.titles)
         }
     }
@@ -458,65 +546,39 @@ struct ExtensionLibraryView: View {
         }
     }
 
-    @ToolbarContentBuilder
-    private var toolbar: some ToolbarContent {
-        if isSelecting {
-            ToolbarItem(placement: .topBarLeading) {
-                Button("Select All") { selection = Set(titles.map(\.id)) }
-            }
-            ToolbarItem(placement: .topBarTrailing) {
-                Button("Done") { endSelecting() }
-            }
-        } else {
-            ToolbarItemGroup(placement: .topBarTrailing) {
-                Button {
-                    showingOptions = true
-                } label: {
-                    Label("Sort and Filter", systemImage: preferences.isFiltering
-                          ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
-                }
-                Button {
-                    showingDownloads = true
-                } label: {
-                    Label("Downloads", systemImage: downloads.queue.isEmpty ? "arrow.down.circle" : "arrow.down.circle.dotted")
-                }
-                Menu {
-                    Button {
-                        Task { await library.refresh() }
-                    } label: {
-                        Label("Check for New Chapters", systemImage: "arrow.clockwise")
-                    }
-                    Button {
-                        isSelecting = true
-                    } label: {
-                        Label("Select", systemImage: "checkmark.circle")
-                    }
-                    Button {
-                        showingManager = true
-                    } label: {
-                        Label("Edit Categories", systemImage: "folder")
-                    }
-                    Button {
-                        randomTitle = titles.randomElement()
-                    } label: {
-                        Label("Open a Random Title", systemImage: "dice")
-                    }
-                    .disabled(titles.isEmpty)
-                    Divider()
-                    Button {
-                        showingUpcoming = true
-                    } label: {
-                        Label("Upcoming", systemImage: "calendar")
-                    }
-                    Button {
-                        showingStatistics = true
-                    } label: {
-                        Label("Statistics", systemImage: "chart.bar")
-                    }
-                } label: {
-                    Label("More", systemImage: "ellipsis.circle")
-                }
-            }
+    @ViewBuilder
+    private var moreMenu: some View {
+        Button {
+            Task { await library.refresh() }
+        } label: {
+            Label("Check for New Chapters", systemImage: "arrow.clockwise")
+        }
+        Button {
+            isSelecting = true
+        } label: {
+            Label("Select", systemImage: "checkmark.circle")
+        }
+        Button {
+            showingManager = true
+        } label: {
+            Label("Edit Categories", systemImage: "folder")
+        }
+        Button {
+            randomTitle = titles.randomElement()
+        } label: {
+            Label("Open a Random Title", systemImage: "dice")
+        }
+        .disabled(titles.isEmpty)
+        Divider()
+        Button {
+            showingUpcoming = true
+        } label: {
+            Label("Upcoming", systemImage: "calendar")
+        }
+        Button {
+            showingStatistics = true
+        } label: {
+            Label("Statistics", systemImage: "chart.bar")
         }
     }
 
@@ -604,10 +666,17 @@ private struct LibraryCover: View {
     let display: LibraryPreferences.Display
     let isSelected: Bool?
 
+    @State private var preferences = LibraryPreferences.shared
+
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             cover
-                .overlay(alignment: .topLeading) { LibraryBadges(title: title).padding(6) }
+                .overlay(alignment: .topLeading) { LibraryBadges(title: title, showsUnread: false).padding(6) }
+                .overlay(alignment: .topTrailing) {
+                    if preferences.showsUnread, let unread = title.unreadCount, unread > 0 {
+                        NobuCountBadge(count: unread).padding(6)
+                    }
+                }
                 .overlay {
                     if let isSelected {
                         RoundedRectangle(cornerRadius: 12, style: .continuous)
@@ -666,16 +735,57 @@ private struct LibraryListRow: View {
     }
 }
 
+/// A title to pick up again: its cover, wide, and where reading or watching stopped.
+private struct ContinueCard: View {
+    let record: HistoryRecord
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            CoverImage(url: record.entry.thumbnailUrl, source: record.source, entryURL: record.entry.url)
+                .frame(width: 244, height: 137)
+                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .overlay(alignment: .bottomLeading) {
+                    Image(systemName: record.source.kind == .anime ? "play.fill" : "book.fill")
+                        .font(.system(size: 14, weight: .bold))
+                        .foregroundStyle(.white)
+                        .frame(width: 34, height: 34)
+                        .background(.black.opacity(0.55), in: Circle())
+                        .padding(10)
+                }
+                .padding(.bottom, 6)
+            Text(record.entry.title)
+                .font(.subheadline.weight(.semibold))
+                .lineLimit(1)
+            Text(verbatim: detail)
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+        }
+        .frame(width: 244, alignment: .leading)
+        .contentShape(Rectangle())
+    }
+
+    /// The chapter or episode, and for an episode the time it stopped at.
+    private var detail: String {
+        guard record.source.kind == .anime,
+              let seconds = ExtensionReadState.position(record.source, record.entry.url, record.item),
+              seconds > 0 else { return record.item.name }
+        return "\(record.item.name) · \(Duration.seconds(seconds).formatted(.time(pattern: .minuteSecond)))"
+    }
+}
+
 /// Unread and downloaded counts, the language, and whether it is anime.
 private struct LibraryBadges: View {
     let title: SavedTitle
+    /// Off on covers, which show the unread count in their other corner.
+    var showsUnread = true
 
     @State private var preferences = LibraryPreferences.shared
     @State private var downloads = ExtensionDownloads.shared
 
     var body: some View {
         HStack(spacing: 4) {
-            if preferences.showsUnread, let unread = title.unreadCount, unread > 0 {
+            if showsUnread, preferences.showsUnread, let unread = title.unreadCount, unread > 0 {
                 badge(Text("\(unread)"), color: .accentColor)
             }
             if preferences.showsDownloaded {
@@ -707,7 +817,14 @@ private struct LibraryBadges: View {
 private struct LibraryOptionsSheet: View {
     @State private var preferences = LibraryPreferences.shared
     @State private var library = ExtensionLibrary.shared
+    @State private var page: Page = .filter
     @Environment(\.dismiss) private var dismiss
+
+    private enum Page: Hashable {
+        case filter
+        case sort
+        case display
+    }
 
     private var knownGenres: [String] {
         Set(library.titles.flatMap(\.entry.genres)).union(preferences.genres).sorted { $0.localizedStandardCompare($1) == .orderedAscending }
@@ -716,57 +833,90 @@ private struct LibraryOptionsSheet: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section("Show") {
-                    MatchPicker(title: "Unread", match: $preferences.unread)
-                    MatchPicker(title: "Downloaded", match: $preferences.downloaded)
-                    MatchPicker(title: "Started", match: $preferences.started)
-                    MatchPicker(title: "Bookmarked", match: $preferences.bookmarked)
-                    MatchPicker(title: "Completed", match: $preferences.completed)
-                    MatchPicker(title: "Tracked", match: $preferences.tracked)
-                    NavigationLink {
-                        genreList
-                    } label: {
-                        LabeledContent("Genres", value: preferences.genres.sorted().joined(separator: ", "))
-                    }
-                    if preferences.isFiltering {
-                        Button("Clear Filters") { preferences.clearFilters() }
-                    }
-                }
                 Section {
-                    Picker("Group By", selection: $preferences.grouping) {
-                        ForEach(LibraryPreferences.Grouping.allCases, id: \.self) { Text($0.title).tag($0) }
+                    Picker("Page", selection: $page) {
+                        Text("Filter").tag(Page.filter)
+                        Text("Sort").tag(Page.sort)
+                        Text("Display").tag(Page.display)
                     }
+                    .pickerStyle(.segmented)
                 }
-                Section("Sort By") {
-                    Picker("Sort By", selection: $preferences.sort) {
-                        ForEach(LibrarySort.allCases, id: \.self) { Text($0.title).tag($0) }
-                    }
-                    .pickerStyle(.inline)
-                    .labelsHidden()
-                    Toggle("Reverse", isOn: $preferences.ascending)
-                }
-                Section("Display") {
-                    Picker("Layout", selection: $preferences.display) {
-                        ForEach(LibraryPreferences.Display.allCases, id: \.self) { Text($0.title).tag($0) }
-                    }
-                    if preferences.display != .list {
-                        HStack {
-                            Text("Cover Size")
-                            Slider(value: $preferences.coverWidth, in: 80...200, step: 4)
-                        }
-                    }
-                    Toggle("Unread Count", isOn: $preferences.showsUnread)
-                    Toggle("Download Count", isOn: $preferences.showsDownloaded)
-                    Toggle("Language", isOn: $preferences.showsLanguage)
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets())
+                switch page {
+                case .filter: filterSections
+                case .sort: sortSections
+                case .display: displaySections
                 }
             }
-            .navigationTitle("Library")
+            .navigationTitle("Sort and Filter")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Done") { dismiss() }
                 }
             }
+        }
+    }
+
+    @ViewBuilder
+    private var filterSections: some View {
+        Section {
+            MatchPicker(title: "Unread", match: $preferences.unread)
+            MatchPicker(title: "Downloaded", match: $preferences.downloaded)
+            MatchPicker(title: "Started", match: $preferences.started)
+            MatchPicker(title: "Bookmarked", match: $preferences.bookmarked)
+            MatchPicker(title: "Completed", match: $preferences.completed)
+            MatchPicker(title: "Tracked", match: $preferences.tracked)
+            NavigationLink {
+                genreList
+            } label: {
+                LabeledContent("Genres", value: preferences.genres.sorted().joined(separator: ", "))
+            }
+            if preferences.isFiltering {
+                Button("Clear Filters") { preferences.clearFilters() }
+            }
+        } header: {
+            Text("Show")
+        } footer: {
+            Text(MatchPicker.explanation)
+        }
+    }
+
+    @ViewBuilder
+    private var sortSections: some View {
+        Section {
+            Picker("Group By", selection: $preferences.grouping) {
+                ForEach(LibraryPreferences.Grouping.allCases, id: \.self) { Text($0.title).tag($0) }
+            }
+        }
+        Section("Sort By") {
+            Picker("Sort By", selection: $preferences.sort) {
+                ForEach(LibrarySort.allCases, id: \.self) { Text($0.title).tag($0) }
+            }
+            .pickerStyle(.inline)
+            .labelsHidden()
+            Toggle("Reverse", isOn: $preferences.ascending)
+        }
+    }
+
+    @ViewBuilder
+    private var displaySections: some View {
+        Section("Layout") {
+            Picker("Layout", selection: $preferences.display) {
+                ForEach(LibraryPreferences.Display.allCases, id: \.self) { Text($0.title).tag($0) }
+            }
+            if preferences.display != .list {
+                HStack {
+                    Text("Cover Size")
+                    Slider(value: $preferences.coverWidth, in: 80...200, step: 4)
+                }
+            }
+        }
+        Section("On Covers") {
+            Toggle("Unread Count", isOn: $preferences.showsUnread)
+            Toggle("Download Count", isOn: $preferences.showsDownloaded)
+            Toggle("Language", isOn: $preferences.showsLanguage)
         }
     }
 

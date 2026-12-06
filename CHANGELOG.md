@@ -3,6 +3,39 @@
 Each version is a release on the [Releases](https://github.com/Shojoian/Nobu/releases) page, with
 these notes.
 
+## 0.7.3
+
+### Look
+
+* A new look for every tab. Each top is one line: the tab's title, and its buttons together in one
+  pill. Under it, a search field with the filters button inside it, then chips.
+* Library: a menu chip picks anime, manga or novels, beside the category chips. A Continue shelf
+  shows what you were in the middle of, the list shows how many titles it holds, and unread counts
+  sit in each cover's top-right corner.
+* Library's Sort and Filter sheet has three pages: Filter, Sort and Display. Each filter is a box you
+  tap through "only", "hide" and "either"; chapter and episode filters work the same way.
+* Browse opens a source straight on its latest titles, or searches it from Browse's own field.
+* Global shows the week's top trending title large, over its banner.
+* Extensions has two pages, Installed and Repositories. Installed lists updates first, each with an
+  Update button, and any extension can be uninstalled from there.
+* Title pages: Save, Tracking, Comments and Website are labeled tiles under the cover, and Share is
+  in the top bar.
+* The reader's top bar shows the chapter over the series with its buttons in one pill, and its
+  bottom bar is a card with the chapter and page buttons, the reading mode and the settings.
+* The player's buttons at the top right are grouped in one pill.
+* Settings has colored icons beside each section.
+
+### Extensions
+
+* Extensions of any extension-library version install. One that needs something the app doesn't
+  have yet fails at that point with a message saying what was missing.
+* Extensions connect to sites with iOS's own networking, which sites behind bot checks accept more
+  often. It falls back to the old way if a connection fails, and can be turned off in Settings >
+  Network.
+* Only real Cloudflare checks are treated as checks; other refusals reach the extension as they are.
+  A check the hidden browser can't pass opens over the screen that asked, the reader and player
+  included, and the page loads once it passes.
+
 ## 0.7.1
 
 ### Extensions

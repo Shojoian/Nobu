@@ -293,7 +293,9 @@ final class ExtensionLibrary {
             let title = refreshQueue.removeFirst()
             let source = store.sources.first { $0.id == title.source.id } ?? title.source
             do {
-                let items = try await store.items(source, entry: title.entry)
+                let items = try await CloudflarePrompt.$isQuiet.withValue(true) {
+                    try await store.items(source, entry: title.entry)
+                }
                 let before = ExtensionUpdates.shared.count(of: title)
                 itemsLoaded(source, entry: title.entry, items: items)
                 let found = ExtensionUpdates.shared.count(of: title) - before
@@ -340,7 +342,10 @@ final class ExtensionLibrary {
     private func repair(_ title: SavedTitle) async {
         let store = ExtensionStore.shared
         let source = store.sources.first { $0.id == title.source.id } ?? title.source
-        if let details = try? await store.details(source, entry: title.entry) {
+        let details = try? await CloudflarePrompt.$isQuiet.withValue(true) {
+            try await store.details(source, entry: title.entry)
+        }
+        if let details {
             update(source, entry: details)
             if !(details.thumbnailUrl?.isEmpty ?? true) { return }
         }

@@ -21,14 +21,11 @@ struct ExtensionHistoryView: View {
         NavigationStack {
             List {
                 Section {
-                    Picker("Page", selection: $page) {
-                        Text("History").tag(Page.history)
-                        Text(updates.newCount > 0 ? "Updates (\(updates.newCount))" : "Updates").tag(Page.updates)
-                    }
-                    .pickerStyle(.segmented)
-                    .listRowBackground(Color.clear)
-                    .listRowInsets(EdgeInsets())
+                    top
                 }
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets())
+                .listRowSeparator(.hidden)
                 switch page {
                 case .history:
                     HistoryRows(history: history, query: query, readerFactory: readerFactory, openedTitle: $openedTitle)
@@ -37,19 +34,14 @@ struct ExtensionHistoryView: View {
                 }
             }
             .listStyle(.insetGrouped)
-            .navigationTitle(page == .history ? Text("History") : Text("Updates"))
+            .listSectionSpacing(.compact)
+            .scrollDismissesKeyboard(.immediately)
+            .nobuTabRoot(Text("History"))
             .navigationDestination(item: $openedTitle) { record in
                 ExtensionEntryView(source: record.source, entry: record.entry, readerFactory: readerFactory)
             }
-            .searchable(text: $query, prompt: page == .history ? Text("Search history") : Text("Search updates"))
             .refreshable {
                 if page == .updates { await library.refresh() }
-            }
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button("Clear", role: .destructive) { confirmingClear = true }
-                        .disabled(page == .history ? history.records.isEmpty : updates.records.isEmpty)
-                }
             }
             .confirmationDialog(
                 page == .history ? Text("Clear all history?") : Text("Clear all updates?"),
@@ -69,6 +61,29 @@ struct ExtensionHistoryView: View {
                 if page == .updates { updates.markSeen() }
             }
         }
+    }
+
+    /// The header with Clear, the search field, and History or Updates.
+    private var top: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            NobuTabHeader(page == .history ? Text("History") : Text("Updates")) {
+                Button {
+                    confirmingClear = true
+                } label: {
+                    NobuPillIcon(systemImage: "trash")
+                }
+                .accessibilityLabel(page == .history ? Text("Clear History") : Text("Clear Updates"))
+                .disabled(page == .history ? history.records.isEmpty : updates.records.isEmpty)
+            }
+            NobuSearchField(page == .history ? Text("Search history") : Text("Search updates"), text: $query)
+            Picker("Page", selection: $page) {
+                Text("History").tag(Page.history)
+                Text(updates.newCount > 0 ? "Updates · \(updates.newCount)" : "Updates").tag(Page.updates)
+            }
+            .pickerStyle(.segmented)
+            .padding(.horizontal, 16)
+        }
+        .padding(.bottom, 4)
     }
 
     static func dayTitle(_ day: Date) -> String {
@@ -275,9 +290,13 @@ private struct ChapterRow: View {
                 .foregroundStyle(.tertiary)
             }
             Spacer(minLength: 0)
-            Image(systemName: source.kind == .anime ? "play.circle.fill" : "book.circle.fill")
-                .font(.title2)
-                .foregroundStyle(Color.accentColor)
+            // The row resumes it; this shows how.
+            Image(systemName: source.kind == .anime ? "play.fill" : "book.fill")
+                .font(.system(size: 14, weight: .bold))
+                .foregroundStyle(Color.nobuOnAccent)
+                .frame(width: 36, height: 36)
+                .background(Color.accentColor, in: Circle())
+                .accessibilityHidden(true)
         }
         .padding(.vertical, 2)
     }

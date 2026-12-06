@@ -47,6 +47,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.put
 import eu.kanade.tachiyomi.util.chapter.ChapterRecognition
 import kotlinx.serialization.json.jsonPrimitive
+import nobuyomi.host.ExtensionKind
 import nobuyomi.host.ExtensionRegistry
 import nobuyomi.host.HostRuntime
 import nobuyomi.host.LoadedSource
@@ -75,7 +76,7 @@ import uy.kohesive.injekt.api.get
  * Methods: repo, installed, install, uninstall, sources, popular, latest, search, details,
  * chapters, pages, image, cover, text, episodes, seasons, videos, hoster, webUrl, filters,
  * preferences, setPreference, userAgent, setUserAgent, cookies, setCookies, clearCookies, setDns,
- * certificates, webViewEvent, selfTest.
+ * setNativeTls, certificates, webViewEvent, selfTest.
  */
 object HostApi {
     /** Shared with extensions: reads parameters and repo files. */
@@ -89,17 +90,44 @@ object HostApi {
     private val network by lazy { Injekt.get<eu.kanade.tachiyomi.network.NetworkHelper>() }
 
     /** Runs [method] with JSON object [params]; returns JSON, or an [ErrorDto] if it failed. */
-    fun call(method: String, params: String): String =
-        try {
-            val p = if (params.isBlank()) JsonObject(emptyMap()) else json.decodeFromString<JsonObject>(params)
-            out.encodeToString(JsonElement.serializer(), runBlocking { dispatch(method, Params(p)) })
+    fun call(method: String, params: String): String {
+        var p: Params? = null
+        return try {
+            val parsed = Params(if (params.isBlank()) JsonObject(emptyMap()) else json.decodeFromString<JsonObject>(params))
+            p = parsed
+            out.encodeToString(JsonElement.serializer(), runBlocking { dispatch(method, parsed) })
         } catch (e: Throwable) {
             // A short trace says where an extension failed, for bug reports from the app.
             val trace = shortTrace(e)
             val challenge = generateSequence(e) { it.cause }.filterIsInstance<CloudflareChallengeException>().firstOrNull()
             val shown = challenge ?: e
-            out.encodeToString(ErrorDto(shown.message ?: shown.toString(), shown.javaClass.simpleName, trace, challenge?.url))
+            val message = linkageMessage(e, p) ?: shown.message ?: shown.toString()
+            out.encodeToString(ErrorDto(message, shown.javaClass.simpleName, trace, challenge?.url))
         }
+    }
+
+    /**
+     * For an extension that needs a class or method this host doesn't have, which happens with an
+     * extension-lib newer or older than the ones it was tested with: says that, and what was missing,
+     * instead of the JVM's wording.
+     */
+    private fun linkageMessage(e: Throwable, p: Params?): String? {
+        val missing = generateSequence(e) { it.cause }.filterIsInstance<LinkageError>().firstOrNull() ?: return null
+        val what = missing.message?.substringBefore(" (")?.replace('/', '.') ?: missing.javaClass.simpleName
+        val pkg = p?.stringOrNull("package")
+            ?: runCatching { p?.source()?.packageName }.getOrNull()
+        val ext = pkg?.let { ExtensionRegistry.installedOrNull(it) }
+            ?: return "The extension needs something this version of Nobuyomi doesn't have ($what)."
+        val tested = if (ext.kind == ExtensionKind.ANIME) ExtensionRegistry.ANIME_LIB_VERSIONS else ExtensionRegistry.MANGA_LIB_VERSIONS
+        fun Double.shown() = toString().removeSuffix(".0")
+        return if (ExtensionRegistry.untested(ext.kind, ext.libVersion)) {
+            "${ext.name} is built for extension-lib ${ext.libVersion.shown()}, and Nobuyomi knows " +
+                "${tested.start.shown()} to ${tested.endInclusive.shown()}. " +
+                "It needs something Nobuyomi doesn't have yet ($what)."
+        } else {
+            "${ext.name} needs something Nobuyomi doesn't have yet ($what)."
+        }
+    }
 
     /** The error's first frames and, when it wraps another, the innermost cause's: that one says why. */
     fun shortTrace(e: Throwable): String {
@@ -166,6 +194,11 @@ object HostApi {
                 },
             )
             "clearCookies" -> encode(clearCookies(p.stringOrNull("url")))
+            // Whether TLS goes through the app's networking (NativeTls); on unless the person turned it off.
+            "setNativeTls" -> {
+                nobuyomi.host.net.NativeTls.enabled = p.boolean("enabled")
+                encode(true)
+            }
             "setDns" -> {
                 SecureDns.use(p.stringOrNull("provider").orEmpty())
                 encode(true)
@@ -515,6 +548,7 @@ object HostApi {
 
             put("javaScript", if (NativeServices.hasJavaScript) "JavaScriptCore" else "Rhino")
             put("webView", NativeServices.hasWebView)
+            put("tls", if (NativeServices.hasTls && nobuyomi.host.net.NativeTls.enabled) "Apple" else "Java")
             check("js string", "a\u00e9\u6f22\ud83d\ude00") { js("'a\\u00e9\\u6f22\\ud83d\\ude00'") }
             check("js int", 42) { js("40 + 2") }
             check("js double", 0.25) { js("1 / 4") }

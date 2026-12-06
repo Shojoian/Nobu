@@ -228,14 +228,8 @@ struct ExtensionEntryView: View {
                 if isSelecting {
                     Button("Done") { endSelecting() }
                 } else {
-                    Button {
-                        toggleSaved()
-                    } label: {
-                        Label(
-                            isSaved ? "Remove from Library" : "Add to Library",
-                            systemImage: isSaved ? "heart.fill" : "heart"
-                        )
-                        .foregroundStyle(isSaved ? Color.red : Color.accentColor)
+                    if let url = webURL {
+                        ShareLink(item: url) { Label("Share", systemImage: "square.and.arrow.up") }
                     }
                     moreMenu
                 }
@@ -303,66 +297,40 @@ struct ExtensionEntryView: View {
     // MARK: - Actions
 
     private var actions: some View {
-        HStack(spacing: 10) {
+        VStack(spacing: 10) {
             if let first = startItem {
                 Button {
                     open(first)
                 } label: {
-                    HStack {
+                    HStack(spacing: 8) {
                         Image(systemName: isAnime ? "play.fill" : "book.fill")
-                        VStack(alignment: .leading, spacing: 0) {
-                            Text(hasProgress ? "Continue" : (isAnime ? "Watch" : "Read"))
-                                .font(.subheadline.weight(.bold))
-                            Text(first.name)
-                                .font(.caption2)
-                                .lineLimit(1)
-                                .opacity(0.85)
-                        }
-                        Spacer(minLength: 0)
+                        if hasProgress { Text("Continue \(first.name)") } else if isAnime { Text("Watch \(first.name)") } else { Text("Read \(first.name)") }
                     }
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 10)
-                    .frame(maxWidth: .infinity)
+                    .font(.body.weight(.bold))
+                    .lineLimit(1)
+                    .padding(.horizontal, 16)
+                    .frame(maxWidth: .infinity, minHeight: 52)
                     .background(Color.accentColor, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                     .foregroundStyle(Color.nobuOnAccent)
                 }
                 .buttonStyle(.plain)
             }
-
-            Button {
-                toggleSaved()
-            } label: {
-                Image(systemName: isSaved ? "heart.fill" : "heart")
-                    .font(.system(size: 19, weight: .semibold))
-                    .foregroundStyle(isSaved ? Color.red : Color.primary)
-                    .frame(width: 50, height: 50)
-                    .background(Color(.secondarySystemFill), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                    .contentTransition(.symbolEffect(.replace))
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(Text(isSaved ? "Remove from Library" : "Add to Library"))
-
-            squareButton(isTracked ? "checkmark.seal.fill" : "arrow.triangle.2.circlepath", label: "Tracking") {
-                showingTracker = true
-            }
-
-            if let target = CommentsTarget(source: source, entry: shown) {
-                squareButton("text.bubble", label: "Comments") { commentsTarget = target }
-            } else if let url = webURL {
-                squareButton("safari", label: "Open Website or Sign In") { browserPage = BrowserPage(url: url) }
+            HStack(spacing: 8) {
+                NobuActionTile(title: isSaved ? "In Library" : "Save", systemImage: isSaved ? "heart.fill" : "heart", tint: isSaved ? .red : .primary) {
+                    toggleSaved()
+                }
+                .accessibilityLabel(Text(isSaved ? "Remove from Library" : "Add to Library"))
+                NobuActionTile(title: "Tracking", systemImage: isTracked ? "checkmark.seal.fill" : "arrow.triangle.2.circlepath") {
+                    showingTracker = true
+                }
+                if let target = CommentsTarget(source: source, entry: shown) {
+                    NobuActionTile(title: "Comments", systemImage: "text.bubble") { commentsTarget = target }
+                }
+                if let url = webURL {
+                    NobuActionTile(title: "Website", systemImage: "safari") { browserPage = BrowserPage(url: url) }
+                }
             }
         }
-    }
-
-    private func squareButton(_ systemImage: String, label: LocalizedStringKey, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Image(systemName: systemImage)
-                .font(.system(size: 17, weight: .semibold))
-                .frame(width: 50, height: 50)
-                .background(Color(.secondarySystemFill), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(Text(label))
     }
 
     /// The first unread chapter or episode in reading order, or the first one when all are read.
@@ -469,7 +437,6 @@ struct ExtensionEntryView: View {
                 } label: {
                     Label("Open Website or Sign In", systemImage: "safari")
                 }
-                ShareLink(item: url) { Label("Share", systemImage: "square.and.arrow.up") }
             }
             Button {
                 isSelecting = true
@@ -694,10 +661,10 @@ struct ExtensionEntryView: View {
     // MARK: - Chapters and episodes
 
     private var itemsHeader: some View {
-        HStack {
+        HStack(spacing: 10) {
             VStack(alignment: .leading, spacing: 1) {
                 Text(itemCountLabel)
-                    .font(.headline)
+                    .font(.title3.weight(.bold))
                 if isOffline {
                     Text("Offline: showing downloads")
                         .font(.caption)
@@ -710,55 +677,53 @@ struct ExtensionEntryView: View {
                 }
             }
             Spacer()
-            if !source.isLocal {
-            Menu {
-                Button {
-                    downloads.enqueue(source, entry: shown, items: Array(unreadInOrder.prefix(1)))
-                } label: {
-                    Label("Next Unread", systemImage: "1.circle")
-                }
-                Button {
-                    downloads.enqueue(source, entry: shown, items: Array(unreadInOrder.prefix(5)))
-                } label: {
-                    Label("Next 5 Unread", systemImage: "5.circle")
-                }
-                Button {
-                    downloads.enqueue(source, entry: shown, items: Array(unreadInOrder.prefix(10)))
-                } label: {
-                    Label("Next 10 Unread", systemImage: "10.circle")
-                }
-                Button {
-                    downloads.enqueue(source, entry: shown, items: unreadInOrder)
-                } label: {
-                    Label("All Unread", systemImage: "circle.dashed")
-                }
-                Button {
-                    downloads.enqueue(source, entry: shown, items: ItemOrder(field: .number, descending: false).sorted(visibleItems))
-                } label: {
-                    Label("All", systemImage: "square.stack")
-                }
-                if !downloads.downloads(for: source, entryURL: entry.url).isEmpty {
-                    Divider()
-                    Button(role: .destructive) {
-                        downloads.deleteAll(for: source, entryURL: entry.url)
+            NobuButtonPill {
+                if !source.isLocal {
+                    Menu {
+                        Button {
+                            downloads.enqueue(source, entry: shown, items: Array(unreadInOrder.prefix(1)))
+                        } label: {
+                            Label("Next Unread", systemImage: "1.circle")
+                        }
+                        Button {
+                            downloads.enqueue(source, entry: shown, items: Array(unreadInOrder.prefix(5)))
+                        } label: {
+                            Label("Next 5 Unread", systemImage: "5.circle")
+                        }
+                        Button {
+                            downloads.enqueue(source, entry: shown, items: Array(unreadInOrder.prefix(10)))
+                        } label: {
+                            Label("Next 10 Unread", systemImage: "10.circle")
+                        }
+                        Button {
+                            downloads.enqueue(source, entry: shown, items: unreadInOrder)
+                        } label: {
+                            Label("All Unread", systemImage: "circle.dashed")
+                        }
+                        Button {
+                            downloads.enqueue(source, entry: shown, items: ItemOrder(field: .number, descending: false).sorted(visibleItems))
+                        } label: {
+                            Label("All", systemImage: "square.stack")
+                        }
+                        if !downloads.downloads(for: source, entryURL: entry.url).isEmpty {
+                            Divider()
+                            Button(role: .destructive) {
+                                downloads.deleteAll(for: source, entryURL: entry.url)
+                            } label: {
+                                Label("Delete Downloads", systemImage: "trash")
+                            }
+                        }
                     } label: {
-                        Label("Delete Downloads", systemImage: "trash")
+                        NobuPillIcon(systemImage: "arrow.down.circle")
                     }
+                    .accessibilityLabel(Text("Download"))
                 }
-            } label: {
-                Image(systemName: "arrow.down.circle")
-                    .font(.title3)
-            }
-            .accessibilityLabel(Text("Download"))
-            .padding(.trailing, 6)
-            }
-            Button {
-                showingOptions = true
-            } label: {
-                Label("Sort & Filter", systemImage: filter.isActive
-                      ? "line.3.horizontal.decrease.circle.fill"
-                      : "line.3.horizontal.decrease.circle")
-                    .font(.subheadline.weight(.semibold))
+                Button {
+                    showingOptions = true
+                } label: {
+                    NobuPillIcon(systemImage: filter.isActive ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease")
+                }
+                .accessibilityLabel(Text("Sort & Filter"))
             }
         }
     }
@@ -800,6 +765,7 @@ struct ExtensionEntryView: View {
                 .padding(16)
         }
 
+        let lastID = visibleItems.last?.id
         LazyVStack(spacing: 0) {
             ForEach(visibleItems) { item in
                 HStack(spacing: 0) {
@@ -839,9 +805,11 @@ struct ExtensionEntryView: View {
                         .padding(.trailing, 10)
                     }
                 }
-                Divider().padding(.leading, 16)
+                if item.id != lastID { Divider().padding(.leading, 16) }
             }
         }
+        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .padding(.horizontal, 16)
     }
 
     // MARK: - Opening

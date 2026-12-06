@@ -687,20 +687,22 @@ struct VideoPlayerView: View {
             .foregroundStyle(.white)
             .frame(maxWidth: .infinity, alignment: .leading)
 
-            if viewModel.playbackSurface is AVPlayerVideoPlaybackSurface {
-                AirPlayButton()
-                    .frame(width: 32, height: 32)
+            // The player's buttons in one pill, as on the app's other screens.
+            HStack(spacing: 0) {
+                if viewModel.playbackSurface is AVPlayerVideoPlaybackSurface {
+                    AirPlayButton()
+                        .frame(width: 32, height: 32)
+                }
+                if chrome.isPictureInPicturePossible {
+                    iconButton("pip.enter", label: "Picture in Picture") { chrome.togglePictureInPicture() }
+                }
+                if onPlayEpisode != nil {
+                    iconButton("list.bullet", label: "Episodes") { present($showingEpisodes) }
+                }
+                settingsMenu(video: video)
             }
-
-            if chrome.isPictureInPicturePossible {
-                iconButton("pip.enter", label: "Picture in Picture") { chrome.togglePictureInPicture() }
-            }
-
-            if onPlayEpisode != nil {
-                iconButton("list.bullet", label: "Episodes") { present($showingEpisodes) }
-            }
-
-            settingsMenu(video: video)
+            .padding(.horizontal, 3)
+            .background(.white.opacity(0.14), in: Capsule())
 
             closeButton
         }
@@ -726,7 +728,6 @@ struct VideoPlayerView: View {
                 .font(.system(size: 17, weight: .semibold))
                 .foregroundStyle(.white)
                 .frame(width: 36, height: 36)
-                .background(.white.opacity(0.14), in: Circle())
         }
         .accessibilityLabel(Text("Playback Settings"))
         .simultaneousGesture(TapGesture().onEnded { hideTask?.cancel() })
@@ -1004,7 +1005,6 @@ struct VideoPlayerView: View {
                 .font(.system(size: size, weight: .semibold))
                 .foregroundStyle(.white)
                 .frame(width: size + 19, height: size + 19)
-                .background(.white.opacity(size > 20 ? 0 : 0.14), in: Circle())
         }
         .accessibilityLabel(Text(label))
     }

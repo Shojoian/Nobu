@@ -710,72 +710,86 @@ private struct ReaderHeaderView: View {
     let autoScrolls: Binding<Bool>?
 
     var body: some View {
-        HStack(alignment: .top) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title)
-                    .font(.subheadline.weight(.bold))
-                    .foregroundColor(.white)
-                    .lineLimit(1)
-
-                Text(chapterTitle)
-                    .font(.caption.weight(.semibold))
-                    .foregroundColor(.white.opacity(0.8))
-                    .lineLimit(1)
+        // The app's top bar: back on the left, the chapter over the series, then the actions in one pill.
+        HStack(spacing: 12) {
+            ReaderBackButton(action: onDismiss)
+            ReaderHeaderTitles(chapterTitle: chapterTitle, title: title)
+            Spacer(minLength: 0)
+            HStack(spacing: 0) {
+                if let onComments {
+                    Button(action: onComments) {
+                        Image(systemName: "text.bubble")
+                            .font(.body.weight(.semibold))
+                            .frame(width: 40, height: 40)
+                    }
+                    .accessibilityLabel("Comments")
+                }
+                Menu {
+                    if let autoScrolls {
+                        Toggle(isOn: autoScrolls) { Label("Auto-Scroll", systemImage: "arrow.down.to.line.compact") }
+                        Divider()
+                    }
+                    Button(action: onSavePage) { Label("Save Page", systemImage: "square.and.arrow.down") }
+                    Button(action: onSharePage) { Label("Share Page", systemImage: "square.and.arrow.up") }
+                    if let onSetCover {
+                        Button(action: onSetCover) { Label("Use as Cover", systemImage: "photo") }
+                    }
+                } label: {
+                    Image(systemName: "ellipsis")
+                        .font(.body.weight(.bold))
+                        .frame(width: 40, height: 40)
+                }
+                .accessibilityLabel("Page Options")
             }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 8)
+            .foregroundColor(.white)
+            .padding(.horizontal, 2)
             .background(.ultraThinMaterial, in: Capsule())
             .environment(\.colorScheme, .dark)
-
-            Spacer()
-
-            if let onComments {
-                Button(action: onComments) {
-                    Image(systemName: "text.bubble")
-                        .font(.body.weight(.bold))
-                        .foregroundColor(.white)
-                        .frame(width: 20, height: 20)
-                        .padding(12)
-                        .background(.ultraThinMaterial, in: Circle())
-                        .environment(\.colorScheme, .dark)
-                }
-                .accessibilityLabel("Comments")
-            }
-
-            Menu {
-                if let autoScrolls {
-                    Toggle(isOn: autoScrolls) { Label("Auto-Scroll", systemImage: "arrow.down.to.line.compact") }
-                    Divider()
-                }
-                Button(action: onSavePage) { Label("Save Page", systemImage: "square.and.arrow.down") }
-                Button(action: onSharePage) { Label("Share Page", systemImage: "square.and.arrow.up") }
-                if let onSetCover {
-                    Button(action: onSetCover) { Label("Use as Cover", systemImage: "photo") }
-                }
-            } label: {
-                Image(systemName: "ellipsis")
-                    .font(.body.weight(.bold))
-                    .foregroundColor(.white)
-                    .frame(width: 20, height: 20)
-                    .padding(12)
-                    .background(.ultraThinMaterial, in: Circle())
-                    .environment(\.colorScheme, .dark)
-            }
-            .accessibilityLabel("Page Options")
-
-            Button(action: onDismiss) {
-                Image(systemName: "xmark")
-                    .font(.body.weight(.bold))
-                    .foregroundColor(.white)
-                    .padding(12)
-                    .background(.ultraThinMaterial, in: Circle())
-                    .environment(\.colorScheme, .dark)
-            }
-            .accessibilityLabel("Close Reader")
         }
         .padding(.horizontal)
         // The header's container already keeps clear of the top safe area.
         .padding(.top, 8)
+        .padding(.bottom, 14)
+        .background(
+            LinearGradient(colors: [.black.opacity(0.85), .clear], startPoint: .top, endPoint: .bottom)
+                .ignoresSafeArea(edges: .top)
+        )
+    }
+}
+
+/// The round back button at the left of the reader's top bars.
+struct ReaderBackButton: View {
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: "chevron.left")
+                .font(.body.weight(.bold))
+                .foregroundColor(.white)
+                .frame(width: 40, height: 40)
+                .background(.ultraThinMaterial, in: Circle())
+                .environment(\.colorScheme, .dark)
+        }
+        .accessibilityLabel("Close Reader")
+    }
+}
+
+/// The chapter in bold over the series' title, as the reader's top bars show them.
+struct ReaderHeaderTitles: View {
+    let chapterTitle: String
+    let title: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 1) {
+            Text(chapterTitle)
+                .font(.headline)
+                .foregroundColor(.white)
+            Text(title)
+                .font(.caption.weight(.medium))
+                .foregroundColor(.white.opacity(0.75))
+        }
+        .lineLimit(1)
+        .shadow(color: .black.opacity(0.4), radius: 2)
     }
 }
 
@@ -798,79 +812,81 @@ private struct ReaderFooterView: View {
     private var canGoForward: Bool { displayIndex < displayTotal - 1 }
 
     var body: some View {
-        HStack {
-            chapterButton(
-                systemName: "backward.end.fill",
-                label: isRightToLeft ? String(localized: "Next Chapter") : String(localized: "Previous Chapter"),
-                isAvailable: isRightToLeft ? hasNext : hasPrev,
-                action: isRightToLeft ? onNextChapter : onPrevChapter
-            )
-
-            Spacer()
-
-            Button(action: onSettings) {
-                Image(systemName: "gearshape.fill")
-                    .font(.title3.weight(.semibold))
-                    .foregroundColor(.white)
-            }
-            .accessibilityLabel("Reader Settings")
-
-            Spacer()
-
-            HStack(spacing: 24) {
+        // A card: chapters and pages on top, the reading mode and settings under them.
+        VStack(spacing: 10) {
+            HStack(spacing: 10) {
+                chapterButton(
+                    systemName: "backward.end.fill",
+                    label: isRightToLeft ? String(localized: "Next Chapter") : String(localized: "Previous Chapter"),
+                    isAvailable: isRightToLeft ? hasNext : hasPrev,
+                    action: isRightToLeft ? onNextChapter : onPrevChapter
+                )
+                Spacer(minLength: 0)
                 pageButton(
                     systemName: "chevron.left",
                     label: isRightToLeft ? String(localized: "Next Page") : String(localized: "Previous Page"),
                     isEnabled: isRightToLeft ? canGoForward : canGoBack,
                     action: isRightToLeft ? onNextPage : onPrevPage
                 )
-
                 Text("\(displayTotal == 0 ? 0 : displayIndex + 1) / \(displayTotal)")
                     .font(.subheadline.weight(.bold).monospacedDigit())
                     .foregroundColor(.white)
-                    .frame(minWidth: 60, alignment: .center)
+                    .frame(minWidth: 72, alignment: .center)
                     .accessibilityLabel(
                         "Page \(displayTotal == 0 ? 0 : displayIndex + 1) of \(displayTotal)"
                     )
-
                 pageButton(
                     systemName: "chevron.right",
                     label: isRightToLeft ? String(localized: "Previous Page") : String(localized: "Next Page"),
                     isEnabled: isRightToLeft ? canGoBack : canGoForward,
                     action: isRightToLeft ? onPrevPage : onNextPage
                 )
+                Spacer(minLength: 0)
+                chapterButton(
+                    systemName: "forward.end.fill",
+                    label: isRightToLeft ? String(localized: "Previous Chapter") : String(localized: "Next Chapter"),
+                    isAvailable: isRightToLeft ? hasPrev : hasNext,
+                    action: isRightToLeft ? onPrevChapter : onNextChapter
+                )
             }
 
-            Spacer()
-
-            Menu {
-                Picker("Reading Mode", selection: $overrideViewer) {
-                    ForEach(ReaderSettingsView.modes, id: \.self) { mode in
-                        Text(ReaderSettingsView.modeName(mode)).tag(mode)
+            HStack(spacing: 6) {
+                Menu {
+                    Picker("Reading Mode", selection: $overrideViewer) {
+                        ForEach(ReaderSettingsView.modes, id: \.self) { mode in
+                            Text(ReaderSettingsView.modeName(mode)).tag(mode)
+                        }
                     }
+                } label: {
+                    toolLabel(ReaderSettingsView.modeName(overrideViewer), systemImage: "book")
                 }
-            } label: {
-                Image(systemName: "book.fill")
-                    .font(.title3.weight(.semibold))
-                    .foregroundColor(.white)
+                .accessibilityLabel("Reading Mode")
+
+                Button(action: onSettings) {
+                    toolLabel(String(localized: "Settings"), systemImage: "gearshape")
+                }
+                .accessibilityLabel("Reader Settings")
             }
-            .accessibilityLabel("Reading Mode")
-
-            Spacer()
-
-            chapterButton(
-                systemName: "forward.end.fill",
-                label: isRightToLeft ? String(localized: "Previous Chapter") : String(localized: "Next Chapter"),
-                isAvailable: isRightToLeft ? hasPrev : hasNext,
-                action: isRightToLeft ? onPrevChapter : onNextChapter
-            )
         }
-        .padding(.horizontal, 24)
-        .padding(.vertical, 14)
-        .background(.ultraThinMaterial, in: Capsule())
+        .padding(12)
+        .background(Color(white: 0.11).opacity(0.94), in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).stroke(.white.opacity(0.08)))
         .environment(\.colorScheme, .dark)
-        .padding(.horizontal, 20)
+        .padding(.horizontal, 12)
         .padding(.bottom, safeAreaBottom)
+    }
+
+    private func toolLabel(_ title: String, systemImage: String) -> some View {
+        VStack(spacing: 3) {
+            Image(systemName: systemImage)
+                .font(.system(size: 18, weight: .semibold))
+            Text(title)
+                .font(.caption2.weight(.semibold))
+                .lineLimit(1)
+        }
+        .foregroundColor(Color(white: 0.82))
+        .frame(maxWidth: .infinity, minHeight: 46)
+        .contentShape(Rectangle())
     }
 
     @ViewBuilder
@@ -883,13 +899,15 @@ private struct ReaderFooterView: View {
         if isAvailable {
             Button(action: action) {
                 Image(systemName: systemName)
-                    .font(.body.weight(.semibold))
+                    .font(.system(size: 15, weight: .semibold))
                     .foregroundColor(.white)
+                    .frame(width: 36, height: 36)
+                    .background(Color(white: 0.23), in: Circle())
             }
             .accessibilityLabel(label)
         } else {
             Color.clear
-                .frame(width: 16, height: 16)
+                .frame(width: 36, height: 36)
                 .accessibilityHidden(true)
         }
     }

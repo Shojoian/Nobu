@@ -9,6 +9,8 @@ struct ExtensionSourceView: View {
     var readerFactory: MediaDetailReaderViewFactory?
     /// Searched for when the page opens.
     var initialQuery: String?
+    /// Opens on the latest titles instead of the popular ones.
+    var startsWithLatest = false
     @State private var store = ExtensionStore.shared
     @State private var library = ExtensionLibrary.shared
     @State private var mode: ExtensionStore.BrowseMode = .popular
@@ -29,6 +31,20 @@ struct ExtensionSourceView: View {
 
     var body: some View {
         ScrollView {
+            NobuSearchField(Text("Search \(source.name)"), text: $query) {
+                if !source.isLocal && !source.isSearchOnly {
+                    NobuSearchFieldButton(
+                        label: "Filters",
+                        systemImage: filters.isEmpty ? "line.3.horizontal.decrease" : "line.3.horizontal.decrease.circle.fill"
+                    ) {
+                        showingFilters = true
+                    }
+                }
+            } onSubmit: {
+                mode = .search
+                Task { await reload() }
+            }
+            .padding(.top, 8)
             if mode == .search, !filters.isEmpty {
                 Button {
                     filters = []
@@ -54,7 +70,7 @@ struct ExtensionSourceView: View {
                         ExtensionEntryView(source: source, entry: entry, readerFactory: readerFactory)
                     } label: {
                         EntryCover(entry: entry, source: source)
-                            .overlay(alignment: .topTrailing) {
+                            .overlay(alignment: .topLeading) {
                                 if library.contains(source, entry) {
                                     Image(systemName: "heart.fill")
                                         .font(.caption.weight(.bold))
@@ -103,15 +119,16 @@ struct ExtensionSourceView: View {
                     .padding()
             }
         }
+        .scrollDismissesKeyboard(.immediately)
         .navigationTitle(source.name)
+        .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItemGroup(placement: .topBarTrailing) {
-                if !source.isLocal && !source.isSearchOnly {
+                if let base = source.baseUrl, let url = URL(string: base) {
                     Button {
-                        showingFilters = true
+                        browserPage = BrowserPage(url: url)
                     } label: {
-                        Label("Filters", systemImage: filters.isEmpty
-                              ? "line.3.horizontal.decrease.circle" : "line.3.horizontal.decrease.circle.fill")
+                        Label("Open Website or Sign In", systemImage: "safari")
                     }
                 }
                 Menu {
@@ -128,11 +145,6 @@ struct ExtensionSourceView: View {
                         }
                     }
                     if let base = source.baseUrl, let url = URL(string: base) {
-                        Button {
-                            browserPage = BrowserPage(url: url)
-                        } label: {
-                            Label("Open Website or Sign In", systemImage: "safari")
-                        }
                         Button {
                             Task {
                                 await store.clearCookies(for: url)
@@ -157,11 +169,6 @@ struct ExtensionSourceView: View {
         .sheet(isPresented: $showingSettings, onDismiss: { Task { await reload() } }) {
             ExtensionSettingsView(source: source)
         }
-        .searchable(text: $query, prompt: Text("Search \(source.name)"))
-        .onSubmit(of: .search) {
-            mode = .search
-            Task { await reload() }
-        }
         .onChange(of: query) { _, newValue in
             if newValue.isEmpty && mode == .search && filters.isEmpty {
                 mode = .popular
@@ -185,6 +192,9 @@ struct ExtensionSourceView: View {
                 mode = .search
             } else if source.isSearchOnly {
                 // Nothing to list until a search.
+            } else if startsWithLatest, source.supportsLatest, mode == .popular {
+                // Changing the mode loads the list.
+                mode = .latest
             } else if !restoreListing(mode) {
                 await reload()
             }

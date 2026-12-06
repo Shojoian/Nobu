@@ -1,7 +1,7 @@
 import Foundation
 import Observation
 
-/// Settings > Network for extensions: their DNS and user agent.
+/// Settings > Network for extensions: their DNS, TLS and user agent.
 @Observable
 final class NetworkExtras {
     static let shared = NetworkExtras()
@@ -27,6 +27,10 @@ final class NetworkExtras {
     var dns: DNS {
         didSet { UserDefaults.standard.set(dns.rawValue, forKey: Keys.dns) }
     }
+    /// Extensions' secure connections are made by iOS (as Safari's are) instead of Java.
+    var appleTls: Bool {
+        didSet { UserDefaults.standard.set(appleTls, forKey: Keys.appleTls) }
+    }
     /// Empty for WebKit's own.
     var userAgent: String {
         didSet { UserDefaults.standard.set(userAgent, forKey: Keys.userAgent) }
@@ -34,11 +38,13 @@ final class NetworkExtras {
 
     private enum Keys {
         static let dns = "nobu_secure_dns"
+        static let appleTls = "nobu_apple_tls"
         static let userAgent = "nobu_custom_user_agent"
     }
 
     private init() {
         dns = UserDefaults.standard.string(forKey: Keys.dns).flatMap(DNS.init(rawValue:)) ?? .system
+        appleTls = UserDefaults.standard.object(forKey: Keys.appleTls) as? Bool ?? true
         userAgent = UserDefaults.standard.string(forKey: Keys.userAgent) ?? ""
     }
 }

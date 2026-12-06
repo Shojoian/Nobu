@@ -779,7 +779,7 @@ final class SettingsViewModelTests: XCTestCase {
         XCTAssertTrue(source.contains("@StateObject private var viewModel"))
         XCTAssertTrue(source.contains("DiscordRPCManager"))
         XCTAssertTrue(source.contains("Connecting..."))
-        XCTAssertTrue(source.contains("Error: "))
+        XCTAssertTrue(source.contains("Not Connected"))
     }
 
     func testStorageStartsFromCommittedLimitAndExposesExactChoices() async throws {

@@ -12,9 +12,20 @@ static JavaVM *services_vm;
 static jclass services_class;
 static jmethodID js_call_method;
 static nobu_web_handler web_handler;
+static nobu_tls_open tls_open_handler;
+static nobu_tls_read tls_read_handler;
+static nobu_tls_write tls_write_handler;
+static nobu_tls_close tls_close_handler;
 
 void nobu_set_web_handler(nobu_web_handler handler) {
     web_handler = handler;
+}
+
+void nobu_set_tls_handlers(nobu_tls_open open, nobu_tls_read read, nobu_tls_write write, nobu_tls_close close) {
+    tls_open_handler = open;
+    tls_read_handler = read;
+    tls_write_handler = write;
+    tls_close_handler = close;
 }
 
 // ---- strings ----
@@ -150,6 +161,69 @@ static void JNICALL web_view(JNIEnv *env, jclass cls, jstring command, jstring p
     (*env)->ReleaseStringUTFChars(env, params, p);
 }
 
+// ---- TLS ----
+
+/// The most a read hands over at once: Java asks for 8 KiB or so.
+#define TLS_READ_CHUNK (64 * 1024)
+
+static jstring JNICALL tls_open(JNIEnv *env, jclass cls, jstring address, jint port, jstring server_name, jstring alpn, jint timeout) {
+    const char *a = (*env)->GetStringUTFChars(env, address, NULL);
+    const char *n = (*env)->GetStringUTFChars(env, server_name, NULL);
+    const char *p = (*env)->GetStringUTFChars(env, alpn, NULL);
+    char *answer = tls_open_handler(a, (int)port, n, p, (int)timeout);
+    (*env)->ReleaseStringUTFChars(env, address, a);
+    (*env)->ReleaseStringUTFChars(env, server_name, n);
+    (*env)->ReleaseStringUTFChars(env, alpn, p);
+    jstring result = (*env)->NewStringUTF(env, answer ? answer : "!no answer");
+    free(answer);
+    return result;
+}
+
+static jint JNICALL tls_read(JNIEnv *env, jclass cls, jlong handle, jbyteArray buffer, jint offset, jint length, jint timeout) {
+    if (length <= 0) return 0;
+    if (length > TLS_READ_CHUNK) length = TLS_READ_CHUNK;
+    // Read into our own memory: the call can wait a long time, and Java's array may move meanwhile.
+    jbyte *chunk = malloc((size_t)length);
+    if (!chunk) return -3;
+    int count = tls_read_handler((int64_t)handle, chunk, (int)length, (int)timeout);
+    if (count > 0) (*env)->SetByteArrayRegion(env, buffer, offset, count, chunk);
+    free(chunk);
+    return (jint)count;
+}
+
+static jint JNICALL tls_write(JNIEnv *env, jclass cls, jlong handle, jbyteArray buffer, jint offset, jint length) {
+    if (length <= 0) return 0;
+    jbyte *chunk = malloc((size_t)length);
+    if (!chunk) return -1;
+    (*env)->GetByteArrayRegion(env, buffer, offset, length, chunk);
+    int result = tls_write_handler((int64_t)handle, chunk, (int)length);
+    free(chunk);
+    return (jint)result;
+}
+
+static void JNICALL tls_close(JNIEnv *env, jclass cls, jlong handle) {
+    tls_close_handler((int64_t)handle);
+}
+
+/// Registers the TLS natives when the app set handlers, and tells the host it has them.
+static void register_tls(JNIEnv *env) {
+    if (!tls_open_handler || !tls_read_handler || !tls_write_handler || !tls_close_handler) return;
+    jmethodID registered = (*env)->GetStaticMethodID(env, services_class, "registeredTls", "()V");
+    if (!registered) { (*env)->ExceptionClear(env); return; }
+    JNINativeMethod natives[] = {
+        { "tlsOpen", "(Ljava/lang/String;ILjava/lang/String;Ljava/lang/String;I)Ljava/lang/String;", (void *)tls_open },
+        { "tlsRead", "(J[BIII)I", (void *)tls_read },
+        { "tlsWrite", "(J[BII)I", (void *)tls_write },
+        { "tlsClose", "(J)V", (void *)tls_close },
+    };
+    if ((*env)->RegisterNatives(env, services_class, natives, sizeof(natives) / sizeof(natives[0])) != JNI_OK) {
+        (*env)->ExceptionClear(env);
+        return;
+    }
+    (*env)->CallStaticVoidMethod(env, services_class, registered);
+    (*env)->ExceptionClear(env);
+}
+
 // ---- registration ----
 
 void nobu_register_host_services(JNIEnv *env) {
@@ -174,4 +248,5 @@ void nobu_register_host_services(JNIEnv *env) {
     }
     (*env)->CallStaticVoidMethod(env, services_class, registered, (jboolean)(web_handler != NULL));
     (*env)->ExceptionClear(env);
+    register_tls(env);
 }

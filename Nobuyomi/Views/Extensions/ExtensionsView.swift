@@ -16,18 +16,59 @@ struct ExtensionsView: View {
     @State private var pins = SourcePins.shared
     @State private var isUpdating = false
     @State private var updateFailures: [String] = []
+    @State private var path = NavigationPath()
+    /// What the search field held when it was sent to every source.
+    @State private var searchedQuery = ""
+    @AppStorage("nobu_browse_kind") private var kind: BrowseKind = .all
+
+    /// Which sources Browse lists.
+    enum BrowseKind: String {
+        case all
+        case anime
+        case manga
+        case novels
+
+        func admits(_ source: ExtensionSource) -> Bool {
+            switch self {
+            case .all: true
+            case .anime: source.kind == .anime
+            case .manga: source.kind == .manga && !source.isNovel
+            case .novels: source.isNovel
+            }
+        }
+    }
+
+    /// A source to open, on its latest titles or its popular ones.
+    private struct SourceRoute: Hashable {
+        let source: ExtensionSource
+        var latest = false
+    }
+
+    private var hasNovels: Bool { store.sources.contains { $0.isNovel } }
+
+    /// Novels is offered only while there are novel sources.
+    private var shownKind: BrowseKind { kind == .novels && !hasNovels ? .all : kind }
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             List {
+                Section {
+                    top
+                }
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets())
+                .listRowSeparator(.hidden)
                 statusSection
-                updatesSection
                 if query.isEmpty {
                     sourceList(String(localized: "Last Used"), sources: pins.lastUsed(among: shownSources))
                     sourceList(String(localized: "Pinned"), sources: pins.pinned(among: shownSources))
                 }
-                sourceSection(String(localized: "Anime"), kind: .anime)
-                sourceSection(String(localized: "Manga"), kind: .manga)
+                if shownKind == .all {
+                    sourceSection(String(localized: "Anime"), kind: .anime)
+                    sourceSection(String(localized: "Manga"), kind: .manga)
+                } else {
+                    sourceList(String(localized: "All Sources"), sources: shownSources)
+                }
                 if store.status == .ready && store.installed.isEmpty {
                     Section {
                         Button {
@@ -48,33 +89,14 @@ struct ExtensionsView: View {
                 }
             }
             .listStyle(.insetGrouped)
-            .navigationTitle("Browse")
-            .searchable(text: $query, prompt: Text("Filter sources"))
+            .listSectionSpacing(.compact)
+            .scrollDismissesKeyboard(.immediately)
+            .nobuTabRoot(Text("Browse"))
             .navigationDestination(for: ExtensionSource.self) { source in
                 ExtensionSourceView(source: source, readerFactory: readerFactory)
             }
-            .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button {
-                        showingSearch = true
-                    } label: {
-                        Label("Search All Extensions", systemImage: "magnifyingglass")
-                    }
-                    .disabled(store.status != .ready)
-                }
-                ToolbarItemGroup(placement: .topBarTrailing) {
-                    Button {
-                        showingLanguages = true
-                    } label: {
-                        Label("Languages", systemImage: languages.enabledLanguages == nil ? "character.bubble" : "character.bubble.fill")
-                    }
-                    Button {
-                        showingRepos = true
-                    } label: {
-                        Label("Extensions", systemImage: "shippingbox")
-                    }
-                    .disabled(store.status != .ready)
-                }
+            .navigationDestination(for: SourceRoute.self) { route in
+                ExtensionSourceView(source: route.source, readerFactory: readerFactory, startsWithLatest: route.latest)
             }
             .sheet(isPresented: $showingRepos) {
                 ExtensionReposView()
@@ -86,7 +108,7 @@ struct ExtensionsView: View {
                 ExtensionSettingsView(source: source)
             }
             .sheet(isPresented: $showingSearch) {
-                ExtensionGlobalSearchView(readerFactory: readerFactory, showsDone: true)
+                ExtensionGlobalSearchView(readerFactory: readerFactory, showsDone: true, initialQuery: searchedQuery)
             }
             .task { await store.bootstrap() }
             .refreshable { await store.refreshInstalled() }
@@ -133,28 +155,87 @@ struct ExtensionsView: View {
         }
     }
 
+    /// The header, the search field, extension updates and the kinds, above the sources.
+    private var top: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            NobuTabHeader(Text("Browse")) {
+                Button {
+                    showingRepos = true
+                } label: {
+                    NobuPillIcon(systemImage: "square.grid.2x2")
+                }
+                .accessibilityLabel(Text("Extensions"))
+                .disabled(store.status != .ready)
+                Button {
+                    showingLanguages = true
+                } label: {
+                    NobuPillIcon(systemImage: languages.enabledLanguages == nil ? "character.bubble" : "character.bubble.fill")
+                }
+                .accessibilityLabel(Text("Languages"))
+            }
+            // Typing narrows the sources; Search sends it to every source.
+            NobuSearchField(Text("Search every source"), text: $query, onSubmit: searchEverySource)
+            updatesBanner
+            Picker("Kind", selection: $kind) {
+                Text("All").tag(BrowseKind.all)
+                Text("Anime").tag(BrowseKind.anime)
+                Text("Manga").tag(BrowseKind.manga)
+                if hasNovels {
+                    Text("Novels").tag(BrowseKind.novels)
+                }
+            }
+            .pickerStyle(.segmented)
+            .padding(.horizontal, 16)
+        }
+        .padding(.bottom, 4)
+    }
+
+    private func searchEverySource() {
+        let text = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty, store.status == .ready else { return }
+        searchedQuery = text
+        showingSearch = true
+    }
+
+    /// Updates for installed extensions: opens the extensions, or updates them all.
     @ViewBuilder
-    private var updatesSection: some View {
+    private var updatesBanner: some View {
         let updates = store.availableUpdates
         if !updates.isEmpty {
-            Section {
-                ForEach(updates, id: \.update.packageName) { item in
+            HStack(spacing: 12) {
+                Button {
+                    showingRepos = true
+                } label: {
                     HStack(spacing: 12) {
-                        ExtensionIcon(url: item.update.iconUrl.flatMap { URL(string: $0) }, kind: item.update.kind)
-                            .frame(width: 32, height: 32)
-                        Text(item.update.name)
-                        Spacer()
-                        Text("v\(item.update.versionName)")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
+                        NobuIconTile(systemImage: "arrow.down", color: .accentColor, size: 36)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Group {
+                                if updates.count == 1 {
+                                    Text("1 update ready")
+                                } else {
+                                    Text("\(updates.count) updates ready")
+                                }
+                            }
+                            .font(.subheadline.weight(.semibold))
+                            if updateFailures.isEmpty {
+                                Text(updates.map(\.update.name).formatted())
+                                    .font(.footnote)
+                                    .foregroundStyle(.secondary)
+                                    .lineLimit(1)
+                            } else {
+                                Text("Couldn't update \(updateFailures.formatted()).")
+                                    .font(.footnote)
+                                    .foregroundStyle(.red)
+                                    .lineLimit(2)
+                            }
+                        }
+                        Spacer(minLength: 0)
                     }
+                    .contentShape(Rectangle())
                 }
+                .buttonStyle(.plain)
                 if isUpdating {
-                    HStack(spacing: 12) {
-                        ProgressView()
-                        Text("Updating…")
-                            .foregroundStyle(.secondary)
-                    }
+                    ProgressView()
                 } else {
                     Button("Update All") {
                         Task {
@@ -163,15 +244,15 @@ struct ExtensionsView: View {
                             isUpdating = false
                         }
                     }
+                    .font(.subheadline.weight(.bold))
+                    .buttonStyle(.borderedProminent)
+                    .buttonBorderShape(.capsule)
+                    .controlSize(.small)
                 }
-                if !updateFailures.isEmpty {
-                    Text("Couldn't update \(updateFailures.formatted()).")
-                        .font(.footnote)
-                        .foregroundStyle(.red)
-                }
-            } header: {
-                Text("Extension Updates")
             }
+            .padding(12)
+            .background(Color.accentColor.opacity(0.14), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .padding(.horizontal, 16)
         }
     }
 
@@ -179,6 +260,7 @@ struct ExtensionsView: View {
     private var shownSources: [ExtensionSource] {
         store.sources
             .filter { languages.isEnabled($0.lang) }
+            .filter { shownKind.admits($0) }
             .filter { query.isEmpty || $0.name.localizedCaseInsensitiveContains(query) }
             .sorted { lhs, rhs in
                 if lhs.name != rhs.name { return lhs.name.localizedCaseInsensitiveCompare(rhs.name) == .orderedAscending }
@@ -195,9 +277,7 @@ struct ExtensionsView: View {
         if !sources.isEmpty {
             Section {
                 ForEach(sources) { source in
-                    NavigationLink(value: source) {
-                        SourceRow(source: source, iconURL: store.iconURL(for: source.packageName), isPinned: pins.isPinned(source))
-                    }
+                    sourceRow(source)
                     .swipeActions(edge: .leading) {
                         Button {
                             pins.toggle(source)
@@ -233,6 +313,33 @@ struct ExtensionsView: View {
     }
 }
 
+extension ExtensionsView {
+    /// A source: the row opens it, and Latest opens it on its newest titles.
+    private func sourceRow(_ source: ExtensionSource) -> some View {
+        HStack(spacing: 10) {
+            Button {
+                path.append(SourceRoute(source: source))
+            } label: {
+                SourceRow(source: source, iconURL: store.iconURL(for: source.packageName), isPinned: pins.isPinned(source))
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            if source.supportsLatest, !source.isSearchOnly {
+                Button("Latest") {
+                    path.append(SourceRoute(source: source, latest: true))
+                }
+                .font(.subheadline.weight(.semibold))
+                .buttonStyle(.borderless)
+            } else {
+                Image(systemName: "chevron.right")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(.tertiary)
+                    .accessibilityHidden(true)
+            }
+        }
+    }
+}
+
 private struct SourceRow: View {
     let source: ExtensionSource
     let iconURL: URL?
@@ -245,14 +352,7 @@ private struct SourceRow: View {
             VStack(alignment: .leading, spacing: 3) {
                 Text(source.name)
                     .font(.body.weight(.medium))
-                HStack(spacing: 6) {
-                    LanguageBadge(language: source.lang)
-                    if source.supportsLatest {
-                        Text("Latest")
-                            .font(.caption2)
-                            .foregroundStyle(.secondary)
-                    }
-                }
+                LanguageBadge(language: source.lang)
             }
             Spacer(minLength: 0)
             if isPinned {
@@ -357,57 +457,225 @@ struct LanguageFilterView: View {
 
 // MARK: - Repositories
 
-/// Added repositories, their extensions, and installing or removing them.
+/// Installed extensions, with their updates, and the repositories to install more from.
 struct ExtensionReposView: View {
     @State private var store = ExtensionStore.shared
     @State private var newRepoURL = ""
+    @State private var page: Page = .installed
+    @State private var query = ""
+    @State private var busy: Set<String> = []
+    @State private var actionError: String?
     @Environment(\.dismiss) private var dismiss
+
+    private enum Page: Hashable {
+        case installed
+        case repositories
+    }
 
     var body: some View {
         NavigationStack {
             List {
                 Section {
-                    TextField("Repository URL", text: $newRepoURL)
-                        .textInputAutocapitalization(.never)
-                        .autocorrectionDisabled()
-                        .keyboardType(.URL)
-                        .onSubmit(addRepo)
-                    Button("Add Repository", action: addRepo)
-                        .disabled(newRepoURL.trimmingCharacters(in: .whitespaces).isEmpty)
-                } footer: {
-                    Text("Nobuyomi comes without extensions or repositories. Add the address of one you trust: an extension index, or the JSON file of a JavaScript or TypeScript module. Installing an extension runs its code on this device.")
-                }
-
-                Section("Repositories") {
-                    ForEach(store.repoURLs, id: \.self) { url in
-                        NavigationLink {
-                            RepoExtensionsView(repoURL: url)
-                        } label: {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(store.repos[url]?.name ?? url)
-                                    .lineLimit(1)
-                                HStack(spacing: 4) {
-                                    if let count = store.repos[url]?.extensions.count {
-                                        Text("\(count) extensions ·")
-                                    }
-                                    Text(url)
-                                        .lineLimit(1)
-                                }
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                            }
+                    VStack(spacing: 12) {
+                        NobuSearchField(page == .installed ? Text("Search extensions") : Text("Search repositories"), text: $query)
+                        Picker("Page", selection: $page) {
+                            Text("Installed").tag(Page.installed)
+                            Text("Repositories").tag(Page.repositories)
                         }
+                        .pickerStyle(.segmented)
+                        .padding(.horizontal, 16)
                     }
-                    .onDelete { offsets in
-                        for url in offsets.map({ store.repoURLs[$0] }) { store.removeRepo(url) }
-                    }
+                    .padding(.vertical, 4)
+                }
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets())
+                .listRowSeparator(.hidden)
+
+                switch page {
+                case .installed:
+                    installedSections
+                case .repositories:
+                    repositorySections
                 }
             }
+            .listSectionSpacing(.compact)
+            .scrollDismissesKeyboard(.immediately)
             .navigationTitle("Extensions")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Done") { dismiss() }
+                }
+            }
+            .alert("Couldn't complete that", isPresented: Binding(
+                get: { actionError != nil },
+                set: { if !$0 { actionError = nil } }
+            )) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text(actionError ?? "")
+            }
+        }
+    }
+
+    private func matches(_ name: String) -> Bool {
+        query.isEmpty || name.localizedCaseInsensitiveContains(query)
+    }
+
+    // MARK: Installed
+
+    @ViewBuilder
+    private var installedSections: some View {
+        let updates = store.availableUpdates.filter { matches($0.update.name) }
+        if !updates.isEmpty {
+            Section {
+                ForEach(updates, id: \.update.packageName) { item in
+                    HStack(spacing: 12) {
+                        ExtensionIcon(url: item.update.iconUrl.flatMap { URL(string: $0) }, kind: item.update.kind)
+                            .frame(width: 40, height: 40)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(item.update.name)
+                                .font(.body.weight(.semibold))
+                            Text(verbatim: "\(store.installedVersion(of: item.update.packageName)?.versionName ?? "") → \(item.update.versionName)")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                        Spacer(minLength: 0)
+                        if busy.contains(item.update.packageName) {
+                            ProgressView()
+                        } else {
+                            Button("Update") { update(item.update, from: item.repoURL) }
+                                .font(.subheadline.weight(.bold))
+                                .buttonStyle(.borderedProminent)
+                                .buttonBorderShape(.capsule)
+                                .controlSize(.small)
+                        }
+                    }
+                }
+            } header: {
+                Text("Updates · \(updates.count)")
+            }
+        }
+        Section {
+            if store.installed.isEmpty {
+                Text("No extensions yet. Add a repository, then install extensions from it.")
+                    .foregroundStyle(.secondary)
+            }
+            ForEach(installedShown) { ext in
+                HStack(spacing: 12) {
+                    ExtensionIcon(url: store.iconURL(for: ext.packageName), kind: ext.kind)
+                        .frame(width: 40, height: 40)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(ext.name)
+                            .font(.body.weight(.semibold))
+                        HStack(spacing: 4) {
+                            Text(ext.kind == .anime ? "Anime" : "Manga")
+                            Text(verbatim: "· v\(ext.versionName)")
+                            if ext.nsfw {
+                                Text("18+").foregroundStyle(.red)
+                            }
+                        }
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    }
+                    Spacer(minLength: 0)
+                    if busy.contains(ext.packageName) {
+                        ProgressView()
+                    }
+                }
+                .swipeActions {
+                    Button(role: .destructive) {
+                        uninstall(ext.packageName)
+                    } label: {
+                        Label("Uninstall", systemImage: "trash")
+                    }
+                }
+                .contextMenu {
+                    Button(role: .destructive) {
+                        uninstall(ext.packageName)
+                    } label: {
+                        Label("Uninstall", systemImage: "trash")
+                    }
+                }
+            }
+        } header: {
+            Text("Installed")
+        } footer: {
+            Text("Extensions come from repositories you add. Nobuyomi comes with none.")
+        }
+    }
+
+    private var installedShown: [InstalledExtension] {
+        store.installed
+            .filter { matches($0.name) }
+            .sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
+    }
+
+    private func update(_ ext: RepoExtension, from repoURL: String) {
+        busy.insert(ext.packageName)
+        Task {
+            defer { busy.remove(ext.packageName) }
+            do {
+                try await store.install(ext, from: repoURL)
+            } catch {
+                actionError = error.localizedDescription
+            }
+        }
+    }
+
+    private func uninstall(_ packageName: String) {
+        busy.insert(packageName)
+        Task {
+            defer { busy.remove(packageName) }
+            do {
+                try await store.uninstall(packageName)
+            } catch {
+                actionError = error.localizedDescription
+            }
+        }
+    }
+
+    // MARK: Repositories
+
+    @ViewBuilder
+    private var repositorySections: some View {
+        Section {
+            TextField("Repository URL", text: $newRepoURL)
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+                .keyboardType(.URL)
+                .onSubmit(addRepo)
+            Button("Add Repository", action: addRepo)
+                .disabled(newRepoURL.trimmingCharacters(in: .whitespaces).isEmpty)
+        } footer: {
+            Text("Nobuyomi comes without extensions or repositories. Add the address of one you trust: an extension index, or the JSON file of a JavaScript or TypeScript module. Installing an extension runs its code on this device.")
+        }
+
+        Section("Repositories") {
+            ForEach(store.repoURLs.filter { matches(store.repos[$0]?.name ?? $0) }, id: \.self) { url in
+                NavigationLink {
+                    RepoExtensionsView(repoURL: url)
+                } label: {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(store.repos[url]?.name ?? url)
+                            .lineLimit(1)
+                        HStack(spacing: 4) {
+                            if let count = store.repos[url]?.extensions.count {
+                                Text("\(count) extensions ·")
+                            }
+                            Text(url)
+                                .lineLimit(1)
+                        }
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    }
+                }
+                .swipeActions {
+                    Button(role: .destructive) {
+                        store.removeRepo(url)
+                    } label: {
+                        Label("Remove", systemImage: "trash")
+                    }
                 }
             }
         }

@@ -17,7 +17,7 @@ class CloudflareInterceptor(
 
     override fun intercept(chain: Interceptor.Chain): Response {
         val response = chain.proceed(chain.request())
-        if (response.code in CHALLENGE_CODES && response.header("Server") in SERVER_CHECK) {
+        if (isChallenge(response)) {
             response.close()
             throw CloudflareChallengeException(chain.request().url.toString())
         }
@@ -32,8 +32,33 @@ class CloudflareInterceptor(
         @Volatile
         var userAgentSetter: ((String) -> Unit)? = null
 
-        private val CHALLENGE_CODES = listOf(403, 503)
+        private val CHALLENGE_CODES = listOf(403, 429, 503)
         private val SERVER_CHECK = arrayOf("cloudflare-nginx", "cloudflare")
+
+        /** Found only in Cloudflare's challenge pages: its challenge script and the page that loads it. */
+        private val CHALLENGE_MARKERS = listOf(
+            "/cdn-cgi/challenge-platform/",
+            "window._cf_chl_opt",
+            "cf-browser-verification",
+            "cf_chl_",
+            "<title>Just a moment...</title>",
+        )
+
+        /** Enough of the page to find a marker: challenge pages put them in their first few kilobytes. */
+        private const val PEEK = 64L * 1024
+
+        /**
+         * Whether [response] is a check that a browser can pass. Cloudflare says so in `cf-mitigated`;
+         * otherwise only its challenge page has the challenge script. A Cloudflare 403 without one is
+         * the site refusing the request (a ban, a missing header, a rate limit), which the extension
+         * sees as it is, since a web view can't pass it.
+         */
+        fun isChallenge(response: Response): Boolean {
+            if (response.header("cf-mitigated").equals("challenge", ignoreCase = true)) return true
+            if (response.code !in CHALLENGE_CODES || response.header("Server") !in SERVER_CHECK) return false
+            val page = runCatching { response.peekBody(PEEK).string() }.getOrDefault("")
+            return CHALLENGE_MARKERS.any { it in page }
+        }
     }
 }
 

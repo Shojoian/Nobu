@@ -64,9 +64,15 @@ class UntrustedSignerException(message: String) : ExtensionInstallException(mess
  * each in its own class loader.
  */
 object ExtensionRegistry {
-    // Extension-lib versions this host implements. Matches Suwayomi (manga) and Nekoyomi (anime).
+    // Extension-lib versions this host implements and was tested with. Others install too: older ones
+    // use calls the host keeps, and a newer one usually only adds calls. One that needs something the
+    // host lacks fails when that call is made, with a message that says so (see HostApi.linkageMessage).
     val MANGA_LIB_VERSIONS = 1.3..1.6
     val ANIME_LIB_VERSIONS = 12.0..17.0
+
+    /** Whether [lib] is outside what this host was tested with, for [kind]. */
+    fun untested(kind: ExtensionKind, lib: Double): Boolean =
+        lib !in (if (kind == ExtensionKind.ANIME) ANIME_LIB_VERSIONS else MANGA_LIB_VERSIONS)
 
     private lateinit var root: File
     private val json by lazy { Injekt.get<Json>() }
@@ -127,10 +133,6 @@ object ExtensionRegistry {
 
             if (info.packageName != ext.packageName) {
                 throw ExtensionInstallException("Repo lists ${ext.packageName} but the APK is ${info.packageName}.")
-            }
-            val supported = if (kind == ExtensionKind.ANIME) ANIME_LIB_VERSIONS else MANGA_LIB_VERSIONS
-            if (info.libVersion !in supported) {
-                throw ExtensionInstallException("${ext.name} uses extension-lib ${info.libVersion}; supported: $supported.")
             }
             when {
                 repo.signingKey != null && info.signerSha256 != repo.signingKey ->

@@ -280,7 +280,8 @@ final class ExtensionDownloads {
         }
         isWaitingForNetwork = false
         do {
-            let result = try await download(job)
+            // Nobody waits on a download: a Cloudflare check that wants a tap fails it instead of opening.
+            let result = try await CloudflarePrompt.$isQuiet.withValue(true) { try await download(job) }
             completed[result.id] = result
             save()
             queue.removeAll { $0.id == job.id }

@@ -22,53 +22,60 @@ struct SettingsView: View {
     var body: some View {
         NavigationView {
             List {
+                Section {
+                    NobuTabHeader(Text("Settings"))
+                }
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets())
+                .listRowSeparator(.hidden)
+
                 Section(header: Text("General")) {
                     NavigationLink(destination: viewFactory.makeSettingsDestination(for: .appearance)) {
-                        Label("Appearance", systemImage: "paintpalette")
+                        NobuSettingsLabel(title: "Appearance", systemImage: "paintbrush.fill", color: .blue)
                     }
                     NavigationLink(destination: viewFactory.makeSettingsDestination(for: .library)) {
-                        Label("Library", systemImage: "books.vertical")
+                        NobuSettingsLabel(title: "Library", systemImage: "books.vertical.fill", color: .orange)
                     }
                     NavigationLink(destination: ReadingAndWatchingSettingsView()) {
-                        Label("Reading and Watching", systemImage: "book.and.wrench")
+                        NobuSettingsLabel(title: "Reading and Watching", systemImage: "book.fill", color: .green)
                     }
                     Button {
                         showingLanguages = true
                     } label: {
-                        Label("Languages and Subtitles", systemImage: "character.bubble")
+                        NobuSettingsLabel(title: "Languages and Subtitles", systemImage: "character.bubble.fill", color: .teal)
                     }
                     NavigationLink(destination: viewFactory.makeSettingsDestination(for: .privacy)) {
-                        Label("Privacy", systemImage: "hand.raised")
+                        NobuSettingsLabel(title: "Privacy", systemImage: "hand.raised.fill", color: .indigo)
                     }
                 }
 
                 Section(header: Text("Data")) {
                     NavigationLink(destination: DownloadsSettingsView()) {
-                        Label("Downloads", systemImage: "arrow.down.circle")
+                        NobuSettingsLabel(title: "Downloads", systemImage: "arrow.down", color: .green)
                     }
                     NavigationLink(destination: viewFactory.makeSettingsDestination(for: .storage)) {
-                        Label("Storage", systemImage: "internaldrive")
+                        NobuSettingsLabel(title: "Storage", systemImage: "internaldrive.fill", color: .gray)
                     }
                     NavigationLink(destination: viewFactory.makeSettingsDestination(for: .network)) {
-                        Label("Network", systemImage: "wifi")
+                        NobuSettingsLabel(title: "Network", systemImage: "wifi", color: .blue)
                     }
                     NavigationLink(destination: viewFactory.makeSettingsDestination(for: .trackers)) {
-                        Label("Trackers", systemImage: "arrow.triangle.2.circlepath")
+                        NobuSettingsLabel(title: "Trackers", systemImage: "arrow.triangle.2.circlepath", color: .pink)
                     }
                     NavigationLink(destination: viewFactory.makeSettingsDestination(for: .backup)) {
-                        Label("Backup & Restore", systemImage: "externaldrive.badge.timemachine")
+                        NobuSettingsLabel(title: "Backup & Restore", systemImage: "clock.arrow.circlepath", color: .cyan)
                     }
                 }
 
                 Section(header: Text("Developer")) {
                     NavigationLink(destination: viewFactory.makeSettingsDestination(for: .debugLogs)) {
-                        Label("Debug Logs", systemImage: "ladybug")
+                        NobuSettingsLabel(title: "Debug Logs", systemImage: "ladybug.fill", color: .red)
                     }
                 }
 
                 Section(header: Text("Community")) {
                     Link(destination: CommunityLink.newGitHubIssue) {
-                        Label("Get Help or Report a Bug", systemImage: "questionmark.circle")
+                        NobuSettingsLabel(title: "Get Help or Report a Bug", systemImage: "questionmark", color: .purple)
                     }
                 }
 
@@ -82,7 +89,8 @@ struct SettingsView: View {
                     AppUpdateRows()
                 }
             }
-            .navigationTitle("Settings")
+            .listSectionSpacing(.compact)
+            .nobuTabRoot(Text("Settings"))
             .sheet(isPresented: $showingLanguages) {
                 LanguageFilterView()
             }

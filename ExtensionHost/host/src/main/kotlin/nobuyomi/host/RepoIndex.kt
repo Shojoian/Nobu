@@ -113,7 +113,8 @@ private data class ExtensionV2(
     val sources: List<SourceV2>? = null,
 ) {
     fun toRepoExtension(): RepoExtension? {
-        val lib = extensionLib.toDoubleOrNull() ?: return null
+        // An entry whose version can't be read is still listed: the APK says what it is when installed.
+        val lib = extensionLib.toDoubleOrNull() ?: 0.0
         return RepoExtension(
             name = name.substringAfter("Tachiyomi: ").substringAfter("Aniyomi: "),
             packageName = packageName,
@@ -157,7 +158,7 @@ private data class ClassicExtension(
         kind = RepoIndex.kindOf(pkg),
         versionName = version,
         versionCode = code,
-        libVersion = version.substringBeforeLast('.').toDouble(),
+        libVersion = version.substringBeforeLast('.').toDoubleOrNull() ?: 0.0,
         nsfw = nsfw == 1,
         torrent = torrent == 1,
         apkUrl = "$base/apk/$apk",

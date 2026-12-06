@@ -7,6 +7,8 @@ import WebKit
 struct CloudflareView: View {
     let url: URL
     let onSolved: () -> Void
+    /// Closes the view when it was presented outside SwiftUI (`CloudflarePrompt`); otherwise it dismisses itself.
+    var close: (() -> Void)?
     @Environment(\.dismiss) private var dismiss
     @State private var store = ExtensionStore.shared
     @State private var webView = WKWebView(frame: .zero, configuration: CloudflareView.configuration())
@@ -28,7 +30,7 @@ struct CloudflareView: View {
                 }
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button("Cancel") { dismiss() }
+                        Button("Cancel") { leave() }
                     }
                     ToolbarItem(placement: .confirmationAction) {
                         Button("Done") { Task { await finish(requireClearance: false) } }
@@ -60,8 +62,12 @@ struct CloudflareView: View {
             return false
         }
         onSolved()
-        dismiss()
+        leave()
         return true
+    }
+
+    private func leave() {
+        if let close { close() } else { dismiss() }
     }
 
     private static func configuration() -> WKWebViewConfiguration {

@@ -14,31 +14,33 @@ struct DiscoverView: View {
 
     var body: some View {
         NavigationView {
-            Group {
-                if viewModel.isShowingHome {
-                    DiscoverHomeView(viewModel: viewModel, viewFactory: viewFactory)
-                } else {
-                    searchResultsView
-                }
-            }
-            .navigationTitle("Global")
-            .toolbar {
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    Button {
-                        viewModel.loadFilterOptionsIfNeeded()
-                        showFilters = true
-                    } label: {
-                        Image(systemName: viewModel.isFilterActive
-                              ? "line.3.horizontal.decrease.circle.fill"
-                              : "line.3.horizontal.decrease.circle")
+            VStack(spacing: 0) {
+                // Stays put over the home and the results, so typing keeps the field.
+                VStack(alignment: .leading, spacing: 12) {
+                    NobuTabHeader(Text("Global")) {
+                        Button {
+                            viewModel.loadFilterOptionsIfNeeded()
+                            showFilters = true
+                        } label: {
+                            NobuPillIcon(systemImage: viewModel.isFilterActive
+                                         ? "line.3.horizontal.decrease.circle.fill"
+                                         : "line.3.horizontal.decrease")
+                        }
+                        .accessibilityLabel(viewModel.isFilterActive ? String(localized: "Filters, active", comment: "Filter button when filters are applied") : String(localized: "Filters", comment: "Filter button"))
                     }
-                    .accessibilityLabel(viewModel.isFilterActive ? String(localized: "Filters, active", comment: "Filter button when filters are applied") : String(localized: "Filters", comment: "Filter button"))
+                    NobuSearchField(Text(searchPrompt), text: $viewModel.searchQuery)
                 }
+                .padding(.bottom, 10)
+                Group {
+                    if viewModel.isShowingHome {
+                        DiscoverHomeView(viewModel: viewModel, viewFactory: viewFactory)
+                    } else {
+                        searchResultsView
+                    }
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
-            .searchable(
-                text: $viewModel.searchQuery,
-                prompt: searchPrompt
-            )
+            .nobuTabRoot(Text("Global"))
             .sheet(isPresented: $showFilters) {
                 DiscoverFilterView(
                     viewModel: viewModel,
@@ -195,7 +197,7 @@ struct DiscoverView: View {
     }
 
     private var searchPrompt: LocalizedStringKey {
-        viewModel.selectedType == .anime ? "Search anime..." : "Search manga..."
+        viewModel.selectedType == .anime ? "Search anime" : "Search manga"
     }
 }
 
@@ -269,8 +271,17 @@ private struct DiscoverHomeView: View {
     private var homeSections: some View {
         LazyVStack(spacing: 24) {
             let content = viewModel.currentHomeContent
-            if !content.trending.isEmpty {
-                discoverSection(title: "Trending Now", items: content.trending)
+            if let featured = content.trending.first {
+                NavigationLink(
+                    destination: viewFactory.makeDiscoverDetailView(media: featured)
+                ) {
+                    DiscoverFeaturedCard(media: featured)
+                }
+                .buttonStyle(.plain)
+                .padding(.horizontal, 16)
+            }
+            if content.trending.count > 1 {
+                discoverSection(title: "Trending Now", items: Array(content.trending.dropFirst()))
             }
             if viewModel.selectedType == .anime && !content.seasonal.isEmpty {
                 discoverSection(title: "Popular This Season", items: content.seasonal)
@@ -290,9 +301,7 @@ private struct DiscoverHomeView: View {
         items: [DiscoverMedia]
     ) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(title)
-                .font(.title2.weight(.bold))
-                .padding(.horizontal, 16)
+            NobuSectionTitle(Text(title))
 
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 12) {
@@ -308,6 +317,84 @@ private struct DiscoverHomeView: View {
                 .padding(.horizontal, 16)
             }
         }
+    }
+}
+
+// MARK: - Featured
+
+/// The week's top trending title, large, over its banner.
+private struct DiscoverFeaturedCard: View {
+    let media: DiscoverMedia
+
+    private var details: String {
+        var parts: [String] = []
+        if let episodes = media.episodes {
+            parts.append(String(localized: "\(episodes) episodes"))
+        } else if let chapters = media.chapters {
+            parts.append(String(localized: "\(chapters) chapters"))
+        }
+        if let score = media.averageScore {
+            parts.append("\(score)%")
+        }
+        parts += (media.genres ?? []).prefix(2)
+        return parts.joined(separator: " · ")
+    }
+
+    var body: some View {
+        Color.nobuCardBackground
+            .overlay {
+                image(media.bannerImage ?? media.coverImage)
+                    .blur(radius: media.bannerImage == nil ? 18 : 0)
+            }
+            .overlay {
+                LinearGradient(colors: [.black.opacity(0.15), .black.opacity(0.8)], startPoint: .top, endPoint: .bottom)
+            }
+            .overlay(alignment: .bottomLeading) {
+                HStack(alignment: .bottom, spacing: 14) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("#1 Trending")
+                            .font(.caption.weight(.bold))
+                            .padding(.horizontal, 9)
+                            .padding(.vertical, 4)
+                            .background(.black.opacity(0.35), in: Capsule())
+                        Spacer(minLength: 0)
+                        Text(media.title)
+                            .font(.title2.weight(.bold))
+                            .lineLimit(2)
+                            .multilineTextAlignment(.leading)
+                        if !details.isEmpty {
+                            Text(verbatim: details)
+                                .font(.footnote)
+                                .foregroundStyle(.white.opacity(0.8))
+                                .lineLimit(1)
+                        }
+                    }
+                    Spacer(minLength: 0)
+                    image(media.coverImage)
+                        .frame(width: 96, height: 144)
+                        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                        .shadow(color: .black.opacity(0.45), radius: 12, y: 6)
+                }
+                .foregroundStyle(.white)
+                .padding(16)
+            }
+            .frame(height: 176)
+            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+    }
+
+    private func image(_ address: String?) -> some View {
+        Color.nobuCardBackground
+            .overlay {
+                if let address, let url = URL(string: address) {
+                    LazyImage(url: url) { state in
+                        if let image = state.image {
+                            image.resizable().scaledToFill()
+                        }
+                    }
+                }
+            }
+            .clipped()
     }
 }
 
