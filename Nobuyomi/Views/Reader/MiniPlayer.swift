@@ -86,7 +86,7 @@ final class MiniPlayer {
     }
 
     /// A player opened on another episode takes the place of the minimized one.
-    func yield(to viewModel: VideoPlayerViewModel) {
+    func giveWay(to viewModel: VideoPlayerViewModel) {
         if let current = playing, current.viewModel !== viewModel { end() }
     }
 }
@@ -97,10 +97,15 @@ final class MiniPlayer {
 /// full player, paused, or closed.
 struct MiniPlayerOverlay: View {
     @State private var mini = MiniPlayer.shared
-    @AppStorage("miniPlayerCorner") private var corner = Corner.bottomTrailing
+    @AppStorage("miniPlayerCorner") private var cornerName = Corner.bottomTrailing.rawValue
     @State private var drag: CGSize = .zero
 
-    nonisolated enum Corner: String {
+    private var corner: Corner {
+        get { Corner(rawValue: cornerName) ?? .bottomTrailing }
+        nonmutating set { cornerName = newValue.rawValue }
+    }
+
+    enum Corner: String {
         case topLeading, topTrailing, bottomLeading, bottomTrailing
 
         var alignment: Alignment {

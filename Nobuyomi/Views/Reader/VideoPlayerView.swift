@@ -165,7 +165,7 @@ struct VideoPlayerView: View {
             viewModel.start()
         }
         .onAppear {
-            MiniPlayer.shared.yield(to: viewModel)
+            MiniPlayer.shared.giveWay(to: viewModel)
             viewModel.appear()
             scheduleHide()
             if preferences.forcesLandscape { OrientationLock.lockLandscape() }
