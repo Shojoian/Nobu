@@ -146,6 +146,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           { grep -hE ': error: ' build.log 2>/dev/null | sort -u || true; } > test-report.txt
+          # A compiler that crashed prints no located error: keep what it was doing, and the commands that failed.
+          { grep -hE "^error: |<unknown>:0: error: |Stack dump:|^[0-9]+\.[[:space:]]+While |failed with a nonzero exit code|due to signal|Please submit a bug report" build.log 2>/dev/null | cut -c1-600 | head -40 || true
+            grep -h -A15 "The following build commands failed:" build.log 2>/dev/null | head -20 || true; } >> test-report.txt
           [ -f test.log ] && python3 .github/scripts/test_report.py test.log >> test-report.txt
           [ -f test.log ] && { grep -nE 'Assertion failed|Fatal error|validation|mpv|MoltenVK|VK_|libc\+\+abi' test.log | tail -25 >> test-report.txt || true; }
           python3 .github/scripts/crash_summary.py >> test-report.txt || true

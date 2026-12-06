@@ -364,6 +364,9 @@ jobs:
           [ -f ipa-build.log ] || exit 0
           # Compiler and linker errors first (they come before the long command lines that follow).
           grep -E "^/.*: error: |^ld: |Undefined symbols|duplicate symbol" ipa-build.log | sort -u > build-errors.txt || true
+          # A compiler that crashed prints no located error: keep what it was doing, and the commands that failed.
+          { grep -E "^error: |<unknown>:0: error: |Stack dump:|^[0-9]+\.[[:space:]]+While |failed with a nonzero exit code|due to signal|Please submit a bug report" ipa-build.log | cut -c1-600 | head -40
+            grep -A15 "The following build commands failed:" ipa-build.log | head -20; } >> build-errors.txt || true
           { head -12 build-errors.txt; tail -2 ipa-build.log; } \
             | while IFS= read -r line; do echo "::error title=ipa::${line:0:1000}"; done
           # Annotations stop at a few errors; the whole list goes to the build-errors pre-release, which
