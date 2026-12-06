@@ -295,11 +295,15 @@ nonisolated final class ModuleRuntime: @unchecked Sendable {
         let encoding: String?
     }
 
+    /// Stops at a redirect and returns it. The completion handler form: the compiler crashes building the
+    /// Objective-C thunk of the async one.
     nonisolated private final class NoRedirects: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
         func urlSession(
             _ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
-            newRequest request: URLRequest
-        ) async -> URLRequest? { nil }
+            newRequest request: URLRequest, completionHandler: @escaping @Sendable (URLRequest?) -> Void
+        ) {
+            completionHandler(nil)
+        }
     }
 
     private func request(_ id: Int, _ json: String) {
