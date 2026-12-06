@@ -375,7 +375,7 @@ struct ExtensionReposView: View {
                     Button("Add Repository", action: addRepo)
                         .disabled(newRepoURL.trimmingCharacters(in: .whitespaces).isEmpty)
                 } footer: {
-                    Text("Nobuyomi comes without extensions or repositories. Add the address of one you trust: installing an extension runs its code on this device.")
+                    Text("Nobuyomi comes without extensions or repositories. Add the address of one you trust: an extension index, or the JSON file of a JavaScript or TypeScript module. Installing an extension runs its code on this device.")
                 }
 
                 Section("Repositories") {
@@ -431,6 +431,14 @@ struct RepoExtensionsView: View {
     @State private var showingLanguages = false
     @State private var kindFilter: ExtensionKind?
     @State private var showsNSFW = true
+    /// An extension whose signer the repository doesn't vouch for, waiting for the person's answer.
+    @State private var trustRequest: TrustRequest?
+
+    private struct TrustRequest: Identifiable {
+        let ext: RepoExtension
+        let message: String
+        var id: String { ext.packageName }
+    }
 
     private var all: [RepoExtension] { store.repos[repoURL]?.extensions ?? [] }
 
@@ -482,6 +490,10 @@ struct RepoExtensionsView: View {
                                 .font(.footnote)
                         }
                     }
+                } footer: {
+                    if store.repos[repoURL]?.signingKey == nil {
+                        Text("This repository doesn't publish a signing key, so Nobuyomi can't check who made its extensions. It asks before the first install of each one.")
+                    }
                 }
             }
 
@@ -505,8 +517,21 @@ struct RepoExtensionsView: View {
         .sheet(isPresented: $showingLanguages) {
             LanguageFilterView()
         }
-        .task { await load() }
+        .task {
+            // The index loads once; pulling down loads it again.
+            if store.repos[repoURL] == nil { await load() }
+        }
         .refreshable { await load() }
+        .alert(
+            "Install Without a Signature Check?",
+            isPresented: Binding(get: { trustRequest != nil }, set: { if !$0 { trustRequest = nil } }),
+            presenting: trustRequest
+        ) { request in
+            Button("Trust and Install") { install(request.ext, trust: true) }
+            Button("Cancel", role: .cancel) {}
+        } message: { request in
+            Text(request.message)
+        }
         .alert("Couldn't complete that", isPresented: Binding(
             get: { actionError != nil },
             set: { if !$0 { actionError = nil } }
@@ -576,12 +601,14 @@ struct RepoExtensionsView: View {
         }
     }
 
-    private func install(_ ext: RepoExtension) {
+    private func install(_ ext: RepoExtension, trust: Bool = false) {
         busy.insert(ext.packageName)
         Task {
             defer { busy.remove(ext.packageName) }
             do {
-                try await store.install(ext, from: repoURL)
+                try await store.install(ext, from: repoURL, trust: trust)
+            } catch where !trust && ExtensionStore.needsTrust(error) {
+                trustRequest = TrustRequest(ext: ext, message: error.localizedDescription)
             } catch {
                 actionError = error.localizedDescription
             }

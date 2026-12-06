@@ -7,7 +7,9 @@ import SourceKit
 /// clipped by the notch or the home indicator), subtitles drawn over the video, picture in picture and AirPlay.
 struct VideoPlayerView: View {
     @StateObject private var viewModel: VideoPlayerViewModel
-    @StateObject private var chrome = PlayerChromeModel()
+    @StateObject private var chrome: PlayerChromeModel
+    /// The series' episodes, for the player once it's minimized.
+    private let queue: PlayerQueue?
     /// Plays the next episode; nil when there is none.
     private let onNextEpisode: (() -> Void)?
     /// Plays another episode of the series.
@@ -42,13 +44,18 @@ struct VideoPlayerView: View {
 
     @Environment(\.dismiss) private var dismiss
 
-    /// `viewModel` is evaluated once, when SwiftUI first creates this view's state.
+    /// `viewModel` is evaluated once, when SwiftUI first creates this view's state. A minimized player
+    /// opened again passes its `chrome` along, so speed and tracks stay as they were.
     init(
         viewModel: @autoclosure @escaping () -> VideoPlayerViewModel,
+        chrome: PlayerChromeModel? = nil,
+        queue: PlayerQueue? = nil,
         onNextEpisode: (() -> Void)? = nil,
         onPlayEpisode: ((String) -> Void)? = nil
     ) {
         _viewModel = StateObject(wrappedValue: viewModel())
+        _chrome = StateObject(wrappedValue: chrome ?? PlayerChromeModel())
+        self.queue = queue
         self.onNextEpisode = onNextEpisode
         self.onPlayEpisode = onPlayEpisode
     }
@@ -158,6 +165,7 @@ struct VideoPlayerView: View {
             viewModel.start()
         }
         .onAppear {
+            MiniPlayer.shared.yield(to: viewModel)
             viewModel.appear()
             scheduleHide()
             if preferences.forcesLandscape { OrientationLock.lockLandscape() }
@@ -173,7 +181,8 @@ struct VideoPlayerView: View {
         .onDisappear {
             hideTask?.cancel()
             countdownTask?.cancel()
-            viewModel.disappear()
+            // A minimized episode plays on in its window.
+            if !MiniPlayer.shared.isHolding(viewModel) { viewModel.disappear() }
             nowPlaying.end()
             SystemVolume.shared.hide()
             UIApplication.shared.isIdleTimerDisabled = false
@@ -664,7 +673,7 @@ struct VideoPlayerView: View {
 
     private func topBar(video: Anime.Video) -> some View {
         HStack(spacing: 12) {
-            closeButton
+            roundButton("chevron.down", label: "Minimize", action: minimize)
 
             VStack(alignment: .leading, spacing: 1) {
                 Text(viewModel.anime.title)
@@ -692,6 +701,8 @@ struct VideoPlayerView: View {
             }
 
             settingsMenu(video: video)
+
+            closeButton
         }
     }
 
@@ -974,15 +985,17 @@ struct VideoPlayerView: View {
 
     // MARK: - Pieces
 
-    private var closeButton: some View {
-        Button(action: close) {
-            Image(systemName: "chevron.down")
+    private var closeButton: some View { roundButton("xmark", label: "Close", action: close) }
+
+    private func roundButton(_ systemImage: String, label: LocalizedStringKey, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: systemImage)
                 .font(.system(size: 17, weight: .bold))
                 .foregroundStyle(.white)
                 .frame(width: 36, height: 36)
                 .background(.white.opacity(0.14), in: Circle())
         }
-        .accessibilityLabel(Text("Close"))
+        .accessibilityLabel(Text(label))
     }
 
     private func iconButton(_ systemImage: String, label: LocalizedStringKey, size: CGFloat = 17, action: @escaping () -> Void) -> some View {
@@ -1013,22 +1026,13 @@ struct VideoPlayerView: View {
 
     private func close() {
         viewModel.close()
+        MiniPlayer.shared.release(viewModel)
         dismiss()
     }
 
-    /// "12:34", or "1:02:03" past an hour.
-    static func formattedTime(_ seconds: Double) -> String {
-        guard seconds.isFinite, seconds >= 0 else { return "0:00" }
-        let total = Int(seconds.rounded(.down))
-        let hours = total / 3600
-        let minutes = (total % 3600) / 60
-        let secs = total % 60
-        return hours > 0
-            ? String(format: "%d:%02d:%02d", hours, minutes, secs)
-            : String(format: "%d:%02d", minutes, secs)
-    }
-
-    static func formattedNumber(_ number: Float) -> String {
-        number.rounded() == number ? String(Int(number)) : String(number)
+    /// Keeps the episode playing in a small window over the rest of the app.
+    private func minimize() {
+        MiniPlayer.shared.minimize(viewModel, chrome: chrome, queue: queue)
+        dismiss()
     }
 }

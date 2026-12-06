@@ -108,7 +108,9 @@ char *nobu_jvm_start(const char *class_path, const char *data_dir, const char *t
         { .optionString = tmp },
         { .optionString = heap },
         { .optionString = errors },
-        { .optionString = "-Xss2m" },
+        // Threads the JVM starts (network, video lookups). The interpreter uses more stack per call
+        // than a desktop JVM; 2 MB overflowed on some extensions' deep parsing.
+        { .optionString = "-Xss4m" },
         { .optionString = "-Dfile.encoding=UTF-8" },
         { .optionString = "-Dsun.stdout.encoding=UTF-8" },
     };

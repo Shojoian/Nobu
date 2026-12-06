@@ -3,6 +3,32 @@
 Each version is a release on the [Releases](https://github.com/Shojoian/Nobu/releases) page, with
 these notes.
 
+## 0.7.1
+
+### Extensions
+
+* JavaScript and TypeScript extensions: Mangayomi's JavaScript sources (manga, anime and novels),
+  LNReader's novel plugins, Sora's modules and Seanime's manga and streaming providers. Add a
+  repository's or a module's address like any other. Modules and providers that only search open on
+  search.
+* Repositories that publish no signing key can be added. Installing from one asks first; updates
+  signed the same way then install without asking.
+* More extensions work: anime extensions for the newest extension library, and extensions that
+  decrypt pages, read the device's languages, read very deep pages, or save images as WebP.
+* Pages no longer load again when you come back to them. A source's lists, a title's chapters and
+  episodes, and Global's search of your extensions load once per launch; pull down to refresh.
+
+### Watching
+
+* A mini player: the arrow at the top left minimizes an episode to a window that keeps playing while
+  you browse. Drag it to any corner, pause or close it, or tap it to go back to the full player with
+  its speed, tracks and episode list as they were. Close is now the cross at the top right.
+
+### Fixes
+
+* Discord Rich Presence no longer fills the log when its bridge can't be reached. It tries again
+  less often, and Settings says why it couldn't connect.
+
 ## 0.7.0
 
 ### Watching

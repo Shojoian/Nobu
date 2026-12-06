@@ -84,8 +84,11 @@ final class ExtensionStore {
     func refreshInstalled() async {
         guard status == .ready else { return }
         do {
-            installed = try await runtime.call("installed")
-            let loaded: [ExtensionSource] = try await runtime.call("sources")
+            let modules = ModuleRuntime.shared
+            let installedModules: [InstalledExtension] = (try? await modules.call("installed")) ?? []
+            let moduleSources: [ExtensionSource] = (try? await modules.call("sources")) ?? []
+            installed = try await runtime.call("installed") + installedModules
+            let loaded: [ExtensionSource] = try await runtime.call("sources") + moduleSources
             ExtensionCovers.setHeaders(Dictionary(loaded.map { ($0.id, $0.headers ?? [:]) }, uniquingKeysWith: { first, _ in first }))
             sources = loaded + LocalLibrary.sources
         } catch {
@@ -102,6 +105,7 @@ final class ExtensionStore {
         let custom = NetworkExtras.shared.userAgent.trimmingCharacters(in: .whitespacesAndNewlines)
         let own = custom.isEmpty ? try? await probe.evaluateJavaScript("navigator.userAgent") as? String : custom
         guard let agent = own, !agent.isEmpty else { return }
+        await ModuleRuntime.shared.setUserAgent(agent)
         do {
             let _: String = try await runtime.call("setUserAgent", ["userAgent": agent])
             userAgent = agent
@@ -209,9 +213,24 @@ final class ExtensionStore {
         UserDefaults.standard.set(repoURLs, forKey: Self.repoURLsKey)
     }
 
+    /// Loads a repository's index: a Mihon or Aniyomi repository, or a list of JavaScript extensions
+    /// (a Mangayomi or LNReader index, or a Sora or Seanime manifest).
     @discardableResult
     func loadRepo(_ url: String) async throws -> ExtensionRepo {
-        let repo: ExtensionRepo = try await runtime.call("repo", ["url": url])
+        let repo: ExtensionRepo
+        // A JSON file is most likely a module list; a Mihon repository is its folder's address.
+        let moduleFirst = URL(string: url)?.pathExtension.lowercased() == "json"
+            && !url.lowercased().hasSuffix("index.min.json")
+        if moduleFirst, let modules: ExtensionRepo = try? await ModuleRuntime.shared.call("repo", ["url": url]) {
+            repo = modules
+        } else {
+            do {
+                repo = try await runtime.call("repo", ["url": url])
+            } catch {
+                guard let modules: ExtensionRepo = try? await ModuleRuntime.shared.call("repo", ["url": url]) else { throw error }
+                repo = modules
+            }
+        }
         repos[url] = repo
         return repo
     }
@@ -251,9 +270,22 @@ final class ExtensionStore {
         return ContentLanguagePreferences.sorted(languages)
     }
 
-    func install(_ ext: RepoExtension, from repoURL: String) async throws {
-        let _: InstalledExtension = try await runtime.call("install", ["repo": repoURL, "package": ext.packageName])
+    /// Installs `ext`. A repository that doesn't publish its signing key can't vouch for its extensions:
+    /// the first install then fails with `needsTrust`, and passing `trust` accepts the extension's signer.
+    /// Later updates signed the same way install without asking again.
+    func install(_ ext: RepoExtension, from repoURL: String, trust: Bool = false) async throws {
+        var params = ["repo": repoURL, "package": ext.packageName]
+        if trust { params["trust"] = "true" }
+        let _: InstalledExtension = try await runtime.call("install", params)
         await refreshInstalled()
+    }
+
+    /// Whether `error` means the extension's signer has to be trusted before it installs.
+    nonisolated static func needsTrust(_ error: Error) -> Bool {
+        if case let .host(_, type) = error as? ExtensionRuntime.RuntimeError {
+            return type == "UntrustedSignerException"
+        }
+        return false
     }
 
     /// Updates every extension with a newer version. Returns the names that failed.

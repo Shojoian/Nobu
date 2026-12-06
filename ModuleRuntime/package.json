@@ -1,0 +1,22 @@
+{
+  "name": "nobuyomi-module-runtime",
+  "private": true,
+  "version": "1.0.0",
+  "description": "The JavaScript side of Nobuyomi's runtime for JavaScript and TypeScript extensions (modules).",
+  "license": "MPL-2.0",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test test/"
+  },
+  "dependencies": {
+    "@noble/ciphers": "2.4.0",
+    "cheerio": "1.2.0",
+    "crypto-js": "4.2.0",
+    "dayjs": "1.11.23",
+    "sucrase": "3.35.1"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

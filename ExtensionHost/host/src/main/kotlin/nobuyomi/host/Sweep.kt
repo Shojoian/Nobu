@@ -50,17 +50,30 @@ object Sweep {
         out: File,
         packages: Set<String>? = null,
     ) {
-        val repos = repoUrls.map { url -> url to json.decodeFromString<Repo>(call("repo", "url" to url).toString()) }
+        // A repository that can't be read is reported and skipped, so one dead address doesn't stop the run.
+        val repos = repoUrls.mapNotNull { url ->
+            runCatching { url to json.decodeFromString<Repo>(call("repo", "url" to url).toString()) }
+                .onFailure { System.err.println("Skipping $url: ${it.message}") }
+                .getOrNull()
+        }
         val work = repos.flatMap { (url, repo) ->
             repo.extensions
                 .filter { !it.torrent }
                 .filter { packages == null || it.packageName in packages }
                 .filter { ext -> langs == null || ext.sources.any { it.lang in langs } }
                 .map { url to it }
-        }.let { if (limit != null) it.take(limit) else it }
+        }
+            // An extension several repos list installs to the same file: test its newest copy once.
+            .groupBy { it.second.packageName }
+            .map { (_, copies) -> copies.maxBy { it.second.versionCode } }
+            .let { if (limit != null) it.take(limit) else it }
 
         System.err.println("Sweeping ${work.size} extensions with $threads threads")
-        val pool = Executors.newFixedThreadPool(threads)
+        // The app runs extension calls on threads with 64 MB stacks; some extensions parse that deeply.
+        val counter = java.util.concurrent.atomic.AtomicInteger()
+        val pool = Executors.newFixedThreadPool(threads) { task ->
+            Thread(null, task, "sweep-${counter.incrementAndGet()}", 64L shl 20)
+        }
         val futures = work.map { (repoUrl, ext) -> ext to pool.submit(Callable { check(repoUrl, ext, langs) }) }
         out.bufferedWriter().use { writer ->
             for ((ext, future) in futures) {
@@ -96,7 +109,7 @@ object Sweep {
             System.currentTimeMillis() - start, e.trace)
 
         return try {
-            stage("install") { call("install", "repo" to repoUrl, "package" to ext.packageName) }
+            stage("install") { call("install", "repo" to repoUrl, "package" to ext.packageName, "trust" to "true") }
 
             stage = "browse"
             val sources = stage(stage) { call("sources", "package" to ext.packageName) }.jsonArray

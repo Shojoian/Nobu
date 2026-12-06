@@ -2,6 +2,8 @@
 
 Decodes AVIF images on iOS 15, where ImageIO has no AVIF support (it arrived in iOS 16). Nobuyomi uses it only for AVIF data on iOS versions before 16; see `Nobuyomi/Managers/NobuyomiImageDecoders.swift`.
 
+Nobuyomi now needs iOS 17, where ImageIO decodes AVIF itself, so this decoder no longer runs. The package stays until it is removed.
+
 ## Contents
 
 | Target | Source | Version | License |

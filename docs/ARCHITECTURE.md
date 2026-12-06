@@ -10,6 +10,8 @@ flowchart TB
     runtime -- JNI --> host["ExtensionHost/<br/>Kotlin on the embedded JVM"]
     host --> ext["Extensions the person installed"]
     host -- natives --> services["JavaScriptCore, WKWebView"]
+    runtime -- "js: ids" --> modules["ModuleRuntime/<br/>JavaScript in JavaScriptCore"]
+    modules --> ext
     views --> reader["Views/Reader<br/>manga and text readers, video player"]
     reader --> adapters["ExtensionMediaAdapters"]
     reader --> engines["Services/VideoPlayer<br/>AVPlayer, mpv"]
@@ -21,7 +23,8 @@ flowchart TB
 
 | File | Job |
 | --- | --- |
-| `ExtensionRuntime/ExtensionRuntime.swift` | Starts the VM, calls the host on threads with large stacks, and sends web view events on one of their own |
+| `ExtensionRuntime/ExtensionRuntime.swift` | Starts the VM, calls the host on threads with large stacks, and sends web view events on one of their own; calls for `js:` ids go to the module runtime |
+| `ExtensionRuntime/ModuleRuntime.swift` | JavaScript and TypeScript extensions: one JSContext on a thread of its own, running `ModuleRuntime.js.txt` (built from `ModuleRuntime/`), with HTTP, files and timers from the app |
 | `ExtensionRuntime/NobuJVM.c` | Creates the VM and calls `NativeBridge` through JNI |
 | `ExtensionRuntime/NobuHostServices.c` | JavaScriptCore and the web view handler, as JNI natives |
 | `ExtensionRuntime/HostWebViews.swift` | Android's WebView for extensions, on WKWebView |
@@ -31,8 +34,9 @@ flowchart TB
 | `Views/Extensions/SourceBrowser.swift` | The in-app browser, whose cookies extensions share |
 | `Views/Extensions/CommentsView.swift` | Comments: a page's own, found by `CommentFinder`, and AniList's |
 
-`ExtensionHost/README.md` describes the host. A build without the Java runtime (any but the `iOS`
-workflow's) says that extensions aren't available.
+`ExtensionHost/README.md` describes the host, and `ModuleRuntime/README.md` the module runtime; both
+answer the same methods with the same results. A build without the Java runtime (any but the `iOS`
+workflow's) says that Kotlin extensions aren't available.
 
 ## Data
 
@@ -60,7 +64,9 @@ New fields in these files are optional, so files from earlier versions still loa
 (`VideoEngine.first`) and the other one when it fails. `AVPlayerVideoPlaybackCoordinator` is AVPlayer;
 `MPVVideoPlaybackCoordinator`, over `MPVCore`, is mpv, whose libraries `Packages/MPV` links. The controls
 (`PlayerChromeModel`) work with either through `PlaybackControlling`. `VideoPlayerViewModel` moves to the
-next stream when one fails.
+next stream when one fails. Minimizing the player hands its screen model and controls to `MiniPlayer`
+(`Views/Reader/MiniPlayer.swift`), whose window over the app keeps the episode playing and opens the full
+player on them again.
 
 `Views/Reader` shows pages through an image session (`Services/MangaReader/ReaderPageImageSession.swift`).
 Pages of extension sources have `nobuext://` addresses, which the image pipeline loads through the

@@ -69,8 +69,11 @@ nonisolated struct ExtensionSource: Codable, Sendable, Identifiable, Hashable {
     var headers: [String: String]?
     /// Its chapters are text.
     var novel: Bool?
+    /// It can only search: it has no popular or latest list (JavaScript modules made for search).
+    var searchOnly: Bool?
 
     var isNovel: Bool { novel == true }
+    var isSearchOnly: Bool { searchOnly == true }
 }
 
 nonisolated struct ExtensionEntry: Codable, Sendable, Identifiable, Hashable {

@@ -719,9 +719,11 @@ public class PluginManager: ObservableObject {
         }
         installedPluginsPublicationRevision &+= 1
         publicationMirror.store(installedPluginsPublicationRevision)
-        AppLogger.plugin.debug(
-            "🔌 [PluginManager] Cleared runner cache (\(newCache.count) plugins loaded)"
-        )
+        if !newCache.isEmpty {
+            AppLogger.plugin.debug(
+                "🔌 [PluginManager] Cleared runner cache (\(newCache.count) plugins loaded)"
+            )
+        }
     }
 
     private func runnerAuthority(for plugin: InstalledPlugin) -> RunnerAuthority {

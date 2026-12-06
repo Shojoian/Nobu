@@ -3,7 +3,7 @@
 
   <h1>Nobuyomi</h1>
 
-  <p><strong>Anime and manga in one native iOS app, with the extensions you add.</strong></p>
+  <p><strong>Anime, manga and novels in one native iOS app, with the extensions you add.</strong></p>
   <p>For iPhone and iPad on iOS 17 or later. Free and open source.</p>
 </div>
 
@@ -11,16 +11,18 @@
 
 ## What it is
 
-Nobuyomi is a native SwiftUI app for reading manga and watching anime. It is a reader and player
-only: it comes with **no extensions, no repositories and no content**. You add the repositories you
-choose, in the formats Mihon (manga) and Aniyomi (anime) use, or put your own files on the device.
+Nobuyomi is a native SwiftUI app for reading manga and novels and watching anime. It is a reader and
+player only: it comes with **no extensions, no repositories and no content**. You add the repositories
+you choose, in the formats Mihon (manga) and Aniyomi (anime) use or in four JavaScript and TypeScript
+formats, or put your own files on the device.
 
-Extensions run **on the device**. Nobuyomi carries a small Java runtime (OpenJDK's iOS port,
-interpreter only) and an extension host that loads each extension, so no server is needed. See
-[ExtensionHost/README.md](ExtensionHost/README.md) for how that works.
+Extensions run **on the device**, so no server is needed. Nobuyomi carries a small Java runtime
+(OpenJDK's iOS port, interpreter only) and an extension host that loads each Kotlin extension; see
+[ExtensionHost/README.md](ExtensionHost/README.md). JavaScript and TypeScript extensions run in
+JavaScriptCore; see [ModuleRuntime/README.md](ModuleRuntime/README.md).
 
-Nobuyomi isn't affiliated with Mihon, Aniyomi, any extension or repository, or any site an extension
-reads, and it hosts no content.
+Nobuyomi isn't affiliated with Mihon, Aniyomi, Mangayomi, LNReader, Sora, Seanime, any extension or
+repository, or any site an extension reads, and it hosts no content.
 
 ## Features
 
@@ -38,7 +40,11 @@ reads, and it hosts no content.
 
 ### Extensions
 
-* Any repository you add, with each extension's signature checked against the repository's key.
+* Any repository you add, with each extension's signature checked against the repository's key. A
+  repository without a key asks before each install.
+* JavaScript and TypeScript extensions too, added the same way: Mangayomi's JavaScript sources (manga,
+  anime and novels), LNReader's novel plugins, Sora's modules and Seanime's manga and streaming
+  providers, with their own settings.
 * Popular, latest and search, with each source's own search filters.
 * One search across every extension, and **Global**, which shows which of your extensions have a title.
 * Each extension's own settings, language filters, pinned sources, and updates one by one or all at once.
@@ -72,6 +78,8 @@ reads, and it hosts no content.
 * A stream that fails gives way to the next one, and the server and quality you pick are remembered.
 * Subtitles (VTT, SRT, ASS) with your own look and delay, audio tracks, qualities and speed.
 * The next episode by itself, an episode list, a sleep timer, lock screen controls and screenshots.
+* A mini player: minimize an episode to a window you can drag to any corner, and keep browsing while it
+  plays. Tap it to go back to the full player.
 * Swipes for brightness, volume and seeking, double taps, holding to speed up, pinching to fill.
 * Skip intro, exact when the extension gives times and otherwise from AniSkip, and forced landscape.
 * Open in Another Player (VLC, Infuse, Outplayer, nPlayer, SenPlayer) or copy the stream's address.
@@ -100,7 +108,8 @@ Apple's App Store doesn't allow apps that download and run code, which is what e
 
 ## Getting started
 
-1. **Browse > Extensions**: type the address of a repository you trust and add it.
+1. **Browse > Extensions**: type the address of a repository you trust (an extension index, or a
+   module's JSON file) and add it.
 2. Open the repository and install extensions. Installing one runs its code on your device.
 3. Open a source in Browse, and tap the heart on a title to keep it in the Library.
 
@@ -123,6 +132,9 @@ ID. Reopen the app after filling it in. Discord Rich Presence works the same way
 * Downloading DASH streams, which only stream.
 * AirPlay in mpv.
 * Extensions that replace a web page's responses with their own.
+* In JavaScript sources, the video hosts they leave to Mangayomi's own readers (the servers they read
+  themselves play), and Mangayomi's Dart sources.
+* Modules that run a page's script in a web view.
 
 ## Build from source
 
@@ -133,16 +145,19 @@ git clone --recurse-submodules https://github.com/Shojoian/Nobu.git
 open Nobu/Nobuyomi.xcodeproj
 ```
 
-A build from Xcode has everything but extensions. The Java runtime and the extension host are built by
-the `iOS` workflow in `.github/workflows`; see it for the steps to reproduce them locally.
+A build from Xcode has everything but Kotlin extensions. The Java runtime and the extension host are
+built by the `iOS` workflow in `.github/workflows`; see it for the steps to reproduce them locally. The
+module runtime's script is built from `ModuleRuntime/` with Node and committed, so Xcode needs nothing
+more for JavaScript and TypeScript extensions.
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) describes how the parts fit together, and
 [CONTRIBUTING.md](CONTRIBUTING.md) how to set up.
 
 ## License
 
 Nobuyomi is licensed under the [Mozilla Public License 2.0](LICENSE). It includes code under
-MPL-2.0, Apache-2.0 and MIT from other open-source projects, whose license notices are kept with that
-code (the extension host's sources are listed in [ExtensionHost/README.md](ExtensionHost/README.md)).
+MPL-2.0, Apache-2.0, MIT, BSD and ISC from other open-source projects, whose license notices are kept
+with that code (the extension host's sources are listed in [ExtensionHost/README.md](ExtensionHost/README.md),
+and the module runtime's libraries in [ModuleRuntime/README.md](ModuleRuntime/README.md)).
 Builds also link mpv and FFmpeg, under the LGPL; [Packages/MPV](Packages/MPV/README.md) says from where,
 and how to relink with other builds of them.
 

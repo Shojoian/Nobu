@@ -52,3 +52,6 @@ Carthage/Build/
 
 # Python (repository scripts)
 __pycache__/
+
+# Module runtime dependencies (installed with npm)
+ModuleRuntime/node_modules/

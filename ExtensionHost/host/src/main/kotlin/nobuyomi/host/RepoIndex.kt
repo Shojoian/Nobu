@@ -31,7 +31,7 @@ data class Repo(
     val baseUrl: String,
     val name: String,
     /** SHA-256 of the certificate the repo's APKs must be signed with, when the repo publishes it. */
-    val signingKey: String?,
+    val signingKey: String? = null,
     val extensions: List<RepoExtension>,
 )
 
@@ -70,6 +70,7 @@ class RepoIndex(private val client: OkHttpClient, private val json: Json) {
 
     private fun fetch(url: String): String =
         client.newCall(Request.Builder().url(url).build()).execute().use { response ->
+            if (response.code == 404) throw IllegalStateException("There's no extension index at $url (HTTP 404). Check the repository's address.")
             check(response.isSuccessful) { "HTTP ${response.code} for $url" }
             response.body.string()
         }

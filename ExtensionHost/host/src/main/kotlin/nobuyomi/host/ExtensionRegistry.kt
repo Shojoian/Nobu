@@ -54,7 +54,10 @@ sealed interface LoadedSource {
     }
 }
 
-class ExtensionInstallException(message: String) : Exception(message)
+open class ExtensionInstallException(message: String) : Exception(message)
+
+/** The repo doesn't publish a signing key and the extension's signer hasn't been trusted yet. */
+class UntrustedSignerException(message: String) : ExtensionInstallException(message)
 
 /**
  * Installs extensions from a repo (download, check signer, convert APK to JAR) and loads them,
@@ -63,7 +66,7 @@ class ExtensionInstallException(message: String) : Exception(message)
 object ExtensionRegistry {
     // Extension-lib versions this host implements. Matches Suwayomi (manga) and Nekoyomi (anime).
     val MANGA_LIB_VERSIONS = 1.3..1.6
-    val ANIME_LIB_VERSIONS = 12.0..16.0
+    val ANIME_LIB_VERSIONS = 12.0..17.0
 
     private lateinit var root: File
     private val json by lazy { Injekt.get<Json>() }
@@ -80,6 +83,23 @@ object ExtensionRegistry {
 
     private fun jarFile(pkg: String) = File(root, "$pkg.jar")
     private fun infoFile(pkg: String) = File(root, "$pkg.json")
+
+    // Signers the user trusted for extensions from repos without a signing key, one "package signer"
+    // per line. An update signed the same way installs without asking again, as in Mihon.
+    private val trustedFile get() = File(root, "trusted-signers.txt")
+
+    @Synchronized
+    private fun trustedSigner(pkg: String): String? =
+        trustedFile.takeIf { it.exists() }?.readLines()
+            ?.map { it.trim().split(' ') }
+            ?.lastOrNull { it.size == 2 && it[0] == pkg }
+            ?.get(1)
+
+    @Synchronized
+    private fun trust(pkg: String, signer: String) {
+        val kept = trustedFile.takeIf { it.exists() }?.readLines().orEmpty().filter { !it.startsWith("$pkg ") }
+        trustedFile.writeText((kept + "$pkg $signer").joinToString("\n", postfix = "\n"))
+    }
 
     fun installed(): List<InstalledExtension> =
         root.listFiles { f -> f.extension == "json" }.orEmpty()
@@ -117,10 +137,12 @@ object ExtensionRegistry {
                     throw ExtensionInstallException(
                         "${ext.name} is signed by ${info.signerSha256 ?: "nobody"}, not the repo's key ${repo.signingKey}.",
                     )
-                repo.signingKey == null && !trustUnknownSigner ->
-                    throw ExtensionInstallException(
-                        "${repo.name} doesn't publish a signing key. ${ext.name} is signed by ${info.signerSha256}; " +
-                            "pass --trust to install it anyway.",
+                repo.signingKey == null && trustUnknownSigner ->
+                    info.signerSha256?.let { trust(ext.packageName, it) }
+                repo.signingKey == null && (info.signerSha256 == null || trustedSigner(ext.packageName) != info.signerSha256) ->
+                    throw UntrustedSignerException(
+                        "${repo.name} doesn't say who signs its extensions, so ${ext.name} can't be checked. " +
+                            "Its signer is ${info.signerSha256 ?: "unknown"}. Install it only if you trust this repository.",
                     )
             }
             if (info.sourceClassNames.isEmpty()) throw ExtensionInstallException("${ext.name} declares no source class.")

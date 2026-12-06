@@ -161,12 +161,17 @@ final class NowPlaying {
         let next: (@MainActor () -> Void)?
     }
 
+    /// The lock screen shows the player that began last: minimizing or opening a player again shows
+    /// the next one before the last is gone.
+    private static weak var current: NowPlaying?
+
     private var actions: Actions?
     private var targets: [(MPRemoteCommand, Any)] = []
     private var info: [String: Any] = [:]
 
     func begin(title: String, series: String, actions: Actions) {
         end()
+        Self.current = self
         self.actions = actions
         info = [
             MPMediaItemPropertyTitle: title,
@@ -203,7 +208,7 @@ final class NowPlaying {
     }
 
     func update(position: Double, length: Double, isPlaying: Bool, rate: Float) {
-        guard actions != nil else { return }
+        guard actions != nil, Self.current === self else { return }
         if length > 0 { info[MPMediaItemPropertyPlaybackDuration] = length }
         info[MPNowPlayingInfoPropertyElapsedPlaybackTime] = position
         info[MPNowPlayingInfoPropertyPlaybackRate] = isPlaying ? Double(rate) : 0
@@ -211,7 +216,7 @@ final class NowPlaying {
     }
 
     func setArtwork(_ image: UIImage) {
-        guard actions != nil else { return }
+        guard actions != nil, Self.current === self else { return }
         info[MPMediaItemPropertyArtwork] = Self.artwork(image)
         MPNowPlayingInfoCenter.default().nowPlayingInfo = info
     }
@@ -226,6 +231,8 @@ final class NowPlaying {
         actions = nil
         for (command, target) in targets { command.removeTarget(target) }
         targets = []
+        guard Self.current === self else { return }
+        Self.current = nil
         MPNowPlayingInfoCenter.default().nowPlayingInfo = nil
     }
 }

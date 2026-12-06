@@ -26,7 +26,7 @@ struct ExtensionAvailabilitySection: View {
                         .foregroundStyle(.secondary)
                 } else if model.totalCount > 0 {
                     Button {
-                        Task { await model.search(titles: titles, kind: kind) }
+                        Task { await model.search(titles: titles, kind: kind, force: true) }
                     } label: {
                         Image(systemName: "arrow.clockwise")
                     }
@@ -205,7 +205,13 @@ final class ExtensionAvailabilityModel {
     /// A match at least this close counts.
     private static let threshold = 0.62
 
-    func search(titles: [String], kind: ExtensionKind) async {
+    /// Finished searches of this launch, by names and the sources searched. Coming back to a title
+    /// shows its results again; installing an extension or changing languages searches anew.
+    private static var finished: [String: (hits: [Hit], misses: [Miss])] = [:]
+
+    /// Searches every source for the title. Unless `force` (the Search Again button), a search this
+    /// launch already finished is shown instead.
+    func search(titles: [String], kind: ExtensionKind, force: Bool = false) async {
         let store = ExtensionStore.shared
         await store.bootstrap()
         guard store.status == .ready else { return }
@@ -213,6 +219,14 @@ final class ExtensionAvailabilityModel {
         guard let primary = names.first else { return }
         let preferences = ContentLanguagePreferences.shared
         let sources = store.sources.filter { $0.kind == kind && !$0.isLocal && preferences.isEnabled($0.lang) }
+        let cacheKey = (["\(kind)"] + names + sources.map(\.id)).joined(separator: "\u{1F}")
+        if !force, let done = Self.finished[cacheKey] {
+            hits = done.hits
+            misses = done.misses
+            totalCount = sources.count
+            searchedCount = sources.count
+            return
+        }
 
         hits = []
         misses = []
@@ -248,6 +262,9 @@ final class ExtensionAvailabilityModel {
                 misses.append(Miss(source: source, reason: failure ?? String(localized: "No match")))
             }
         }
+        // Only a search that reached every source is kept; one left halfway starts over.
+        guard !Task.isCancelled else { return }
+        Self.finished[cacheKey] = (hits, misses)
     }
 
     // MARK: - Matching

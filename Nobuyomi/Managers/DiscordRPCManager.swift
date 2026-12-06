@@ -25,6 +25,10 @@ public class DiscordRPCManager: NSObject, ObservableObject, URLSessionWebSocketD
     private var webSocketTask: URLSessionWebSocketTask?
     private var session: URLSession!
     private var isIntentionalDisconnect = false
+    /// Failed tries in a row. Each waits longer before the next, from 5 seconds up to 5 minutes, and
+    /// only the first of a run is logged, so an address with nothing behind it doesn't fill the log.
+    private var failedAttempts = 0
+    private var retry: DispatchWorkItem?
     private let clientId = AppCredentials.discordApplicationID
     private var cancellables = Set<AnyCancellable>()
     private var settingsStore: AppSettingsStore?
@@ -101,12 +105,15 @@ public class DiscordRPCManager: NSObject, ObservableObject, URLSessionWebSocketD
 
     private func reconnect() {
         disconnect(intentional: true)
+        failedAttempts = 0
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
             self.connect()
         }
     }
 
     public func connect() {
+        retry?.cancel()
+        retry = nil
         guard isEnabled else { return }
         guard webSocketTask == nil else { return }
 
@@ -125,6 +132,8 @@ public class DiscordRPCManager: NSObject, ObservableObject, URLSessionWebSocketD
 
     public func disconnect(intentional: Bool = false) {
         isIntentionalDisconnect = intentional
+        retry?.cancel()
+        retry = nil
         webSocketTask?.cancel(with: .normalClosure, reason: nil)
         webSocketTask = nil
         state = .disconnected
@@ -135,6 +144,10 @@ public class DiscordRPCManager: NSObject, ObservableObject, URLSessionWebSocketD
     public nonisolated func urlSession(_ session: URLSession, webSocketTask: URLSessionWebSocketTask, didOpenWithProtocol protocol: String?) {
         Task { @MainActor in
             self.state = .connected
+            if self.failedAttempts > 0 {
+                AppLogger.general.info("Discord Rich Presence connected to \(self.wsUrl)")
+            }
+            self.failedAttempts = 0
             self.sendHandshake()
 
             // On reconnect, immediately restore previous context
@@ -152,23 +165,29 @@ public class DiscordRPCManager: NSObject, ObservableObject, URLSessionWebSocketD
     }
 
     public nonisolated func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
+        let finished = ObjectIdentifier(task)
         Task { @MainActor in
+            // A task cancelled by reconnecting reports late; only the current one counts.
+            guard let current = self.webSocketTask, ObjectIdentifier(current) == finished else { return }
             self.webSocketTask = nil
             if self.isIntentionalDisconnect {
                 self.state = .disconnected
-            } else {
-                let msg = error?.localizedDescription ?? String(localized: "Connection unexpectedly closed")
-                self.state = .error(msg)
-
-                // Silent reconnect strategy with backoff
-                if self.isEnabled && !self.isIntentionalDisconnect {
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 5.0) { [weak self] in
-                        if self?.isEnabled == true {
-                            self?.connect()
-                        }
-                    }
-                }
+                return
             }
+            let message = Self.describe(error, address: self.wsUrl)
+            self.state = .error(message)
+            if self.failedAttempts == 0 {
+                AppLogger.general.error("Discord Rich Presence: \(message) Trying again in the background.")
+            }
+            self.failedAttempts += 1
+            guard self.isEnabled else { return }
+            let delay = min(300, 5 * pow(2, Double(min(self.failedAttempts - 1, 6))))
+            let retry = DispatchWorkItem { [weak self] in
+                guard let self, self.isEnabled else { return }
+                self.connect()
+            }
+            self.retry = retry
+            DispatchQueue.main.asyncAfter(deadline: .now() + delay, execute: retry)
         }
     }
 
@@ -178,8 +197,9 @@ public class DiscordRPCManager: NSObject, ObservableObject, URLSessionWebSocketD
         webSocketTask?.receive { [weak self] result in
             guard let self = self else { return }
             switch result {
-            case .failure(let error):
-                AppLogger.general.error("DiscordRPC WebSocket error: \(error)")
+            case .failure:
+                // The task's completion reports the failure, once, in words.
+                break
             case .success(let message):
                 switch message {
                 case .string(let text):
@@ -351,6 +371,29 @@ public class DiscordRPCManager: NSObject, ObservableObject, URLSessionWebSocketD
             }
         } catch {
             AppLogger.general.error("DiscordRPC activity serialization error: \(error)")
+        }
+    }
+
+    /// Why the bridge couldn't be reached, in words. 127.0.0.1 is the phone itself, so it only works
+    /// with a bridge app on the phone; usually the bridge runs on a computer.
+    nonisolated static func describe(_ error: Error?, address: String) -> String {
+        guard let error = error as? URLError else {
+            return String(localized: "The connection to \(address) closed.", comment: "Discord status")
+        }
+        switch error.code {
+        case .cannotConnectToHost, .timedOut, .cannotFindHost:
+            let host = URL(string: address)?.host ?? ""
+            if ["127.0.0.1", "localhost", "::1"].contains(host) {
+                return String(
+                    localized: "Nothing answers at \(address), which is this phone. Enter the address of the computer running the bridge.",
+                    comment: "Discord status"
+                )
+            }
+            return String(localized: "Nothing answers at \(address). Is the bridge running?", comment: "Discord status")
+        case .notConnectedToInternet, .networkConnectionLost:
+            return String(localized: "No internet connection.", comment: "Discord status")
+        default:
+            return String(localized: "Couldn't reach \(address): \(error.localizedDescription)", comment: "Discord status")
         }
     }
 

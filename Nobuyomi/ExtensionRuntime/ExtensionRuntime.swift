@@ -34,7 +34,9 @@ nonisolated final class ExtensionRuntime: @unchecked Sendable {
     var isBundled: Bool { nobu_jvm_is_bundled() }
 
     private static let workerCount = 3
-    private static let workerStackSize = 16 << 20
+    /// Extension calls run on these threads. Some parse pages with deep recursion, which in the
+    /// interpreter-only JVM needs up to 32 MB; the memory is only used as the stack grows.
+    private static let workerStackSize = 64 << 20
     private static let maxHeapMB: Int32 = 768
 
     private let lock = NSLock()
@@ -84,6 +86,8 @@ nonisolated final class ExtensionRuntime: @unchecked Sendable {
         _ params: [String: String] = [:],
         as type: Result.Type = Result.self
     ) async throws -> Result {
+        // JavaScript extensions run in their own runtime.
+        if ModuleRuntime.handles(params) { return try await ModuleRuntime.shared.call(method, params, as: type) }
         do {
             try await start()
             let paramsJSON = String(bytes: try JSONEncoder().encode(params), encoding: .utf8) ?? "{}"

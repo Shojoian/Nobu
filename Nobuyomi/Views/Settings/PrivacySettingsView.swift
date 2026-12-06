@@ -53,11 +53,17 @@ struct PrivacySettingsView: View {
                         Spacer()
                         discordStatus
                     }
+                    if case .error(let message) = viewModel.discordState {
+                        Text(message)
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
             } header: {
                 Text("Discord Integration")
             } footer: {
-                Text("Shows what you're reading or watching on your Discord profile. Needs a Rich Presence bridge running at the server address.")
+                Text("Shows what you're reading or watching on your Discord profile. Needs a Rich Presence bridge, usually on a computer on the same network: enter that computer's address, such as ws://192.168.1.20:3000.")
             }
         }
         .navigationTitle("Privacy")
@@ -92,8 +98,8 @@ struct PrivacySettingsView: View {
             Text("Connecting...").foregroundColor(.yellow)
         case .disconnected:
             Text("Disconnected").foregroundColor(.gray)
-        case .error(let message):
-            Text("Error: \(message)").foregroundColor(.red).lineLimit(1)
+        case .error:
+            Text("Not Connected").foregroundColor(.red)
         }
     }
 }

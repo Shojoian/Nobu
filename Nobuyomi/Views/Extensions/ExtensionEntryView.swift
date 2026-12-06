@@ -136,7 +136,7 @@ struct ExtensionEntryView: View {
             } message: { saved in
                 Text("\(saved.entry.title) is saved from \(saved.source.name). Move to Another Extension, in its menu, takes it here with its read marks.")
             }
-            .task { await load() }
+            .task { await load(force: false) }
             .refreshable { await load() }
             .onChange(of: order) { newValue in newValue.save(for: source.kind) }
             .onChange(of: filter) { newValue in
@@ -187,6 +187,7 @@ struct ExtensionEntryView: View {
                     anime: shown.asAnime(episodes: items),
                     episode: episode.asEpisode
                 ),
+                queue: playerQueue(readerFactory),
                 onNextEpisode: nextEpisode(after: episode).map { next -> () -> Void in { play(next) } },
                 onPlayEpisode: { key in
                     if let item = items.first(where: { $0.url == key }) { play(item) }
@@ -877,6 +878,21 @@ struct ExtensionEntryView: View {
         }
     }
 
+    /// The episodes in watching order, for the player once it's minimized and this page may be gone.
+    private func playerQueue(_ factory: MediaDetailReaderViewFactory) -> PlayerQueue {
+        let source = source, shown = shown, items = items
+        return PlayerQueue(order: readingOrder.map(\.url)) { key in
+            guard let item = items.first(where: { $0.url == key }) else { return nil }
+            ExtensionHistory.shared.record(source, entry: shown, item: item)
+            return factory.makeVideoPlayerViewModel(
+                streamLoader: ExtensionVideoStreamLoader(source: source, episodes: items),
+                pluginID: ExtensionPluginID.make(source),
+                anime: shown.asAnime(episodes: items),
+                episode: item.asEpisode
+            )
+        }
+    }
+
     /// Goes on to another episode without leaving the player.
     private func play(_ episode: ExtensionItem) {
         ExtensionHistory.shared.record(source, entry: shown, item: episode)
@@ -890,7 +906,23 @@ struct ExtensionEntryView: View {
         return ordered[index + 1]
     }
 
-    private func load() async {
+    /// Asks the source for the title. Coming back to the page (`force` false) shows what this launch
+    /// already loaded instead; pulling to refresh, trying again or signing in asks again.
+    private func load(force: Bool = true) async {
+        let cacheKey = ExtensionSessionCache.titleKey(source, entry.url)
+        if !force, !source.isLocal, let cached = ExtensionSessionCache.titles[cacheKey] {
+            details = cached.details
+            items = cached.items
+            seasons = cached.seasons
+            error = nil
+            challenge = nil
+            loading = false
+            if siteURL == nil {
+                Task { siteURL = try? await store.webURL(source, entry: entry) }
+            }
+            resumeIfNeeded()
+            return
+        }
         loading = true
         defer { loading = false }
         // The last list shows at once, while the source is asked for the current one.
@@ -938,6 +970,13 @@ struct ExtensionEntryView: View {
         if !isOffline, error == nil, !items.isEmpty {
             library.itemsLoaded(source, entry: shown, items: items)
         }
+        if !isOffline, error == nil, !source.isLocal, !items.isEmpty || !seasons.isEmpty {
+            ExtensionSessionCache.titles[cacheKey] = .init(details: details, items: items, seasons: seasons)
+        }
+        resumeIfNeeded()
+    }
+
+    private func resumeIfNeeded() {
         if let resumeItemURL, !didResume, let item = items.first(where: { $0.url == resumeItemURL }) {
             didResume = true
             open(item)

@@ -98,7 +98,7 @@ struct ExtensionSourceView: View {
                 }
                 .padding()
             } else if entries.isEmpty {
-                Text("Nothing here.")
+                Text(source.isSearchOnly && mode != .search ? "Search to find titles." : "Nothing here.")
                     .foregroundStyle(.secondary)
                     .padding()
             }
@@ -106,7 +106,7 @@ struct ExtensionSourceView: View {
         .navigationTitle(source.name)
         .toolbar {
             ToolbarItemGroup(placement: .topBarTrailing) {
-                if !source.isLocal {
+                if !source.isLocal && !source.isSearchOnly {
                     Button {
                         showingFilters = true
                     } label: {
@@ -167,7 +167,13 @@ struct ExtensionSourceView: View {
                 mode = .popular
             }
         }
-        .onChange(of: mode) { _, _ in
+        .onChange(of: mode) { _, newMode in
+            if source.isSearchOnly && newMode != .search {
+                entries = []
+                error = nil
+                return
+            }
+            if restoreListing(newMode) { return }
             Task { await reload() }
         }
         .task {
@@ -177,11 +183,26 @@ struct ExtensionSourceView: View {
                 query = initialQuery
                 // Changing the mode loads the list.
                 mode = .search
-            } else {
+            } else if source.isSearchOnly {
+                // Nothing to list until a search.
+            } else if !restoreListing(mode) {
                 await reload()
             }
         }
         .refreshable { await reload() }
+    }
+
+    /// Shows the list as it was earlier in this launch, if it was loaded. Searches always ask again.
+    private func restoreListing(_ mode: ExtensionStore.BrowseMode) -> Bool {
+        guard mode != .search,
+              let listing = ExtensionSessionCache.listings[ExtensionSessionCache.listingKey(source, mode)],
+              !listing.entries.isEmpty else { return false }
+        entries = listing.entries
+        page = listing.page
+        hasNextPage = listing.hasNextPage
+        error = nil
+        challenge = nil
+        return true
     }
 
     private func reload() async {
@@ -196,14 +217,25 @@ struct ExtensionSourceView: View {
         guard hasNextPage, !loading else { return }
         loading = true
         defer { loading = false }
+        let asked = mode
         do {
             let result = try await store.browse(source, mode: mode, query: query, page: page, filters: mode == .search ? filters : [])
+            // Switched between popular and latest while this loaded: load the list now shown.
+            guard mode == asked else {
+                loading = false
+                if entries.isEmpty { await loadMore() }
+                return
+            }
             let known = Set(entries.map(\.id))
             entries.append(contentsOf: result.entries.filter { !known.contains($0.id) })
             hasNextPage = result.hasNextPage && !result.entries.isEmpty
             page += 1
             error = nil
             challenge = nil
+            if mode != .search {
+                ExtensionSessionCache.listings[ExtensionSessionCache.listingKey(source, mode)] =
+                    .init(entries: entries, page: page, hasNextPage: hasNextPage)
+            }
         } catch {
             self.error = error.localizedDescription
             challenge = CloudflareChallengeButton.url(from: error)

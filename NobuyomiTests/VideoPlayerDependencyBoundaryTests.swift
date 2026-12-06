@@ -42,7 +42,8 @@ final class VideoPlayerDependencyBoundaryTests: XCTestCase {
         let view = try source("Nobuyomi/Views/Reader/VideoPlayerView.swift")
 
         XCTAssertEqual(view.components(separatedBy: "@StateObject").count - 1, 2)
-        XCTAssertTrue(view.contains("@StateObject private var chrome = PlayerChromeModel()"))
+        XCTAssertTrue(view.contains("@StateObject private var chrome: PlayerChromeModel"))
+        XCTAssertTrue(view.contains("_chrome = StateObject(wrappedValue: chrome ?? PlayerChromeModel())"))
         XCTAssertTrue(view.contains("@StateObject private var viewModel: VideoPlayerViewModel"))
         XCTAssertTrue(view.contains("PlayerSurfaceView(player: surface.player"))
         XCTAssertTrue(view.contains("viewModel.selectVideo("))

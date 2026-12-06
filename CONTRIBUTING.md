@@ -14,6 +14,10 @@ The extension host (`ExtensionHost/`) is a Kotlin/JVM project; build and test it
 (`./gradlew :host:installDist`). See `ExtensionHost/README.md`, and `docs/ARCHITECTURE.md` for how the
 parts fit together.
 
+The module runtime (`ModuleRuntime/`), which runs JavaScript and TypeScript extensions, is plain
+JavaScript: `npm ci && npm test`, and `npm run build` after a change, committing the rebuilt
+`Nobuyomi/ExtensionRuntime/ModuleRuntime.js.txt` with it. See `ModuleRuntime/README.md`.
+
 ### No extensions or repositories
 
 Nothing in this repository names, links to, bundles or downloads an extension, an extension repository

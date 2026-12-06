@@ -272,6 +272,8 @@ private struct DurableApplicationView: View {
 
     var body: some View {
         MainTabView(appScope: appScope)
+            // A minimized episode plays on in a window over every tab.
+            .overlay { MiniPlayerOverlay() }
             .preferredColorScheme(settingsStore.appTheme.colorScheme)
             .onOpenURL { url in
                 appScope.router.handleRepositoryDeepLink(url)

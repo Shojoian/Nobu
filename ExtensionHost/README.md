@@ -11,6 +11,9 @@ repositories, or with the sites extensions read.
 **Installing an extension runs its code on your device or machine.** Only install from repositories
 you trust.
 
+JavaScript and TypeScript extensions don't come here: the app runs them in JavaScriptCore with the
+[module runtime](../ModuleRuntime/README.md), which answers the same methods.
+
 ## How an extension runs
 
 ```
@@ -20,7 +23,9 @@ repo index ──► APK ──► check signer ──► dex2jar ──► JAR 
 1. **Repo index**: `index.json` (Mihon's newer format) or `index.min.json` (the classic one). See
    `RepoIndex.kt`.
 2. **Signer check**: the APK's signature is verified (v1, v2 and v3, with Google's apksig) and its
-   certificate must match the repo's published key. Repos without a key need `trust=true`.
+   certificate must match the repo's published key. For a repo without a key, the first install needs
+   `trust=true` (the app asks the person first); the signer is then remembered for that package
+   (`trusted-signers.txt`), so updates signed the same way install, and others are refused.
 3. **JAR**: if the repo publishes a prebuilt JAR, it is used, after checking that it names the same
    package, version and source classes as the verified APK. Otherwise dex2jar rewrites the Android
    (Dalvik) bytecode to Java bytecode, a few Android-only calls are patched, and the APK's `assets/`
@@ -30,7 +35,7 @@ repo index ──► APK ──► check signer ──► dex2jar ──► JAR 
    bytecode verifier (`VerifyError`). `install ... dex2jar=true` forces conversion.
 4. **Load**: each extension gets its own class loader. Extensions find the Android classes they
    expect (`SharedPreferences`, `Uri`, `WebView`, ...) in Suwayomi's AndroidCompat layer. Manga
-   extension-lib 1.3 to 1.6 and anime 12 to 16 are supported.
+   extension-lib 1.3 to 1.6 and anime 12 to 17 are supported.
 5. **Call**: everything goes through `HostApi.call(method, paramsJson) -> resultJson`, the one
    function the iOS app reaches through JNI. The JSON shapes are in `api/Dto.kt`.
 
@@ -95,6 +100,11 @@ offers extensions comes from iOS, through natives registered by `NobuHostService
   `shouldInterceptRequest` is not used, since WKWebView can't hand a page's requests to the app.
 - **Cloudflare**: a challenged request fails with the page's URL; the app passes the check in a hidden
   web view (`CloudflareSolver.swift`), gives the cookies back with `setCookies`, and tries again.
+- **Crypto and images**: cipher names with `PKCS7Padding`, as Android's provider takes them, are served
+  by `crypto/Pkcs7Provider.kt`. The iOS runtime has no WebP encoder, so an image an extension saves as
+  WebP is written as PNG (`image/WebpAsPngWriter.kt`); readers take either.
+- **Stacks**: extensions that parse deeply need room, so the app calls the host on threads with 64 MB
+  stacks, and the JVM's own threads get 4 MB.
 
 Classes in `host.jar` replace library classes of the same name, so it is first on the class path.
 
@@ -125,6 +135,14 @@ nobuyomi-host videos source=<id> url=<episode url>
 
 Run it with no arguments for the full list. Installed extensions and the emulated app's files go in
 `./host-data`, which git ignores. Only the JSON result is written to stdout; logs go to stderr.
+
+To test many extensions at once, `sweep` takes each extension of the repositories you give it through
+the app's path (install, browse, details, the list, then a page image or the videos) and writes one
+line per extension with where it stopped and why:
+
+```sh
+nobuyomi-host sweep repos=<url,url> [langs=en,all] [limit=N] [threads=8] [timeout=180] [out=sweep.jsonl]
+```
 
 In Git Bash on Windows, set `MSYS_NO_PATHCONV=1` first, or arguments such as `url=/manga/...` are
 rewritten into Windows paths.

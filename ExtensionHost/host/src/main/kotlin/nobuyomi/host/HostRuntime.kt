@@ -41,6 +41,10 @@ object HostRuntime {
         // AndroidCompat stores the emulated app's files (prefs, cache) under this root.
         System.setProperty("suwayomi.tachidesk.config.server.rootDir", this.dataDir.path)
         System.setProperty("http.agent", USER_AGENT)
+        // Android's crypto provider accepts "PKCS7Padding"; the JDK's own only says "PKCS5Padding".
+        if (java.security.Security.getProvider("BC") == null) {
+            java.security.Security.addProvider(nobuyomi.host.crypto.Pkcs7Provider())
+        }
 
         val app = App()
         startKoin {
