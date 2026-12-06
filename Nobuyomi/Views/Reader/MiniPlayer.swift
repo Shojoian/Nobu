@@ -1,6 +1,7 @@
 import AVKit
 import Observation
 import SwiftUI
+import SourceKit
 
 /// The series' other episodes, so a player can go on to them after the page that opened it is gone
 /// (a minimized player opened again from its window).

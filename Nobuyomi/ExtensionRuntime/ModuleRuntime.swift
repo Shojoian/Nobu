@@ -198,9 +198,9 @@ nonisolated final class ModuleRuntime: @unchecked Sendable {
     }
 
     /// Calls `NobuModules.<name>(arguments)` on the runtime's thread.
-    private func callBack(_ name: String, _ arguments: [Any]) {
+    private func callBack(_ name: String, _ arguments: [any Sendable]) {
         enqueue { [unowned self] in
-            _ = self.context?.objectForKeyedSubscript("NobuModules")?.invokeMethod(name, withArguments: arguments)
+            _ = self.context?.objectForKeyedSubscript("NobuModules")?.invokeMethod(name, withArguments: arguments.map { $0 as Any })
         }
     }
 
@@ -364,6 +364,7 @@ nonisolated final class ModuleRuntime: @unchecked Sendable {
     private static func text(_ data: Data, label: String?) -> String {
         if let label, let encoding = encoding(label), let text = String(data: data, encoding: encoding) { return text }
         if let text = String(data: data, encoding: .utf8) { return text }
-        return String(decoding: data, as: UTF8.self)
+        // A page with a few broken bytes still reads, with replacement characters for them.
+        return String(decoding: data, as: UTF8.self) // swiftlint:disable:this optional_data_string_conversion
     }
 }
