@@ -31,6 +31,33 @@ typedef void (*nobu_tls_close)(int64_t handle);
 /// Sets the TLS handlers. Call before the VM starts; without them the host uses Java's TLS.
 void nobu_set_tls_handlers(nobu_tls_open open, nobu_tls_read read, nobu_tls_write write, nobu_tls_close close);
 
+/// Images and PDF pages for the host's android.graphics (Bitmap, BitmapFactory, PdfRenderer).
+/// Pixels are unpremultiplied ARGB in 32-bit words, row by row. Called on Java threads.
+typedef struct {
+    /// Reads an image at 1/`sample` of its size into `width`, `height` and `opaque` (1 when no pixel
+    /// is see-through). Unless `pixels` is NULL, sets it to the pixels, which the caller frees.
+    /// Returns 0, or -1 when the data isn't an image.
+    int (*image_decode)(const void *data, int length, int sample, int *width, int *height, int *opaque, uint32_t **pixels);
+    /// Encodes as JPEG (`format` 0) or PNG (1). Returns bytes the caller frees and sets `length`, or NULL.
+    void *(*image_encode)(const uint32_t *pixels, int width, int height, int format, int quality, int *length);
+    /// Opens a PDF document, or returns NULL when it isn't one or is locked.
+    void *(*pdf_open)(const void *data, int length);
+    int (*pdf_page_count)(void *document);
+    /// The page's size in points, turned as the page says. Returns 0, or -1 for a bad index.
+    int (*pdf_page_size)(void *document, int index, int *width, int *height);
+    /// Draws a page onto a transparent `width`×`height` picture; `transform` maps page points (from
+    /// the top left) to pixels as x' = t0·x + t1·y + t2, y' = t3·x + t4·y + t5. Returns pixels the
+    /// caller frees, or NULL.
+    uint32_t *(*pdf_render)(void *document, int index, int width, int height, const float *transform);
+    void (*pdf_close)(void *document);
+} nobu_image_services;
+
+/// Sets the image services. Call before the VM starts; without them the host uses javax.imageio.
+void nobu_set_image_services(const nobu_image_services *services);
+
+/// iOS's ImageIO and PDF renderer as image services (NobuImageServices.c).
+void nobu_install_image_services(void);
+
 #ifdef __cplusplus
 }
 #endif

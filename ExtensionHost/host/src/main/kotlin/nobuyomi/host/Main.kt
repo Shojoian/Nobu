@@ -14,7 +14,7 @@ import kotlin.system.exitProcess
 private const val USAGE = """
 Nobuyomi extension host (desktop test harness)
 
-Usage: nobuyomi-host [--data <dir>] <method> [key=value ...]
+Usage: nobuyomi-host [--data <dir>] [--log-web-view] <method> [key=value ...]
 
 Methods and their parameters:
   repo       url=<repo index URL>                   list a repo's extensions
@@ -46,6 +46,11 @@ fun main(args: Array<String>) {
     if (rest.firstOrNull() == "--data") {
         dataDir = File(rest.getOrNull(1) ?: usage())
         rest = rest.drop(2)
+    }
+    if (rest.firstOrNull() == "--log-web-view") {
+        // No browser here: web views get made, and what they'd ask the app is printed.
+        NativeServices.webViewForTests = { command, params -> System.err.println("web view: $command ${params.take(2000)}") }
+        rest = rest.drop(1)
     }
     val method = rest.firstOrNull() ?: usage()
     if (method == "help" || method == "--help") usage(0)

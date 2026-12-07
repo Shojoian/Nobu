@@ -29,13 +29,16 @@ import eu.kanade.tachiyomi.source.model.FilterList
 import eu.kanade.tachiyomi.source.model.Page
 import eu.kanade.tachiyomi.source.model.SChapter
 import eu.kanade.tachiyomi.source.model.SManga
+import eu.kanade.tachiyomi.source.model.SMangaUpdate
 import eu.kanade.tachiyomi.source.online.HttpSource
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.Json
@@ -308,10 +311,59 @@ object HostApi {
         it.title = title
     }
 
+    /** One title's last combined update, and the lock that keeps its calls one at a time. */
+    private class MangaUpdateSlot {
+        val lock = Mutex()
+        var update: SMangaUpdate? = null
+        var at = 0L
+    }
+
+    private val mangaUpdates = java.util.concurrent.ConcurrentHashMap<String, MangaUpdateSlot>()
+
+    /** How long a combined update can answer the title page's other request. */
+    private const val MANGA_UPDATE_REUSE_MS = 20_000L
+
+    /**
+     * A manga's details or chapters. The app asks for both at once when a title opens, but some
+     * extension-lib 1.6 sources refuse a second call for the same title while one runs, and some
+     * can't list chapters without the details (Mihon gives them its stored copy). So a title's calls
+     * run one at a time, and one that fails is tried once more as the single call for both that Mihon
+     * makes when a title opens; the other request then takes that result instead of asking again.
+     */
+    private suspend fun mangaUpdate(
+        loaded: LoadedSource.Manga,
+        url: String,
+        title: String,
+        memo: String?,
+        details: Boolean,
+    ): SMangaUpdate {
+        val slot = mangaUpdates.computeIfAbsent("${loaded.source.id}|$url") { MangaUpdateSlot() }
+        return slot.lock.withLock {
+            slot.update?.takeIf { System.currentTimeMillis() - slot.at < MANGA_UPDATE_REUSE_MS }?.let {
+                slot.update = null // Used once: a later refresh asks the site again.
+                return@withLock it
+            }
+            try {
+                loaded.source.getMangaUpdate(manga(url, title, memo), emptyList(), fetchDetails = details, fetchChapters = !details)
+            } catch (e: kotlin.coroutines.cancellation.CancellationException) {
+                throw e
+            } catch (e: java.io.IOException) {
+                // The site or the connection failed (Cloudflare checks too): asking for both won't help.
+                throw e
+            } catch (e: Exception) {
+                val update = runCatching {
+                    loaded.source.getMangaUpdate(manga(url, title, memo), emptyList(), fetchDetails = true, fetchChapters = true)
+                }.getOrElse { throw e }
+                slot.update = update
+                slot.at = System.currentTimeMillis()
+                update
+            }
+        }
+    }
+
     private suspend fun details(loaded: LoadedSource, url: String, title: String, memo: String?): EntryDto =
         when (loaded) {
-            is LoadedSource.Manga -> loaded.source
-                .getMangaUpdate(manga(url, title, memo), emptyList(), fetchDetails = true, fetchChapters = false)
+            is LoadedSource.Manga -> mangaUpdate(loaded, url, title, memo, details = true)
                 .manga.also {
                     it.url = url
                     // Some sources return only what changed, without the title (Mihon keeps the old one).
@@ -326,8 +378,7 @@ object HostApi {
     // ---- manga ----
 
     private suspend fun chapters(loaded: LoadedSource.Manga, url: String, title: String, memo: String?): List<ItemDto> =
-        loaded.source
-            .getMangaUpdate(manga(url, title, memo), emptyList(), fetchDetails = false, fetchChapters = true)
+        mangaUpdate(loaded, url, title, memo, details = false)
             .chapters.map { chapter ->
                 // Sources may leave the number unset (-1); work it out from the name as Mihon does.
                 val number = ChapterRecognition.parseChapterNumber(title, chapter.name, chapter.chapter_number.toDouble())
@@ -573,6 +624,8 @@ object HostApi {
             check("certificates", true) { File(certificates()).readText().contains("BEGIN CERTIFICATE") }
             check("dns message", listOf("192.0.2.7")) { SecureDns.selfTest() }
             check("html", "two") { org.jsoup.Jsoup.parse("<p>one<p class=a>two").selectFirst("p.a")?.text() }
+            // Android's WebView support library, which extensions bring along, finds the host's glue.
+            check("webview library", emptyList<String>()) { nobuyomi.host.web.WebViewGlue.selfTest() }
             // The network may be unavailable where this runs, so it is reported but doesn't fail the test.
             put(
                 "https",

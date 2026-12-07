@@ -41,7 +41,7 @@ struct CloudflareView: View {
             if let userAgent = store.userAgent { webView.customUserAgent = userAgent }
             await store.removeClearance(for: url)
             webView.load(URLRequest(url: url))
-            // Cloudflare sets cf_clearance once the check passes; look for it every second.
+            // The check sets its clearance cookie once it passes; look for it every second.
             while !Task.isCancelled {
                 try? await Task.sleep(for: .seconds(1))
                 if await finish(requireClearance: true) { return }
@@ -53,7 +53,7 @@ struct CloudflareView: View {
     @discardableResult
     private func finish(requireClearance: Bool) async -> Bool {
         let cookies = await store.webViewCookies(for: url)
-        if requireClearance && !cookies.contains(where: { $0.name == "cf_clearance" }) { return false }
+        if requireClearance && !cookies.contains(where: \.isSiteClearance) { return false }
         status = String(localized: "Passed. Loading…")
         do {
             try await store.passCookiesToHost(cookies, for: url)

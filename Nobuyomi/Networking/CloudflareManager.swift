@@ -133,7 +133,7 @@ final class CloudflareChallenge: NSObject, WKNavigationDelegate, WKHTTPCookieSto
                 let domain = cookie.domain.lowercased().trimmingCharacters(in: CharacterSet(charactersIn: "."))
                 return host == domain || host.hasSuffix("." + domain)
             }
-            guard matching.contains(where: { $0.name == "cf_clearance" }) else { return }
+            guard matching.contains(where: \.isSiteClearance) else { return }
             do { try self.authority.checkLiveSurface() } catch { self.finish(.failure(error)); return }
             self.resolve(cookies: matching, in: page)
         }

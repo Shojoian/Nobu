@@ -34,6 +34,8 @@ struct VideoPlayerView: View {
     @State private var adjustmentStart: Double = 0
     @State private var showingEpisodes = false
     @State private var showingSubtitleStyle = false
+    @State private var showingPicture = false
+    @State private var showingSubtitleSearch = false
     @State private var countdown: Int?
     @State private var countdownTask: Task<Void, Never>?
     @State private var nowPlaying = NowPlaying()
@@ -75,6 +77,10 @@ struct VideoPlayerView: View {
                     .presentationBackgroundInteraction(.enabled(upThrough: .medium))
             }
             .sheet(item: $screenshot, onDismiss: sheetClosed) { ActivityView(items: [$0.image]) }
+            .sheet(isPresented: $showingPicture, onDismiss: sheetClosed) { PlayerPictureSheet().presentationDetents([.medium]) }
+            .sheet(isPresented: $showingSubtitleSearch, onDismiss: sheetClosed) {
+                OpenSubtitlesSheet(title: viewModel.anime.title, episode: viewModel.episode.episode.map { Int($0) }) { viewModel.selectSubtitle($0) }
+            }
             .alert(
                 Text("\(missingPlayer?.name ?? "") Isn't Installed"),
                 isPresented: Binding(get: { missingPlayer != nil }, set: { if !$0 { missingPlayer = nil } })
@@ -250,6 +256,7 @@ struct VideoPlayerView: View {
            let video = viewModel.selectedVideo {
             ZStack {
                 surfaceView(playing)
+                    .videoFilters()
                     .ignoresSafeArea()
                     .onAppear { attach(playing) }
                     .onChange(of: ObjectIdentifier(playing)) { _ in attach(playing) }
@@ -722,6 +729,8 @@ struct VideoPlayerView: View {
             audioItems(video)
             subtitleItems(video)
             playbackItems
+            Button { present($showingSubtitleSearch) } label: { Label("Search Subtitles", systemImage: "text.magnifyingglass") }
+            Button { present($showingPicture) } label: { Label("Picture", systemImage: "camera.filters") }
             ExternalPlayerMenu(video: video, pause: chrome.pause) { missingPlayer = $0 }
         } label: {
             Image(systemName: "gearshape.fill")
@@ -931,6 +940,7 @@ struct VideoPlayerView: View {
                     }
                 )
                 .tint(.accentColor)
+                .seekPreview(time: scrubTime, surface: viewModel.playbackSurface)
                 Text(duration > 0 ? Self.formattedTime(duration) : "--:--")
                     .monospacedDigit()
             }
@@ -995,31 +1005,6 @@ struct VideoPlayerView: View {
                 .foregroundStyle(.white)
                 .frame(width: 36, height: 36)
                 .background(.white.opacity(0.14), in: Circle())
-        }
-        .accessibilityLabel(Text(label))
-    }
-
-    private func iconButton(_ systemImage: String, label: LocalizedStringKey, size: CGFloat = 17, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Image(systemName: systemImage)
-                .font(.system(size: size, weight: .semibold))
-                .foregroundStyle(.white)
-                .frame(width: size + 19, height: size + 19)
-        }
-        .accessibilityLabel(Text(label))
-    }
-
-    private func pillButton(_ systemImage: String, title: String?, label: LocalizedStringKey, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            HStack(spacing: 5) {
-                Image(systemName: systemImage)
-                if let title { Text(title) }
-            }
-            .font(.caption.weight(.semibold))
-            .foregroundStyle(.white)
-            .padding(.horizontal, title == nil ? 10 : 12)
-            .padding(.vertical, 7)
-            .background(.white.opacity(0.16), in: Capsule())
         }
         .accessibilityLabel(Text(label))
     }

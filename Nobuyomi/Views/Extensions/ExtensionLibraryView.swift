@@ -28,6 +28,7 @@ final class LibraryPreferences {
         case source
         case status
         case language
+        case series
 
         var title: LocalizedStringKey {
             switch self {
@@ -35,8 +36,12 @@ final class LibraryPreferences {
             case .source: "Source"
             case .status: "Status"
             case .language: "Language"
+            case .series: "Series"
             }
         }
+
+        /// The section of titles in no series, last when grouping by series.
+        static var noSeries: String { String(localized: "Not in a Series") }
 
         func name(of title: SavedTitle) -> String {
             switch self {
@@ -44,6 +49,7 @@ final class LibraryPreferences {
             case .source: title.source.name
             case .status: ExtensionEntryView.statusLabel(title.entry.status) ?? String(localized: "Unknown")
             case .language: ContentLanguagePreferences.displayName(title.source.lang)
+            case .series: LibrarySeries.shared.series(of: title.id) ?? Self.noSeries
             }
         }
     }
@@ -177,6 +183,7 @@ struct ExtensionLibraryView: View {
     @State private var isSelecting = false
     @State private var selection: Set<String> = []
     @State private var showingCategories = false
+    @State private var showingSeries = false
     @State private var confirmingRemoval = false
     @State private var showingManager = false
     @State private var randomTitle: SavedTitle?
@@ -223,9 +230,12 @@ struct ExtensionLibraryView: View {
     private var groups: [(name: String, titles: [SavedTitle])] {
         guard preferences.grouping != .nothing else { return [("", titles)] }
         let grouping = preferences.grouping
-        return Dictionary(grouping: titles) { grouping.name(of: $0) }
+        let sorted = Dictionary(grouping: titles) { grouping.name(of: $0) }
             .map { (name: $0.key, titles: $0.value) }
             .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+        guard grouping == .series else { return sorted }
+        let loose = LibraryPreferences.Grouping.noSeries
+        return sorted.filter { $0.name != loose } + sorted.filter { $0.name == loose }
     }
 
     /// The default category holds titles in none.
@@ -309,6 +319,9 @@ struct ExtensionLibraryView: View {
             }
             .sheet(isPresented: $showingCategories, onDismiss: endSelecting) {
                 ExtensionCategoriesSheet(titleIDs: selection)
+            }
+            .sheet(isPresented: $showingSeries, onDismiss: endSelecting) {
+                LibrarySeriesSheet(titleIDs: selection)
             }
             .confirmationDialog(
                 "Remove \(selection.count) titles from the Library?",
@@ -525,6 +538,12 @@ struct ExtensionLibraryView: View {
             Label("Categories", systemImage: "folder")
         }
         Button {
+            selection = [title.id]
+            showingSeries = true
+        } label: {
+            Label("Series", systemImage: "square.stack")
+        }
+        Button {
             library.setPinned(title.pinned != true, title.source, entryURL: title.entry.url)
         } label: {
             Label(title.pinned == true ? "Unpin" : "Pin to Top", systemImage: title.pinned == true ? "pin.slash" : "pin")
@@ -611,6 +630,7 @@ struct ExtensionLibraryView: View {
     private var selectionBar: some View {
         HStack(spacing: 0) {
             selectionButton("folder", label: "Categories") { showingCategories = true }
+            selectionButton("square.stack", label: "Series") { showingSeries = true }
             selectionButton("checkmark.circle", label: "Mark as Read") {
                 mark(selectedTitles, read: true)
                 endSelecting()

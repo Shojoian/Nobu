@@ -94,6 +94,22 @@ struct TrackerSettingsView: View {
                 }
             }
             .disabled(viewModel.isAuthenticationOperationActive)
+        case .ready where provider.signInFields != nil:
+            // Signs in with a form: a user name and password, a token, or the user's own app.
+            Button {
+                viewModel.presentTokenSignIn(providerID: provider.identifier)
+            } label: {
+                HStack {
+                    if viewModel.operatingProviderID == provider.identifier,
+                       viewModel.operationKind == .authentication {
+                        ProgressView()
+                            .padding(.trailing, 8)
+                    }
+                    Text("Sign In to \(provider.name)")
+                        .foregroundColor(.accentColor)
+                }
+            }
+            .disabled(viewModel.isAuthenticationOperationActive)
         case .ready:
             Button {
                 viewModel.authenticate(providerID: provider.identifier)

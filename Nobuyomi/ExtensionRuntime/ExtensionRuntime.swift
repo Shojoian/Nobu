@@ -156,6 +156,7 @@ nonisolated final class ExtensionRuntime: @unchecked Sendable {
 
         HostWebViews.install()
         HostTls.install()
+        nobu_install_image_services()
         let classPath = jars.joined(separator: ":")
         let data = await run {
             Self.take(nobu_jvm_start(classPath, dataDirectory.path, tmpDirectory.path, Self.maxHeapMB))

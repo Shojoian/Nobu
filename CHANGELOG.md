@@ -3,6 +3,51 @@
 Each version is a release on the [Releases](https://github.com/Shojoian/Nobu/releases) page, with
 these notes.
 
+## 0.7.4
+
+### Tracking
+
+* Five more trackers: Kitsu, MangaUpdates, Shikimori, Simkl and Bangumi, in Settings > Trackers.
+  Kitsu and MangaUpdates sign in with your account, Bangumi with an access token you create there,
+  and Shikimori and Simkl with an app you register on the site (each one's sign-in says how).
+  Simkl tracks anime only; MangaUpdates manga only.
+
+### Watching
+
+* Search Subtitles, in the player's menu, finds subtitles on OpenSubtitles for the episode and adds
+  the one you pick. OpenSubtitles needs a free API key, entered in Settings > Trackers > Client IDs.
+* Picture, in the player's menu: brightness, contrast and saturation, kept for every episode until
+  you reset them.
+* Dragging the seek bar shows the time you'd land on, with the frame there for videos the built-in
+  player plays.
+
+### Extensions
+
+* Extensions that cut scrambled pages apart and put them back together work on the iPhone, and so
+  do those that serve chapters as PDF files: each page becomes a picture.
+* Sites behind a proof-of-work bot check (the "making sure you're not a bot" page) are passed in the
+  hidden browser like Cloudflare's check.
+* Extensions built with Android's newer WebView library work: script worlds and message bridges
+  between the extension and its hidden browser, scripts run as each page starts, extra request
+  headers for a site, and the browser version they check for. This fixes sources that failed with
+  "requires JS_INJECTION_IN_FRAME_AND_WORLD". A newer library asking for something the app doesn't
+  have gets an empty answer instead of stopping the source.
+* Installed extensions show which repository they came from.
+* A title page no longer fails to open with "must not be called concurrently", and loads once when
+  its details and chapters are asked for together.
+
+### Library
+
+* Series: put related titles together (a story's seasons, spin-offs, a novel and its manga) from a
+  title's menu or the selection bar, then choose Group by Series in the Library's options.
+* Moving titles to other extensions remembers the sources you look in and their order. Moving a
+  single title lists matches from those sources first.
+
+### Look
+
+* Settings > Appearance: hide the Global or History tab, show a title's cover blurred behind its
+  whole page, and pick another app icon (Dark, Midnight, Sakura or Mono).
+
 ## 0.7.3
 
 ### Look

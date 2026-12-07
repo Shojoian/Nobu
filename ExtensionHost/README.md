@@ -59,7 +59,7 @@ repo index ──► APK ──► check signer ──► dex2jar ──► JAR 
 | `setDns` | DNS over HTTPS for everything the host loads |
 | `certificates` | The certificate authorities Java trusts, as a PEM file |
 | `webViewEvent` | What a page in an extension's web view did |
-| `selfTest` | Checks JavaScript, HTML and HTTPS without any extension |
+| `selfTest` | Checks JavaScript, HTML, HTTPS and the WebView support library's glue without any extension |
 
 `pages` returns opaque page keys. Apps must not fetch `imageUrl` directly: many sources build the real
 request in the extension (some pick a server and report back; others unscramble images in an

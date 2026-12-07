@@ -11,8 +11,20 @@ struct ExtensionMigrationView: View {
     @State private var chosen: ExtensionAvailabilityModel.Hit?
     @Environment(\.dismiss) private var dismiss
 
+    /// Matches from the sources the person prefers for moving come first, then the closest names.
     private var hits: [ExtensionAvailabilityModel.Hit] {
-        model.hits.filter { $0.id != ExtensionLibrary.key(source, entry.url) }
+        let ranks = Dictionary(
+            MigrationSourcePreferences.ids.enumerated().map { ($1, $0) }, uniquingKeysWith: { first, _ in first }
+        )
+        return model.hits
+            .filter { $0.id != ExtensionLibrary.key(source, entry.url) }
+            .enumerated()
+            .sorted { lhs, rhs in
+                let left = ranks[lhs.element.source.id] ?? Int.max
+                let right = ranks[rhs.element.source.id] ?? Int.max
+                return left != right ? left < right : lhs.offset < rhs.offset
+            }
+            .map(\.element)
     }
 
     var body: some View {

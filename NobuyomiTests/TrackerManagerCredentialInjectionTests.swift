@@ -12,8 +12,12 @@ struct TrackerManagerCredentialInjectionTests {
         let subject = try makeSubject(secureStore: secureStore, legacyStore: legacyStore)
         defer { subject.cleanup() }
 
-        #expect(subject.manager.providers.map(\.identifier) == ["anilist", "myanimelist", "mangabaka"])
-        #expect(subject.manager.providers.map(\.name) == ["AniList", "MyAnimeList", "MangaBaka"])
+        #expect(subject.manager.providers.map(\.identifier) == [
+            "anilist", "myanimelist", "mangabaka", "kitsu", "mangaupdates", "shikimori", "simkl", "bangumi",
+        ])
+        #expect(subject.manager.providers.map(\.name) == [
+            "AniList", "MyAnimeList", "MangaBaka", "Kitsu", "MangaUpdates", "Shikimori", "Simkl", "Bangumi",
+        ])
         #expect(subject.manager.authenticatedProviders.isEmpty)
         #expect(!subject.manager.hasAuthenticatedLink(
             for: MediaIdentity(pluginId: "legacy", canonicalMediaId: "local-fixture", mediaKind: .manga)

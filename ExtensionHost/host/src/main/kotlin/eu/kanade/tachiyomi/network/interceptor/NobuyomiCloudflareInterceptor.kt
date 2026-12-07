@@ -44,6 +44,16 @@ class CloudflareInterceptor(
             "<title>Just a moment...</title>",
         )
 
+        /**
+         * Anubis, a proof-of-work check some sites use instead of Cloudflare's: it sends browsers to
+         * its page under `/.within.website/`, whose script earns a cookie a web view keeps.
+         */
+        private fun isProofOfWork(response: Response): Boolean {
+            if (!response.request.url.encodedPath.startsWith("/.within.website/")) return false
+            val page = runCatching { response.peekBody(PEEK).string() }.getOrDefault("")
+            return "anubis" in page.lowercase()
+        }
+
         /** Enough of the page to find a marker: challenge pages put them in their first few kilobytes. */
         private const val PEEK = 64L * 1024
 
@@ -55,6 +65,7 @@ class CloudflareInterceptor(
          */
         fun isChallenge(response: Response): Boolean {
             if (response.header("cf-mitigated").equals("challenge", ignoreCase = true)) return true
+            if (isProofOfWork(response)) return true
             if (response.code !in CHALLENGE_CODES || response.header("Server") !in SERVER_CHECK) return false
             val page = runCatching { response.peekBody(PEEK).string() }.getOrDefault("")
             return CHALLENGE_MARKERS.any { it in page }
@@ -64,4 +75,5 @@ class CloudflareInterceptor(
 
 /** [url] is the challenged page: the app opens it in a web view, then passes the cookies back. */
 class CloudflareChallengeException(val url: String) :
-    IOException("Cloudflare challenge on ${url.toHttpUrlOrNull()?.host ?: url}. Open the site in the app's web view to pass it, then retry.")
+    IOException("Browser check on ${url.toHttpUrlOrNull()?.host ?: url}. Open the site in the app's web view to pass it, then retry.")
+

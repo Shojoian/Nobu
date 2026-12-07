@@ -16,6 +16,8 @@ static nobu_tls_open tls_open_handler;
 static nobu_tls_read tls_read_handler;
 static nobu_tls_write tls_write_handler;
 static nobu_tls_close tls_close_handler;
+static nobu_image_services image_services;
+static int has_image_services;
 
 void nobu_set_web_handler(nobu_web_handler handler) {
     web_handler = handler;
@@ -224,6 +226,127 @@ static void register_tls(JNIEnv *env) {
     (*env)->ExceptionClear(env);
 }
 
+// ---- images and PDF pages ----
+
+void nobu_set_image_services(const nobu_image_services *services) {
+    if (!services) { has_image_services = 0; return; }
+    image_services = *services;
+    has_image_services = image_services.image_decode && image_services.image_encode && image_services.pdf_open
+        && image_services.pdf_page_count && image_services.pdf_page_size && image_services.pdf_render
+        && image_services.pdf_close;
+}
+
+/// Copies a Java byte array to the C heap; the caller frees it.
+static void *bytes_from_java(JNIEnv *env, jbyteArray array, int *length) {
+    *length = array ? (int)(*env)->GetArrayLength(env, array) : 0;
+    void *bytes = malloc(*length > 0 ? (size_t)*length : 1);
+    if (bytes && *length > 0) (*env)->GetByteArrayRegion(env, array, 0, *length, (jbyte *)bytes);
+    return bytes;
+}
+
+/// [width, height, opaque, pixels…] as NativeServices.imageDecode answers.
+static jintArray int_result(JNIEnv *env, int width, int height, int opaque, const uint32_t *pixels) {
+    jsize count = 3 + (pixels ? (jsize)width * (jsize)height : 0);
+    jintArray result = (*env)->NewIntArray(env, count);
+    if (!result) return NULL;
+    jint head[3] = { width, height, opaque };
+    (*env)->SetIntArrayRegion(env, result, 0, 3, head);
+    if (pixels) (*env)->SetIntArrayRegion(env, result, 3, count - 3, (const jint *)pixels);
+    return result;
+}
+
+static jintArray JNICALL image_decode(JNIEnv *env, jclass cls, jbyteArray data, jint sample, jboolean bounds_only) {
+    int length = 0;
+    void *bytes = bytes_from_java(env, data, &length);
+    if (!bytes) return NULL;
+    int width = 0, height = 0, opaque = 0;
+    uint32_t *pixels = NULL;
+    int status = image_services.image_decode(bytes, length, sample, &width, &height, &opaque, bounds_only ? NULL : &pixels);
+    free(bytes);
+    if (status != 0) { free(pixels); return NULL; }
+    jintArray result = int_result(env, width, height, opaque, pixels);
+    free(pixels);
+    return result;
+}
+
+static jbyteArray JNICALL image_encode(JNIEnv *env, jclass cls, jintArray pixels, jint width, jint height, jint format, jint quality) {
+    if (!pixels || width <= 0 || height <= 0) return NULL;
+    jsize count = (jsize)width * (jsize)height;
+    if ((*env)->GetArrayLength(env, pixels) < count) return NULL;
+    uint32_t *buffer = malloc((size_t)count * 4);
+    if (!buffer) return NULL;
+    (*env)->GetIntArrayRegion(env, pixels, 0, count, (jint *)buffer);
+    int length = 0;
+    void *encoded = image_services.image_encode(buffer, width, height, format, quality, &length);
+    free(buffer);
+    if (!encoded) return NULL;
+    jbyteArray result = (*env)->NewByteArray(env, length);
+    if (result) (*env)->SetByteArrayRegion(env, result, 0, length, (const jbyte *)encoded);
+    free(encoded);
+    return result;
+}
+
+static jlong JNICALL pdf_open(JNIEnv *env, jclass cls, jbyteArray data) {
+    int length = 0;
+    void *bytes = bytes_from_java(env, data, &length);
+    if (!bytes) return 0;
+    void *document = image_services.pdf_open(bytes, length);
+    free(bytes);
+    return (jlong)(intptr_t)document;
+}
+
+static jint JNICALL pdf_page_count(JNIEnv *env, jclass cls, jlong handle) {
+    return handle ? image_services.pdf_page_count((void *)(intptr_t)handle) : 0;
+}
+
+static jintArray JNICALL pdf_page_size(JNIEnv *env, jclass cls, jlong handle, jint index) {
+    int width = 0, height = 0;
+    if (!handle || image_services.pdf_page_size((void *)(intptr_t)handle, index, &width, &height) != 0) return NULL;
+    jintArray result = (*env)->NewIntArray(env, 2);
+    jint size[2] = { width, height };
+    if (result) (*env)->SetIntArrayRegion(env, result, 0, 2, size);
+    return result;
+}
+
+static jintArray JNICALL pdf_render(JNIEnv *env, jclass cls, jlong handle, jint index, jint width, jint height, jfloatArray transform) {
+    if (!handle || width <= 0 || height <= 0 || !transform || (*env)->GetArrayLength(env, transform) < 6) return NULL;
+    float values[6];
+    (*env)->GetFloatArrayRegion(env, transform, 0, 6, values);
+    uint32_t *pixels = image_services.pdf_render((void *)(intptr_t)handle, index, width, height, values);
+    if (!pixels) return NULL;
+    jsize count = (jsize)width * (jsize)height;
+    jintArray result = (*env)->NewIntArray(env, count);
+    if (result) (*env)->SetIntArrayRegion(env, result, 0, count, (const jint *)pixels);
+    free(pixels);
+    return result;
+}
+
+static void JNICALL pdf_close(JNIEnv *env, jclass cls, jlong handle) {
+    if (handle) image_services.pdf_close((void *)(intptr_t)handle);
+}
+
+/// Registers the image natives when the app set the services, and tells the host it has them.
+static void register_images(JNIEnv *env) {
+    if (!has_image_services) return;
+    jmethodID registered = (*env)->GetStaticMethodID(env, services_class, "registeredImages", "()V");
+    if (!registered) { (*env)->ExceptionClear(env); return; }
+    JNINativeMethod natives[] = {
+        { "imageDecode", "([BIZ)[I", (void *)image_decode },
+        { "imageEncode", "([IIIII)[B", (void *)image_encode },
+        { "pdfOpen", "([B)J", (void *)pdf_open },
+        { "pdfPageCount", "(J)I", (void *)pdf_page_count },
+        { "pdfPageSize", "(JI)[I", (void *)pdf_page_size },
+        { "pdfRender", "(JIII[F)[I", (void *)pdf_render },
+        { "pdfClose", "(J)V", (void *)pdf_close },
+    };
+    if ((*env)->RegisterNatives(env, services_class, natives, sizeof(natives) / sizeof(natives[0])) != JNI_OK) {
+        (*env)->ExceptionClear(env);
+        return;
+    }
+    (*env)->CallStaticVoidMethod(env, services_class, registered);
+    (*env)->ExceptionClear(env);
+}
+
 // ---- registration ----
 
 void nobu_register_host_services(JNIEnv *env) {
@@ -249,4 +372,5 @@ void nobu_register_host_services(JNIEnv *env) {
     (*env)->CallStaticVoidMethod(env, services_class, registered, (jboolean)(web_handler != NULL));
     (*env)->ExceptionClear(env);
     register_tls(env);
+    register_images(env);
 }

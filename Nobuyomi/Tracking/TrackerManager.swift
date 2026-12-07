@@ -30,6 +30,9 @@ public final class TrackerManager: ObservableObject {
     private let anilistTracker: AnilistTracker
     private let malTracker: MALTracker
     private let mangaBakaTracker: MangaBakaTracker
+    /// Kitsu, MangaUpdates, Shikimori, Simkl and Bangumi, which share `WebTracker`.
+    private let webTrackers: [WebTracker]
+    @Published private var webTrackerBootstrapStates: [String: CredentialBootstrapState] = [:]
     private var credentialBootstrapTask: Task<AniListCredentialRepository.BootstrapOutcome, any Error>?
     private var malBootstrapTask: Task<MALCredentialRepository.BootstrapState, Never>?
     private var mangaBakaBootstrapTask: Task<MangaBakaCredentialRepository.BootstrapState, Never>?
@@ -99,7 +102,13 @@ public final class TrackerManager: ObservableObject {
             session: mangaBakaSession,
             authorities: authorities
         )
-        providers = [tracker, malTracker, mangaBakaTracker]
+        let kitsu = KitsuTracker(store: credentialStore, session: gatedSession)
+        let mangaUpdates = MangaUpdatesTracker(store: credentialStore, session: gatedSession)
+        let shikimori = ShikimoriTracker(store: credentialStore, session: gatedSession)
+        let simkl = SimklTracker(store: credentialStore, session: gatedSession)
+        let bangumi = BangumiTracker(store: credentialStore, session: gatedSession)
+        webTrackers = [kitsu, mangaUpdates, shikimori, simkl, bangumi]
+        providers = [tracker, malTracker, mangaBakaTracker, kitsu, mangaUpdates, shikimori, simkl, bangumi]
     }
 
     func reload() async throws {
@@ -117,13 +126,24 @@ public final class TrackerManager: ObservableObject {
         async let anilist: Void = bootstrapAniListCredentials()
         async let mal: Void = bootstrapMALCredentials()
         async let mangaBaka: Void = bootstrapMangaBakaCredentials()
-        _ = await (anilist, mal, mangaBaka)
+        async let others: Void = bootstrapWebTrackerCredentials()
+        _ = await (anilist, mal, mangaBaka, others)
+    }
+
+    private func bootstrapWebTrackerCredentials() async {
+        for tracker in webTrackers where webTrackerBootstrapStates[tracker.providerID] != .ready {
+            webTrackerBootstrapStates[tracker.providerID] = .inFlight
+            let loaded = await tracker.bootstrapCredentials()
+            webTrackerBootstrapStates[tracker.providerID] = loaded ? .ready : .retryableProtectedDataFailure
+        }
     }
 
     func credentialBootstrapState(for providerID: String) -> CredentialBootstrapState {
         switch providerID {
         case malTracker.identifier: malCredentialBootstrapState
         case mangaBakaTracker.identifier: mangaBakaCredentialBootstrapState
+        case let other where webTrackers.contains(where: { $0.providerID == other }):
+            webTrackerBootstrapStates[other] ?? .notStarted
         default: credentialBootstrapState
         }
     }

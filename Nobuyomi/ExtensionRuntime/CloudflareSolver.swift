@@ -47,7 +47,7 @@ final class CloudflareSolver {
         while Date().timeIntervalSince(started) < Self.timeout {
             try? await Task.sleep(for: .milliseconds(500))
             let cookies = await store.webViewCookies(for: url)
-            guard cookies.contains(where: { $0.name == "cf_clearance" }) else { continue }
+            guard cookies.contains(where: \.isSiteClearance) else { continue }
             do {
                 try await store.passCookiesToHost(cookies, for: url)
                 return true
@@ -63,5 +63,12 @@ final class CloudflareSolver {
             .compactMap { $0 as? UIWindowScene }
             .flatMap(\.windows)
             .first { $0.isKeyWindow }
+    }
+}
+
+extension HTTPCookie {
+    /// The cookie a site's browser check sets once it passes: Cloudflare's, or Anubis's proof of work.
+    nonisolated var isSiteClearance: Bool {
+        name == "cf_clearance" || name.hasSuffix("anubis-auth")
     }
 }

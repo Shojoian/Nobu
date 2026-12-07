@@ -24,6 +24,12 @@ object NativeServices {
     var hasTls = false
         private set
 
+    /** Set by the native side when the app decodes images and PDF pages for the host (iOS's ImageIO). */
+    @JvmStatic
+    @Volatile
+    var hasImages = false
+        private set
+
     /** Called by the native side after registering the natives. */
     @JvmStatic
     fun registered(webView: Boolean) {
@@ -36,6 +42,47 @@ object NativeServices {
     fun registeredTls() {
         hasTls = true
     }
+
+    /** Called by the native side after registering the image and PDF natives. */
+    @JvmStatic
+    fun registeredImages() {
+        hasImages = true
+    }
+
+    // ---- Images and PDF pages (iOS's ImageIO and PDF renderer; see android.graphics) ----
+
+    /**
+     * Decodes an image at 1/[sampleSize] of its size: [width, height, 1 when every pixel is opaque,
+     * then the pixels as unpremultiplied ARGB], or only the first three with [boundsOnly]. Null when
+     * the data isn't an image.
+     */
+    @JvmStatic
+    external fun imageDecode(data: ByteArray, sampleSize: Int, boundsOnly: Boolean): IntArray?
+
+    /** Encodes unpremultiplied ARGB pixels as JPEG ([format] 0) or PNG (1); null on failure. */
+    @JvmStatic
+    external fun imageEncode(pixels: IntArray, width: Int, height: Int, format: Int, quality: Int): ByteArray?
+
+    /** Opens a PDF document; 0 when it isn't one or is locked. Release it with [pdfClose]. */
+    @JvmStatic
+    external fun pdfOpen(data: ByteArray): Long
+
+    @JvmStatic
+    external fun pdfPageCount(handle: Long): Int
+
+    /** The page's [width, height] in points, turned as the page says. */
+    @JvmStatic
+    external fun pdfPageSize(handle: Long, index: Int): IntArray?
+
+    /**
+     * Draws a page onto a transparent [width]×[height] picture; [transform] maps page points (from
+     * the top left) to pixels, as Android's Matrix values 0–5. Returns unpremultiplied ARGB pixels.
+     */
+    @JvmStatic
+    external fun pdfRender(handle: Long, index: Int, width: Int, height: Int, transform: FloatArray): IntArray?
+
+    @JvmStatic
+    external fun pdfClose(handle: Long)
 
     // ---- JavaScriptCore ----
 

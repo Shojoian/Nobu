@@ -6,6 +6,8 @@ import WebKit
 /// Web views for extensions: Android's WebView, on WKWebView. The extension host sends commands
 /// (HostWebView.kt) and gets events back through `webViewEvent`. The views are attached to the
 /// app's window behind everything else, since WebKit suspends pages that aren't in a window.
+/// What extensions add through Android's WebView support library (message bridges, scripts in
+/// worlds, headers for some origins) is put in pages by `HostPageScripts`.
 final class HostWebViews: NSObject {
     static let shared = HostWebViews()
 
@@ -51,6 +53,14 @@ private final class HostWebView: NSObject, WKNavigationDelegate, WKUIDelegate, W
     private var seenRequests: Set<String> = []
     /// The address the extension asked for; only later navigations are offered to it.
     private var requestedURL: String?
+    /// The extension's JavaScript interfaces: their names and methods.
+    private var interfaces: [String: [String]] = [:]
+    /// Message bridges, document scripts and a profile's headers, as the host sends them.
+    private var bridges: [[String: Any]] = []
+    private var documentScripts: [[String: Any]] = []
+    private var extraHeaders: [[String: Any]] = []
+    /// Frames that sent bridge messages, by origin, so replies and scripts go back to them.
+    private var frames: [String: WKFrameInfo] = [:]
 
     init(id: String) {
         self.id = id
@@ -91,7 +101,22 @@ private final class HostWebView: NSObject, WKNavigationDelegate, WKUIDelegate, W
         case "load":
             Task { await load(params) }
         case "evaluate":
-            evaluate(params["script"] as? String ?? "", request: params["request"] as? String ?? "")
+            evaluate(params)
+        case "scripts":
+            applyScripts(params["state"] as? [String: Any] ?? [:])
+            installScripts()
+        case "reply":
+            reply(params)
+        case "postMessage":
+            webView.evaluateJavaScript(
+                HostPageScripts.postMessage(
+                    type: params["type"] as? Int ?? 0,
+                    data: params["data"] as? String ?? "",
+                    targetOrigin: params["origin"] as? String ?? "*"
+                ),
+                in: nil,
+                in: .page
+            )
         case "stop":
             webView.stopLoading()
         case "reload":
@@ -108,10 +133,12 @@ private final class HostWebView: NSObject, WKNavigationDelegate, WKUIDelegate, W
     private func load(_ params: [String: Any]) async {
         if webView.superview == nil { Self.window?.insertSubview(webView, at: 0) }
         webView.customUserAgent = params["userAgent"] as? String
-        installScripts(
-            interfaces: params["interfaces"] as? [String: [String]] ?? [:],
-            watching: params["watchRequests"] as? Bool ?? false
-        )
+        interfaces = params["interfaces"] as? [String: [String]] ?? [:]
+        watching = params["watchRequests"] as? Bool ?? false
+        seenRequests = []
+        frames = [:]
+        if let state = params["scripts"] as? [String: Any] { applyScripts(state) }
+        installScripts()
         for cookie in (params["cookies"] as? [[String: Any]] ?? []).compactMap(Self.cookie(from:)) {
             await webView.configuration.websiteDataStore.httpCookieStore.setCookie(cookie)
         }
@@ -136,10 +163,47 @@ private final class HostWebView: NSObject, WKNavigationDelegate, WKUIDelegate, W
         webView.load(request)
     }
 
-    private func evaluate(_ script: String, request: String) {
-        webView.evaluateJavaScript(script) { [weak self] value, _ in
-            self?.send("result", ["request": request, "value": Self.json(value)])
+    private func evaluate(_ params: [String: Any]) {
+        let script = params["script"] as? String ?? ""
+        let request = params["request"] as? String ?? ""
+        guard params["world"] != nil || params["frame"] != nil else {
+            // Android's evaluateJavascript: the page's world in the main frame, null when it throws.
+            webView.evaluateJavaScript(script) { [weak self] value, _ in
+                self?.send("result", ["request": request, "value": Self.json(value)])
+            }
+            return
         }
+        let key = params["frame"] as? String ?? "main"
+        let frame = key == "main" ? nil : frames[key]
+        if key != "main" && frame == nil {
+            send("result", ["request": request, "value": "null", "error": "The frame is gone", "frameGone": true])
+            return
+        }
+        let world = HostPageScripts.world(params["world"] as? String ?? "")
+        webView.evaluateJavaScript(script, in: frame, in: world) { [weak self] result in
+            switch result {
+            case .success(let value):
+                self?.send("result", ["request": request, "value": Self.json(value)])
+            case .failure(let error) where (error as? WKError)?.code == .javaScriptResultTypeIsUnsupported:
+                // It ran; its value (undefined, a function) has no JSON form.
+                self?.send("result", ["request": request, "value": "null"])
+            case .failure(let error):
+                self?.send("result", ["request": request, "value": "null", "error": error.localizedDescription])
+            }
+        }
+    }
+
+    /// A bridge's reply, in the frame and world its message came from.
+    private func reply(_ params: [String: Any]) {
+        guard let object = params["object"] as? String else { return }
+        let key = params["frame"] as? String ?? "main"
+        let frame = key == "main" ? nil : frames[key]
+        if key != "main" && frame == nil { return }
+        webView.evaluateJavaScript(
+            HostPageScripts.reply(object: object, type: params["type"] as? Int ?? 0, data: params["data"] as? String ?? ""),
+            in: frame,
+            in: HostPageScripts.world(params["world"] as? String ?? "")
+        )
     }
 
     /// A value as Android's evaluateJavascript gives it: JSON text.
@@ -155,12 +219,33 @@ private final class HostWebView: NSObject, WKNavigationDelegate, WKUIDelegate, W
 
     // MARK: - Scripts
 
-    private func installScripts(interfaces: [String: [String]], watching: Bool) {
+    private func applyScripts(_ state: [String: Any]) {
+        bridges = state["bridges"] as? [[String: Any]] ?? []
+        documentScripts = state["scripts"] as? [[String: Any]] ?? []
+        extraHeaders = state["headers"] as? [[String: Any]] ?? []
+    }
+
+    /// Puts everything the extension asked for in the pages loaded from now on. As on Android, the
+    /// bridges come before any document script, which may use them.
+    private func installScripts() {
         let controller = webView.configuration.userContentController
         controller.removeAllUserScripts()
         controller.removeAllScriptMessageHandlers()
-        self.watching = watching
-        seenRequests = []
+        var bridgedWorlds: Set<String> = []
+        for bridge in bridges {
+            guard let name = bridge["object"] as? String else { continue }
+            let worldName = bridge["world"] as? String ?? ""
+            let world = HostPageScripts.world(worldName)
+            if bridgedWorlds.insert(worldName).inserted {
+                controller.add(self, contentWorld: world, name: "nobuMessage")
+            }
+            controller.addUserScript(WKUserScript(
+                source: HostPageScripts.bridge(name: name, rules: bridge["rules"] as? [String] ?? []),
+                injectionTime: .atDocumentStart,
+                forMainFrameOnly: false,
+                in: world
+            ))
+        }
         if !interfaces.isEmpty,
            let data = try? JSONSerialization.data(withJSONObject: interfaces),
            let json = String(bytes: data, encoding: .utf8) {
@@ -182,9 +267,25 @@ private final class HostWebView: NSObject, WKNavigationDelegate, WKUIDelegate, W
             })();
             """, injectionTime: .atDocumentStart, forMainFrameOnly: false))
         }
+        if !extraHeaders.isEmpty {
+            controller.addUserScript(WKUserScript(
+                source: HostPageScripts.headers(extraHeaders),
+                injectionTime: .atDocumentStart,
+                forMainFrameOnly: false
+            ))
+        }
         if watching {
             controller.add(self, name: "nobuRequest")
             controller.addUserScript(WKUserScript(source: Self.watchScript, injectionTime: .atDocumentStart, forMainFrameOnly: false))
+        }
+        for script in documentScripts {
+            guard let source = script["source"] as? String else { continue }
+            controller.addUserScript(WKUserScript(
+                source: HostPageScripts.guarded(source, rules: script["rules"] as? [String] ?? []),
+                injectionTime: script["atStart"] as? Bool == false ? .atDocumentEnd : .atDocumentStart,
+                forMainFrameOnly: false,
+                in: HostPageScripts.world(script["world"] as? String ?? "")
+            ))
         }
     }
 
@@ -234,8 +335,27 @@ private final class HostWebView: NSObject, WKNavigationDelegate, WKUIDelegate, W
     """
 
     func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
+        if message.name == "nobuMessage" { return receiveBridgeMessage(message) }
         guard let body = message.body as? [String: Any], let address = body["url"] as? String else { return }
         reportRequest(address, method: body["method"] as? String ?? "GET", headers: body["headers"] as? [String: String] ?? [:], mainFrame: false)
+    }
+
+    /// A page's `postMessage` on a bridge: to the extension's listener, with where it came from.
+    private func receiveBridgeMessage(_ message: WKScriptMessage) {
+        guard let body = message.body as? [String: Any], let object = body["object"] as? String else { return }
+        let frame = message.frameInfo
+        let origin = Self.origin(of: frame.securityOrigin)
+        let key = frame.isMainFrame ? "main" : "frame " + origin
+        if !frame.isMainFrame { frames[key] = frame }
+        send("message", [
+            "world": message.world.name ?? "", "object": object, "type": body["type"] as? Int ?? 0,
+            "data": body["data"] as? String ?? "", "origin": origin, "mainFrame": frame.isMainFrame, "frame": key
+        ])
+    }
+
+    private static func origin(of origin: WKSecurityOrigin) -> String {
+        guard !origin.protocol.isEmpty else { return "null" }
+        return origin.protocol + "://" + origin.host + (origin.port == 0 ? "" : ":\(origin.port)")
     }
 
     private func reportRequest(_ address: String, method: String, headers: [String: String], mainFrame: Bool) {
@@ -253,6 +373,14 @@ private final class HostWebView: NSObject, WKNavigationDelegate, WKUIDelegate, W
     ) {
         let mainFrame = action.targetFrame?.isMainFrame ?? true
         guard let address = action.request.url?.absoluteString else { return decisionHandler(.allow) }
+        // A profile's headers for this origin: the page is asked for again with them.
+        if mainFrame, let headers = missingHeaders(for: action.request) {
+            var request = action.request
+            for (name, value) in headers { request.setValue(value, forHTTPHeaderField: name) }
+            decisionHandler(.cancel)
+            webView.load(request)
+            return
+        }
         if watching {
             reportRequest(address, method: action.request.httpMethod ?? "GET", headers: action.request.allHTTPHeaderFields ?? [:], mainFrame: mainFrame)
         }
@@ -263,6 +391,19 @@ private final class HostWebView: NSObject, WKNavigationDelegate, WKUIDelegate, W
                          "headers": action.request.allHTTPHeaderFields ?? [:]]) { answer in
             decisionHandler(answer == "true" ? .cancel : .allow)
         }
+    }
+
+    /// Headers a profile adds for the request's origin that it lacks (GETs only: they can be sent again).
+    private func missingHeaders(for request: URLRequest) -> [String: String]? {
+        guard !extraHeaders.isEmpty, (request.httpMethod ?? "GET") == "GET", request.httpBody == nil, let url = request.url else { return nil }
+        var missing: [String: String] = [:]
+        for header in extraHeaders {
+            guard let name = header["name"] as? String, let value = header["value"] as? String,
+                  request.value(forHTTPHeaderField: name) == nil,
+                  HostPageScripts.originAllowed(header["rules"] as? [String] ?? [], url) else { continue }
+            missing[name] = value
+        }
+        return missing.isEmpty ? nil : missing
     }
 
     func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation?) {

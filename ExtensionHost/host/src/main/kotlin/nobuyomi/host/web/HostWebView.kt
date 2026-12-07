@@ -16,9 +16,12 @@ import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonObjectBuilder
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.addJsonObject
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.doubleOrNull
+import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -28,6 +31,8 @@ import kotlinx.serialization.json.putJsonObject
 import nobuyomi.host.NativeServices
 import okhttp3.Cookie
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
+import org.chromium.support_lib_boundary.WebMessageListenerBoundaryInterface
+import org.chromium.support_lib_boundary.util.Features
 import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
 import xyz.nulldev.androidcompat.webkit.KcefWebSettings
@@ -36,10 +41,12 @@ import java.lang.reflect.Method
 import java.lang.reflect.Modifier
 import java.lang.reflect.Proxy
 import java.util.Base64
+import java.util.Collections
 import java.util.UUID
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicInteger
 
 /**
  * Android's WebView on the app's WKWebView. An extension's `WebView(context)` gets a provider that
@@ -49,6 +56,9 @@ import java.util.concurrent.TimeUnit
  * WKWebView can't hand a page's requests to the host, so `shouldInterceptRequest` is called for
  * each request the page makes (which is how most extensions find a link or token), but a response
  * it returns isn't used.
+ *
+ * What extensions add through Android's WebView support library (scripts in worlds, message bridges,
+ * a profile's headers) comes in through [WebViewGlue] and goes to the app with the page's scripts.
  */
 object HostWebViews {
     private val providers = ConcurrentHashMap<String, HostWebViewProvider>()
@@ -69,6 +79,8 @@ object HostWebViews {
     internal fun forget(id: String) {
         providers.remove(id)
     }
+
+    internal fun each(block: (HostWebViewProvider) -> Unit) = providers.values.forEach(block)
 
     /** An event from the app's web view. Returns JSON: what the app should do, or null. */
     fun event(id: String, type: String, data: JsonObject): JsonElement = providers[id]?.event(type, data) ?: JsonNull
@@ -93,6 +105,10 @@ internal class HostWebViewProvider(
 
     @Volatile private var progress = 0
 
+    val webViewClient: WebViewClient get() = viewClient
+
+    val webChromeClient: WebChromeClient get() = chromeClient
+
     // ---- WebViewProvider ----
 
     @Suppress("UNCHECKED_CAST")
@@ -106,6 +122,7 @@ internal class HostWebViewProvider(
             "destroy" -> {
                 send("destroy")
                 callbacks.clear()
+                evaluations.clear()
                 HostWebViews.forget(id)
             }
             "loadUrl" -> load(args[0] as String, headers = args.getOrNull(1) as? Map<String, String>)
@@ -189,6 +206,7 @@ internal class HostWebViewProvider(
             build()
             put("userAgent", settings.userAgentString)
             put("watchRequests", watchesRequests())
+            put("scripts", scriptState())
             putJsonObject("interfaces") {
                 interfaces.forEach { (name, target) ->
                     putJsonArray(name) { methods(target).map { it.name }.distinct().forEach { add(JsonPrimitive(it)) } }
@@ -243,6 +261,8 @@ internal class HostWebViewProvider(
                     chromeClient.onProgressChanged(view, 100)
                     title?.let { chromeClient.onReceivedTitle(view, it) }
                 }
+                val waiting = synchronized(visualStates) { visualStates.toList().also { visualStates.clear() } }
+                waiting.forEach { callback -> handler.post { callback() } }
             }
             "failed" -> handler.post {
                 viewClient.onReceivedError(
@@ -258,19 +278,33 @@ internal class HostWebViewProvider(
                 handler.post { viewClient.onLoadResource(view, address) }
             }
             "result" -> {
-                val callback = callbacks.remove(data["request"]?.jsonPrimitive?.content.orEmpty())
-                if (callback != null) handler.post { callback.onReceiveValue(data["value"]?.jsonPrimitive?.content ?: "null") }
+                val request = data["request"]?.jsonPrimitive?.content.orEmpty()
+                val value = data["value"]?.jsonPrimitive?.content ?: "null"
+                val callback = callbacks.remove(request)
+                if (callback != null) handler.post { callback.onReceiveValue(value) }
+                val done = evaluations.remove(request)
+                if (done != null) {
+                    val error = data["error"]?.jsonPrimitive?.contentOrNull
+                    val frameGone = data["frameGone"]?.jsonPrimitive?.booleanOrNull == true
+                    handler.post { done(value, error, frameGone) }
+                }
             }
+            "message" -> receive(data)
             "call" -> return callInterface(data)
         }
         return JsonNull
     }
 
     private fun request(data: JsonObject): WebResourceRequest {
-        val headers = (data["headers"] as? JsonObject)?.mapValues { it.value.jsonPrimitive.content }.orEmpty()
         val method = data["method"]?.jsonPrimitive?.content ?: "GET"
         val mainFrame = data["mainFrame"]?.jsonPrimitive?.booleanOrNull ?: false
         val address = data["url"]?.jsonPrimitive?.content.orEmpty()
+        val headers = (data["headers"] as? JsonObject)?.mapValues { it.value.jsonPrimitive.content }.orEmpty().toMutableMap()
+        // WebSettingsCompat.setIncludeCookiesOnIntercept: the request's cookies, as the page sends them.
+        if (WebViewGlue.setting(settings, "IncludeCookiesOnIntercept") == true && headers.keys.none { it.equals("Cookie", ignoreCase = true) }) {
+            val cookies = address.toHttpUrlOrNull()?.let { network.cookieStore.get(it) }.orEmpty()
+            if (cookies.isNotEmpty()) headers["Cookie"] = cookies.joinToString("; ") { "${it.name}=${it.value}" }
+        }
         return object : WebResourceRequest {
             override fun getUrl(): Uri = Uri.parse(address)
 
@@ -329,6 +363,205 @@ internal class HostWebViewProvider(
             is Number -> JsonPrimitive(value)
             else -> JsonPrimitive(value.toString())
         }
+
+    // ---- what the support library adds (WebViewGlue) ----
+
+    private class Script(
+        val source: String,
+        val atStart: Boolean,
+        val rules: List<String>,
+        val world: String,
+    )
+
+    private class Bridge(
+        val listener: WebMessageListenerBoundaryInterface,
+        val rules: List<String>,
+        val takesBinary: Boolean,
+    )
+
+    private val scripts = Collections.synchronizedMap(LinkedHashMap<Int, Script>())
+    private val bridges = Collections.synchronizedMap(LinkedHashMap<Pair<String, String>, Bridge>())
+    private val replies = ConcurrentHashMap<String, WebViewGlue.ReplyGlue>()
+    private val worlds = LinkedHashMap<String, Int>()
+    private val visualStates = mutableListOf<() -> Unit>()
+    private val evaluations = ConcurrentHashMap<String, (String?, String?, Boolean) -> Unit>()
+    private val nextScript = AtomicInteger()
+
+    @Volatile var profileName = WebViewGlue.DEFAULT_PROFILE
+
+    /** A script for each document from now on, at its start or end, in a world (`""` is the page's). */
+    fun addScript(
+        source: String,
+        rules: List<String>,
+        atStart: Boolean,
+        world: String,
+    ): Int {
+        checkRules(rules)
+        val id = nextScript.incrementAndGet()
+        scripts[id] = Script(source, atStart, rules, world)
+        sendScripts()
+        return id
+    }
+
+    fun removeScript(id: Int) {
+        if (scripts.remove(id) != null) sendScripts()
+    }
+
+    /** `window.<name>` in the world's pages, whose `postMessage` reaches [listener]. */
+    fun addMessageListener(
+        world: String,
+        name: String,
+        rules: List<String>,
+        listener: WebMessageListenerBoundaryInterface,
+    ) {
+        checkRules(rules)
+        require(name.isNotEmpty()) { "jsObjectName can't be empty" }
+        val takesBinary = runCatching { Features.WEB_MESSAGE_ARRAY_BUFFER in listener.supportedFeatures }.getOrDefault(false)
+        synchronized(bridges) {
+            require(world to name !in bridges) { "jsObjectName $name was already added" }
+            bridges[world to name] = Bridge(listener, rules, takesBinary)
+        }
+        sendScripts()
+    }
+
+    fun removeMessageListener(
+        world: String,
+        name: String,
+    ) {
+        if (bridges.remove(world to name) == null) return
+        replies.keys.removeIf { it.endsWith("\n$world\n$name") }
+        sendScripts()
+    }
+
+    fun worldId(name: String): Int = if (name.isEmpty()) 0 else synchronized(worlds) { worlds.getOrPut(name) { worlds.size + 1 } }
+
+    /** Runs [callback] on the web view's thread once the page has loaded (now, if it has). */
+    fun onVisualState(callback: () -> Unit) {
+        synchronized(visualStates) {
+            if (progress < 100) {
+                visualStates += callback
+                return
+            }
+        }
+        handler.post { callback() }
+    }
+
+    /** WebViewCompat.postWebMessage: a `message` event on the page's window. */
+    fun postToMainFrame(
+        payload: WebViewGlue.Payload,
+        targetOrigin: String,
+    ) = send("postMessage") {
+        putPayload(payload)
+        put("origin", targetOrigin)
+    }
+
+    /** A bridge's reply to the frame and world a message came from. */
+    fun reply(
+        frame: String,
+        world: String,
+        bridge: String,
+        payload: WebViewGlue.Payload,
+    ) = send("reply") {
+        put("frame", frame)
+        put("world", world)
+        put("object", bridge)
+        putPayload(payload)
+    }
+
+    /** Runs a script in one frame and world; [done] gets its JSON value, or an error. */
+    fun evaluateIn(
+        frame: String,
+        world: String,
+        script: String,
+        done: (value: String?, error: String?, frameGone: Boolean) -> Unit,
+    ) {
+        val request = UUID.randomUUID().toString()
+        evaluations[request] = done
+        send("evaluate") {
+            put("script", script)
+            put("request", request)
+            put("frame", frame)
+            put("world", world)
+        }
+    }
+
+    fun sendScripts() = send("scripts") { put("state", scriptState()) }
+
+    /** The bridges, scripts and headers, in the order Android adds them to a page. */
+    private fun scriptState() =
+        buildJsonObject {
+            putJsonArray("bridges") {
+                synchronized(bridges) {
+                    bridges.forEach { (key, bridge) ->
+                        addJsonObject {
+                            put("world", key.first)
+                            put("object", key.second)
+                            putJsonArray("rules") { bridge.rules.forEach { add(JsonPrimitive(it)) } }
+                        }
+                    }
+                }
+            }
+            putJsonArray("scripts") {
+                synchronized(scripts) {
+                    scripts.values.forEach { script ->
+                        addJsonObject {
+                            put("source", script.source)
+                            put("atStart", script.atStart)
+                            put("world", script.world)
+                            putJsonArray("rules") { script.rules.forEach { add(JsonPrimitive(it)) } }
+                        }
+                    }
+                }
+            }
+            putJsonArray("headers") {
+                WebViewGlue.profile(profileName).headers().forEach { header ->
+                    addJsonObject {
+                        put("name", header.name)
+                        put("value", header.value)
+                        putJsonArray("rules") { header.rules.forEach { add(JsonPrimitive(it)) } }
+                    }
+                }
+            }
+        }
+
+    private fun receive(data: JsonObject) {
+        val world = data["world"]?.jsonPrimitive?.content.orEmpty()
+        val name = data["object"]?.jsonPrimitive?.content.orEmpty()
+        val bridge = bridges[world to name] ?: return
+        val binary = data["type"]?.jsonPrimitive?.intOrNull == 1
+        // As on Android: binary messages only reach listeners whose library reads them.
+        if (binary && !bridge.takesBinary) return
+        val text = data["data"]?.jsonPrimitive?.content.orEmpty()
+        val payload = if (binary) WebViewGlue.Payload(null, Base64.getDecoder().decode(text)) else WebViewGlue.Payload(text)
+        val frame = data["frame"]?.jsonPrimitive?.content ?: "main"
+        val reply = replies.getOrPut("$frame\n$world\n$name") { WebViewGlue.ReplyGlue(this, frame, world, name) }
+        val origin = Uri.parse(data["origin"]?.jsonPrimitive?.content ?: "null")
+        val mainFrame = data["mainFrame"]?.jsonPrimitive?.booleanOrNull ?: (frame == "main")
+        handler.post {
+            runCatching { bridge.listener.onPostMessage(view, WebViewGlue.MessageGlue(payload), origin, mainFrame, reply) }
+        }
+    }
+
+    private fun JsonObjectBuilder.putPayload(payload: WebViewGlue.Payload) {
+        if (payload.isBinary) {
+            put("type", 1)
+            put("data", Base64.getEncoder().encodeToString(payload.bytes ?: ByteArray(0)))
+        } else {
+            put("type", 0)
+            put("data", payload.text.orEmpty())
+        }
+    }
+
+    /** Android's origin rules: `*`, or a scheme, a host (`*.` for its subdomains) and a port. */
+    private fun checkRules(rules: List<String>) {
+        rules.forEach { rule ->
+            require(rule == "*" || ORIGIN_RULE.matches(rule)) { "Not an origin rule: $rule" }
+        }
+    }
+
+    private companion object {
+        val ORIGIN_RULE = Regex("[a-zA-Z][a-zA-Z0-9+.-]*://([*][.])?[^/:*]*(:[0-9]+)?/?")
+    }
 
     // ---- cookies ----
 

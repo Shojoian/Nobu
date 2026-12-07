@@ -137,7 +137,7 @@ final class ExtensionStore {
     /// Forgets the site's old clearance, so a new one shows that the check passed.
     func removeClearance(for url: URL) async {
         let cookieStore = WKWebsiteDataStore.default().httpCookieStore
-        for cookie in await webViewCookies(for: url) where cookie.name == "cf_clearance" {
+        for cookie in await webViewCookies(for: url) where cookie.isSiteClearance {
             await cookieStore.deleteCookie(cookie)
         }
     }

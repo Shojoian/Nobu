@@ -20,6 +20,9 @@ private struct MainTabContentView: View {
     @State private var extensionStore = ExtensionStore.shared
     @State private var updates = ExtensionUpdates.shared
     @State private var appUpdates = AppUpdateCheck.shared
+    /// Tabs the person can hide (Settings > Appearance). Library, Browse and Settings always show.
+    @AppStorage(AppTabVisibility.globalKey) private var showsGlobal = true
+    @AppStorage(AppTabVisibility.historyKey) private var showsHistory = true
 
     var body: some View {
         ZStack {
@@ -39,19 +42,24 @@ private struct MainTabContentView: View {
                     .badge(extensionStore.availableUpdates.count)
                     .tag(AppRootTab.browse)
 
-                appScope.viewFactory.makeDiscoverView()
-                    .tabItem {
-                        Label("Global", systemImage: "globe")
-                    }
-                    .tag(AppRootTab.discover)
+                // A hidden tab still opens when something sends the person there.
+                if showsGlobal || router.selectedTab == .discover {
+                    appScope.viewFactory.makeDiscoverView()
+                        .tabItem {
+                            Label("Global", systemImage: "globe")
+                        }
+                        .tag(AppRootTab.discover)
+                }
 
                 // What was read and watched last, ready to resume.
-                ExtensionHistoryView(readerFactory: appScope.viewFactory.mediaDetailViewFactory?.readerViewFactory)
-                    .tabItem {
-                        Label("History", systemImage: "clock.arrow.circlepath")
-                    }
-                    .badge(updates.newCount)
-                    .tag(AppRootTab.search)
+                if showsHistory || router.selectedTab == .search {
+                    ExtensionHistoryView(readerFactory: appScope.viewFactory.mediaDetailViewFactory?.readerViewFactory)
+                        .tabItem {
+                            Label("History", systemImage: "clock.arrow.circlepath")
+                        }
+                        .badge(updates.newCount)
+                        .tag(AppRootTab.search)
+                }
 
                 appScope.viewFactory.makeSettingsView()
                     .tabItem {
@@ -86,6 +94,12 @@ private struct MainTabContentView: View {
             #endif
         }
     }
+}
+
+/// The keys of the tabs the person can hide.
+enum AppTabVisibility {
+    static let globalKey = "nobu_tab_global"
+    static let historyKey = "nobu_tab_history"
 }
 
 private extension View {

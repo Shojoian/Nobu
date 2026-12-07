@@ -141,6 +141,7 @@ struct MassMigrationView: View {
                         .disabled(model.ready == 0)
                     } else {
                         Button("Find") {
+                            MigrationSourcePreferences.remember(chosen, kinds: kinds, all: store.sources)
                             didSearch = true
                             work = Task { await model.search(in: chosen) }
                         }
@@ -150,6 +151,11 @@ struct MassMigrationView: View {
             }
         }
         .interactiveDismissDisabled(model.isWorking)
+        .onAppear {
+            if chosen.isEmpty {
+                chosen = MigrationSourcePreferences.sources(from: store.sources.filter { !$0.isLocal }, kinds: kinds)
+            }
+        }
     }
 
     @ViewBuilder
@@ -177,7 +183,7 @@ struct MassMigrationView: View {
         } header: {
             Text("Look In")
         } footer: {
-            Text("The first one that has a title with the same name wins.")
+            Text("The first one that has a title with the same name wins. Nobuyomi remembers this list, and lists matches from it first when you move one title.")
         }
         Section("Your Extensions") {
             ForEach(available) { source in

@@ -42,6 +42,8 @@ struct ExtensionEntryView: View {
     @State private var browserPage: BrowserPage?
     @State private var commentsTarget: CommentsTarget?
     @State private var showingNotes = false
+    /// The cover, blurred, behind the whole page instead of only the header (Settings > Appearance).
+    @AppStorage("nobu_title_cover_background") private var coverBackground = false
     @State private var duplicate: SavedTitle?
 
     /// Opens this chapter or episode once the list has loaded (resuming from History).
@@ -220,7 +222,7 @@ struct ExtensionEntryView: View {
             }
             .padding(.bottom, 32)
         }
-        .background(Color(.systemBackground))
+        .background { pageBackground }
         .navigationTitle(shown.title)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -242,22 +244,44 @@ struct ExtensionEntryView: View {
 
     // MARK: - Header
 
+    @ViewBuilder
+    private var pageBackground: some View {
+        if coverBackground {
+            GeometryReader { geometry in
+                CoverImage(url: shown.thumbnailUrl, source: source, entryURL: entry.url)
+                    .frame(width: geometry.size.width, height: geometry.size.height)
+                    .blur(radius: 44)
+                    .opacity(0.5)
+                    .clipped()
+            }
+            .background(Color(.systemBackground))
+            .overlay(Color(.systemBackground).opacity(0.45))
+            .ignoresSafeArea()
+        } else {
+            Color(.systemBackground)
+        }
+    }
+
     private var header: some View {
         ZStack(alignment: .bottomLeading) {
-            // The cover, blurred, behind the title.
-            CoverImage(url: shown.thumbnailUrl, source: source, entryURL: entry.url)
-                .frame(height: 260)
-                .frame(maxWidth: .infinity)
-                .blur(radius: 28)
-                .opacity(0.55)
-                .overlay(
-                    LinearGradient(
-                        colors: [Color(.systemBackground).opacity(0.1), Color(.systemBackground)],
-                        startPoint: .top,
-                        endPoint: .bottom
+            // The cover, blurred, behind the title (behind the whole page with that setting on).
+            if coverBackground {
+                Color.clear.frame(height: 260)
+            } else {
+                CoverImage(url: shown.thumbnailUrl, source: source, entryURL: entry.url)
+                    .frame(height: 260)
+                    .frame(maxWidth: .infinity)
+                    .blur(radius: 28)
+                    .opacity(0.55)
+                    .overlay(
+                        LinearGradient(
+                            colors: [Color(.systemBackground).opacity(0.1), Color(.systemBackground)],
+                            startPoint: .top,
+                            endPoint: .bottom
+                        )
                     )
-                )
-                .clipped()
+                    .clipped()
+            }
 
             HStack(alignment: .bottom, spacing: 16) {
                 CoverImage(url: shown.thumbnailUrl, source: source, entryURL: entry.url)

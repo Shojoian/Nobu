@@ -12,6 +12,10 @@ struct TrackerProviderPresentation: Identifiable, Equatable {
     var tracksAnime = true
     /// Where the user creates a sign-in token, for trackers without OAuth sign-in; `nil` otherwise.
     var tokenCreationURL: URL?
+    /// The sign-in form's fields, for trackers that sign in with a form instead of OAuth or a token.
+    var signInFields: [TrackerSignInField]?
+    var signInNote: String?
+    var signInLinkTitle: String?
 
     var id: String { identifier }
 }
@@ -420,7 +424,10 @@ final class TrackerProviderService:
             username: provider.username,
             credentialState: credentialState,
             tracksAnime: provider.tracksAnime,
-            tokenCreationURL: (provider as? any TrackerTokenAuthenticating)?.tokenCreationURL
+            tokenCreationURL: (provider as? any TrackerTokenAuthenticating)?.tokenCreationURL,
+            signInFields: (provider as? any TrackerFormAuthenticating)?.signInFields,
+            signInNote: (provider as? any TrackerFormAuthenticating)?.signInNote,
+            signInLinkTitle: (provider as? any TrackerFormAuthenticating)?.signInLinkTitle
         )
     }
 }
@@ -471,6 +478,17 @@ final class TrackerExternalURLOpener: TrackerExternalURLOpening {
         case MangaBakaCredentialRepository.providerID:
             guard let id = Int(media.id), id > 0 else { return nil }
             return URL(string: "https://mangabaka.org/manga/\(id)")
+        case KitsuTracker.providerID, ShikimoriTracker.providerID, SimklTracker.providerID,
+             BangumiTracker.providerID, MangaUpdatesTracker.providerID:
+            guard let parsed = try? WebTracker.parse(media.id) else { return nil }
+            let (anime, id) = parsed
+            return switch providerID {
+            case KitsuTracker.providerID: URL(string: "https://kitsu.app/\(anime ? "anime" : "manga")/\(id)")
+            case ShikimoriTracker.providerID: URL(string: "https://shikimori.io/\(anime ? "animes" : "mangas")/\(id)")
+            case SimklTracker.providerID: URL(string: "https://simkl.com/anime/\(id)")
+            case BangumiTracker.providerID: URL(string: "https://bgm.tv/subject/\(id)")
+            default: URL(string: "https://www.mangaupdates.com/series.html?id=\(id)")
+            }
         default:
             return nil
         }

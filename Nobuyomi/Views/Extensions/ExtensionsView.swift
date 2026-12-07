@@ -577,6 +577,12 @@ struct ExtensionReposView: View {
                         }
                         .font(.caption)
                         .foregroundStyle(.secondary)
+                        if let repo = repoName(of: ext) {
+                            Label(repo, systemImage: "shippingbox")
+                                .font(.caption2)
+                                .foregroundStyle(.tertiary)
+                                .lineLimit(1)
+                        }
                     }
                     Spacer(minLength: 0)
                     if busy.contains(ext.packageName) {
@@ -603,6 +609,15 @@ struct ExtensionReposView: View {
         } footer: {
             Text("Extensions come from repositories you add. Nobuyomi comes with none.")
         }
+    }
+
+    /// The repository the extension came from: its name when it's added, otherwise its address.
+    private func repoName(of ext: InstalledExtension) -> String? {
+        guard let base = ext.repoBaseUrl, !base.isEmpty else { return nil }
+        if let repo = store.repos.values.first(where: { $0.baseUrl == base }) { return repo.name }
+        guard let url = URL(string: base), let host = url.host else { return base }
+        let path = url.path.split(separator: "/").prefix(2).joined(separator: "/")
+        return path.isEmpty ? host : "\(host)/\(path)"
     }
 
     private var installedShown: [InstalledExtension] {
