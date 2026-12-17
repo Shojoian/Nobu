@@ -17,7 +17,7 @@ final class SimklTracker: WebTracker, TrackerProvider, TrackerFormAuthenticating
     var signInFields: [TrackerSignInField] {
         [
             TrackerSignInField(key: "clientID", label: String(localized: "Client ID")),
-            TrackerSignInField(key: "clientSecret", label: String(localized: "Client Secret"), isSecret: true),
+            TrackerSignInField(key: "clientSecret", label: String(localized: "Client Secret"), isSecret: true)
         ]
     }
 
@@ -34,11 +34,11 @@ final class SimklTracker: WebTracker, TrackerProvider, TrackerFormAuthenticating
         let clientID = try Self.required(values, "clientID", String(localized: "Client ID"))
         let clientSecret = try Self.required(values, "clientSecret", String(localized: "Client Secret"))
         let code = try await Self.authorizationCode(url: Self.url("https://simkl.com/oauth/authorize", [
-            "client_id": clientID, "redirect_uri": Self.redirectURI, "response_type": "code",
+            "client_id": clientID, "redirect_uri": Self.redirectURI, "response_type": "code"
         ]), callbackScheme: AppCredentials.urlScheme)
         let response = try await json("POST", URL(string: "\(Self.api)/oauth/token")!, body: [
             "grant_type": "authorization_code", "client_id": clientID, "client_secret": clientSecret,
-            "code": code, "redirect_uri": Self.redirectURI,
+            "code": code, "redirect_uri": Self.redirectURI
         ], signed: false)
         var signedIn = try Self.credentials(fromToken: response)
         signedIn.clientID = clientID
@@ -66,7 +66,7 @@ final class SimklTracker: WebTracker, TrackerProvider, TrackerFormAuthenticating
     func searchMedia(title: String, isAnime: Bool) async throws -> [TrackerMedia] {
         let clientID = try signedIn().clientID ?? ""
         let response = try await json("GET", Self.url("\(Self.api)/search/anime", [
-            "q": title, "extended": "full", "client_id": clientID,
+            "q": title, "extended": "full", "client_id": clientID
         ]))
         let items = (response as? [[String: Any]]) ?? []
         return items.compactMap { item in

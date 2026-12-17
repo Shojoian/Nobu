@@ -391,6 +391,7 @@ public final class DurableStateBootstrap: ObservableObject {
             credentialStore: trackerCredentialStore,
             malCredentialStore: trackerCredentialStore,
             mangaBakaCredentialStore: trackerCredentialStore,
+            webTrackerCredentialStore: trackerCredentialStore,
             legacyTokenStore: legacyTokenStore,
             usernameDefaults: usernameDefaults,
             backgroundExecution: .application,

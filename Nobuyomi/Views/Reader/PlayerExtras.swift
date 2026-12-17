@@ -147,6 +147,12 @@ private struct SeekPreviewModifier: ViewModifier {
                 }
                 previewer?.request(newTime)
             }
+            // The preview's silent second player mustn't outlive the screen, as when the player
+            // closes during a drag.
+            .onDisappear {
+                previewer?.stop()
+                previewer = nil
+            }
     }
 
     private func fraction(_ time: Double) -> Double {
@@ -159,9 +165,14 @@ private struct SeekPreviewModifier: ViewModifier {
             if let image = previewer?.image {
                 Image(uiImage: image)
                     .resizable()
-                    .aspectRatio(contentMode: .fill)
+                    .scaledToFill()
                     .frame(width: 160, height: 90)
                     .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                    .overlay {
+                        // Keeps the frame's edge visible over a bright picture.
+                        RoundedRectangle(cornerRadius: 8, style: .continuous)
+                            .strokeBorder(.white.opacity(0.25), lineWidth: 1)
+                    }
             }
             Text(Duration.seconds(max(time, 0)).formatted(.time(pattern: time >= 3600 ? .hourMinuteSecond : .minuteSecond)))
                 .font(.caption.weight(.semibold).monospacedDigit())
@@ -170,6 +181,7 @@ private struct SeekPreviewModifier: ViewModifier {
                 .padding(.vertical, 3)
                 .background(.black.opacity(0.6), in: Capsule())
         }
+        .shadow(color: .black.opacity(0.35), radius: 6, y: 2)
     }
 }
 
@@ -182,7 +194,7 @@ final class SeekPreviewer {
     private(set) var image: UIImage?
     private let player: AVPlayer
     private let output = AVPlayerItemVideoOutput(pixelBufferAttributes: [
-        kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA,
+        kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA
     ])
     private var seeking = false
     private var pending: Double?

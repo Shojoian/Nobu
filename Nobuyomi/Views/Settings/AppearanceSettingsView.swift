@@ -2,9 +2,6 @@ import SwiftUI
 
 struct AppearanceSettingsView: View {
     @StateObject private var viewModel: AppearanceSettingsViewModel
-    @AppStorage(AppTabVisibility.globalKey) private var showsGlobal = true
-    @AppStorage(AppTabVisibility.historyKey) private var showsHistory = true
-    @AppStorage("nobu_title_cover_background") private var coverBackground = false
 
     init(viewModel: AppearanceSettingsViewModel) {
         _viewModel = StateObject(wrappedValue: viewModel)
@@ -26,19 +23,28 @@ struct AppearanceSettingsView: View {
                 .pickerStyle(SegmentedPickerStyle())
             }
             Section {
-                Toggle("Global", isOn: $showsGlobal)
-                Toggle("History", isOn: $showsHistory)
+                Toggle("Global", isOn: Binding(
+                    get: { viewModel.showsGlobalTab },
+                    set: { viewModel.setShowsGlobalTab($0) }
+                ))
+                Toggle("History", isOn: Binding(
+                    get: { viewModel.showsHistoryTab },
+                    set: { viewModel.setShowsHistoryTab($0) }
+                ))
             } header: {
                 Text("Tabs")
             } footer: {
                 Text("Library, Browse and Settings always show.")
             }
             Section {
-                Toggle("Cover Behind Title Pages", isOn: $coverBackground)
+                Toggle("Cover Behind Title Pages", isOn: Binding(
+                    get: { viewModel.showsCoverBehindTitlePages },
+                    set: { viewModel.setShowsCoverBehindTitlePages($0) }
+                ))
             } footer: {
                 Text("Shows the title's cover, blurred, behind its whole page instead of only the top.")
             }
-            AppIconSection()
+            AppIconSection(viewModel: viewModel)
         }
         .navigationTitle("Appearance")
         .navigationBarTitleDisplayMode(.inline)
@@ -76,23 +82,22 @@ private struct AppIconSection: View {
         Choice(name: "AppIcon-Dark", title: "Dark", preview: "AppIcon-Dark"),
         Choice(name: "AppIcon-Midnight", title: "Midnight", preview: "AppIcon-Midnight"),
         Choice(name: "AppIcon-Sakura", title: "Sakura", preview: "AppIcon-Sakura"),
-        Choice(name: "AppIcon-Mono", title: "Mono", preview: "AppIcon-Mono"),
+        Choice(name: "AppIcon-Mono", title: "Mono", preview: "AppIcon-Mono")
     ]
 
-    @State private var current = UIApplication.shared.alternateIconName
-    @State private var failure: String?
+    @ObservedObject var viewModel: AppearanceSettingsViewModel
 
     var body: some View {
         Section {
             ForEach(choices) { choice in
                 Button {
-                    choose(choice.name)
+                    Task { await viewModel.selectAppIcon(choice.name) }
                 } label: {
                     HStack(spacing: 14) {
                         IconPreview(name: choice.preview)
                         Text(choice.title).foregroundStyle(.primary)
                         Spacer()
-                        if current == choice.name {
+                        if viewModel.appIconName == choice.name {
                             Image(systemName: "checkmark").foregroundStyle(.tint)
                         }
                     }
@@ -101,22 +106,9 @@ private struct AppIconSection: View {
         } header: {
             Text("App Icon")
         } footer: {
-            if let failure { Text(failure) }
+            if let failure = viewModel.appIconFailure { Text(failure) }
         }
-        .disabled(!UIApplication.shared.supportsAlternateIcons)
-    }
-
-    private func choose(_ name: String?) {
-        guard name != current else { return }
-        Task {
-            do {
-                try await UIApplication.shared.setAlternateIconName(name)
-                failure = nil
-                current = name
-            } catch {
-                failure = error.localizedDescription
-            }
-        }
+        .disabled(!viewModel.supportsAlternateIcons)
     }
 }
 
