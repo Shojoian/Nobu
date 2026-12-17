@@ -42,6 +42,16 @@ struct ExtensionSettingsView: View {
                         Text("Settings come from the extension. Some take effect the next time you open the source.")
                     }
                 }
+
+                if source.isStremio, let configure = StremioAddons.configureURL(source) {
+                    Section {
+                        Link(destination: configure) {
+                            Label("Set Up on the Addon's Site", systemImage: "safari")
+                        }
+                    } footer: {
+                        Text("After setting it up, copy the new addon address into Addon Address above.")
+                    }
+                }
             }
             .navigationTitle(source.name)
             .navigationBarTitleDisplayMode(.inline)

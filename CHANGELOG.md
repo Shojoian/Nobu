@@ -14,6 +14,15 @@ these notes.
   bar of actions floats over the list.
 * More opens Statistics and your extension repositories from its first rows.
 
+### Sources
+
+* Stremio addons work as sources. Add an addon's manifest address (https or stremio) as a
+  repository and install it: its catalogs show in Browse and search, titles get their details and
+  episodes from the addons that have them, and every addon with streams is asked for links, one
+  server each. Streams that are only torrents say that they need a torrent service, which Nobuyomi
+  doesn't have yet. Each addon's settings hold its address, a switch for its streams, and a link to
+  set it up on its site when it can be configured.
+
 ## 0.7.4
 
 ### Install
