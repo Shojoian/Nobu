@@ -149,7 +149,7 @@ struct MatchPicker: View {
 
     private var box: some View {
         RoundedRectangle(cornerRadius: 7, style: .continuous)
-            .fill(match == .only ? Color.accentColor : match == .exclude ? Color.red : Color.clear)
+            .fill(match == .only ? Color.nobuAccent : match == .exclude ? Color.red : Color.clear)
             .overlay {
                 if match == nil {
                     RoundedRectangle(cornerRadius: 7, style: .continuous)

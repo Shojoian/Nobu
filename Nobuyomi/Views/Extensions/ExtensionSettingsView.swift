@@ -210,7 +210,7 @@ private struct MultiSelectPreferenceView: View {
                             Spacer()
                             if selected.contains(value) {
                                 Image(systemName: "checkmark")
-                                    .foregroundStyle(Color.accentColor)
+                                    .foregroundStyle(Color.nobuAccent)
                             }
                         }
                     }

@@ -43,7 +43,7 @@ public struct SharedDetailContent: View {
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent)
-                .tint(themeSecondary ?? .accentColor)
+                .tint(themeSecondary ?? .nobuAccent)
                 .foregroundStyle(themeSecondary == nil ? Color.nobuOnAccent : .white)
                 .controlSize(.regular)
             } else {
@@ -104,7 +104,7 @@ public struct SharedDetailContent: View {
                 withAnimation(.easeInOut(duration: 0.2)) { isDescriptionExpanded.toggle() }
             } label: {
                 Text(isDescriptionExpanded ? "Show less" : "Show more")
-                    .font(.caption).fontWeight(.semibold).foregroundStyle(Color.accentColor)
+                    .font(.caption).fontWeight(.semibold).foregroundStyle(Color.nobuAccent)
             }
         }
         .padding(.horizontal, 16)

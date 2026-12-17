@@ -228,7 +228,7 @@ struct EditionChooserSheet: View {
                 Text(title).foregroundColor(.primary)
                 Spacer()
                 if mode == value {
-                    Image(systemName: "checkmark").foregroundColor(.accentColor).accessibilityHidden(true)
+                    Image(systemName: "checkmark").foregroundColor(.nobuAccent).accessibilityHidden(true)
                 }
             }
         }
@@ -320,7 +320,7 @@ struct EditionChooserSheet: View {
                 }
                 Spacer()
                 if isChosen(option.ref) {
-                    Image(systemName: "checkmark").foregroundColor(.accentColor).accessibilityHidden(true)
+                    Image(systemName: "checkmark").foregroundColor(.nobuAccent).accessibilityHidden(true)
                 }
             }
         }

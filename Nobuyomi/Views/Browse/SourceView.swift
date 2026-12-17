@@ -184,7 +184,7 @@ struct SourceView: View {
             Text(.init(viewModel.plugin.info.archiveNotice))
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
-                .tint(.accentColor)
+                .tint(.nobuAccent)
                 .fixedSize(horizontal: false, vertical: true)
 
             Button(role: .destructive) {

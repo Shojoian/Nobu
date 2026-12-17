@@ -75,7 +75,7 @@ struct ExtensionGlobalSearchView: View {
         VStack(spacing: 12) {
             Image(systemName: "magnifyingglass.circle.fill")
                 .font(.system(size: 52))
-                .foregroundStyle(Color.accentColor)
+                .foregroundStyle(Color.nobuAccent)
             Text("Search every extension at once")
                 .font(.headline)
             Text("Results come from the installed sources in your enabled languages. Change languages in Browse.")

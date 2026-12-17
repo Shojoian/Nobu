@@ -620,7 +620,7 @@ private struct CommentRow: View {
         HStack(alignment: .top, spacing: 10) {
             if content.depth > 0 {
                 RoundedRectangle(cornerRadius: 1)
-                    .fill(Color.accentColor.opacity(0.35))
+                    .fill(Color.nobuAccent.opacity(0.35))
                     .frame(width: 2)
             }
             avatar
@@ -661,10 +661,10 @@ private struct CommentRow: View {
             image.resizable().scaledToFill()
         } placeholder: {
             ZStack {
-                Color.accentColor.opacity(0.2)
+                Color.nobuAccent.opacity(0.2)
                 Text(content.author.prefix(1).uppercased())
                     .font(.caption.weight(.bold))
-                    .foregroundStyle(Color.accentColor)
+                    .foregroundStyle(Color.nobuAccent)
             }
         }
         .frame(width: 30, height: 30)

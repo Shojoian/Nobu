@@ -129,7 +129,7 @@ struct DiscoverFilterView: View {
                     Button("Set") {
                         localFilters.year = viewModel.currentYear
                     }
-                    .foregroundStyle(Color.accentColor)
+                    .foregroundStyle(Color.nobuAccent)
                 }
             }
 
@@ -149,7 +149,7 @@ struct DiscoverFilterView: View {
                                         .font(.caption.weight(.medium))
                                         .padding(.horizontal, 14)
                                         .padding(.vertical, 8)
-                                        .background(isSelected ? Color.accentColor : Color(.tertiarySystemFill))
+                                        .background(isSelected ? Color.nobuAccent : Color(.tertiarySystemFill))
                                         .foregroundColor(isSelected ? .nobuOnAccent : .primary)
                                         .cornerRadius(16)
                                         .contentShape(Rectangle())
@@ -188,7 +188,7 @@ struct DiscoverFilterView: View {
                 let total = localFilters.genres.count + localFilters.excludedGenres.count
                 if total > 0 {
                     Text("(\(total))")
-                        .foregroundStyle(Color.accentColor)
+                        .foregroundStyle(Color.nobuAccent)
                 }
             }
         }
@@ -207,7 +207,7 @@ struct DiscoverFilterView: View {
                         Spacer()
                         if localFilters.format == value {
                             Image(systemName: "checkmark")
-                                .foregroundColor(.accentColor)
+                                .foregroundColor(.nobuAccent)
                                 .font(.body.weight(.semibold))
                         }
                     }
@@ -230,7 +230,7 @@ struct DiscoverFilterView: View {
                         Spacer()
                         if localFilters.status == value {
                             Image(systemName: "checkmark")
-                                .foregroundColor(.accentColor)
+                                .foregroundColor(.nobuAccent)
                                 .font(.body.weight(.semibold))
                         }
                     }
@@ -253,7 +253,7 @@ struct DiscoverFilterView: View {
                         Spacer()
                         if localFilters.countryOfOrigin == value {
                             Image(systemName: "checkmark")
-                                .foregroundColor(.accentColor)
+                                .foregroundColor(.nobuAccent)
                                 .font(.body.weight(.semibold))
                         }
                     }
@@ -314,7 +314,7 @@ struct DiscoverFilterView: View {
                 let total = localFilters.tags.count + localFilters.excludedTags.count
                 if total > 0 {
                     Text("(\(total))")
-                        .foregroundStyle(Color.accentColor)
+                        .foregroundStyle(Color.nobuAccent)
                 }
             }
         }
@@ -345,7 +345,7 @@ struct DiscoverFilterView: View {
     private var triStateHint: some View {
         HStack(spacing: 12) {
             HStack(spacing: 4) {
-                Circle().fill(Color.accentColor).frame(width: 8, height: 8)
+                Circle().fill(Color.nobuAccent).frame(width: 8, height: 8)
                 Text("Include")
             }
             HStack(spacing: 4) {
@@ -384,7 +384,7 @@ struct DiscoverFilterView: View {
     }
 
     private func chipBackground(included: Bool, excluded: Bool) -> Color {
-        if included { return Color.accentColor }
+        if included { return Color.nobuAccent }
         if excluded { return Color.red }
         return Color(.tertiarySystemFill)
     }

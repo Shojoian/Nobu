@@ -33,7 +33,7 @@ struct SubscriptionRuleStatusView: View {
                 Text(badge.title)
                     .font(.caption)
                     .fontWeight(.medium)
-                    .foregroundColor(badge.isAttention ? .accentColor : .secondary)
+                    .foregroundColor(badge.isAttention ? .nobuAccent : .secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }

@@ -130,7 +130,7 @@ struct AppLockCover: View {
                     VStack(spacing: 18) {
                         Image(systemName: "lock.fill")
                             .font(.system(size: 44))
-                            .foregroundStyle(Color.accentColor)
+                            .foregroundStyle(Color.nobuAccent)
                         Text("Nobuyomi is locked")
                             .font(.headline)
                         Button("Unlock") { Task { await lock.unlock() } }

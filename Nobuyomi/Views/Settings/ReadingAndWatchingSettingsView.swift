@@ -3,9 +3,12 @@ import SwiftUI
 /// Settings > Reading and Watching: how manga opens, and how the player behaves.
 struct ReadingAndWatchingSettingsView: View {
     @State private var preferences = PlaybackPreferences.shared
+    @State private var customization = CustomizationPreferences.shared
 
     var body: some View {
         Form {
+            PresetSections()
+
             Section {
                 Picker("Default Mode", selection: $preferences.readingMode) {
                     ForEach(DefaultReadingMode.allCases, id: \.self) { mode in
@@ -55,8 +58,14 @@ struct ReadingAndWatchingSettingsView: View {
                         Text(rate == 1 ? String(localized: "Off") : String(format: "%gx", rate)).tag(rate)
                     }
                 }
+                Picker("Double Tap in the Feed", selection: $customization.feedDoubleTap) {
+                    Text("Fill the Screen").tag(FeedDoubleTap.fillScreen)
+                    Text("Skip Ahead").tag(FeedDoubleTap.skipAhead)
+                }
             } header: {
                 Text("Gestures")
+            } footer: {
+                Text("In the swipe feed, a double tap fills the screen or skips ahead by the double tap length.")
             }
 
             SubtitleStyleSection()

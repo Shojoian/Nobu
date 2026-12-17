@@ -9,7 +9,7 @@ struct SubscriptionCandidateRowView: View {
         HStack(alignment: .top, spacing: 10) {
             if let isSelected {
                 Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
-                    .foregroundColor(isSelected ? .accentColor : .secondary)
+                    .foregroundColor(isSelected ? .nobuAccent : .secondary)
                     .accessibilityHidden(true)
             }
             VStack(alignment: .leading, spacing: 2) {
