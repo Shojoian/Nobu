@@ -184,8 +184,8 @@ struct MigrationReportView: View {
                             .font(.subheadline)
                             .padding(.horizontal, 12)
                             .padding(.vertical, 7)
-                            .background(Color.accentColor.opacity(0.12))
-                            .foregroundStyle(Color.accentColor)
+                            .background(Color.nobuAccent.opacity(0.12))
+                            .foregroundStyle(Color.nobuAccent)
                             .clipShape(Capsule())
                         }
                         .disabled(viewModel.isBusy)

@@ -18,6 +18,7 @@ struct FeedPlayerView: View {
     @State private var playback = FeedPlayback()
     @State private var showingEpisodes = false
     @State private var preferences = PlaybackPreferences.shared
+    @State private var customization = CustomizationPreferences.shared
     @Environment(\.dismiss) private var dismiss
 
     init(
@@ -95,7 +96,7 @@ struct FeedPlayerView: View {
             }
         }
         .contentShape(Rectangle())
-        .onTapGesture(count: 2) { playback.fills.toggle() }
+        .onTapGesture(count: 2) { if isCurrent { doubleTapped() } }
         .onTapGesture { if isCurrent { playback.togglePause() } }
         .accessibilityElement(children: .contain)
         .accessibilityAction(named: Text("Play or Pause")) { playback.togglePause() }
@@ -260,6 +261,14 @@ struct FeedPlayerView: View {
         await playback.play(item, source: source, entry: entry, episodes: episodes)
     }
 
+    /// Fills the screen or skips ahead, as Settings > Reading and Watching says.
+    private func doubleTapped() {
+        switch customization.feedDoubleTap {
+        case .fillScreen: playback.fills.toggle()
+        case .skipAhead: playback.skip(by: Double(preferences.doubleTapLength))
+        }
+    }
+
     private func openPlayer(_ episode: ExtensionItem) {
         playback.stop()
         dismiss()
@@ -346,6 +355,12 @@ final class FeedPlayback {
         default:
             break
         }
+    }
+
+    func skip(by seconds: Double) {
+        guard let player else { return }
+        let target = max(player.currentTime().seconds + seconds, 0)
+        player.seek(to: CMTime(seconds: target, preferredTimescale: 600))
     }
 
     func stop() {

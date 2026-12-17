@@ -75,7 +75,7 @@ struct RepositoriesView: View {
                     .font(.subheadline.weight(.medium))
                     .padding(.horizontal, 20)
                     .padding(.vertical, 10)
-                    .background(Color.accentColor)
+                    .background(Color.nobuAccent)
                     .foregroundColor(.nobuOnAccent)
                     .clipShape(RoundedRectangle(cornerRadius: 10))
             }
@@ -329,7 +329,7 @@ struct PackageRowView: View {
             .clipShape(RoundedRectangle(cornerRadius: 8))
         } else {
             Image(systemName: "puzzlepiece.extension.fill")
-                .foregroundStyle(Color.accentColor)
+                .foregroundStyle(Color.nobuAccent)
                 .imageScale(.large)
                 .frame(width: 40, height: 40)
         }

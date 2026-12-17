@@ -102,12 +102,12 @@ struct PlayerEpisodesSheet: View {
                     } label: {
                         HStack {
                             Text(episode.title ?? "")
-                                .foregroundStyle(episode.key == currentKey ? Color.accentColor : Color.primary)
+                                .foregroundStyle(episode.key == currentKey ? Color.nobuAccent : Color.primary)
                                 .multilineTextAlignment(.leading)
                             Spacer(minLength: 8)
                             if episode.key == currentKey {
                                 Image(systemName: "play.fill")
-                                    .foregroundStyle(Color.accentColor)
+                                    .foregroundStyle(Color.nobuAccent)
                             }
                         }
                     }

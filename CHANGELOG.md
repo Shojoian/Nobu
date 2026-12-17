@@ -14,6 +14,17 @@ these notes.
   bar of actions floats over the list.
 * More opens Statistics and your extension repositories from its first rows.
 
+### Your way
+
+* Pick the app's accent color in Settings > Appearance: mint, blue, indigo, purple, pink, red,
+  orange or teal.
+* Each source can show its titles as a grid, a compact grid or a list, picked in the source's More
+  menu. Settings > Appearance sets the layout sources start with.
+* Reading presets set the default mode for manga, webtoons or western comics in one tap. Player
+  presets set Play Next Episode, landscape, skip intro and the player's gestures together, and you
+  can save your own.
+* A double tap in the swipe feed can fill the screen or skip ahead.
+
 ### Watching
 
 * Any anime title can open as a swipe feed (Feed on its page), made for short dramas and clips.

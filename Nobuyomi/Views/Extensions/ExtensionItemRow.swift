@@ -29,7 +29,7 @@ struct ItemRow: View {
                     if isBookmarked {
                         Image(systemName: "bookmark.fill")
                             .font(.caption)
-                            .foregroundStyle(Color.accentColor)
+                            .foregroundStyle(Color.nobuAccent)
                             .accessibilityLabel(Text("Bookmarked"))
                     }
                     Text(item.name)
@@ -41,7 +41,7 @@ struct ItemRow: View {
                 HStack(spacing: 6) {
                     if let position {
                         Text(position)
-                            .foregroundStyle(Color.accentColor)
+                            .foregroundStyle(Color.nobuAccent)
                     }
                     if item.dateUpload > 0 {
                         Text(Date(timeIntervalSince1970: TimeInterval(item.dateUpload) / 1000), style: .date)
@@ -147,7 +147,7 @@ struct ProgressRing: View {
                 .stroke(Color.secondary.opacity(0.25), lineWidth: 2.5)
             Circle()
                 .trim(from: 0, to: max(0.02, progress))
-                .stroke(Color.accentColor, style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
+                .stroke(Color.nobuAccent, style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
                 .rotationEffect(.degrees(-90))
         }
     }
