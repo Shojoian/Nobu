@@ -131,18 +131,18 @@ struct ExtensionSourceView: View {
                         Label("Open Website or Sign In", systemImage: "safari")
                     }
                 }
+                if !source.isLocal {
+                    Button {
+                        showingSettings = true
+                    } label: {
+                        Label("Source Settings", systemImage: "gearshape")
+                    }
+                }
                 Menu {
                     Button {
                         pins.toggle(source)
                     } label: {
                         Label(pins.isPinned(source) ? "Unpin" : "Pin to Top", systemImage: pins.isPinned(source) ? "pin.slash" : "pin")
-                    }
-                    if !source.isLocal {
-                        Button {
-                            showingSettings = true
-                        } label: {
-                            Label("Source Settings", systemImage: "gearshape")
-                        }
                     }
                     if let base = source.baseUrl, let url = URL(string: base) {
                         Button {

@@ -601,24 +601,27 @@ struct ExtensionEntryView: View {
                 }
             }
         }
-        .padding(.vertical, 10)
-        .background(.bar)
+        .padding(.vertical, 4)
+        .padding(.horizontal, 8)
+        .nobuGlass(in: Capsule(), interactive: false)
         .overlay(alignment: .top) {
             Text("\(selection.count) selected")
                 .font(.caption2.weight(.semibold))
                 .foregroundStyle(.secondary)
                 .padding(.horizontal, 8)
                 .padding(.vertical, 2)
-                .background(.bar, in: Capsule())
+                .nobuGlass(in: Capsule(), interactive: false)
                 .offset(y: -12)
         }
+        .padding(.horizontal, 16)
+        .padding(.bottom, 6)
     }
 
     private func selectionButton(_ systemImage: String, label: LocalizedStringKey, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: systemImage)
                 .font(.title3)
-                .frame(maxWidth: .infinity, minHeight: 36)
+                .frame(maxWidth: .infinity, minHeight: 44)
         }
         .accessibilityLabel(Text(label))
         .disabled(selection.isEmpty && systemImage != "checklist.checked")
