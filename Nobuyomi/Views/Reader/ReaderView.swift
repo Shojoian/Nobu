@@ -720,7 +720,7 @@ private struct ReaderHeaderView: View {
                     Button(action: onComments) {
                         Image(systemName: "text.bubble")
                             .font(.body.weight(.semibold))
-                            .frame(width: 40, height: 40)
+                            .frame(width: 44, height: 44)
                     }
                     .accessibilityLabel("Comments")
                 }
@@ -737,13 +737,13 @@ private struct ReaderHeaderView: View {
                 } label: {
                     Image(systemName: "ellipsis")
                         .font(.body.weight(.bold))
-                        .frame(width: 40, height: 40)
+                        .frame(width: 44, height: 44)
                 }
                 .accessibilityLabel("Page Options")
             }
             .foregroundColor(.white)
             .padding(.horizontal, 2)
-            .background(.ultraThinMaterial, in: Capsule())
+            .nobuGlass(in: Capsule())
             .environment(\.colorScheme, .dark)
         }
         .padding(.horizontal)
@@ -766,8 +766,8 @@ struct ReaderBackButton: View {
             Image(systemName: "chevron.left")
                 .font(.body.weight(.bold))
                 .foregroundColor(.white)
-                .frame(width: 40, height: 40)
-                .background(.ultraThinMaterial, in: Circle())
+                .frame(width: 44, height: 44)
+                .nobuGlass(in: Circle())
                 .environment(\.colorScheme, .dark)
         }
         .accessibilityLabel("Close Reader")
@@ -901,13 +901,13 @@ private struct ReaderFooterView: View {
                 Image(systemName: systemName)
                     .font(.system(size: 15, weight: .semibold))
                     .foregroundColor(.white)
-                    .frame(width: 36, height: 36)
-                    .background(Color(white: 0.23), in: Circle())
+                    .frame(width: 44, height: 44)
+                    .nobuGlass(in: Circle())
             }
             .accessibilityLabel(label)
         } else {
             Color.clear
-                .frame(width: 36, height: 36)
+                .frame(width: 44, height: 44)
                 .accessibilityHidden(true)
         }
     }
