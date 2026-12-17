@@ -21,6 +21,9 @@ struct ExtensionEntryView: View {
     @State private var showingOtherSources = false
     @State private var readerDestination: MediaDetailReaderDestination?
     @State private var playingEpisode: ExtensionItem?
+    @State private var showingFeed = false
+    /// The episode the feed handed to the full player, which opens once the feed has closed.
+    @State private var feedHandoff: ExtensionItem?
     /// Bumped when the reader or player closes, so read marks are read again.
     @State private var progressRevision = 0
     @State private var library = ExtensionLibrary.shared
@@ -157,6 +160,13 @@ struct ExtensionEntryView: View {
                     })
             }
             .fullScreenCover(item: $playingEpisode, onDismiss: readingEnded) { player(for: $0) }
+            .fullScreenCover(isPresented: $showingFeed, onDismiss: feedEnded) {
+                FeedPlayerView(
+                    source: source, entry: shown, episodes: readingOrder, start: hasProgress ? nil : startItem
+                ) { episode in
+                    feedHandoff = episode
+                }
+            }
     }
 
     private var otherSources: some View {
@@ -350,11 +360,24 @@ struct ExtensionEntryView: View {
                 if let target = CommentsTarget(source: source, entry: shown) {
                     NobuActionTile(title: "Comments", systemImage: "text.bubble") { commentsTarget = target }
                 }
+                if isAnime, !items.isEmpty {
+                    NobuActionTile(title: "Feed", systemImage: "rectangle.stack.fill") { showingFeed = true }
+                        .accessibilityLabel(Text("Watch as a Swipe Feed"))
+                }
                 if let url = webURL {
                     NobuActionTile(title: "Website", systemImage: "safari") { browserPage = BrowserPage(url: url) }
                 }
             }
         }
+    }
+
+    /// Opens the full player for the episode the feed handed over, and refreshes the watched marks.
+    private func feedEnded() {
+        if let episode = feedHandoff {
+            feedHandoff = nil
+            play(episode)
+        }
+        readingEnded()
     }
 
     /// The first unread chapter or episode in reading order, or the first one when all are read.

@@ -14,6 +14,14 @@ these notes.
   bar of actions floats over the list.
 * More opens Statistics and your extension repositories from its first rows.
 
+### Watching
+
+* Any anime title can open as a swipe feed (Feed on its page), made for short dramas and clips.
+  Each episode fills the screen and plays when it comes into view, a swipe up goes to the next one,
+  and the feed opens where you stopped. Tap to pause, double-tap to fill the screen, and the
+  episode list and the full player are a tap away. With Play Next Episode on, the next one starts
+  by itself, and episodes count as watched near their end.
+
 ### Sources
 
 * Stremio addons work as sources. Add an addon's manifest address (https or stremio) as a
