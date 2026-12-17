@@ -185,9 +185,31 @@ nonisolated final class ExtensionRuntime: @unchecked Sendable {
         do {
             return try decoder.decode(Result.self, from: data)
         } catch {
-            let preview = String(bytes: data.prefix(300), encoding: .utf8) ?? ""
-            throw RuntimeError.invalidResponse("\(error.localizedDescription) \(preview)")
+            let preview = String(decoding: data.prefix(300), as: UTF8.self)
+            throw RuntimeError.invalidResponse("\(Self.describe(error)) \(preview)")
         }
+    }
+
+    /// A decoding error with the key it failed at, so the logs show which field was wrong.
+    static func describe(_ error: any Error) -> String {
+        guard let error = error as? DecodingError else { return error.localizedDescription }
+        let context: DecodingError.Context
+        switch error {
+        case let .typeMismatch(_, found), let .valueNotFound(_, found), let .keyNotFound(_, found):
+            context = found
+        case let .dataCorrupted(found):
+            context = found
+        @unknown default:
+            return error.localizedDescription
+        }
+        let path = context.codingPath.map { $0.intValue.map(String.init) ?? $0.stringValue }.joined(separator: ".")
+        let key: String
+        if case let .keyNotFound(missing, _) = error {
+            key = path.isEmpty ? missing.stringValue : "\(path).\(missing.stringValue)"
+        } else {
+            key = path
+        }
+        return key.isEmpty ? context.debugDescription : "\(context.debugDescription) (at \(key))"
     }
 
     /// Copies a string the native side allocated into `Data` and frees it.

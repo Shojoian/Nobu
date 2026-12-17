@@ -97,6 +97,32 @@ nonisolated struct ExtensionEntry: Codable, Sendable, Identifiable, Hashable {
 nonisolated struct ExtensionEntriesPage: Codable, Sendable {
     let entries: [ExtensionEntry]
     let hasNextPage: Bool
+
+    init(entries: [ExtensionEntry], hasNextPage: Bool) {
+        self.entries = entries
+        self.hasNextPage = hasNextPage
+    }
+
+    /// One entry the app can't read is left out instead of failing the whole page.
+    init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        var list = try container.nestedUnkeyedContainer(forKey: .entries)
+        var entries: [ExtensionEntry] = []
+        while !list.isAtEnd {
+            if let entry = try? list.decode(ExtensionEntry.self) {
+                entries.append(entry)
+            } else if (try? list.decode(SkippedValue.self)) == nil {
+                break
+            }
+        }
+        self.entries = entries
+        hasNextPage = try container.decodeIfPresent(Bool.self, forKey: .hasNextPage) ?? false
+    }
+
+    /// Reads any one value, to step past an entry that didn't decode.
+    private nonisolated struct SkippedValue: Decodable {
+        init(from decoder: any Decoder) throws {}
+    }
 }
 
 /// A manga chapter or an anime episode.
