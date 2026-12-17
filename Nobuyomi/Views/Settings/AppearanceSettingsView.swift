@@ -34,7 +34,7 @@ struct AppearanceSettingsView: View {
             } header: {
                 Text("Tabs")
             } footer: {
-                Text("Library, Browse and Settings always show.")
+                Text("Library, Updates, Browse and More always show. On iPhone, Global opens from the globe in Browse.")
             }
             Section {
                 Toggle("Cover Behind Title Pages", isOn: Binding(

@@ -6,6 +6,8 @@ import SwiftUI
 struct ExtensionsView: View {
     /// The app's reader and player, for opening chapters and episodes.
     var readerFactory: MediaDetailReaderViewFactory?
+    /// Opens Global (trending and seasonal titles) where it has no tab of its own, as on iPhone.
+    var openGlobal: (() -> Void)?
     @State private var store = ExtensionStore.shared
     @State private var languages = ContentLanguagePreferences.shared
     @State private var showingRepos = false
@@ -159,6 +161,12 @@ struct ExtensionsView: View {
     private var top: some View {
         VStack(alignment: .leading, spacing: 14) {
             NobuTabHeader(Text("Browse")) {
+                if let openGlobal {
+                    Button(action: openGlobal) {
+                        NobuPillIcon(systemImage: "globe")
+                    }
+                    .accessibilityLabel(Text("Global"))
+                }
                 Button {
                     showingRepos = true
                 } label: {

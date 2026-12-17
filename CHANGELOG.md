@@ -70,6 +70,13 @@ these notes.
 
 ### Look
 
+* New tabs: Library, Updates, Browse, History and More. Updates has its own tab with its count, and
+  Settings is now called More. On iPhone, Global opens from the globe in Browse;
+  on iPad it keeps its tab.
+* On iPad with iOS 18 or later, the tabs can turn into a sidebar. Title pages and Global's pages fit
+  their window in Split View and Slide Over.
+* The buttons at the top of each tab are Liquid Glass on iOS 26 and frosted glass before it, and are
+  easier to hit (44 points). Their symbols and the search field follow your text size.
 * Settings > Appearance: hide the Global or History tab, show a title's cover blurred behind its
   whole page, and pick another app icon (Dark, Midnight, Sakura or Mono).
 

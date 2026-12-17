@@ -23,7 +23,7 @@ struct SettingsView: View {
         NavigationView {
             List {
                 Section {
-                    NobuTabHeader(Text("Settings"))
+                    NobuTabHeader(Text("More"))
                 }
                 .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets())
@@ -90,7 +90,7 @@ struct SettingsView: View {
                 }
             }
             .listSectionSpacing(.compact)
-            .nobuTabRoot(Text("Settings"))
+            .nobuTabRoot(Text("More"))
             .sheet(isPresented: $showingLanguages) {
                 LanguageFilterView()
             }
