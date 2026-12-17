@@ -5,6 +5,11 @@ these notes.
 
 ## 0.7.4
 
+### Install
+
+* An AltStore source for AltStore, SideStore and Feather, which offers each new version by itself.
+  Its address is in the README.
+
 ### Tracking
 
 * Five more trackers: Kitsu, MangaUpdates, Shikimori, Simkl and Bangumi, in Settings > Trackers.
