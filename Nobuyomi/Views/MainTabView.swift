@@ -13,6 +13,8 @@ struct MainTabView: View {
     }
 }
 
+/// The app's tabs: Library, Updates, Browse, History and More, with Global between Browse and History
+/// on iPad. On iOS 18 and later they become a sidebar on iPad; on iOS 26 the tab bar is Liquid Glass.
 private struct MainTabContentView: View {
     let appScope: AppScope
     @ObservedObject var router: AppRouter
@@ -21,70 +23,58 @@ private struct MainTabContentView: View {
     @State private var updates = ExtensionUpdates.shared
     @State private var appUpdates = AppUpdateCheck.shared
     @Environment(\.openURL) private var openURL
-    /// Tabs the person can hide (Settings > Appearance). Library, Browse and Settings always show.
+    @Environment(\.horizontalSizeClass) private var sizeClass
+    /// Tabs the person can hide (Settings > Appearance). Library, Updates, Browse and More always show.
     @AppStorage(AppTabVisibility.globalKey) private var showsGlobal = true
     @AppStorage(AppTabVisibility.historyKey) private var showsHistory = true
+    /// Global opened over the tabs, where it has no tab of its own.
+    @State private var showingGlobal = false
+    /// The last tab that was not Global, to go back to when Global opens over the tabs.
+    @State private var lastTab: AppRootTab = .library
+
+    /// Global has its own tab on a full-width iPad. On iPhone, and on iPad in a narrow Split View, it
+    /// opens from Browse instead, so the tab bar keeps five tabs.
+    private var globalHasTab: Bool { UIDevice.current.userInterfaceIdiom == .pad && sizeClass == .regular }
+
+    private var showsGlobalTab: Bool {
+        globalHasTab && (showsGlobal || router.selectedTab == .discover)
+    }
+
+    // A hidden tab still opens when something sends the person there.
+    private var showsHistoryTab: Bool { showsHistory || router.selectedTab == .search }
+
+    private var readerFactory: MediaDetailReaderViewFactory? {
+        appScope.viewFactory.mediaDetailViewFactory?.readerViewFactory
+    }
 
     var body: some View {
         ZStack {
-            TabView(selection: $router.selectedTab) {
-                // Titles saved with the heart.
-                ExtensionLibraryView(readerFactory: appScope.viewFactory.mediaDetailViewFactory?.readerViewFactory)
-                    .tabItem {
-                        Label("Library", systemImage: "books.vertical.fill")
+            tabs
+                .alert(
+                    Text("A New Version Is Out"),
+                    isPresented: Binding(
+                        get: { appUpdates.unannounced != nil },
+                        set: { if !$0 { appUpdates.markAnnounced() } }
+                    ),
+                    presenting: appUpdates.unannounced
+                ) { release in
+                    Button("See It on GitHub") {
+                        openURL(release.page)
                     }
-                    .tag(AppRootTab.library)
-
-                // Browse is the installed extensions, read and watched in the app's own reader and player.
-                ExtensionsView(readerFactory: appScope.viewFactory.mediaDetailViewFactory?.readerViewFactory)
-                    .tabItem {
-                        Label("Browse", systemImage: "puzzlepiece.extension")
-                    }
-                    .badge(extensionStore.availableUpdates.count)
-                    .tag(AppRootTab.browse)
-
-                // A hidden tab still opens when something sends the person there.
-                if showsGlobal || router.selectedTab == .discover {
-                    appScope.viewFactory.makeDiscoverView()
-                        .tabItem {
-                            Label("Global", systemImage: "globe")
-                        }
-                        .tag(AppRootTab.discover)
+                    Button("OK", role: .cancel) {}
+                } message: { release in
+                    Text("Nobuyomi \(release.version) is out. Update it from the source in the app you installed it with, such as LiveContainer, AltStore or SideStore. You can turn these notices off in More.")
                 }
-
-                // What was read and watched last, ready to resume.
-                if showsHistory || router.selectedTab == .search {
-                    ExtensionHistoryView(readerFactory: appScope.viewFactory.mediaDetailViewFactory?.readerViewFactory)
-                        .tabItem {
-                            Label("History", systemImage: "clock.arrow.circlepath")
-                        }
-                        .badge(updates.newCount)
-                        .tag(AppRootTab.search)
+                .sheet(isPresented: $showingGlobal) {
+                    globalScreen
+                        .presentationDragIndicator(.visible)
                 }
-
-                appScope.viewFactory.makeSettingsView()
-                    .tabItem {
-                        Label("Settings", systemImage: "gearshape")
-                    }
-                    .badge(appUpdates.available == nil ? 0 : 1)
-                    .tag(AppRootTab.settings)
-            }
-            .minimizingTabBarOnScroll()
-            .alert(
-                Text("A New Version Is Out"),
-                isPresented: Binding(
-                    get: { appUpdates.unannounced != nil },
-                    set: { if !$0 { appUpdates.markAnnounced() } }
-                ),
-                presenting: appUpdates.unannounced
-            ) { release in
-                Button("See It on GitHub") {
-                    openURL(release.page)
+                .onChange(of: router.selectedTab) { _, tab in
+                    route(to: tab)
                 }
-                Button("OK", role: .cancel) {}
-            } message: { release in
-                Text("Nobuyomi \(release.version) is out. Update it from the source in the app you installed it with, such as LiveContainer, AltStore or SideStore. You can turn these notices off in Settings.")
-            }
+                .onChange(of: globalHasTab) { _, _ in
+                    route(to: router.selectedTab)
+                }
 
             VStack {
                 Spacer()
@@ -109,6 +99,120 @@ private struct MainTabContentView: View {
             }
             #endif
         }
+    }
+
+    /// Opens Global over the tabs when something sends the person there and it has no tab.
+    private func route(to tab: AppRootTab) {
+        if tab == .discover, !globalHasTab {
+            showingGlobal = true
+            router.selectedTab = lastTab
+        } else if tab != .discover {
+            lastTab = tab
+        }
+    }
+
+    @ViewBuilder
+    private var tabs: some View {
+        if #available(iOS 18.0, *) {
+            TabView(selection: $router.selectedTab) {
+                Tab("Library", systemImage: "books.vertical.fill", value: AppRootTab.library) {
+                    libraryScreen
+                }
+                Tab("Updates", systemImage: "bell", value: AppRootTab.updates) {
+                    updatesScreen
+                }
+                .badge(updates.newCount)
+                Tab("Browse", systemImage: "safari", value: AppRootTab.browse) {
+                    browseScreen
+                }
+                .badge(extensionStore.availableUpdates.count)
+                if showsGlobalTab {
+                    Tab("Global", systemImage: "globe", value: AppRootTab.discover) {
+                        globalScreen
+                    }
+                }
+                if showsHistoryTab {
+                    Tab("History", systemImage: "clock.arrow.circlepath", value: AppRootTab.search) {
+                        historyScreen
+                    }
+                }
+                Tab("More", systemImage: "ellipsis.circle", value: AppRootTab.settings) {
+                    moreScreen
+                }
+                .badge(appUpdates.available == nil ? 0 : 1)
+            }
+            .tabViewStyle(.sidebarAdaptable)
+            .minimizingTabBarOnScroll()
+        } else {
+            TabView(selection: $router.selectedTab) {
+                libraryScreen
+                    .tabItem { Label("Library", systemImage: "books.vertical.fill") }
+                    .tag(AppRootTab.library)
+                updatesScreen
+                    .tabItem { Label("Updates", systemImage: "bell") }
+                    .badge(updates.newCount)
+                    .tag(AppRootTab.updates)
+                browseScreen
+                    .tabItem { Label("Browse", systemImage: "safari") }
+                    .badge(extensionStore.availableUpdates.count)
+                    .tag(AppRootTab.browse)
+                if showsGlobalTab {
+                    globalScreen
+                        .tabItem { Label("Global", systemImage: "globe") }
+                        .tag(AppRootTab.discover)
+                }
+                if showsHistoryTab {
+                    historyScreen
+                        .tabItem { Label("History", systemImage: "clock.arrow.circlepath") }
+                        .tag(AppRootTab.search)
+                }
+                moreScreen
+                    .tabItem { Label("More", systemImage: "ellipsis.circle") }
+                    .badge(appUpdates.available == nil ? 0 : 1)
+                    .tag(AppRootTab.settings)
+            }
+        }
+    }
+
+    // MARK: - Screens
+
+    /// Titles saved with the heart.
+    private var libraryScreen: some View {
+        ExtensionLibraryView(readerFactory: readerFactory)
+    }
+
+    /// New chapters and episodes of the titles in the Library.
+    private var updatesScreen: some View {
+        ExtensionHistoryView(readerFactory: readerFactory, fixedPage: .updates)
+    }
+
+    /// The installed extensions, read and watched in the app's own reader and player.
+    private var browseScreen: some View {
+        ExtensionsView(
+            readerFactory: readerFactory,
+            openGlobal: openGlobal
+        )
+    }
+
+    /// Browse's Global button, where Global has no tab and the person hasn't hidden it.
+    private var openGlobal: (() -> Void)? {
+        guard !globalHasTab, showsGlobal else { return nil }
+        return { showingGlobal = true }
+    }
+
+    /// Trending and seasonal titles across every source.
+    private var globalScreen: some View {
+        appScope.viewFactory.makeDiscoverView()
+    }
+
+    /// What was read and watched last, ready to resume.
+    private var historyScreen: some View {
+        ExtensionHistoryView(readerFactory: readerFactory, fixedPage: .history)
+    }
+
+    /// Downloads, settings, backups and the app's version.
+    private var moreScreen: some View {
+        appScope.viewFactory.makeSettingsView()
     }
 }
 

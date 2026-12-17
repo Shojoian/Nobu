@@ -1,15 +1,24 @@
 import SwiftUI
 
-/// The History tab: what was opened last, and what is new in the Library (Updates).
+/// The two pages of `ExtensionHistoryView`.
+enum ExtensionHistoryPage: Hashable {
+    /// What was read and watched last.
+    case history
+    /// New chapters and episodes of the titles in the Library.
+    case updates
+}
+
+/// What was opened last (History), and what is new in the Library (Updates). Each has its own tab;
+/// with no `fixedPage` the screen shows both, one at a time.
 struct ExtensionHistoryView: View {
     var readerFactory: MediaDetailReaderViewFactory?
+    /// The one page to show, with no picker between them.
+    var fixedPage: ExtensionHistoryPage?
 
-    private enum Page: Hashable {
-        case history
-        case updates
-    }
+    private typealias Page = ExtensionHistoryPage
 
-    @State private var page: Page = .history
+    @State private var chosenPage: Page = .history
+    private var page: Page { fixedPage ?? chosenPage }
     @State private var updates = ExtensionUpdates.shared
     @State private var history = ExtensionHistory.shared
     @State private var library = ExtensionLibrary.shared
@@ -36,7 +45,7 @@ struct ExtensionHistoryView: View {
             .listStyle(.insetGrouped)
             .listSectionSpacing(.compact)
             .scrollDismissesKeyboard(.immediately)
-            .nobuTabRoot(Text("History"))
+            .nobuTabRoot(page == .history ? Text("History") : Text("Updates"))
             .navigationDestination(item: $openedTitle) { record in
                 ExtensionEntryView(source: record.source, entry: record.entry, readerFactory: readerFactory)
             }
@@ -54,7 +63,7 @@ struct ExtensionHistoryView: View {
             } message: {
                 Text("Read and watched marks stay.")
             }
-            .onChange(of: page) { newPage in
+            .onChange(of: chosenPage) { newPage in
                 if newPage == .updates { updates.markSeen() }
             }
             .onDisappear {
@@ -76,12 +85,14 @@ struct ExtensionHistoryView: View {
                 .disabled(page == .history ? history.records.isEmpty : updates.records.isEmpty)
             }
             NobuSearchField(page == .history ? Text("Search history") : Text("Search updates"), text: $query)
-            Picker("Page", selection: $page) {
-                Text("History").tag(Page.history)
-                Text(updates.newCount > 0 ? "Updates · \(updates.newCount)" : "Updates").tag(Page.updates)
+            if fixedPage == nil {
+                Picker("Page", selection: $chosenPage) {
+                    Text("History").tag(Page.history)
+                    Text(updates.newCount > 0 ? "Updates · \(updates.newCount)" : "Updates").tag(Page.updates)
+                }
+                .pickerStyle(.segmented)
+                .padding(.horizontal, 16)
             }
-            .pickerStyle(.segmented)
-            .padding(.horizontal, 16)
         }
         .padding(.bottom, 4)
     }

@@ -106,7 +106,7 @@ final class NobuyomiUITests: XCTestCase {
         ])
         app.launch()
 
-        let settingsTab = app.tabBars.buttons["Settings"]
+        let settingsTab = app.tabBars.buttons["More"]
         XCTAssertTrue(settingsTab.waitForExistence(timeout: 20))
         settingsTab.tap()
         let backupLink = app.staticTexts["Backup & Restore"]

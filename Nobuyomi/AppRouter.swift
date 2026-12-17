@@ -3,6 +3,8 @@ import Foundation
 
 enum AppRootTab: Hashable, CaseIterable {
     case library
+    /// New chapters and episodes of the titles in the Library.
+    case updates
     case browse
     case discover
     case search

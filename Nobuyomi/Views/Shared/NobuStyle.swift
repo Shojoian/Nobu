@@ -56,9 +56,9 @@ struct NobuButtonPill<Content: View>: View {
         HStack(spacing: 0) { content }
             // Each button its own target, also in a List row (Browse, History).
             .buttonStyle(.borderless)
-            .padding(.horizontal, 3)
-            .frame(height: 40)
-            .background(Color(.tertiarySystemFill), in: Capsule())
+            .padding(.horizontal, 2)
+            .frame(minHeight: 44)
+            .nobuGlass(in: Capsule())
     }
 }
 
@@ -68,9 +68,10 @@ struct NobuPillIcon: View {
 
     var body: some View {
         Image(systemName: systemImage)
-            .font(.system(size: 17, weight: .semibold))
+            .font(.body.weight(.semibold))
             .foregroundStyle(Color.primary)
-            .frame(width: 40, height: 40)
+            // 44 points, the smallest target the system asks for.
+            .frame(minWidth: 44, minHeight: 44)
             .contentShape(Rectangle())
     }
 }
@@ -84,7 +85,7 @@ struct NobuPillText: View {
             .font(.body.weight(.semibold))
             .lineLimit(1)
             .padding(.horizontal, 12)
-            .frame(height: 40)
+            .frame(minHeight: 44)
             .contentShape(Rectangle())
     }
 }
@@ -108,7 +109,7 @@ struct NobuSearchField<Accessory: View>: View {
     var body: some View {
         HStack(spacing: 8) {
             Image(systemName: "magnifyingglass")
-                .font(.system(size: 15, weight: .semibold))
+                .font(.subheadline.weight(.semibold))
                 .foregroundStyle(.secondary)
                 .accessibilityHidden(true)
             TextField(text: $text, prompt: prompt) { prompt }
@@ -122,6 +123,8 @@ struct NobuSearchField<Accessory: View>: View {
                 } label: {
                     Image(systemName: "xmark.circle.fill")
                         .foregroundStyle(.secondary)
+                        .frame(minWidth: 32, minHeight: 44)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(Text("Clear"))
@@ -131,8 +134,8 @@ struct NobuSearchField<Accessory: View>: View {
             }
         }
         .padding(.leading, 12)
-        .padding(.trailing, hasAccessory ? 2 : 10)
-        .frame(height: 40)
+        .padding(.trailing, hasAccessory ? 0 : 6)
+        .frame(minHeight: 44)
         .background(Color(.tertiarySystemFill), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
         .padding(.horizontal, 16)
     }
@@ -162,8 +165,8 @@ struct NobuSearchFieldButton: View {
                 .accessibilityHidden(true)
             Button(action: action) {
                 Image(systemName: systemImage)
-                    .font(.system(size: 17, weight: .semibold))
-                    .frame(width: 38, height: 38)
+                    .font(.body.weight(.semibold))
+                    .frame(minWidth: 44, minHeight: 44)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.borderless)
@@ -173,6 +176,18 @@ struct NobuSearchFieldButton: View {
 }
 
 extension View {
+    /// Liquid Glass on iOS 26, and a frosted material with a hairline edge before it: for controls
+    /// that float over content, such as a header's buttons.
+    @ViewBuilder
+    func nobuGlass<S: Shape>(in shape: S, interactive: Bool = true) -> some View {
+        if #available(iOS 26.0, *) {
+            glassEffect(interactive ? Glass.regular.interactive() : Glass.regular, in: shape)
+        } else {
+            background(.regularMaterial, in: shape)
+                .overlay(shape.stroke(Color.primary.opacity(0.1), lineWidth: 0.5))
+        }
+    }
+
     /// A tab's first screen: `NobuTabHeader` takes the navigation bar's place. The title still names
     /// the back button of screens pushed on top.
     func nobuTabRoot(_ title: Text) -> some View {

@@ -55,7 +55,8 @@ public struct SharedHeroHeader: View {
             .padding(.horizontal, 16)
             .padding(.bottom, 16)
         }
-        .frame(maxWidth: UIScreen.main.bounds.width)
+        // The width of the screen or window it sits in, so it fits Split View and Slide Over too.
+        .containerRelativeFrame(.horizontal)
         .frame(height: heroHeight)
         .clipped()
         .ignoresSafeArea(edges: .top)
@@ -75,10 +76,12 @@ public struct SharedHeroHeader: View {
                 }
             }
             .processors([.resize(width: 400)])
-            .frame(maxWidth: UIScreen.main.bounds.width, maxHeight: heroHeight)
+            .containerRelativeFrame(.horizontal)
+            .frame(maxHeight: heroHeight)
             .blur(radius: 28, opaque: true)
             .padding(-28)
-            .frame(maxWidth: UIScreen.main.bounds.width, maxHeight: heroHeight)
+            .containerRelativeFrame(.horizontal)
+            .frame(maxHeight: heroHeight)
             .clipped()
             .ignoresSafeArea(edges: .top)
             .overlay(Color.black.opacity(0.35))
