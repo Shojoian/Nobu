@@ -76,7 +76,7 @@ private struct AppIconSection: View {
         Choice(name: "AppIcon-Dark", title: "Dark", preview: "AppIcon-Dark"),
         Choice(name: "AppIcon-Midnight", title: "Midnight", preview: "AppIcon-Midnight"),
         Choice(name: "AppIcon-Sakura", title: "Sakura", preview: "AppIcon-Sakura"),
-        Choice(name: "AppIcon-Mono", title: "Mono", preview: "AppIcon-Mono"),
+        Choice(name: "AppIcon-Mono", title: "Mono", preview: "AppIcon-Mono")
     ]
 
     @State private var current = UIApplication.shared.alternateIconName

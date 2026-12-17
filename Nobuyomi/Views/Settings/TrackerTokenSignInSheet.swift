@@ -8,6 +8,8 @@ struct TrackerTokenSignInSheet: View {
     @Environment(\.dismiss) private var dismiss
     @State private var token = ""
     @State private var values: [String: String] = [:]
+    /// The field being typed in: the first one when the sheet opens, the next one on Return.
+    @FocusState private var focusedField: String?
 
     private var trimmedToken: String {
         token.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -19,30 +21,30 @@ struct TrackerTokenSignInSheet: View {
     }
 
     var body: some View {
-        NavigationView {
+        NavigationStack {
             if let fields = provider.signInFields {
                 formSignIn(fields)
             } else {
                 tokenSignIn
             }
         }
+        .onAppear {
+            focusedField = provider.signInFields?.first?.key ?? Self.tokenFieldKey
+        }
     }
+
+    private static let tokenFieldKey = "token"
 
     /// A form of the tracker's own fields; their values go to the tracker as JSON.
     private func formSignIn(_ fields: [TrackerSignInField]) -> some View {
         Form {
-            Section(footer: Text(provider.signInNote ?? "")) {
+            Section {
                 ForEach(fields) { field in
-                    let binding = Binding(get: { values[field.key] ?? "" }, set: { values[field.key] = $0 })
-                    if field.isSecret {
-                        SecureField(field.label, text: binding)
-                            .textInputAutocapitalization(.never)
-                            .disableAutocorrection(true)
-                    } else {
-                        TextField(field.label, text: binding)
-                            .textInputAutocapitalization(.never)
-                            .disableAutocorrection(true)
-                    }
+                    fieldRow(field, isLast: field.key == fields.last?.key, next: next(after: field, in: fields))
+                }
+            } footer: {
+                if let note = provider.signInNote, !note.isEmpty {
+                    Text(note)
                 }
             }
             if let url = provider.tokenCreationURL {
@@ -54,6 +56,37 @@ struct TrackerTokenSignInSheet: View {
         .navigationTitle(provider.name)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { toolbar }
+    }
+
+    /// One field of the form. Return moves to the next field, and signs in from the last one.
+    @ViewBuilder
+    private func fieldRow(_ field: TrackerSignInField, isLast: Bool, next: String?) -> some View {
+        let binding = Binding(get: { values[field.key] ?? "" }, set: { values[field.key] = $0 })
+        Group {
+            if field.isSecret {
+                SecureField(field.label, text: binding)
+                    .textContentType(.password)
+            } else {
+                TextField(field.label, text: binding)
+                    .textContentType(field.key == "username" ? .username : nil)
+            }
+        }
+        .textInputAutocapitalization(.never)
+        .autocorrectionDisabled()
+        .focused($focusedField, equals: field.key)
+        .submitLabel(isLast ? .go : .next)
+        .onSubmit {
+            if let next {
+                focusedField = next
+            } else {
+                submit()
+            }
+        }
+    }
+
+    private func next(after field: TrackerSignInField, in fields: [TrackerSignInField]) -> String? {
+        guard let index = fields.firstIndex(of: field), fields.indices.contains(index + 1) else { return nil }
+        return fields[index + 1].key
     }
 
     @ToolbarContentBuilder
@@ -74,7 +107,9 @@ struct TrackerTokenSignInSheet: View {
             ) {
                 SecureField("Personal Access Token", text: $token)
                     .textInputAutocapitalization(.never)
-                    .disableAutocorrection(true)
+                    .autocorrectionDisabled()
+                    .focused($focusedField, equals: Self.tokenFieldKey)
+                    .submitLabel(.go)
                     .onSubmit(submit)
             }
 
@@ -94,8 +129,9 @@ struct TrackerTokenSignInSheet: View {
     private func submit() {
         guard canSubmit else { return }
         if provider.signInFields != nil {
-            let data = (try? JSONEncoder().encode(values)) ?? Data()
-            onSubmit(String(decoding: data, as: UTF8.self))
+            guard let data = try? JSONEncoder().encode(values),
+                  let json = String(bytes: data, encoding: .utf8) else { return }
+            onSubmit(json)
         } else {
             onSubmit(trimmedToken)
         }

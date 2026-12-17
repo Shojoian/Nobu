@@ -16,7 +16,7 @@ final class MangaUpdatesTracker: WebTracker, TrackerProvider, TrackerFormAuthent
     var signInFields: [TrackerSignInField] {
         [
             TrackerSignInField(key: "username", label: String(localized: "User Name")),
-            TrackerSignInField(key: "password", label: String(localized: "Password"), isSecret: true),
+            TrackerSignInField(key: "password", label: String(localized: "Password"), isSecret: true)
         ]
     }
 

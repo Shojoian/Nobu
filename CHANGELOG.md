@@ -11,6 +11,10 @@ these notes.
   Kitsu and MangaUpdates sign in with your account, Bangumi with an access token you create there,
   and Shikimori and Simkl with an app you register on the site (each one's sign-in says how).
   Simkl tracks anime only; MangaUpdates manga only.
+* Their sign-in form opens on its first field, moves to the next one on Return and signs in from the
+  last, and offers the passwords saved on the device. Passwords with letters such as "é" now reach
+  the tracker as typed, and a tracker whose renewed sign-in has no expiry no longer renews it on
+  every request.
 
 ### Watching
 
@@ -20,6 +24,7 @@ these notes.
   you reset them.
 * Dragging the seek bar shows the time you'd land on, with the frame there for videos the built-in
   player plays.
+  The frame has an edge and a shadow so it stands out over a bright picture.
 
 ### Extensions
 
