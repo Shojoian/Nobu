@@ -20,6 +20,7 @@ private struct MainTabContentView: View {
     @State private var extensionStore = ExtensionStore.shared
     @State private var updates = ExtensionUpdates.shared
     @State private var appUpdates = AppUpdateCheck.shared
+    @Environment(\.openURL) private var openURL
     /// Tabs the person can hide (Settings > Appearance). Library, Browse and Settings always show.
     @AppStorage(AppTabVisibility.globalKey) private var showsGlobal = true
     @AppStorage(AppTabVisibility.historyKey) private var showsHistory = true
@@ -69,6 +70,21 @@ private struct MainTabContentView: View {
                     .tag(AppRootTab.settings)
             }
             .minimizingTabBarOnScroll()
+            .alert(
+                Text("A New Version Is Out"),
+                isPresented: Binding(
+                    get: { appUpdates.unannounced != nil },
+                    set: { if !$0 { appUpdates.markAnnounced() } }
+                ),
+                presenting: appUpdates.unannounced
+            ) { release in
+                Button("See It on GitHub") {
+                    openURL(release.page)
+                }
+                Button("OK", role: .cancel) {}
+            } message: { release in
+                Text("Nobuyomi \(release.version) is out. Update it from the source in the app you installed it with, such as LiveContainer, AltStore or SideStore. You can turn these notices off in Settings.")
+            }
 
             VStack {
                 Spacer()

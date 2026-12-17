@@ -5,6 +5,14 @@ these notes.
 
 ## 0.7.4
 
+### Install
+
+* An AltStore source for AltStore, SideStore and Feather, which offers each new version by itself.
+  Its address is in the README.
+* When a new version is out, Nobuyomi says so once, with a link to the release on GitHub, and you
+  update it from the source in LiveContainer, AltStore, SideStore or the app you installed it with.
+  Turn this off with Look for New Versions in Settings.
+
 ### Tracking
 
 * Five more trackers: Kitsu, MangaUpdates, Shikimori, Simkl and Bangumi, in Settings > Trackers.

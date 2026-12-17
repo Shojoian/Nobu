@@ -441,7 +441,7 @@ jobs:
             echo "::warning title=release::CHANGELOG.md has no section for $VERSION"
             changes="No changelog for this version."
           fi
-          notes="## What's new"$'\n\n'"$changes"$'\n\n'"---"$'\n\n'"Unsigned build $BUILD (${GITHUB_SHA:0:7}). Sideload with AltStore, SideStore or Feather (.ipa), or TrollStore (.tipa). Includes no extensions or repositories."
+          notes="## What's new"$'\n\n'"$changes"$'\n\n'"---"$'\n\n'"Unsigned build $BUILD (${GITHUB_SHA:0:7}). Sideload with AltStore, SideStore or Feather (.ipa), or TrollStore (.tipa). Includes no extensions or repositories."$'\n\n'"AltStore and SideStore source, which updates by itself: https://github.com/$GITHUB_REPOSITORY/releases/latest/download/apps.json"
           # The previous build's files have other names (they carry the build number).
           if gh release view "$tag" >/dev/null 2>&1; then
             for old in $(gh release view "$tag" --json assets --jq '.assets[].name'); do
@@ -453,3 +453,9 @@ jobs:
             gh release create "$tag" build/ipa/*.ipa build/ipa/*.tipa build/ipa/*.sha256 \
               --target "$GITHUB_SHA" --title "$title" --notes "$notes"
           fi
+          # The AltStore source (AltStore, SideStore, Feather): every release's IPA, newest first. Its
+          # address, the latest release's copy, stays the same from release to release.
+          gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" > "$RUNNER_TEMP/releases.json"
+          ipa=$(ls build/ipa/*.ipa)
+          python3 -I .github/scripts/altstore_source.py "$RUNNER_TEMP/releases.json" "$ipa" "$RUNNER_TEMP/apps.json"
+          gh release upload "$tag" "$RUNNER_TEMP/apps.json" --clobber

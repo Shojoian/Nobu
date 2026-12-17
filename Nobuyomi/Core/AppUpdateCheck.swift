@@ -14,10 +14,15 @@ final class AppUpdateCheck {
     var isOn: Bool {
         didSet {
             defaults.set(isOn, forKey: Keys.isOn)
-            if !isOn { available = nil }
+            if !isOn {
+                available = nil
+                unannounced = nil
+            }
         }
     }
     private(set) var available: Release?
+    /// A newer release the person hasn't been told about yet. The app tells them once for each version.
+    private(set) var unannounced: Release?
     private(set) var isChecking = false
     private(set) var failure: String?
 
@@ -26,6 +31,7 @@ final class AppUpdateCheck {
     private enum Keys {
         static let isOn = "nobu_checks_for_app_updates"
         static let last = "nobu_last_app_update_check"
+        static let announced = "nobu_announced_app_update"
     }
 
     private static let address = "https://api.github.com/repos/Shojoian/Nobu/releases/latest"
@@ -51,9 +57,20 @@ final class AppUpdateCheck {
             failure = nil
             let version = latest.tag_name.trimmingCharacters(in: CharacterSet(charactersIn: "vV"))
             available = Self.isNewer(version, than: AppVersion.marketing) ? Release(version: version, page: latest.html_url) : nil
+            unannounced = available.flatMap { release in
+                defaults.string(forKey: Keys.announced) == release.version ? nil : release
+            }
         } catch {
             failure = error.localizedDescription
         }
+    }
+
+    /// The person has seen the notice about `unannounced`; it doesn't show again for that version.
+    func markAnnounced() {
+        if let unannounced {
+            defaults.set(unannounced.version, forKey: Keys.announced)
+        }
+        unannounced = nil
     }
 
     private nonisolated struct Latest: Decodable, Sendable {
