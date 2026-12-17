@@ -185,7 +185,7 @@ nonisolated final class ExtensionRuntime: @unchecked Sendable {
         do {
             return try decoder.decode(Result.self, from: data)
         } catch {
-            let preview = String(decoding: data.prefix(300), as: UTF8.self)
+            let preview = String(bytes: data.prefix(300), encoding: .utf8) ?? "(not UTF-8)"
             throw RuntimeError.invalidResponse("\(Self.describe(error)) \(preview)")
         }
     }
