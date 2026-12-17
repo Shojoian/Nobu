@@ -48,6 +48,10 @@ these notes.
 * Installed extensions show which repository they came from.
 * A title page no longer fails to open with "must not be called concurrently", and loads once when
   its details and chapters are asked for together.
+* Lists from Android extensions no longer fail with "the data couldn't be read because it isn't in
+  the correct format" when a title has an emoji or another character outside the basic set, and a
+  search with one reaches the extension as typed. One title the app can't read is left out instead
+  of failing the whole list, and the Debug Logs say which field was wrong.
 
 ### Library
 
