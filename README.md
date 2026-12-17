@@ -13,7 +13,7 @@
 
 Nobuyomi is a native SwiftUI app for reading manga and novels and watching anime. It is a reader and
 player only: it comes with **no extensions, no repositories and no content**. You add the repositories
-you choose, in the formats Mihon (manga) and Aniyomi (anime) use or in four JavaScript and TypeScript
+you choose, with Kotlin extensions for manga and anime or JavaScript and TypeScript extensions in four
 formats, or put your own files on the device.
 
 Extensions run **on the device**, so no server is needed. Nobuyomi carries a small Java runtime
@@ -21,8 +21,8 @@ Extensions run **on the device**, so no server is needed. Nobuyomi carries a sma
 [ExtensionHost/README.md](ExtensionHost/README.md). JavaScript and TypeScript extensions run in
 JavaScriptCore; see [ModuleRuntime/README.md](ModuleRuntime/README.md).
 
-Nobuyomi isn't affiliated with Mihon, Aniyomi, Mangayomi, LNReader, Sora, Seanime, any extension or
-repository, or any site an extension reads, and it hosts no content.
+Nobuyomi isn't affiliated with any other app, any extension or repository, or any site an extension
+reads, and it hosts no content.
 
 ## Features
 
@@ -42,15 +42,14 @@ repository, or any site an extension reads, and it hosts no content.
 
 * Any repository you add, with each extension's signature checked against the repository's key. A
   repository without a key asks before each install.
-* JavaScript and TypeScript extensions too, added the same way: Mangayomi's JavaScript sources (manga,
-  anime and novels), LNReader's novel plugins, Sora's modules and Seanime's manga and streaming
-  providers, with their own settings.
+* JavaScript and TypeScript extensions too, added the same way, in four formats for manga, anime and
+  novels, with their own settings.
 * Popular, latest and search, with each source's own search filters.
 * One search across every extension, and **Global**, which shows which of your extensions have a title.
 * Each extension's own settings, language filters, pinned sources, and updates one by one or all at once.
 * Moving titles to other extensions, one or many, with read marks, bookmarks, categories and trackers.
 * Anime with seasons, and novel extensions in the text reader.
-* Cloudflare checks passed in a hidden web view, with a visible one when a tap is needed.
+* Bot checks passed in a hidden web view, with a visible one when a tap is needed.
 * An in-app browser that shares cookies with extensions, so signing in to a site signs the extension in.
 * DNS over HTTPS and a custom user agent for extensions.
 * Local Manga and Local Anime: folders, `.cbz`, `.zip`, `.epub`, `.pdf` and videos you put in the app's
@@ -60,7 +59,7 @@ repository, or any site an extension reads, and it hosts no content.
 
 * The comments on a manga's or a chapter's own page, read out of it and shown in the app with replies,
   likes and pictures, from the title page, a chapter's menu and the reader. Most comment systems work.
-* AniList's discussions about the manga, with the chapter's first and spoilers hidden.
+* A tracking site's discussions about the manga, with the chapter's first and spoilers hidden.
 
 ### Reading
 
@@ -73,16 +72,16 @@ repository, or any site an extension reads, and it hosts no content.
 
 ### Watching
 
-* Two engines: Apple's, with picture in picture and AirPlay, and mpv for what it can't play (DASH, MKV,
-  WebM, separate audio, styled subtitles). The player switches by itself.
+* Two engines: the system player, with picture in picture and AirPlay, and a second engine for what it
+  can't play (DASH, MKV, WebM, separate audio, styled subtitles). The player switches by itself.
 * A stream that fails gives way to the next one, and the server and quality you pick are remembered.
 * Subtitles (VTT, SRT, ASS) with your own look and delay, audio tracks, qualities and speed.
 * The next episode by itself, an episode list, a sleep timer, lock screen controls and screenshots.
 * A mini player: minimize an episode to a window you can drag to any corner, and keep browsing while it
   plays. Tap it to go back to the full player.
 * Swipes for brightness, volume and seeking, double taps, holding to speed up, pinching to fill.
-* Skip intro, exact when the extension gives times and otherwise from AniSkip, and forced landscape.
-* Open in Another Player (VLC, Infuse, Outplayer, nPlayer, SenPlayer) or copy the stream's address.
+* Skip intro, exact when the extension gives times and otherwise from a shared list of skip times, and forced landscape.
+* Open in another video player app, or copy the stream's address.
 
 ### Downloads
 
@@ -93,18 +92,17 @@ repository, or any site an extension reads, and it hosts no content.
 
 ### Your data
 
-* One backup file with everything, a copy every day, and restoring from Mihon and Aniyomi (`.tachibk`).
-* Progress tracking with AniList, MyAnimeList and MangaBaka.
+* One backup file with everything, a copy every day, and restoring backups made by other apps (`.tachibk`).
+* Progress tracking with the tracking services in Settings > Trackers.
 * App lock with Face ID, Touch ID or the passcode.
 
 ## Install
 
-Nobuyomi is distributed as an unsigned IPA for sideloading (AltStore, SideStore, Feather or
-TrollStore). Download the latest from the [Releases](https://github.com/Shojoian/Nobu/releases) page;
-GitHub Actions builds every release from this repository. [CHANGELOG.md](CHANGELOG.md) lists what each
+Nobuyomi is distributed as an unsigned IPA for sideloading. Download the latest from the
+[Releases](https://github.com/Shojoian/Nobu/releases) page; every release is built from this repository. [CHANGELOG.md](CHANGELOG.md) lists what each
 version added.
 
-### AltStore and SideStore source
+### Sideloader source
 
 Add this source once and the sideloader offers each new version by itself:
 
@@ -112,13 +110,13 @@ Add this source once and the sideloader offers each new version by itself:
 https://github.com/Shojoian/Nobu/releases/latest/download/apps.json
 ```
 
-In AltStore, SideStore or Feather, open **Sources**, tap **+** and paste the address. Every release updates the source with its IPA, so the address stays the same.
+In a sideloader that takes sources, add a new source and paste the address. Every release updates the source with its IPA, so the address stays the same.
 
 Nobuyomi also tells you once when a new version is out, with a link to its release here. Update it from
-the source in LiveContainer, AltStore, SideStore or whichever app you installed it with. **Settings >
+the source in whichever app you installed it with. **Settings >
 Look for New Versions** turns this off.
 
-Apple's App Store doesn't allow apps that download and run code, which is what extensions do.
+App stores don't allow apps that download and run code, which is what extensions do.
 
 ## Getting started
 
@@ -138,16 +136,16 @@ Local Anime/<Series>/<Episode>.mp4 (or .mkv, .webm, ...)
 
 Trackers only let registered apps sign in, and Nobuyomi has no registration of its own. **Settings >
 Trackers** lists where to register one (free), the redirect address to give, and a field for its client
-ID. Reopen the app after filling it in. Discord Rich Presence works the same way.
+ID. Reopen the app after filling it in. Rich presence status works the same way.
 
 ## What doesn't work
 
 * Torrents. Torrent extensions install, and their direct (debrid) streams play.
 * Downloading DASH streams, which only stream.
-* AirPlay in mpv.
+* AirPlay in the second engine.
 * Extensions that replace a web page's responses with their own.
-* In JavaScript sources, the video hosts they leave to Mangayomi's own readers (the servers they read
-  themselves play), and Mangayomi's Dart sources.
+* In JavaScript sources, the video hosts they leave to their original app's built-in readers (the
+  servers they read themselves play), and sources written in Dart.
 * Modules that run a page's script in a web view.
 
 ## Build from source

@@ -28,11 +28,11 @@ flowchart TB
 | `ExtensionRuntime/NobuJVM.c` | Creates the VM and calls `NativeBridge` through JNI |
 | `ExtensionRuntime/NobuHostServices.c` | JavaScriptCore and the web view handler, as JNI natives |
 | `ExtensionRuntime/HostWebViews.swift` | Android's WebView for extensions, on WKWebView |
-| `ExtensionRuntime/CloudflareSolver.swift` | Passes Cloudflare checks in a hidden web view |
+| `ExtensionRuntime/CloudflareSolver.swift` | Passes bot checks in a hidden web view |
 | `ExtensionRuntime/ExtensionMediaAdapters.swift` | Turns source entries, chapters and videos into what the reader and player take |
 | `Views/Extensions/ExtensionStore.swift` | Repositories, installed extensions and source calls |
 | `Views/Extensions/SourceBrowser.swift` | The in-app browser, whose cookies extensions share |
-| `Views/Extensions/CommentsView.swift` | Comments: a page's own, found by `CommentFinder`, and AniList's |
+| `Views/Extensions/CommentsView.swift` | Comments: a page's own, found by `CommentFinder`, and a tracking site's |
 
 `ExtensionHost/README.md` describes the host, and `ModuleRuntime/README.md` the module runtime; both
 answer the same methods with the same results. A build without the Java runtime (any but the `iOS`
