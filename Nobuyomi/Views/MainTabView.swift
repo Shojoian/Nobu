@@ -188,10 +188,7 @@ private struct MainTabContentView: View {
 
     /// The installed extensions, read and watched in the app's own reader and player.
     private var browseScreen: some View {
-        ExtensionsView(
-            readerFactory: readerFactory,
-            openGlobal: openGlobal
-        )
+        ExtensionsView(readerFactory: readerFactory, openGlobal: openGlobal)
     }
 
     /// Browse's Global button, where Global has no tab and the person hasn't hidden it.
