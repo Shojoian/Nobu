@@ -56,6 +56,7 @@ these notes.
   instead of failing with a null error: extensions now see a real phone model and Android version.
 * An episode with no videos says why: the server listed none, the extension turned them all down, or
   finding the video address took too long.
+* Extensions that decrypt pages with zero-byte padding, such as Mangago, open their chapters.
 
 ### Library
 
