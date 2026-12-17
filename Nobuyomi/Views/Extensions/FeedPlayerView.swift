@@ -67,7 +67,6 @@ struct FeedPlayerView: View {
                 FeedVideoSurface(player: player, fills: playback.fills)
             } else {
                 CoverImage(url: episode.previewUrl ?? entry.thumbnailUrl, source: source, entryURL: entry.url)
-                    .scaledToFill()
                     .blur(radius: 24)
                     .opacity(0.35)
                     .clipped()
