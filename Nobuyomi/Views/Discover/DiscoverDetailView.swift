@@ -258,7 +258,7 @@ struct DiscoverDetailView: View {
                 withAnimation(.easeInOut(duration: 0.2)) { isDescriptionExpanded.toggle() }
             } label: {
                 Text(isDescriptionExpanded ? "Show less" : "Show more")
-                    .font(.caption.weight(.semibold)).foregroundStyle(themeSecondary ?? Color.accentColor)
+                    .font(.caption.weight(.semibold)).foregroundStyle(themeSecondary ?? Color.nobuAccent)
             }
         }
         .padding(.horizontal, 16)
@@ -294,7 +294,7 @@ struct DiscoverDetailView: View {
                                 .clipShape(RoundedRectangle(cornerRadius: 8))
                         } else {
                             Image(systemName: "puzzlepiece.extension.fill")
-                                .foregroundStyle(Color.accentColor).imageScale(.large)
+                                .foregroundStyle(Color.nobuAccent).imageScale(.large)
                                 .frame(width: 40, height: 40)
                         }
 
@@ -585,7 +585,7 @@ private struct DiscoverRecommendationCard: View {
                 if let score = media.averageScore {
                     Text("★ \(score)%")
                         .font(.caption2)
-                        .foregroundStyle(Color.accentColor)
+                        .foregroundStyle(Color.nobuAccent)
                 }
             }
         }
@@ -614,7 +614,7 @@ private struct ResolvedSourceRow: View {
                     .opacity(match.decision == .discard ? 0.4 : 1.0)
             } else {
                 Image(systemName: "puzzlepiece.extension.fill")
-                    .foregroundStyle(Color.accentColor).imageScale(.large)
+                    .foregroundStyle(Color.nobuAccent).imageScale(.large)
                     .frame(width: 40, height: 40)
                     .opacity(match.decision == .discard ? 0.4 : 1.0)
             }

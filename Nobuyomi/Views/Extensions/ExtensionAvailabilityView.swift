@@ -175,8 +175,8 @@ struct LanguageBadge: View {
             .font(.caption2.weight(.bold))
             .padding(.horizontal, 6)
             .padding(.vertical, 2)
-            .background(Color.accentColor.opacity(0.15), in: Capsule())
-            .foregroundStyle(Color.accentColor)
+            .background(Color.nobuAccent.opacity(0.15), in: Capsule())
+            .foregroundStyle(Color.nobuAccent)
     }
 }
 

@@ -220,7 +220,7 @@ struct NobuChip: View {
         .lineLimit(1)
         .padding(.horizontal, 14)
         .frame(minHeight: 34)
-        .background(isOn ? Color.accentColor : Color(.secondarySystemFill), in: Capsule())
+        .background(isOn ? Color.nobuAccent : Color(.secondarySystemFill), in: Capsule())
         .foregroundStyle(isOn ? Color.nobuOnAccent : Color.primary)
         .contentShape(Capsule())
     }
@@ -291,7 +291,7 @@ struct NobuActionTile: View {
 /// A count on a cover or a row: unread chapters, or downloads.
 struct NobuCountBadge: View {
     let count: Int
-    var fill: Color = .accentColor
+    var fill: Color = .nobuAccent
     var foreground: Color = .nobuOnAccent
 
     var body: some View {

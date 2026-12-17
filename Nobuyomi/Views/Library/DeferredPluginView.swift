@@ -105,7 +105,7 @@ struct DeferredPluginView: View {
         VStack(spacing: 20) {
             Image(systemName: "puzzlepiece.extension")
                 .font(.system(size: 52, weight: .thin))
-                .foregroundStyle(Color.accentColor)
+                .foregroundStyle(Color.nobuAccent)
             VStack(spacing: 6) {
                 Text("Extension Required")
                     .font(.title3)
@@ -123,7 +123,7 @@ struct DeferredPluginView: View {
                     .foregroundColor(.nobuOnAccent)
                     .padding(.horizontal, 24)
                     .padding(.vertical, 12)
-                    .background(Color.accentColor)
+                    .background(Color.nobuAccent)
                     .clipShape(Capsule())
             }
             .padding(.top, 10)

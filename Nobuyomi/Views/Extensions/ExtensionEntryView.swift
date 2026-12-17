@@ -344,7 +344,7 @@ struct ExtensionEntryView: View {
                     .lineLimit(1)
                     .padding(.horizontal, 16)
                     .frame(maxWidth: .infinity, minHeight: 52)
-                    .background(Color.accentColor, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    .background(Color.nobuAccent, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                     .foregroundStyle(Color.nobuOnAccent)
                 }
                 .buttonStyle(.plain)
@@ -822,7 +822,7 @@ struct ExtensionEntryView: View {
                     if isSelecting {
                         Image(systemName: selection.contains(item.id) ? "checkmark.circle.fill" : "circle")
                             .font(.title3)
-                            .foregroundStyle(selection.contains(item.id) ? Color.accentColor : Color.secondary)
+                            .foregroundStyle(selection.contains(item.id) ? Color.nobuAccent : Color.secondary)
                             .padding(.leading, 16)
                     }
                     Button {
