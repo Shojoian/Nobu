@@ -114,6 +114,10 @@ https://github.com/Shojoian/Nobu/releases/latest/download/apps.json
 
 In AltStore, SideStore or Feather, open **Sources**, tap **+** and paste the address. Every release updates the source with its IPA, so the address stays the same.
 
+Nobuyomi also tells you once when a new version is out, with a link to its release here. Update it from
+the source in LiveContainer, AltStore, SideStore or whichever app you installed it with. **Settings >
+Look for New Versions** turns this off.
+
 Apple's App Store doesn't allow apps that download and run code, which is what extensions do.
 
 ## Getting started
