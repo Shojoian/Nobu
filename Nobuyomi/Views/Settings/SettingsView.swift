@@ -18,6 +18,7 @@ private enum CommunityLink {
 struct SettingsView: View {
     let viewFactory: AppViewFactory
     @State private var showingLanguages = false
+    @State private var showingRepos = false
 
     var body: some View {
         NavigationView {
@@ -28,6 +29,17 @@ struct SettingsView: View {
                 .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets())
                 .listRowSeparator(.hidden)
+
+                Section {
+                    NavigationLink(destination: StatisticsView()) {
+                        NobuSettingsLabel(title: "Statistics", systemImage: "chart.bar.fill", color: .purple)
+                    }
+                    Button {
+                        showingRepos = true
+                    } label: {
+                        NobuSettingsLabel(title: "Extension Repositories", systemImage: "puzzlepiece.extension.fill", color: .orange)
+                    }
+                }
 
                 Section(header: Text("General")) {
                     NavigationLink(destination: viewFactory.makeSettingsDestination(for: .appearance)) {
@@ -93,6 +105,9 @@ struct SettingsView: View {
             .nobuTabRoot(Text("More"))
             .sheet(isPresented: $showingLanguages) {
                 LanguageFilterView()
+            }
+            .sheet(isPresented: $showingRepos) {
+                ExtensionReposView()
             }
         }
         .navigationViewStyle(.stack)

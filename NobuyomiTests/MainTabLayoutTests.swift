@@ -57,6 +57,29 @@ final class MainTabLayoutTests: XCTestCase {
         XCTAssertTrue(page[toolbar.upperBound..<menu.lowerBound].contains("showingSettings = true"))
     }
 
+    func testReaderAndPlayerControlsAreGlassAndFortyFourPoints() throws {
+        for path in [
+            "Nobuyomi/Views/Reader/ReaderView.swift",
+            "Nobuyomi/Views/Reader/NovelReaderView.swift",
+            "Nobuyomi/Views/Reader/ReaderRouteView.swift",
+            "Nobuyomi/Views/Reader/VideoPlayerView.swift",
+            "Nobuyomi/Views/Reader/PlayerExtras.swift"
+        ] {
+            let file = try source(path)
+            XCTAssertTrue(file.contains(".nobuGlass(in:"), path)
+            XCTAssertFalse(file.contains(".background(.ultraThinMaterial"), path)
+            XCTAssertFalse(file.contains(".frame(width: 36, height: 36)"), path)
+            XCTAssertFalse(file.contains(".frame(width: 40, height: 40)"), path)
+        }
+    }
+
+    func testMoreOpensStatisticsAndRepositories() throws {
+        let more = try source("Nobuyomi/Views/Settings/SettingsView.swift")
+
+        XCTAssertTrue(more.contains("NavigationLink(destination: StatisticsView())"))
+        XCTAssertTrue(more.contains("ExtensionReposView()"))
+    }
+
     private func source(_ path: String) throws -> String {
         let root = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent()
