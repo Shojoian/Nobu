@@ -1,3 +1,4 @@
+import Combine
 import Foundation
 
 /// One field of a tracker's sign-in form.
@@ -92,7 +93,8 @@ class WebTracker: ObservableObject {
 
     func save(_ new: WebTrackerCredentials) async throws {
         let data = try JSONEncoder().encode(new)
-        try await store.setToken(String(decoding: data, as: UTF8.self), for: providerID)
+        guard let json = String(bytes: data, encoding: .utf8) else { throw WebTrackerError.unexpectedResponse }
+        try await store.setToken(json, for: providerID)
         credentials = new
     }
 
@@ -182,11 +184,16 @@ class WebTracker: ObservableObject {
         return try? JSONSerialization.jsonObject(with: data)
     }
 
+    /// The characters a form value keeps as they are (RFC 3986's unreserved set). Only ASCII:
+    /// `CharacterSet.alphanumerics` also holds letters such as "é", which must be percent-encoded.
+    private nonisolated static let formUnreserved = CharacterSet(
+        charactersIn: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~"
+    )
+
     nonisolated static func formEncoded(_ values: [String: String]) -> String {
-        var allowed = CharacterSet.alphanumerics
-        allowed.insert(charactersIn: "-._~")
-        return values.map { key, value in
-            "\(key)=\(value.addingPercentEncoding(withAllowedCharacters: allowed) ?? value)"
+        values.map { key, value in
+            let name = key.addingPercentEncoding(withAllowedCharacters: formUnreserved) ?? key
+            return "\(name)=\(value.addingPercentEncoding(withAllowedCharacters: formUnreserved) ?? value)"
         }
         .sorted()
         .joined(separator: "&")
@@ -210,9 +217,9 @@ class WebTracker: ObservableObject {
         var result = old ?? WebTrackerCredentials(accessToken: access)
         result.accessToken = access
         result.refreshToken = token?["refresh_token"] as? String ?? old?.refreshToken
-        if let seconds = (token?["expires_in"] as? NSNumber)?.doubleValue {
-            result.expiresAt = Date().addingTimeInterval(seconds)
-        }
+        // A renewed token without an expiry must not keep the old one's, or every request would
+        // see it as expired and refresh again.
+        result.expiresAt = ((token?["expires_in"] as? NSNumber)?.doubleValue).map { Date().addingTimeInterval($0) }
         return result
     }
 

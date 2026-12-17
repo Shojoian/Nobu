@@ -19,7 +19,7 @@ final class KitsuTracker: WebTracker, TrackerProvider, TrackerFormAuthenticating
     var signInFields: [TrackerSignInField] {
         [
             TrackerSignInField(key: "username", label: String(localized: "Email")),
-            TrackerSignInField(key: "password", label: String(localized: "Password"), isSecret: true),
+            TrackerSignInField(key: "password", label: String(localized: "Password"), isSecret: true)
         ]
     }
 
@@ -37,7 +37,7 @@ final class KitsuTracker: WebTracker, TrackerProvider, TrackerFormAuthenticating
         let password = try Self.required(values, "password", String(localized: "Password"))
         let response = try await json("POST", Self.tokenURL, form: [
             "grant_type": "password", "username": user, "password": password,
-            "client_id": Self.clientID, "client_secret": Self.clientSecret,
+            "client_id": Self.clientID, "client_secret": Self.clientSecret
         ], signed: false)
         var signedIn = try Self.credentials(fromToken: response)
         try await save(signedIn)
@@ -64,7 +64,7 @@ final class KitsuTracker: WebTracker, TrackerProvider, TrackerFormAuthenticating
         guard let refreshToken = credentials.refreshToken else { return nil }
         let response = try await json("POST", Self.tokenURL, form: [
             "grant_type": "refresh_token", "refresh_token": refreshToken,
-            "client_id": Self.clientID, "client_secret": Self.clientSecret,
+            "client_id": Self.clientID, "client_secret": Self.clientSecret
         ], signed: false)
         return try Self.credentials(fromToken: response, keeping: credentials)
     }
@@ -92,7 +92,7 @@ final class KitsuTracker: WebTracker, TrackerProvider, TrackerFormAuthenticating
         let (anime, id) = try Self.parse(mediaID)
         let user = try signedIn().userID ?? ""
         let response = try await json("GET", Self.url("\(Self.api)/library-entries", [
-            "filter[userId]": user, (anime ? "filter[animeId]" : "filter[mangaId]"): id,
+            "filter[userId]": user, (anime ? "filter[animeId]" : "filter[mangaId]"): id
         ]))
         guard let item = ((response as? [String: Any])?["data"] as? [[String: Any]])?.first,
               let entryID = Self.string(item["id"]) else { return nil }
@@ -117,7 +117,7 @@ final class KitsuTracker: WebTracker, TrackerProvider, TrackerFormAuthenticating
         guard let write = Self.plannedWrite(existing: existing?.entry, progress: progress, status: status) else { return }
         var attributes: [String: Any] = [
             "status": Self.kitsuStatus(write.status),
-            "reconsuming": write.status == "REPEATING",
+            "reconsuming": write.status == "REPEATING"
         ]
         if let value = write.progress { attributes["progress"] = value }
         let type = "application/vnd.api+json"
@@ -128,7 +128,7 @@ final class KitsuTracker: WebTracker, TrackerProvider, TrackerFormAuthenticating
             let user = try signedIn().userID ?? ""
             let relationships: [String: Any] = [
                 "user": ["data": ["type": "users", "id": user]],
-                (anime ? "anime" : "manga"): ["data": ["type": anime ? "anime" : "manga", "id": id]],
+                (anime ? "anime" : "manga"): ["data": ["type": anime ? "anime" : "manga", "id": id]]
             ]
             let body: [String: Any] = ["data": ["type": "libraryEntries", "attributes": attributes, "relationships": relationships] as [String: Any]]
             try await json("POST", URL(string: "\(Self.api)/library-entries")!, body: body, contentType: type)

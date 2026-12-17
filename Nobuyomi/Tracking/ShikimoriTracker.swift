@@ -18,7 +18,7 @@ final class ShikimoriTracker: WebTracker, TrackerProvider, TrackerFormAuthentica
     var signInFields: [TrackerSignInField] {
         [
             TrackerSignInField(key: "clientID", label: String(localized: "Client ID")),
-            TrackerSignInField(key: "clientSecret", label: String(localized: "Client Secret"), isSecret: true),
+            TrackerSignInField(key: "clientSecret", label: String(localized: "Client Secret"), isSecret: true)
         ]
     }
 
@@ -35,11 +35,11 @@ final class ShikimoriTracker: WebTracker, TrackerProvider, TrackerFormAuthentica
         let clientID = try Self.required(values, "clientID", String(localized: "Client ID"))
         let clientSecret = try Self.required(values, "clientSecret", String(localized: "Client Secret"))
         let code = try await Self.authorizationCode(url: Self.url("\(Self.site)/oauth/authorize", [
-            "client_id": clientID, "redirect_uri": Self.redirectURI, "response_type": "code", "scope": "user_rates",
+            "client_id": clientID, "redirect_uri": Self.redirectURI, "response_type": "code", "scope": "user_rates"
         ]), callbackScheme: AppCredentials.urlScheme)
         let response = try await json("POST", URL(string: "\(Self.site)/oauth/token")!, form: [
             "grant_type": "authorization_code", "client_id": clientID, "client_secret": clientSecret,
-            "code": code, "redirect_uri": Self.redirectURI,
+            "code": code, "redirect_uri": Self.redirectURI
         ], signed: false)
         var signedIn = try Self.credentials(fromToken: response)
         signedIn.clientID = clientID
@@ -62,7 +62,7 @@ final class ShikimoriTracker: WebTracker, TrackerProvider, TrackerFormAuthentica
               let clientSecret = credentials.clientSecret else { return nil }
         let response = try await json("POST", URL(string: "\(Self.site)/oauth/token")!, form: [
             "grant_type": "refresh_token", "client_id": clientID, "client_secret": clientSecret,
-            "refresh_token": refreshToken,
+            "refresh_token": refreshToken
         ], signed: false)
         return try Self.credentials(fromToken: response, keeping: credentials)
     }
@@ -89,7 +89,7 @@ final class ShikimoriTracker: WebTracker, TrackerProvider, TrackerFormAuthentica
         let (anime, id) = try Self.parse(mediaID)
         let user = try signedIn().userID ?? ""
         let response = try await json("GET", Self.url("\(Self.site)/api/v2/user_rates", [
-            "user_id": user, "target_id": id, "target_type": anime ? "Anime" : "Manga",
+            "user_id": user, "target_id": id, "target_type": anime ? "Anime" : "Manga"
         ]))
         guard let item = (response as? [[String: Any]])?.first, let rateID = Self.string(item["id"]) else { return nil }
         let score = Self.int(item["score"]) ?? 0
