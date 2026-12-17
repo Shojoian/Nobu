@@ -6,13 +6,24 @@ import SourceKit
 
 /// A singleton that manages the SQLite database pool and migrations.
 public final class AppDatabase: Sendable {
-    public static let shared: AppDatabase = {
-        do {
-            return try AppDatabase()
-        } catch {
-            fatalError("Failed to initialize database: \(error)")
+    /// The open database. Only for code that runs once it is open: the app calls `open()` first and
+    /// shows `DatabaseRecoveryView` when that fails, so reaching the failure here is a bug.
+    public static var shared: AppDatabase {
+        do { return try open().get() } catch { fatalError("Failed to initialize database: \(error)") }
+    }
+    private static var opened: AppDatabase?
+    /// Whether the database is open.
+    static var isOpen: Bool { opened != nil }
+    /// Opens the database the first time it is called. A failure isn't kept, so the next call tries
+    /// again: after Try Again on the recovery screen, or once the device is unlocked.
+    static func open() -> Result<AppDatabase, any Error> {
+        let result = Result { try opened ?? AppDatabase() }
+        switch result {
+        case .success(let database): opened = database
+        case .failure(let error): AppLogger.database.error("The database couldn't be opened: \(error)")
         }
-    }()
+        return result
+    }
 
     public let dbPool: DatabasePool
     public let databaseURL: URL
@@ -24,7 +35,6 @@ public final class AppDatabase: Sendable {
 
     private init() throws {
         let fileManager = FileManager.default
-        let appSupportURL = try fileManager.url(for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
         #if DEBUG
         let launchConfiguration = UITestLaunchConfiguration.current
         let directoryURL: URL
@@ -41,20 +51,17 @@ public final class AppDatabase: Sendable {
                 isDirectory: true
             )
         } else {
-            directoryURL = appSupportURL.appendingPathComponent(
-                UITestLaunchConfiguration.productionDatabaseDirectoryName,
-                isDirectory: true
-            )
+            directoryURL = try Self.productionDirectory(fileManager)
         }
         #else
-        let directoryURL = appSupportURL.appendingPathComponent("Database", isDirectory: true)
+        let directoryURL = try Self.productionDirectory(fileManager)
         #endif
 
         if !fileManager.fileExists(atPath: directoryURL.path) {
             try fileManager.createDirectory(at: directoryURL, withIntermediateDirectories: true)
         }
 
-        let databaseURL = directoryURL.appendingPathComponent("NobuyomiLibrary.sqlite")
+        let databaseURL = directoryURL.appendingPathComponent(Self.fileNames[0])
         self.databaseURL = databaseURL
 
         var configuration = Configuration()

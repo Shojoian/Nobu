@@ -3,13 +3,19 @@ import SourceKit
 
 /// The app's services as the extension screens and stores use them: settings, read marks, trackers.
 enum ExtensionServices {
-    static var settings: AppSettingsStore? { DurableStateBootstrap.shared.settingsStore }
-    static var progress: ReadProgressManager? { DurableStateBootstrap.shared.readProgressManager }
-    static var trackers: TrackerManager? { DurableStateBootstrap.shared.trackerManager }
+    static var settings: AppSettingsStore? { bootstrap?.settingsStore }
+    static var progress: ReadProgressManager? { bootstrap?.readProgressManager }
+    static var trackers: TrackerManager? { bootstrap?.trackerManager }
 
     /// Makes tracker sheets.
     static var tracking: TrackingViewFactory? {
-        DurableStateBootstrap.shared.appScope?.viewFactory.mediaDetailViewFactory?.trackingViewFactory
+        bootstrap?.appScope?.viewFactory.mediaDetailViewFactory?.trackingViewFactory
+    }
+
+    /// The services' owner, once the database is open. Before that, and while it can't be opened,
+    /// there are none: making the bootstrap opens the database, which would stop the app.
+    private static var bootstrap: DurableStateBootstrap? {
+        AppDatabase.isOpen ? DurableStateBootstrap.shared : nil
     }
 
     /// Whether downloads may use the network right now (Settings > Network > Download Network).
