@@ -267,7 +267,7 @@ private struct MiniPlayerWindow: View {
         GeometryReader { geometry in
             let fraction = viewModel.duration > 0 ? min(max(viewModel.currentTime / viewModel.duration, 0), 1) : 0
             Rectangle()
-                .fill(Color.accentColor)
+                .fill(Color.nobuAccent)
                 .frame(width: geometry.size.width * fraction)
         }
         .frame(height: 3)

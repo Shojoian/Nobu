@@ -193,7 +193,7 @@ struct EditionUploadsSection: View {
                 Spacer()
                 if row.isSelectable {
                     Image(systemName: isTicked ? "checkmark.circle.fill" : "circle")
-                        .foregroundColor(isTicked ? .accentColor : .secondary)
+                        .foregroundColor(isTicked ? .nobuAccent : .secondary)
                         .accessibilityHidden(true)
                 }
             }

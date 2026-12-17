@@ -493,7 +493,7 @@ struct MediaDetailView<M: MediaDisplayable>: View {
                     .font(.subheadline.weight(.semibold))
                     .frame(maxWidth: .infinity)
                 }
-                .tint(viewModel.theme.map { Color(hex: $0.secondaryHex) } ?? .accentColor)
+                .tint(viewModel.theme.map { Color(hex: $0.secondaryHex) } ?? .nobuAccent)
                 .buttonStyle(.borderedProminent)
                 .foregroundStyle(viewModel.theme == nil ? Color.nobuOnAccent : .white)
                 .controlSize(.large)
@@ -645,7 +645,7 @@ struct MediaDetailView<M: MediaDisplayable>: View {
                     Text("Filtered").font(.caption).fontWeight(.medium)
                 }
             }
-            .foregroundStyle(isFiltered ? Color.accentColor : Color.secondary)
+            .foregroundStyle(isFiltered ? Color.nobuAccent : Color.secondary)
             .animation(.easeInOut(duration: 0.15), value: isFiltered)
         }
     }
@@ -835,7 +835,7 @@ struct MediaDetailView<M: MediaDisplayable>: View {
                     }
                     Spacer()
                     Image(systemName: "arrow.right.circle")
-                        .foregroundStyle(Color.accentColor)
+                        .foregroundStyle(Color.nobuAccent)
                 }
                 .padding(.vertical, 4)
             }
@@ -872,8 +872,8 @@ private struct ActiveFilterPill: View {
             }
             .padding(.horizontal, 10)
             .padding(.vertical, 5)
-            .background(Color.accentColor.opacity(0.12))
-            .foregroundStyle(Color.accentColor)
+            .background(Color.nobuAccent.opacity(0.12))
+            .foregroundStyle(Color.nobuAccent)
             .cornerRadius(12)
         }
         .buttonStyle(.plain)

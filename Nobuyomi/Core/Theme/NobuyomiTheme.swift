@@ -24,10 +24,6 @@ public extension Font {
 }
 
 public extension Color {
-    static let nobuAccent = Color.accentColor
-    /// Text and icons drawn on an accent fill: white on the deep light-mode mint,
-    /// black on the pastel dark-mode mint.
-    static let nobuOnAccent = Color("AccentForeground")
     static let nobuSecondaryText = Color(.secondaryLabel)
     static let nobuCardBackground = Color(.secondarySystemFill)
     static let nobuBadgeBackground = Color(.tertiarySystemFill)

@@ -93,7 +93,7 @@ struct ExtensionDownloadsView: View {
                                     Spacer()
                                     Image(systemName: item.source.kind == .anime ? "play.circle.fill" : "book.circle.fill")
                                         .font(.title3)
-                                        .foregroundStyle(Color.accentColor)
+                                        .foregroundStyle(Color.nobuAccent)
                                 }
                             }
                             .swipeActions {

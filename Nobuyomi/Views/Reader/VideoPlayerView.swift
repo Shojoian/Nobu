@@ -939,7 +939,7 @@ struct VideoPlayerView: View {
                         }
                     }
                 )
-                .tint(.accentColor)
+                .tint(.nobuAccent)
                 .seekPreview(time: scrubTime, surface: viewModel.playbackSurface)
                 Text(duration > 0 ? Self.formattedTime(duration) : "--:--")
                     .monospacedDigit()
