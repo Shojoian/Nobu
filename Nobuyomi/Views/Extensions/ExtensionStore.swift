@@ -87,8 +87,8 @@ final class ExtensionStore {
             let modules = ModuleRuntime.shared
             let installedModules: [InstalledExtension] = (try? await modules.call("installed")) ?? []
             let moduleSources: [ExtensionSource] = (try? await modules.call("sources")) ?? []
-            installed = try await runtime.call("installed") + installedModules
-            let loaded: [ExtensionSource] = try await runtime.call("sources") + moduleSources
+            installed = try await runtime.call("installed") + installedModules + StremioAddons.installed
+            let loaded: [ExtensionSource] = try await runtime.call("sources") + moduleSources + StremioAddons.sources
             ExtensionCovers.setHeaders(Dictionary(loaded.map { ($0.id, $0.headers ?? [:]) }, uniquingKeysWith: { first, _ in first }))
             sources = loaded + LocalLibrary.sources
         } catch {
@@ -186,6 +186,8 @@ final class ExtensionStore {
 
     /// The page of a title, or of one of its chapters or episodes, on the source's site.
     func webURL(_ source: ExtensionSource, entry: ExtensionEntry, item: ExtensionItem? = nil) async throws -> URL {
+        // A Stremio addon has no site of its own for a title.
+        if source.isStremio { throw URLError(.unsupportedURL) }
         var params: [String: String]
         if let item {
             params = itemParams(source, item)
@@ -219,6 +221,11 @@ final class ExtensionStore {
     /// (a Mangayomi or LNReader index, or a Sora or Seanime manifest).
     @discardableResult
     func loadRepo(_ url: String) async throws -> ExtensionRepo {
+        if StremioAddons.isManifestAddress(url) {
+            let addon = try await StremioAddons.repo(url)
+            repos[url] = addon
+            return addon
+        }
         let repo: ExtensionRepo
         // A JSON file is most likely a module list; a Mihon repository is its folder's address.
         let moduleFirst = URL(string: url)?.pathExtension.lowercased() == "json"
@@ -276,6 +283,11 @@ final class ExtensionStore {
     /// the first install then fails with `needsTrust`, and passing `trust` accepts the extension's signer.
     /// Later updates signed the same way install without asking again.
     func install(_ ext: RepoExtension, from repoURL: String, trust: Bool = false) async throws {
+        if ext.packageName.hasPrefix(StremioAddons.prefix) {
+            try await StremioAddons.install(repoURL)
+            await refreshInstalled()
+            return
+        }
         var params = ["repo": repoURL, "package": ext.packageName]
         if trust { params["trust"] = "true" }
         let _: InstalledExtension = try await runtime.call("install", params)
@@ -295,7 +307,11 @@ final class ExtensionStore {
         var failed: [String] = []
         for (update, repoURL) in availableUpdates {
             do {
-                let _: InstalledExtension = try await runtime.call("install", ["repo": repoURL, "package": update.packageName])
+                if update.packageName.hasPrefix(StremioAddons.prefix) {
+                    try await StremioAddons.install(repoURL)
+                } else {
+                    let _: InstalledExtension = try await runtime.call("install", ["repo": repoURL, "package": update.packageName])
+                }
             } catch {
                 failed.append(update.name)
             }
@@ -308,6 +324,11 @@ final class ExtensionStore {
     func source(_ id: String) -> ExtensionSource? { sources.first { $0.id == id } }
 
     func uninstall(_ packageName: String) async throws {
+        if packageName.hasPrefix(StremioAddons.prefix) {
+            StremioAddons.remove(packageName: packageName)
+            await refreshInstalled()
+            return
+        }
         let _: Bool = try await runtime.call("uninstall", ["package": packageName])
         await refreshInstalled()
     }
@@ -319,6 +340,7 @@ final class ExtensionStore {
         passesChallenges: Bool = true
     ) async throws -> ExtensionEntriesPage {
         if source.isLocal { return LocalLibrary.browse(source, query: mode == .search ? query : "") }
+        if source.isStremio { return try await StremioAddons.browse(source, mode: mode, query: query, page: page) }
         var params = ["source": source.id, "page": String(page)]
         let method: String
         switch mode {
@@ -336,7 +358,7 @@ final class ExtensionStore {
 
     /// The source's search filters, with their default values.
     func filters(_ source: ExtensionSource) async throws -> [ExtensionFilter] {
-        if source.isLocal { return [] }
+        if source.isLocal || source.isStremio { return [] }
         return try await sourceCall("filters", ["source": source.id])
     }
 
@@ -367,11 +389,13 @@ final class ExtensionStore {
 
     func details(_ source: ExtensionSource, entry: ExtensionEntry) async throws -> ExtensionEntry {
         if source.isLocal { return LocalLibrary.details(source, entry: entry) }
+        if source.isStremio { return try await StremioAddons.details(source, entry: entry) }
         return try await sourceCall("details", entryParams(source, entry))
     }
 
     func items(_ source: ExtensionSource, entry: ExtensionEntry) async throws -> [ExtensionItem] {
         if source.isLocal { return LocalLibrary.items(source, entry: entry) }
+        if source.isStremio { return try await StremioAddons.items(source, entry: entry) }
         return try await sourceCall(source.kind == .manga ? "chapters" : "episodes", entryParams(source, entry))
     }
 
@@ -383,7 +407,7 @@ final class ExtensionStore {
 
     /// The seasons of an anime that has those instead of episodes.
     func seasons(_ source: ExtensionSource, entry: ExtensionEntry) async throws -> [ExtensionEntry] {
-        if source.isLocal { return [] }
+        if source.isLocal || source.isStremio { return [] }
         return try await sourceCall("seasons", entryParams(source, entry))
     }
 
@@ -420,12 +444,14 @@ final class ExtensionStore {
     }
 
     func videos(_ source: ExtensionSource, episode: ExtensionItem) async throws -> [ExtensionHoster] {
-        try await sourceCall("videos", itemParams(source, episode))
+        if source.isStremio { return try await StremioAddons.videos(source, item: episode) }
+        return try await sourceCall("videos", itemParams(source, episode))
     }
 
     /// The videos of a server that wasn't asked with the others.
     func videos(_ source: ExtensionSource, server key: String) async throws -> ExtensionHoster {
-        try await sourceCall("hoster", ["source": source.id, "hoster": key])
+        if source.isStremio { throw StremioAddons.Failure.noStreams }
+        return try await sourceCall("hoster", ["source": source.id, "hoster": key])
     }
 
     // MARK: - Settings
@@ -449,13 +475,19 @@ final class ExtensionStore {
 
     /// The source's settings, empty when it has none.
     func preferences(_ source: ExtensionSource) async throws -> [ExtensionPreference] {
-        try await runtime.call("preferences", ["source": source.id])
+        if source.isStremio { return try StremioAddons.preferences(source) }
+        return try await runtime.call("preferences", ["source": source.id])
     }
 
     /// Saves one setting; `value` is the text, "true"/"false", or a JSON array for a multi-select.
     /// Returns the settings as they are now.
     func setPreference(_ source: ExtensionSource, key: String, value: String) async throws -> [ExtensionPreference] {
-        try await runtime.call("setPreference", ["source": source.id, "key": key, "value": value])
+        if source.isStremio {
+            let preferences = try await StremioAddons.setPreference(source, key: key, value: value)
+            await refreshInstalled()
+            return preferences
+        }
+        return try await runtime.call("setPreference", ["source": source.id, "key": key, "value": value])
     }
 
     nonisolated enum BrowseMode: Hashable {
