@@ -42,6 +42,7 @@ public final class TrackerManager: ObservableObject {
         credentialStore: any TrackerCredentialStoring,
         malCredentialStore: any TrackerCredentialStoring,
         mangaBakaCredentialStore: any TrackerCredentialStoring,
+        webTrackerCredentialStore: (any TrackerCredentialStoring)? = nil,
         legacyTokenStore: any LegacyTokenStoring,
         usernameDefaults: UserDefaults,
         backgroundExecution: BackgroundExecution = .none,
@@ -102,11 +103,14 @@ public final class TrackerManager: ObservableObject {
             session: mangaBakaSession,
             authorities: authorities
         )
-        let kitsu = KitsuTracker(store: credentialStore, session: gatedSession)
-        let mangaUpdates = MangaUpdatesTracker(store: credentialStore, session: gatedSession)
-        let shikimori = ShikimoriTracker(store: credentialStore, session: gatedSession)
-        let simkl = SimklTracker(store: credentialStore, session: gatedSession)
-        let bangumi = BangumiTracker(store: credentialStore, session: gatedSession)
+        // Their own store, like MAL's and MangaBaka's: sharing AniList's meant their Keychain reads ran
+        // inside AniList's bootstrap and migration. Without one they keep AniList's.
+        let webStore = webTrackerCredentialStore ?? credentialStore
+        let kitsu = KitsuTracker(store: webStore, session: gatedSession)
+        let mangaUpdates = MangaUpdatesTracker(store: webStore, session: gatedSession)
+        let shikimori = ShikimoriTracker(store: webStore, session: gatedSession)
+        let simkl = SimklTracker(store: webStore, session: gatedSession)
+        let bangumi = BangumiTracker(store: webStore, session: gatedSession)
         webTrackers = [kitsu, mangaUpdates, shikimori, simkl, bangumi]
         providers = [tracker, malTracker, mangaBakaTracker, kitsu, mangaUpdates, shikimori, simkl, bangumi]
     }
