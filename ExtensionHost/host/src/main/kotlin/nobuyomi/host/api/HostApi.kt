@@ -798,17 +798,31 @@ object HostApi {
         val source = loaded.source
         val http = source as? AnimeHttpSource
         val listed = hoster.videoList ?: source.getVideoList(hoster)
+        // An empty answer says why, so "no videos" can be told apart from a server that failed.
+        if (listed.isEmpty()) return HosterDto(hoster.hosterName, hoster.hosterUrl, emptyList(), error = "The extension found no videos on this server")
         if (http == null) return HosterDto(hoster.hosterName, hoster.hosterUrl, listed.map { it.toDto(null) })
 
         val sorted = with(http) { listed.sortVideos() }
         val gate = Semaphore(MAX_PARALLEL)
         val results = coroutineScope {
             sorted.map { video ->
-                async(Dispatchers.IO) { gate.withPermit { runCatching { withTimeoutOrNull(RESOLVE_TIMEOUT) { resolve(http, video) } } } }
+                async(Dispatchers.IO) {
+                    gate.withPermit {
+                        runCatching { withTimeoutOrNull(RESOLVE_TIMEOUT) { Resolved(resolve(http, video)) } ?: throw ResolveTimeout() }
+                    }
+                }
             }.awaitAll()
         }
-        val resolved = results.mapNotNull { it.getOrNull() }
-        if (resolved.isEmpty()) results.firstNotNullOfOrNull { it.exceptionOrNull() }?.let { throw it }
+        val resolved = results.mapNotNull { it.getOrNull()?.video }
+        if (resolved.isEmpty()) {
+            results.firstNotNullOfOrNull { it.exceptionOrNull()?.takeIf { e -> e !is ResolveTimeout } }?.let { throw it }
+            val error = if (results.any { it.exceptionOrNull() is ResolveTimeout }) {
+                "Finding the video address took too long"
+            } else {
+                "The extension turned down all ${listed.size} videos it found"
+            }
+            return HosterDto(hoster.hosterName, hoster.hosterUrl, emptyList(), error = error)
+        }
         return HosterDto(hoster.hosterName, hoster.hosterUrl, resolved.map { it.toDto(http.headers) })
     }
 
@@ -823,6 +837,11 @@ object HostApi {
 
     private const val MAX_PARALLEL = 4
     private const val RESOLVE_TIMEOUT = 40_000L
+
+    /** A resolve that finished, holding null when the extension turned the video down. */
+    private class Resolved(val video: Video?)
+
+    private class ResolveTimeout : Exception("Finding the video address took too long")
 
     private fun hasHosters(source: AnimeHttpSource): Boolean {
         var current: Class<*> = source.javaClass

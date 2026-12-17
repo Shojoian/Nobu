@@ -150,8 +150,21 @@ object Sweep {
                 }
             } else {
                 val hosters = stage(stage) { call("videos", "source" to sourceId, "url" to item.str("url")!!, "name" to item.str("name").orEmpty()) }.jsonArray
-                val videos = hosters.sumOf { it.jsonObject["videos"]!!.jsonArray.size }
-                if (videos == 0) throw StageFailure(stage, "No videos", "Empty")
+                var videos = hosters.sumOf { it.jsonObject["videos"]!!.jsonArray.size }
+                val errors = hosters.mapNotNull { hoster -> hoster.jsonObject.str("error")?.let { "${hoster.jsonObject.str("name")}: $it" } }.toMutableList()
+                // Servers that are only asked when chosen (extension-lib 16) list no videos until then, as in the app.
+                for (hoster in hosters.filter { it.jsonObject.str("lazyKey") != null }.take(3)) {
+                    if (videos > 0) break
+                    val answer = runCatching {
+                        stage(stage) { call("hoster", "source" to sourceId, "hoster" to hoster.jsonObject.str("lazyKey")!!) }.jsonObject
+                    }
+                    answer.onSuccess { videos += it["videos"]!!.jsonArray.size; it.str("error")?.let { e -> errors += "${it.str("name")}: $e" } }
+                    answer.onFailure { errors += "${hoster.jsonObject.str("name")}: ${it.message}" }
+                }
+                if (videos == 0) {
+                    val detail = if (hosters.isEmpty()) "no servers" else errors.take(3).joinToString("; ").ifEmpty { "${hosters.size} servers, none with videos" }
+                    throw StageFailure(stage, "No videos ($detail)", "Empty")
+                }
             }
             Result(ext.packageName, ext.name, ext.kind, lang, "done", true, millis = System.currentTimeMillis() - start)
         } catch (e: StageFailure) {
