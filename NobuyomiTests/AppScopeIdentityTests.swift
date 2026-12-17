@@ -10,9 +10,9 @@ final class AppScopeIdentityTests: XCTestCase {
 
         XCTAssertFalse(scope.rootModels.hasLoadedLibraryViewModel)
         let first = scope.rootModels.libraryViewModel
-        _ = scope.viewFactory.makeLibraryView()
+        _ = MainTabView(appScope: scope)
         let second = scope.viewFactory.rootModels.libraryViewModel
-        _ = scope.viewFactory.makeLibraryView()
+        _ = MainTabView(appScope: scope)
         let third = scope.rootModels.libraryViewModel
 
         XCTAssertTrue(first === second)
@@ -81,9 +81,9 @@ final class AppScopeIdentityTests: XCTestCase {
         let scope = makeScope()
 
         let first = scope.rootModels.searchViewModel
-        _ = scope.viewFactory.makeSearchView()
+        _ = MainTabView(appScope: scope)
         let second = scope.viewFactory.rootModels.searchViewModel
-        _ = scope.viewFactory.makeSearchView()
+        _ = MainTabView(appScope: scope)
         let third = scope.rootModels.searchViewModel
 
         XCTAssertTrue(first === second)
@@ -154,7 +154,9 @@ final class AppScopeIdentityTests: XCTestCase {
         let scope = makeScope()
 
         XCTAssertFalse(scope.rootModels.hasLoadedSearchViewModel)
-        _ = scope.viewFactory.makeSearchView()
+        _ = MainTabView(appScope: scope)
+        XCTAssertFalse(scope.rootModels.hasLoadedSearchViewModel)
+        _ = scope.rootModels.searchViewModel
         XCTAssertTrue(scope.rootModels.hasLoadedSearchViewModel)
     }
 

@@ -6,7 +6,6 @@ final class CategoryHistoryDependencyBoundaryTests: XCTestCase {
         let paths = [
             "Nobuyomi/Views/Library/CategoryAssignmentSheet.swift",
             "Nobuyomi/Views/Library/CategorySettingsView.swift",
-            "Nobuyomi/Views/Library/HistoryView.swift",
             "Nobuyomi/ViewModels/CategoryAssignmentViewModel.swift",
             "Nobuyomi/ViewModels/CategorySettingsViewModel.swift",
             "Nobuyomi/ViewModels/HistoryViewModel.swift"
@@ -37,25 +36,19 @@ final class CategoryHistoryDependencyBoundaryTests: XCTestCase {
     func testScreensOwnInjectedViewModelsWithStateObject() throws {
         let assignment = try sourceFile("Nobuyomi/Views/Library/CategoryAssignmentSheet.swift")
         let settings = try sourceFile("Nobuyomi/Views/Library/CategorySettingsView.swift")
-        let history = try sourceFile("Nobuyomi/Views/Library/HistoryView.swift")
 
         XCTAssertTrue(assignment.contains("@StateObject private var viewModel: CategoryAssignmentViewModel"))
         XCTAssertTrue(assignment.contains("init(viewModel: @autoclosure @escaping () -> CategoryAssignmentViewModel)"))
         XCTAssertTrue(settings.contains("@StateObject private var viewModel: CategorySettingsViewModel"))
         XCTAssertTrue(settings.contains("init(viewModel: @autoclosure @escaping () -> CategorySettingsViewModel)"))
-        XCTAssertTrue(history.contains("@StateObject private var viewModel: HistoryViewModel"))
     }
 
     func testEveryCategoryAndHistoryConstructionSiteUsesFactoryComposition() throws {
-        let library = try sourceFile("Nobuyomi/Views/Library/LibraryView.swift")
         let mediaDetail = try sourceFile("Nobuyomi/Views/Browse/MediaDetailView.swift")
         let snackBar = try sourceFile("Nobuyomi/Views/Shared/SnackBarOverlay.swift")
         let appFactory = try sourceFile("Nobuyomi/Views/Search/SearchRouteFactory.swift")
         let focusedFactory = try sourceFile("Nobuyomi/Views/Library/CategoryHistoryViewFactory.swift")
 
-        XCTAssertTrue(library.contains("viewFactory.makeCategoryAssignmentSheet(itemID: intent.id)"))
-        XCTAssertTrue(library.contains("viewFactory.makeCategorySettingsView()"))
-        XCTAssertTrue(library.contains("viewFactory.makeHistoryView()"))
         XCTAssertTrue(mediaDetail.contains("categoryHistoryViewFactory.makeCategoryAssignmentSheet(itemID: intent.itemID)"))
         XCTAssertTrue(snackBar.contains("categoryHistoryViewFactory.makeCategoryAssignmentSheet(itemID: wrapper.id)"))
         XCTAssertFalse(snackBar.contains("SnackBarManager"))
@@ -63,12 +56,13 @@ final class CategoryHistoryDependencyBoundaryTests: XCTestCase {
         XCTAssertTrue(appFactory.contains("let categoryHistoryViewFactory: CategoryHistoryViewFactory"))
         XCTAssertTrue(focusedFactory.contains("CategoryAssignmentSheet(viewModel:"))
         XCTAssertTrue(focusedFactory.contains("CategorySettingsView(viewModel:"))
-        XCTAssertTrue(focusedFactory.contains("HistoryView(viewModel:"))
+        // The old History screen is gone; the History tab is ExtensionHistoryView.
+        XCTAssertFalse(focusedFactory.contains("HistoryView(viewModel:"))
 
         let allSwift = try allProductionSwiftSource()
         XCTAssertEqual(occurrences(of: "CategoryAssignmentSheet(viewModel:", in: allSwift), 1)
         XCTAssertEqual(occurrences(of: "CategorySettingsView(viewModel:", in: allSwift), 1)
-        XCTAssertEqual(occurrences(of: "HistoryView(viewModel:", in: allSwift), 1)
+        XCTAssertEqual(occurrences(of: "HistoryView(viewModel:", in: allSwift), 0)
     }
 
     func testDurableAPIsAreNarrowAndViewsDoNotIssuePersistenceCalls() throws {
@@ -76,8 +70,7 @@ final class CategoryHistoryDependencyBoundaryTests: XCTestCase {
         let historyManager = try sourceFile("Nobuyomi/Managers/HistoryManager.swift")
         let views = try [
             "Nobuyomi/Views/Library/CategoryAssignmentSheet.swift",
-            "Nobuyomi/Views/Library/CategorySettingsView.swift",
-            "Nobuyomi/Views/Library/HistoryView.swift"
+            "Nobuyomi/Views/Library/CategorySettingsView.swift"
         ].map(sourceFile).joined(separator: "\n")
 
         for signature in [

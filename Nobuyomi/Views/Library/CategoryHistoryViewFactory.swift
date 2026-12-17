@@ -52,8 +52,4 @@ struct CategoryHistoryViewFactory {
             presentationLogger: presentationLogger
         )
     }
-
-    func makeHistoryView(viewFactory: AppViewFactory) -> HistoryView {
-        HistoryView(viewModel: makeHistoryViewModel(), viewFactory: viewFactory)
-    }
 }

@@ -133,35 +133,12 @@ struct AppViewFactory {
 
     var sourceCoverRequests: SourceCoverRequests { SourceCoverRequests(contexts: networkContexts) }
 
-    func makeSearchView() -> SearchView {
-        SearchView(
-            viewModel: rootModels.searchViewModel,
-            routeFactory: searchRouteFactory,
-            makePluginSettings: { makePluginSettingsSheet(pluginID: $0) },
-            signInTarget: { signInTarget(pluginID: $0) },
-            makePluginSignIn: { makePluginSignInSheet(target: $0) },
-            pendingTrust: { pendingTrust(for: $0) },
-            trustAction: { request, retry in trustAction(for: request, retry: retry) }
-        )
-    }
-
-    func makeLibraryView() -> LibraryView {
-        LibraryView(
-            viewModel: rootModels.libraryViewModel,
-            viewFactory: self
-        )
-    }
-
     func makeCategoryAssignmentSheet(itemID: String) -> CategoryAssignmentSheet {
         categoryHistoryViewFactory.makeCategoryAssignmentSheet(itemID: itemID)
     }
 
     func makeCategorySettingsView() -> CategorySettingsView {
         categoryHistoryViewFactory.makeCategorySettingsView()
-    }
-
-    func makeHistoryView() -> HistoryView {
-        categoryHistoryViewFactory.makeHistoryView(viewFactory: self)
     }
 
     @ViewBuilder
@@ -282,14 +259,6 @@ struct AppViewFactory {
                 try await runner.getMediaUpdate(.novel(novel), context: context).expecting(\.novel)
             }
         }
-    }
-
-    func makeBrowseView() -> BrowseView {
-        BrowseView(
-            viewModel: rootModels.browseViewModel,
-            makeRepositoriesView: makeRepositoriesView,
-            makeSourceView: makeSourceView
-        )
     }
 
     func makeSourceView(plugin: InstalledPlugin) -> SourceView {

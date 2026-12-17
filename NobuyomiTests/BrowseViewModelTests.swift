@@ -569,9 +569,9 @@ final class BrowseViewModelTests: XCTestCase {
         let scope = makeScope()
 
         let first = scope.rootModels.browseViewModel
-        _ = scope.viewFactory.makeBrowseView()
+        _ = MainTabView(appScope: scope)
         let second = scope.rootModels.browseViewModel
-        _ = scope.viewFactory.makeBrowseView()
+        _ = MainTabView(appScope: scope)
         let third = scope.viewFactory.rootModels.browseViewModel
 
         XCTAssertTrue(first === second)
@@ -778,7 +778,6 @@ final class BrowseViewModelTests: XCTestCase {
 
     func testSourceContractsKeepBrowseBoundariesNarrowAndRootStable() throws {
         let modelSource = try sourceFile("Nobuyomi/ViewModels/BrowseViewModel.swift")
-        let viewSource = try sourceFile("Nobuyomi/Views/Browse/BrowseView.swift")
         let appSource = try sourceFile("Nobuyomi/NobuyomiApp.swift")
 
         for forbidden in [
@@ -791,20 +790,10 @@ final class BrowseViewModelTests: XCTestCase {
             XCTAssertFalse(modelSource.contains(forbidden), "Found forbidden BrowseViewModel source: \(forbidden)")
         }
 
-        let rootStart = try XCTUnwrap(viewSource.range(of: "struct BrowseView: View"))
-        let contentStart = try XCTUnwrap(viewSource.range(of: "private struct BrowseContentView: View"))
-        let rootSource = String(viewSource[rootStart.lowerBound..<contentStart.lowerBound])
-        XCTAssertTrue(rootSource.contains("NavigationView"))
-        XCTAssertFalse(rootSource.contains("@ObservedObject"))
-        XCTAssertTrue(viewSource.contains(".confirmationDialog("))
-        XCTAssertTrue(viewSource.contains("await viewModel.confirmDelete()"))
-
         XCTAssertTrue(modelSource.contains("BrowseRepositoryIntentRouting"))
         XCTAssertTrue(modelSource.contains("consumePendingRepositoryIntents"))
         XCTAssertTrue(appSource.contains("appScope.router.handleRepositoryDeepLink(url)"))
         XCTAssertFalse(appSource.contains("repoManager.addRepository"))
-        XCTAssertFalse(viewSource.contains("pendingRepository"))
-        XCTAssertFalse(viewSource.contains("acknowledgmentToken"))
     }
 
     private func makeViewModel(

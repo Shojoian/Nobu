@@ -4,7 +4,7 @@ import Foundation
 import GRDB
 import SourceKit
 
-// MARK: - Display Model (used by HistoryView)
+// MARK: - Display Model (used by HistoryViewModel)
 
 public struct HistoryEntry: Identifiable, Hashable, Sendable {
     public var id: String { record.id }

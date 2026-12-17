@@ -86,8 +86,8 @@ final class AppMessageCenterTests: XCTestCase {
         let scope = makeScope()
         let id = scope.messageCenter.publish(.repositoryAddFailed)
 
-        _ = scope.viewFactory.makeBrowseView()
-        _ = scope.viewFactory.makeSearchView()
+        _ = MainTabView(appScope: scope)
+        _ = MainTabView(appScope: scope)
 
         XCTAssertEqual(scope.messageCenter.currentMessage?.id, id)
         XCTAssertEqual(scope.messageCenter.queuedMessageCount, 0)

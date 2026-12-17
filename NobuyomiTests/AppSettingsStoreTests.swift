@@ -246,7 +246,7 @@ struct AppSettingsStoreTests {
             "Nobuyomi/Managers/NotificationManager.swift",
             "Nobuyomi/Managers/UpdateManager.swift",
             "Nobuyomi/Views/Browse/MediaDetailView.swift",
-            "Nobuyomi/Views/Library/LibraryView.swift",
+            "Nobuyomi/Views/Library/DeferredPluginView.swift",
             "Nobuyomi/Views/Reader/ReaderView.swift",
             "Nobuyomi/Views/Reader/NovelReaderView.swift",
             "Nobuyomi/Views/Settings/AppearanceSettingsView.swift",

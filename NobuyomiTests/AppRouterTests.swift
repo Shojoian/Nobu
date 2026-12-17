@@ -126,8 +126,8 @@ final class AppRouterTests: XCTestCase {
         let scope = makeScope()
         let router = scope.router
 
-        _ = scope.viewFactory.makeBrowseView()
-        _ = scope.viewFactory.makeSearchView()
+        _ = MainTabView(appScope: scope)
+        _ = MainTabView(appScope: scope)
 
         XCTAssertTrue(router === scope.router)
     }
