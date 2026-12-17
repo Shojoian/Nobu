@@ -28,6 +28,44 @@ final class SystemApplicationSettingsOpener: ApplicationSettingsOpening {
     }
 }
 
+/// The app's icon on the Home Screen.
+@MainActor
+protocol AlternateAppIconSetting: AnyObject {
+    var supportsAlternateIcons: Bool { get }
+    var alternateIconName: String? { get }
+
+    func setAlternateIconName(_ name: String?) async throws
+}
+
+@MainActor
+final class SystemAlternateAppIcon: AlternateAppIconSetting {
+    var supportsAlternateIcons: Bool { UIApplication.shared.supportsAlternateIcons }
+    var alternateIconName: String? { UIApplication.shared.alternateIconName }
+
+    func setAlternateIconName(_ name: String?) async throws {
+        try await UIApplication.shared.setAlternateIconName(name)
+    }
+}
+
+/// Appearance switches that the tab bar and title pages read with `@AppStorage`, so they stay in the app's
+/// defaults under the keys those screens use.
+@MainActor
+protocol AppearanceDisplayPreferences: AnyObject {
+    func bool(forKey key: String, defaultValue: Bool) -> Bool
+    func setBool(_ value: Bool, forKey key: String)
+}
+
+@MainActor
+final class SystemAppearanceDisplayPreferences: AppearanceDisplayPreferences {
+    func bool(forKey key: String, defaultValue: Bool) -> Bool {
+        UserDefaults.standard.object(forKey: key) as? Bool ?? defaultValue
+    }
+
+    func setBool(_ value: Bool, forKey key: String) {
+        UserDefaults.standard.set(value, forKey: key)
+    }
+}
+
 @MainActor
 protocol SettingsStorageAccessing: AnyObject {
     var currentCacheSizeBytes: Int? { get }

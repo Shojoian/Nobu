@@ -146,6 +146,7 @@ struct TrackerCredentialBootstrapTests {
             credentialStore: secureStore,
             malCredentialStore: FakeTrackerCredentialStore(),
             mangaBakaCredentialStore: FakeTrackerCredentialStore(),
+            webTrackerCredentialStore: FakeTrackerCredentialStore(),
             legacyTokenStore: legacyStore,
             usernameDefaults: defaults
         )
