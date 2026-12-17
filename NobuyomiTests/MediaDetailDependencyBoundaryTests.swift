@@ -48,7 +48,7 @@ final class MediaDetailDependencyBoundaryTests: XCTestCase {
 
     func testSourceDiscoverAndLibraryPathsUseCanonicalAppViewFactoryComposition() throws {
         let discover = try source("Nobuyomi/Views/Discover/DiscoverDetailView.swift")
-        let library = try source("Nobuyomi/Views/Library/LibraryView.swift")
+        let library = try source("Nobuyomi/Views/Downloads/DownloadsSeriesView.swift")
         let appFactory = try source("Nobuyomi/Views/Search/SearchRouteFactory.swift")
         let tabs = try source("Nobuyomi/Views/MainTabView.swift")
 

@@ -6,7 +6,7 @@ import SourceKit
 final class LibraryDependencyBoundaryTests: XCTestCase {
     func testMigratedPresentationHasNoDirectGlobalsManagersOrTypeErasure() throws {
         let paths = [
-            "Nobuyomi/Views/Library/LibraryView.swift",
+            "Nobuyomi/Views/Library/DeferredPluginView.swift",
             "Nobuyomi/ViewModels/LibraryViewModel.swift",
             "Nobuyomi/ViewModels/DeferredPluginViewModel.swift"
         ]
@@ -35,12 +35,13 @@ final class LibraryDependencyBoundaryTests: XCTestCase {
     func testRootAndScreenOwnershipAreExplicitInComposition() throws {
         let appScope = try sourceFile("Nobuyomi/AppScope.swift")
         let factory = try sourceFile("Nobuyomi/Views/Search/SearchRouteFactory.swift")
-        let view = try sourceFile("Nobuyomi/Views/Library/LibraryView.swift")
+        let view = try sourceFile("Nobuyomi/Views/Library/DeferredPluginView.swift")
 
         XCTAssertTrue(appScope.contains("private var storedLibraryViewModel: LibraryViewModel?"))
         XCTAssertTrue(appScope.contains("var libraryViewModel: LibraryViewModel"))
         XCTAssertFalse(appScope.contains("storedDeferredPluginViewModel"))
-        XCTAssertTrue(factory.contains("viewModel: rootModels.libraryViewModel"))
+        // The old Library screen is gone; the Library tab is ExtensionLibraryView.
+        XCTAssertFalse(factory.contains("LibraryView("))
         XCTAssertTrue(view.contains("@StateObject private var viewModel: DeferredPluginViewModel"))
     }
 
@@ -48,7 +49,7 @@ final class LibraryDependencyBoundaryTests: XCTestCase {
         let source = try sourceFile("Nobuyomi/Views/Search/SearchRouteFactory.swift")
         let start = try XCTUnwrap(source.range(of: "func makeDeferredPluginDestination"))
         let end = try XCTUnwrap(
-            source.range(of: "func makeBrowseView", range: start.upperBound..<source.endIndex)
+            source.range(of: "func makeSourceView", range: start.upperBound..<source.endIndex)
         )
         let method = String(source[start.lowerBound..<end.lowerBound])
 

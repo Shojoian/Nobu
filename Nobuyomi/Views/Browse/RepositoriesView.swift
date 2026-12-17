@@ -470,3 +470,28 @@ struct RepositoriesView_Previews: PreviewProvider {
         Text("RepositoriesView requires a prepared runtime")
     }
 }
+
+// MARK: - PluginTypeBadge
+
+struct PluginTypeBadge: View {
+    let type: MediaKind
+
+    private var style: (title: String, icon: String, color: Color) {
+        switch type {
+        case .anime: return (String(localized: "Anime"), "play.tv", .purple)
+        case .manga: return (String(localized: "Manga"), "book.closed", .orange)
+        case .novel: return (String(localized: "Novel"), "text.book.closed", .green)
+        }
+    }
+
+    var body: some View {
+        Label(style.title, systemImage: style.icon)
+            .font(.caption2.weight(.semibold))
+            .labelStyle(.titleAndIcon)
+            .padding(.horizontal, 7)
+            .padding(.vertical, 3)
+            .background(style.color.opacity(0.15))
+            .foregroundStyle(style.color)
+            .clipShape(RoundedRectangle(cornerRadius: 5))
+    }
+}
