@@ -445,13 +445,13 @@ final class ExtensionStore {
 
     func videos(_ source: ExtensionSource, episode: ExtensionItem) async throws -> [ExtensionHoster] {
         if source.isStremio { return try await StremioAddons.videos(source, item: episode) }
-        try await sourceCall("videos", itemParams(source, episode))
+        return try await sourceCall("videos", itemParams(source, episode))
     }
 
     /// The videos of a server that wasn't asked with the others.
     func videos(_ source: ExtensionSource, server key: String) async throws -> ExtensionHoster {
         if source.isStremio { throw StremioAddons.Failure.noStreams }
-        try await sourceCall("hoster", ["source": source.id, "hoster": key])
+        return try await sourceCall("hoster", ["source": source.id, "hoster": key])
     }
 
     // MARK: - Settings
@@ -476,7 +476,7 @@ final class ExtensionStore {
     /// The source's settings, empty when it has none.
     func preferences(_ source: ExtensionSource) async throws -> [ExtensionPreference] {
         if source.isStremio { return try StremioAddons.preferences(source) }
-        try await runtime.call("preferences", ["source": source.id])
+        return try await runtime.call("preferences", ["source": source.id])
     }
 
     /// Saves one setting; `value` is the text, "true"/"false", or a JSON array for a multi-select.
@@ -487,7 +487,7 @@ final class ExtensionStore {
             await refreshInstalled()
             return preferences
         }
-        try await runtime.call("setPreference", ["source": source.id, "key": key, "value": value])
+        return try await runtime.call("setPreference", ["source": source.id, "key": key, "value": value])
     }
 
     nonisolated enum BrowseMode: Hashable {
