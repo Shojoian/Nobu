@@ -1,0 +1,649 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Nobuyomi · Manga, anime and novels on iPhone and iPad</title>
+  <meta name="description" content="Nobuyomi is a free, open-source iOS app for reading manga and novels and watching anime, with the extensions you add. Native SwiftUI, glass design, offline downloads and tracking.">
+  <meta name="theme-color" content="#07080d">
+  <meta property="og:title" content="Nobuyomi">
+  <meta property="og:description" content="Manga, anime and novels in one native iOS app, with the extensions you add.">
+  <meta property="og:image" content="assets/icon.png">
+  <meta property="og:type" content="website">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="glow" aria-hidden="true"></div>
+
+  <!-- Icon sprite -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-books" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 19.5V5a2 2 0 0 1 2-2h12v15H6.5A2.5 2.5 0 0 0 4 20.5 2.5 2.5 0 0 0 6.5 23H18M8 7h6"/></symbol>
+      <symbol id="i-bell" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></symbol>
+      <symbol id="i-compass" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m16.2 7.8-2.1 6.3-6.3 2.1 2.1-6.3z"/></g></symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></g></symbol>
+      <symbol id="i-more" viewBox="0 0 24 24"><g fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></g></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></g></symbol>
+      <symbol id="i-filter" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M4 6h16M7 12h10M10 18h4"/></symbol>
+      <symbol id="i-gear" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></g></symbol>
+      <symbol id="i-download" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16"/></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M12 5v14M5 12h14"/></symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></g></symbol>
+      <symbol id="i-github" viewBox="0 0 24 24"><path fill="currentColor" d="M12 .5A11.5 11.5 0 0 0 8.4 23c.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 0-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0C17.3 4.9 18.3 5.2 18.3 5.2c.6 1.6.2 2.8.1 3.1.7.8 1.2 1.9 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.2c0 .3.2.7.8.6A11.5 11.5 0 0 0 12 .5"/></symbol>
+      <symbol id="i-heart" viewBox="0 0 24 24"><path fill="currentColor" d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.7 4.5c2.1 0 3.6 1.1 4.3 2.4h2c.7-1.3 2.2-2.4 4.3-2.4 3.7 0 5.8 3.8 4.3 7.2C19.5 16.4 12 21 12 21z"/></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" d="M7 4.5v15a1 1 0 0 0 1.5.9l12-7.5a1 1 0 0 0 0-1.8l-12-7.5A1 1 0 0 0 7 4.5z"/></symbol>
+      <symbol id="i-pause" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4h4v16H6zM14 4h4v16h-4z"/></symbol>
+      <symbol id="i-back" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="m15 5-7 7 7 7"/></symbol>
+      <symbol id="i-share" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M12 3v13M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></symbol>
+      <symbol id="i-list" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></symbol>
+      <symbol id="i-sliders" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></symbol>
+      <symbol id="i-skipb" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M11 5 4 12l7 7M20 5l-7 7 7 7"/></symbol>
+      <symbol id="i-skipf" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="m13 5 7 7-7 7M4 5l7 7-7 7"/></symbol>
+      <symbol id="i-pip" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="3"/><rect x="12" y="11" width="7" height="6" rx="1.5" fill="currentColor"/></g></symbol>
+      <symbol id="i-cc" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M10 10.5a2 2 0 1 0 0 3M17 10.5a2 2 0 1 0 0 3"/></g></symbol>
+      <symbol id="i-swipe" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M12 20V4m0 0-5 5m5-5 5 5"/></symbol>
+      <symbol id="i-puzzle" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M10 3h4v2.5a1.5 1.5 0 1 0 3 0V3h4v7h-2.5a1.5 1.5 0 1 0 0 3H21v8h-7v-2.5a1.5 1.5 0 1 0-3 0V21H3v-8h2.5a1.5 1.5 0 1 0 0-3H3V3h7z"/></symbol>
+      <symbol id="i-book" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M12 6.5C10 4.8 7 4 3 4v15c4 0 7 .8 9 2.5 2-1.7 5-2.5 9-2.5V4c-4 0-7 .8-9 2.5zm0 0v15"/></symbol>
+      <symbol id="i-tv" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="3"/><path d="m8 2 4 5 4-5"/></g></symbol>
+      <symbol id="i-cloud" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M7 18a5 5 0 1 1 .9-9.9A6 6 0 0 1 19 9.5a4.5 4.5 0 0 1-.5 8.5H7zm5-6v6m0 0-2.5-2.5M12 18l2.5-2.5"/></symbol>
+      <symbol id="i-chart" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M3 3v18h18M7 15l4-4 3 3 6-6"/></symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></g></symbol>
+      <symbol id="i-chat" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M21 12a8 8 0 0 1-11.7 7.1L3 21l1.9-6.3A8 8 0 1 1 21 12z"/></symbol>
+      <symbol id="i-folder" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v9.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z"/></symbol>
+      <symbol id="i-palette" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-1.3-1-1.6-1-2.7 0-1 .8-1.6 1.8-1.6H17a4 4 0 0 0 4-4C21 6.5 17 3 12 3z"/><circle cx="7.5" cy="11.5" r="1.2" fill="currentColor"/><circle cx="10" cy="7.5" r="1.2" fill="currentColor"/><circle cx="15" cy="7.5" r="1.2" fill="currentColor"/></g></symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6z"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="m5 12 5 5L20 7"/></symbol>
+      <symbol id="i-phone" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2" stroke-linecap="round"/></g></symbol>
+      <symbol id="i-code" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="m8 6-6 6 6 6M16 6l6 6-6 6"/></symbol>
+    </defs>
+  </svg>
+
+  <!-- Navigation -->
+  <header class="wrap nav">
+    <nav class="nav-inner" aria-label="Main">
+      <a class="brand" href="#top"><img src="assets/icon.png" alt="" width="32" height="32">Nobuyomi</a>
+      <div class="nav-links">
+        <a href="#screens">Screens</a>
+        <a href="#features">Features</a>
+        <a href="#how">How it works</a>
+        <a href="#faq">FAQ</a>
+        <a href="https://github.com/Shojoian/Nobu">GitHub</a>
+      </div>
+      <a class="btn btn-primary btn-small" href="#download"><svg><use href="#i-download"/></svg>Get it</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <!-- Hero -->
+    <div class="wrap hero">
+      <div>
+        <a class="eyebrow" href="https://github.com/Shojoian/Nobu/releases/latest" data-release-link>
+          <b>New</b><span data-release-eyebrow>Native glass design, swipe feed and more</span>
+        </a>
+        <h1>Manga, anime and novels. <span class="grad">One native app.</span></h1>
+        <p class="lede">Nobuyomi is a free, open-source reader and player for iPhone and iPad. Bring the extensions you trust, keep your library in one place, and read or watch offline.</p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="https://github.com/Shojoian/Nobu/releases/latest" data-ipa-link>
+            <svg><use href="#i-download"/></svg>
+            <span class="btn-stack">Download for iOS<small data-release-short>Latest release</small></span>
+          </a>
+          <a class="btn" href="#download"><svg><use href="#i-plus"/></svg>Add the source</a>
+          <a class="btn" href="https://github.com/Shojoian/Nobu"><svg><use href="#i-github"/></svg>Source code</a>
+        </div>
+        <div class="meta-row">
+          <span><svg><use href="#i-phone"/></svg>iPhone and iPad, iOS 17 or later</span>
+          <span><svg><use href="#i-code"/></svg>Open source, MPL-2.0</span>
+          <span><svg><use href="#i-shield"/></svg>No ads, no account, no tracking</span>
+        </div>
+      </div>
+
+      <div class="hero-phones" aria-label="Nobuyomi on iPhone">
+        <!-- Library -->
+        <div class="phone">
+          <div class="screen">
+            <div class="island"></div>
+            <div class="status"><span>9:41</span><i></i></div>
+            <div class="app-pad">
+              <div class="nav-title">
+                <h4>Library</h4>
+                <div class="circles">
+                  <span class="circle"><svg><use href="#i-search"/></svg></span>
+                  <span class="circle"><svg><use href="#i-filter"/></svg></span>
+                </div>
+              </div>
+              <div class="chips"><span class="chip on">Reading</span><span class="chip">Watching</span><span class="chip">Plan</span><span class="chip">Done</span></div>
+              <div class="grid3">
+                <div><div class="cover c1"><span class="badge">3</span><span class="ct">Paper Lantern Road</span></div><div class="t">Paper Lantern Road</div></div>
+                <div><div class="cover c2"><span class="ct">Ninth Tide</span></div><div class="t">Ninth Tide</div></div>
+                <div><div class="cover c3"><span class="badge">1</span><span class="ct">Moss &amp; Iron</span></div><div class="t">Moss &amp; Iron</div></div>
+                <div><div class="cover c4"><span class="ct">Sunday Sorcery</span></div><div class="t">Sunday Sorcery</div></div>
+                <div><div class="cover c7"><span class="badge">12</span><span class="ct">Moonwell Academy</span></div><div class="t">Moonwell Academy</div></div>
+                <div><div class="cover c5"><span class="ct">The Quiet Forge</span></div><div class="t">The Quiet Forge</div></div>
+                <div><div class="cover c6"><span class="ct">Petal Post</span></div><div class="t">Petal Post</div></div>
+                <div><div class="cover c8"><span class="ct">Deep Signal</span></div><div class="t">Deep Signal</div></div>
+                <div><div class="cover c9"><span class="ct">Crimson Relay</span></div><div class="t">Crimson Relay</div></div>
+              </div>
+            </div>
+            <div class="tabbar">
+              <span class="tab on"><svg><use href="#i-books"/></svg>Library</span>
+              <span class="tab"><svg><use href="#i-bell"/></svg>Updates</span>
+              <span class="tab"><svg><use href="#i-compass"/></svg>Browse</span>
+              <span class="tab"><svg><use href="#i-clock"/></svg>History</span>
+              <span class="tab"><svg><use href="#i-more"/></svg>More</span>
+            </div>
+            <div class="home-ind"></div>
+          </div>
+        </div>
+
+        <!-- Title page -->
+        <div class="phone">
+          <div class="screen">
+            <div class="backdrop"><div class="cover c7"></div></div>
+            <div class="island"></div>
+            <div class="status"><span>9:41</span><i></i></div>
+            <div class="app-pad">
+              <div class="title-top">
+                <span class="circle"><svg><use href="#i-back"/></svg></span>
+                <div class="circles">
+                  <span class="circle"><svg><use href="#i-heart"/></svg></span>
+                  <span class="circle"><svg><use href="#i-share"/></svg></span>
+                </div>
+              </div>
+              <div class="title-hero">
+                <div class="cover c7"><span class="ct">Moonwell Academy</span></div>
+                <div>
+                  <h5>Moonwell Academy</h5>
+                  <p>Ongoing · 148 chapters</p>
+                  <p>Fantasy · School · Comedy</p>
+                </div>
+              </div>
+              <div class="pill-row"><span class="pill primary">Continue Ch. 137</span><span class="pill">Track</span></div>
+              <p class="desc">A first-year who can't cast a single spell finds out the school's oldest well answers only to her. Now every club wants her, and so does the moon.</p>
+              <div class="tags"><span>Magic</span><span>Slice of life</span><span>Found family</span></div>
+              <div class="group-h">Chapters</div>
+              <div class="group">
+                <div class="row"><div class="txt"><b>Chapter 148 · The Tide Bell</b><span>Today · Downloaded</span></div><span class="dot"></span></div>
+                <div class="row"><div class="txt"><b>Chapter 147 · Lantern Duty</b><span>3 days ago</span></div><span class="dot"></span></div>
+                <div class="row"><div class="txt"><b>Chapter 146 · Exams, Part Two</b><span>Last week · Read</span></div></div>
+              </div>
+            </div>
+            <div class="home-ind"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Screens -->
+    <section id="screens">
+      <div class="wrap">
+        <div class="section-head center reveal">
+          <div class="kicker">A look inside</div>
+          <h2>Made for iPhone, from the first tap.</h2>
+          <p>A floating glass tab bar, covers that set the mood of each page, and controls that stay out of the way until you need them.</p>
+        </div>
+
+        <div class="screens-tabs reveal" role="tablist" aria-label="App screens">
+          <button role="tab" aria-selected="true" aria-controls="s-updates" id="t-updates">Updates</button>
+          <button role="tab" aria-selected="false" aria-controls="s-browse" id="t-browse">Browse</button>
+          <button role="tab" aria-selected="false" aria-controls="s-reader" id="t-reader">Reader</button>
+          <button role="tab" aria-selected="false" aria-controls="s-player" id="t-player">Player</button>
+          <button role="tab" aria-selected="false" aria-controls="s-feed" id="t-feed">Swipe feed</button>
+        </div>
+
+        <!-- Updates -->
+        <div class="screens-stage screen-panel reveal" id="s-updates" role="tabpanel" aria-labelledby="t-updates">
+          <div class="copy">
+            <h3>Every new chapter and episode, in one place.</h3>
+            <p>Updates has its own tab now. Nobuyomi checks your library when you open it, or in the background, and tells you what's new.</p>
+            <ul>
+              <li>Rules for which titles to check, and a list of any that couldn't be.</li>
+              <li>Notifications for new chapters and episodes.</li>
+              <li>Upcoming shows when the next chapters are likely to land.</li>
+            </ul>
+          </div>
+          <div class="phone">
+            <div class="screen">
+              <div class="island"></div>
+              <div class="status"><span>9:41</span><i></i></div>
+              <div class="app-pad">
+                <div class="nav-title"><h4>Updates</h4><div class="circles"><span class="circle"><svg><use href="#i-download"/></svg></span></div></div>
+                <div class="group-h">Today</div>
+                <div class="group">
+                  <div class="row"><div class="cover c7"></div><div class="txt"><b>Moonwell Academy</b><span>Chapter 148 · The Tide Bell</span></div><span class="dot"></span></div>
+                  <div class="row"><div class="cover c1"></div><div class="txt"><b>Paper Lantern Road</b><span>Chapters 41 to 43</span></div><span class="dot"></span></div>
+                  <div class="row"><div class="cover c8"></div><div class="txt"><b>Deep Signal</b><span>Episode 9 · Static Bloom</span></div><span class="dot"></span></div>
+                </div>
+                <div class="group-h">Yesterday</div>
+                <div class="group">
+                  <div class="row"><div class="cover c3"></div><div class="txt"><b>Moss &amp; Iron</b><span>Chapter 22 · Rust Garden</span></div></div>
+                  <div class="row"><div class="cover c9"></div><div class="txt"><b>Crimson Relay</b><span>Episode 4 · Last Lap</span></div></div>
+                  <div class="row"><div class="cover c4"></div><div class="txt"><b>Sunday Sorcery</b><span>Chapter 87 · Brunch Spell</span></div></div>
+                </div>
+              </div>
+              <div class="tabbar">
+                <span class="tab"><svg><use href="#i-books"/></svg>Library</span>
+                <span class="tab on"><svg><use href="#i-bell"/></svg>Updates</span>
+                <span class="tab"><svg><use href="#i-compass"/></svg>Browse</span>
+                <span class="tab"><svg><use href="#i-clock"/></svg>History</span>
+                <span class="tab"><svg><use href="#i-more"/></svg>More</span>
+              </div>
+              <div class="home-ind"></div>
+            </div>
+          </div>
+          <div class="side">
+            <div><div class="stat">3</div>kinds of media: manga, anime and novels</div>
+            <div><div class="stat">0</div>built-in sources. You choose what to add.</div>
+          </div>
+        </div>
+
+        <!-- Browse -->
+        <div class="screens-stage screen-panel" id="s-browse" role="tabpanel" aria-labelledby="t-browse" hidden>
+          <div class="copy">
+            <h3>Your extensions, your settings.</h3>
+            <p>Browse shows the sources you installed from the repositories you added. Each one has a gear button for its own settings, like server, quality and language.</p>
+            <ul>
+              <li>Popular, latest and search, with each source's own filters.</li>
+              <li>One search across every source at once.</li>
+              <li>Pin favorites, filter by language, update one or all.</li>
+            </ul>
+          </div>
+          <div class="phone">
+            <div class="screen">
+              <div class="island"></div>
+              <div class="status"><span>9:41</span><i></i></div>
+              <div class="app-pad">
+                <div class="nav-title"><h4>Browse</h4><div class="circles"><span class="circle"><svg><use href="#i-search"/></svg></span><span class="circle"><svg><use href="#i-puzzle"/></svg></span></div></div>
+                <div class="chips"><span class="chip on">Sources</span><span class="chip">Extensions</span><span class="chip">Migrate</span></div>
+                <div class="group-h">Pinned</div>
+                <div class="group">
+                  <div class="row"><span class="src-ico" style="background:#5e6ae8">A</span><div class="txt"><b>Your manga source</b><span>English</span></div><span class="gear"><svg><use href="#i-gear"/></svg></span></div>
+                  <div class="row"><span class="src-ico" style="background:#e85e8f">B</span><div class="txt"><b>Your anime source</b><span>English</span></div><span class="gear"><svg><use href="#i-gear"/></svg></span></div>
+                </div>
+                <div class="group-h">On this iPhone</div>
+                <div class="group">
+                  <div class="row"><span class="src-ico" style="background:#2fb37a"><svg width="16" height="16"><use href="#i-folder"/></svg></span><div class="txt"><b>Local Manga</b><span>Files on this device</span></div><span class="gear"><svg><use href="#i-gear"/></svg></span></div>
+                  <div class="row"><span class="src-ico" style="background:#f0a030"><svg width="16" height="16"><use href="#i-folder"/></svg></span><div class="txt"><b>Local Anime</b><span>Files on this device</span></div><span class="gear"><svg><use href="#i-gear"/></svg></span></div>
+                </div>
+                <div class="group-h">All sources</div>
+                <div class="group">
+                  <div class="row"><span class="src-ico" style="background:#7a5ee8">C</span><div class="txt"><b>A novel source you added</b><span>English</span></div><span class="gear"><svg><use href="#i-gear"/></svg></span></div>
+                </div>
+              </div>
+              <div class="tabbar">
+                <span class="tab"><svg><use href="#i-books"/></svg>Library</span>
+                <span class="tab"><svg><use href="#i-bell"/></svg>Updates</span>
+                <span class="tab on"><svg><use href="#i-compass"/></svg>Browse</span>
+                <span class="tab"><svg><use href="#i-clock"/></svg>History</span>
+                <span class="tab"><svg><use href="#i-more"/></svg>More</span>
+              </div>
+              <div class="home-ind"></div>
+            </div>
+          </div>
+          <div class="side">
+            <div><div class="stat">On device</div>Extensions run on your iPhone, with no server.</div>
+            <div><div class="stat">Signed</div>Each install is checked against its repository's key.</div>
+          </div>
+        </div>
+
+        <!-- Reader -->
+        <div class="screens-stage screen-panel" id="s-reader" role="tabpanel" aria-labelledby="t-reader" hidden>
+          <div class="copy">
+            <h3>A reader that gets out of the way.</h3>
+            <p>Right to left, left to right, vertical and webtoon, remembered per title. Tap once and frosted glass controls float over the page.</p>
+            <ul>
+              <li>Crop borders, two pages in landscape, split wide pages.</li>
+              <li>Five tap layouts, auto-scroll, color filters and a warm tint.</li>
+              <li>Reading presets for manga, webtoons and comics in one tap.</li>
+            </ul>
+          </div>
+          <div class="phone">
+            <div class="screen">
+              <div class="reader-page">
+                <div class="panel sky"><div class="speed"></div><div class="figure"></div><div class="bubble">THE WELL... IT'S GLOWING?!</div></div>
+                <div class="split"><div class="panel"><div class="halftone"></div></div><div class="panel"><div class="figure r"></div></div></div>
+                <div class="panel"><div class="halftone"></div><div class="figure" style="left:30%;width:50%"></div></div>
+              </div>
+              <div class="island"></div>
+              <div class="status" style="color:#111"><span>9:41</span><i></i></div>
+              <div class="glass-bar top">
+                <span class="circle"><svg><use href="#i-back"/></svg></span>
+                <div class="grow"><b>Moonwell Academy</b><span>Chapter 148 · The Tide Bell</span></div>
+                <span class="circle"><svg><use href="#i-sliders"/></svg></span>
+              </div>
+              <div class="glass-bar bottom">
+                <div class="slider" style="--p:38%"><span>7</span><div class="track"></div><span>18</span></div>
+                <div class="bar-icons">
+                  <span><svg><use href="#i-skipb"/></svg></span>
+                  <span><svg><use href="#i-book"/></svg></span>
+                  <span><svg><use href="#i-list"/></svg></span>
+                  <span><svg><use href="#i-gear"/></svg></span>
+                  <span><svg><use href="#i-skipf"/></svg></span>
+                </div>
+              </div>
+              <div class="home-ind" style="background:rgba(0,0,0,.4)"></div>
+            </div>
+          </div>
+          <div class="side">
+            <div><div class="stat">4</div>reading modes</div>
+            <div><div class="stat">44 pt</div>every button, easy to hit</div>
+          </div>
+        </div>
+
+        <!-- Player -->
+        <div class="screens-stage screen-panel" id="s-player" role="tabpanel" aria-labelledby="t-player" hidden>
+          <div class="copy">
+            <h3>Two engines. It picks the right one.</h3>
+            <p>Apple's player for picture in picture and AirPlay, and a second engine for the formats it can't play. Nobuyomi switches by itself.</p>
+            <ul>
+              <li>Subtitles with your own look and delay, audio tracks, quality and speed.</li>
+              <li>Skip intro, play next, sleep timer and a mini player you can drag anywhere.</li>
+              <li>Swipes for brightness, volume and seeking; hold to speed up.</li>
+            </ul>
+          </div>
+          <div class="phone">
+            <div class="screen">
+              <div class="player-video"><div class="moon"></div><div class="ridge b"></div><div class="ridge"></div></div>
+              <div class="island"></div>
+              <div class="status"><span>9:41</span><i></i></div>
+              <div class="glass-bar top">
+                <span class="circle"><svg><use href="#i-back"/></svg></span>
+                <div class="grow"><b>Deep Signal</b><span>Episode 9 · Static Bloom</span></div>
+                <span class="circle"><svg><use href="#i-pip"/></svg></span>
+              </div>
+              <div class="big-controls">
+                <span class="circle"><svg><use href="#i-skipb"/></svg></span>
+                <span class="circle play"><svg><use href="#i-pause"/></svg></span>
+                <span class="circle"><svg><use href="#i-skipf"/></svg></span>
+              </div>
+              <div class="sub"><span>Did you hear that? The tower is humming again.</span></div>
+              <div class="glass-bar bottom">
+                <div class="slider" style="--p:62%"><span>14:22</span><div class="track"></div><span>23:40</span></div>
+                <div class="bar-icons">
+                  <span><svg><use href="#i-cc"/></svg></span>
+                  <span><svg><use href="#i-sliders"/></svg></span>
+                  <span><svg><use href="#i-list"/></svg></span>
+                  <span><svg><use href="#i-gear"/></svg></span>
+                  <span><svg><use href="#i-skipf"/></svg></span>
+                </div>
+              </div>
+              <div class="home-ind"></div>
+            </div>
+          </div>
+          <div class="side">
+            <div><div class="stat">PiP</div>and AirPlay with the built-in engine</div>
+            <div><div class="stat">VTT · SRT · ASS</div>subtitles, styled your way</div>
+          </div>
+        </div>
+
+        <!-- Feed -->
+        <div class="screens-stage screen-panel" id="s-feed" role="tabpanel" aria-labelledby="t-feed" hidden>
+          <div class="copy">
+            <h3>Swipe through episodes.</h3>
+            <p>Open any anime title as a vertical feed, made for short dramas and clips. Each episode fills the screen and plays as it comes into view.</p>
+            <ul>
+              <li>Swipe up for the next one; the feed opens where you stopped.</li>
+              <li>Tap to pause, double tap to fill the screen or skip ahead.</li>
+              <li>The episode list and full player are one tap away.</li>
+            </ul>
+          </div>
+          <div class="phone">
+            <div class="screen">
+              <div class="feed-video"></div>
+              <div class="island"></div>
+              <div class="status"><span>9:41</span><i></i></div>
+              <div class="feed-next">Swipe up for episode 5</div>
+              <div class="feed-side">
+                <div><span class="circle"><svg><use href="#i-heart"/></svg></span>Save</div>
+                <div><span class="circle"><svg><use href="#i-list"/></svg></span>Episodes</div>
+                <div><span class="circle"><svg><use href="#i-tv"/></svg></span>Player</div>
+                <div><span class="circle"><svg><use href="#i-swipe"/></svg></span>Next</div>
+              </div>
+              <div class="feed-info"><b>Petal Post</b><span>Episode 4 of 60 · 1:42</span></div>
+              <div class="feed-progress"></div>
+              <div class="home-ind"></div>
+            </div>
+          </div>
+          <div class="side">
+            <div><div class="stat">Any title</div>can open as a feed</div>
+            <div><div class="stat">Resume</div>right where you left off</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features -->
+    <section id="features">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <div class="kicker">Everything in one app</div>
+          <h2>Read, watch, keep track.</h2>
+          <p>Nobuyomi brings manga, anime and novels into one library, with the depth of a dedicated app for each.</p>
+        </div>
+        <div class="features">
+          <article class="glass feature wide reveal">
+            <div class="ico"><svg><use href="#i-puzzle"/></svg></div>
+            <h3>Extensions you choose</h3>
+            <p>Add any repository you trust. Kotlin extensions run on the device in a small built-in Java runtime, and JavaScript and TypeScript ones run in JavaScriptCore, all without a server. Add-on catalogs that speak plain HTTP work as sources too.</p>
+          </article>
+          <article class="glass feature reveal">
+            <div class="ico"><svg><use href="#i-books"/></svg></div>
+            <h3>One library</h3>
+            <p>Categories you name, filters, six sort orders, grids or lists, and bulk actions for many titles at once.</p>
+          </article>
+          <article class="glass feature reveal">
+            <div class="ico"><svg><use href="#i-cloud"/></svg></div>
+            <h3>Offline downloads</h3>
+            <p>Chapters and episodes for later, with a queue you can pause and reorder. Videos keep downloading while the app is closed.</p>
+          </article>
+          <article class="glass feature reveal">
+            <div class="ico"><svg><use href="#i-chart"/></svg></div>
+            <h3>Tracking</h3>
+            <p>Sync your progress with eight tracking services, and see your reading and watching in Statistics.</p>
+          </article>
+          <article class="glass feature reveal">
+            <div class="ico"><svg><use href="#i-chat"/></svg></div>
+            <h3>Comments</h3>
+            <p>Read the comments on a title's or a chapter's own page right in the app, with replies, likes and pictures.</p>
+          </article>
+          <article class="glass feature reveal">
+            <div class="ico"><svg><use href="#i-folder"/></svg></div>
+            <h3>Your own files</h3>
+            <p>Drop folders, .cbz, .zip, .epub, .pdf and videos into Files, and they show up as Local Manga and Local Anime.</p>
+          </article>
+          <article class="glass feature reveal">
+            <div class="ico"><svg><use href="#i-lock"/></svg></div>
+            <h3>Private by design</h3>
+            <p>App lock with Face ID or Touch ID, Incognito Mode that keeps no history, and no account or analytics.</p>
+          </article>
+          <article class="glass feature reveal">
+            <div class="ico"><svg><use href="#i-shield"/></svg></div>
+            <h3>Backups</h3>
+            <p>One file with everything, a fresh copy every day, and restore from the common backup format.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Customize -->
+    <section id="customize">
+      <div class="wrap">
+        <div class="glass customize reveal">
+          <div>
+            <div class="kicker">Your way</div>
+            <h2>Make it yours.</h2>
+            <p class="lede" style="margin-bottom:0">Pick an accent color, an app icon, and how each source lays out its titles. Try a color below; this page follows along.</p>
+            <div class="swatches" role="group" aria-label="Accent color">
+              <button class="swatch" style="background:#34c38f" data-accent="#34c38f" data-accent2="#7ee2bd" aria-label="Mint" aria-pressed="false"></button>
+              <button class="swatch" style="background:#3b8cf0" data-accent="#3b8cf0" data-accent2="#86b9ff" aria-label="Blue" aria-pressed="false"></button>
+              <button class="swatch" style="background:#5e6ae8" data-accent="#5e6ae8" data-accent2="#8b94ff" aria-label="Indigo" aria-pressed="true"></button>
+              <button class="swatch" style="background:#9b5de5" data-accent="#9b5de5" data-accent2="#c69bff" aria-label="Purple" aria-pressed="false"></button>
+              <button class="swatch" style="background:#e8579a" data-accent="#e8579a" data-accent2="#ff9cc8" aria-label="Pink" aria-pressed="false"></button>
+              <button class="swatch" style="background:#ea4b4b" data-accent="#ea4b4b" data-accent2="#ff8f8f" aria-label="Red" aria-pressed="false"></button>
+              <button class="swatch" style="background:#f08a24" data-accent="#f08a24" data-accent2="#ffbd7a" aria-label="Orange" aria-pressed="false"></button>
+              <button class="swatch" style="background:#20b2b8" data-accent="#20b2b8" data-accent2="#79e0e4" aria-label="Teal" aria-pressed="false"></button>
+            </div>
+            <div class="icon-row">
+              <figure><img src="assets/icon.png" alt="Default icon" width="60" height="60">Default</figure>
+              <figure><img src="assets/icon-dark.png" alt="Dark icon" width="60" height="60">Dark</figure>
+              <figure><img src="assets/icon-midnight.png" alt="Midnight icon" width="60" height="60">Midnight</figure>
+              <figure><img src="assets/icon-mono.png" alt="Mono icon" width="60" height="60">Mono</figure>
+              <figure><img src="assets/icon-sakura.png" alt="Sakura icon" width="60" height="60">Sakura</figure>
+            </div>
+          </div>
+          <div class="phone sm">
+            <div class="screen">
+              <div class="backdrop"><div class="cover c1"></div></div>
+              <div class="island"></div>
+              <div class="status"><span>9:41</span><i></i></div>
+              <div class="app-pad">
+                <div class="title-top">
+                  <span class="circle"><svg><use href="#i-back"/></svg></span>
+                  <div class="circles"><span class="circle"><svg><use href="#i-heart"/></svg></span><span class="circle"><svg><use href="#i-gear"/></svg></span></div>
+                </div>
+                <div class="title-hero">
+                  <div class="cover c1"><span class="ct">Paper Lantern Road</span></div>
+                  <div><h5>Paper Lantern Road</h5><p>Ongoing · 43 chapters</p><p>Adventure · Drama</p></div>
+                </div>
+                <div class="pill-row"><span class="pill primary">Start Chapter 1</span><span class="pill">Track</span></div>
+                <p class="desc">A courier who delivers letters to the lantern spirits takes one route too many.</p>
+                <div class="group-h">Chapters</div>
+                <div class="group">
+                  <div class="row"><div class="txt"><b>Chapter 43 · The Last Lantern</b><span>Today</span></div><span class="dot"></span></div>
+                  <div class="row"><div class="txt"><b>Chapter 42 · Ink and Ash</b><span>2 days ago</span></div><span class="dot"></span></div>
+                </div>
+              </div>
+              <div class="home-ind"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- How it works -->
+    <section id="how">
+      <div class="wrap">
+        <div class="section-head center reveal">
+          <div class="kicker">How it works</div>
+          <h2>Bring your own extensions.</h2>
+          <p>Nobuyomi is a reader and a player. It ships with no extensions, no repositories and no content.</p>
+        </div>
+        <div class="steps">
+          <div class="glass step reveal">
+            <h3>Install the app</h3>
+            <p>Add the source to your sideloading app, or download the IPA from the latest release.</p>
+          </div>
+          <div class="glass step reveal">
+            <h3>Add a repository you trust</h3>
+            <p>In Browse, open Extensions and type the address of a repository. Installing an extension runs its code on your device.</p>
+          </div>
+          <div class="glass step reveal">
+            <h3>Start your library</h3>
+            <p>Open a source, tap the heart on a title, and it's in your Library, with updates and downloads from then on.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Download -->
+    <section id="download">
+      <div class="wrap">
+        <div class="glass download reveal">
+          <div>
+            <img class="big-icon" src="assets/icon.png" alt="Nobuyomi app icon" width="92" height="92">
+            <h2>Get Nobuyomi</h2>
+            <p class="release-line" data-release-line>The latest version is on the <a href="https://github.com/Shojoian/Nobu/releases/latest">Releases page</a>.</p>
+            <div class="cta-row">
+              <a class="btn btn-primary" href="https://github.com/Shojoian/Nobu/releases/latest" data-ipa-link>
+                <svg><use href="#i-download"/></svg>
+                <span class="btn-stack">Download IPA<small data-release-size>Unsigned, for sideloading</small></span>
+              </a>
+              <a class="btn" href="https://github.com/Shojoian/Nobu/releases"><svg><use href="#i-list"/></svg>All releases</a>
+            </div>
+            <div class="req">
+              <span>iOS 17 or later</span>
+              <span>iPhone and iPad</span>
+              <span>Free</span>
+              <span>Built by GitHub Actions from the public code</span>
+            </div>
+          </div>
+          <div>
+            <div class="glass install-card">
+              <h3>Add the source</h3>
+              <p>Add this address once in your sideloading app (Sources, then +). Every new version shows up there by itself.</p>
+              <div class="copy-field">
+                <code id="source-url">https://github.com/Shojoian/Nobu/releases/latest/download/apps.json</code>
+                <button class="btn btn-small" type="button" data-copy="#source-url"><svg><use href="#i-copy"/></svg>Copy</button>
+              </div>
+            </div>
+            <div class="glass install-card">
+              <h3>Or install the IPA</h3>
+              <p>Download the IPA and open it with the sideloading tool you use. Nobuyomi tells you once when a new version is out.</p>
+            </div>
+            <div class="glass install-card">
+              <h3>Why not the App Store?</h3>
+              <p>The App Store doesn't allow apps that download and run code, and that's what extensions do.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq">
+      <div class="wrap">
+        <div class="section-head center reveal">
+          <div class="kicker">Questions</div>
+          <h2>Good to know</h2>
+        </div>
+        <div class="faq">
+          <details class="glass reveal">
+            <summary>Does Nobuyomi come with any content?</summary>
+            <p>No. Nobuyomi is a client only. It includes no extensions, repositories or content, and it doesn't host or link to any. You add what you choose, and you're responsible for following the laws, licenses and terms that apply to it.</p>
+          </details>
+          <details class="glass reveal">
+            <summary>Is it free?</summary>
+            <p>Yes. Nobuyomi is free and open source under the Mozilla Public License 2.0, with no ads, account or in-app purchases.</p>
+          </details>
+          <details class="glass reveal">
+            <summary>Which devices does it run on?</summary>
+            <p>iPhone and iPad with iOS 17 or later. On iOS 26 the floating controls use Apple's Liquid Glass; on earlier versions they use frosted glass.</p>
+          </details>
+          <details class="glass reveal">
+            <summary>How do updates work?</summary>
+            <p>If you added the source, your sideloading app offers each new version by itself. Nobuyomi also tells you once when a new version is out, with a link to its release. You can turn that off in Settings.</p>
+          </details>
+          <details class="glass reveal">
+            <summary>What doesn't work yet?</summary>
+            <p>Torrent streams, downloading DASH streams (they stream fine), AirPlay in the second video engine, extensions that replace a web page's responses, and modules that run a page's script in a web view.</p>
+          </details>
+          <details class="glass reveal">
+            <summary>Can I build it myself?</summary>
+            <p>Yes. You need a Mac with Xcode 26.2 or later. The <a href="https://github.com/Shojoian/Nobu#build-from-source">README</a> has the steps, and every release is built by GitHub Actions from the public repository.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap footer-inner">
+      <div>
+        <a class="brand" href="#top"><img src="assets/icon.png" alt="" width="32" height="32">Nobuyomi</a>
+        <p class="notice" style="margin-top:14px">Nobuyomi is a client and does not include, host or link to any content, extension or repository. Titles and covers on this page are made up.</p>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/Shojoian/Nobu">GitHub</a>
+        <a href="https://github.com/Shojoian/Nobu/releases">Releases</a>
+        <a href="https://github.com/Shojoian/Nobu/blob/main/CHANGELOG.md">Changelog</a>
+        <a href="https://github.com/Shojoian/Nobu/issues">Report a problem</a>
+        <a href="https://github.com/Shojoian/Nobu/blob/main/LICENSE">License</a>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast" role="status" aria-live="polite"></div>
+  <script src="app.js" defer></script>
+</body>
+</html>
