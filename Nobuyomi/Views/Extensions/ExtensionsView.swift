@@ -684,7 +684,7 @@ struct ExtensionReposView: View {
             Button("Add Repository", action: addRepo)
                 .disabled(newRepoURL.trimmingCharacters(in: .whitespaces).isEmpty)
         } footer: {
-            Text("Nobuyomi comes without extensions or repositories. Add the address of one you trust: an extension index, or the JSON file of a JavaScript or TypeScript module. Installing an extension runs its code on this device.")
+            Text("Nobuyomi comes without extensions or repositories. Add the address of one you trust: an extension index, the JSON file of a JavaScript or TypeScript module, or a Stremio addon's manifest.json. Installing an extension runs its code on this device.")
         }
 
         Section("Repositories") {
