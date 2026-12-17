@@ -344,6 +344,19 @@ extension ExtensionsView {
                     .foregroundStyle(.tertiary)
                     .accessibilityHidden(true)
             }
+            if !source.isLocal {
+                Button {
+                    settingsSource = source
+                } label: {
+                    Image(systemName: "gearshape")
+                        .font(.body)
+                        .frame(minWidth: 44, minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.borderless)
+                .foregroundStyle(.secondary)
+                .accessibilityLabel(Text("\(source.name) Settings"))
+            }
         }
     }
 }
