@@ -73,6 +73,12 @@ these notes.
 * Settings > Appearance: hide the Global or History tab, show a title's cover blurred behind its
   whole page, and pick another app icon (Dark, Midnight, Sakura or Mono).
 
+### Fixes
+
+* When its database can't be opened, as on a device that is almost out of space, Nobuyomi no longer
+  closes at launch. It says what happened and offers Try Again, or Start Over with a new database,
+  which moves the old file to Files and keeps your saved titles, history and backups.
+
 ## 0.7.3
 
 ### Look

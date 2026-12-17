@@ -7,7 +7,9 @@ import UserNotifications
 @MainActor
 struct NobuyomiApp: App {
     @UIApplicationDelegateAdaptor(OrientationDelegate.self) private var orientationDelegate
-    @StateObject private var bootstrap = DurableStateBootstrap.shared
+    /// Opened first: the bootstrap and everything after it need the database, and a database that
+    /// won't open gets a screen of its own instead of stopping the app.
+    @StateObject private var database = DatabaseGate()
     @Environment(\.scenePhase) private var scenePhase
 
     private static let refreshTaskIdentifier = "Na.Shojoian.Nobu.refresh"
@@ -23,13 +25,25 @@ struct NobuyomiApp: App {
 
     var body: some Scene {
         WindowGroup {
-            BootstrapGateView(bootstrap: bootstrap)
-                .onAppear { AppLock.shared.updateWindow() }
-                // Nobuyomi's type: SF Rounded throughout.
-                .fontDesign(.rounded)
+            Group {
+                if database.isOpen {
+                    BootstrapGateView(bootstrap: DurableStateBootstrap.shared)
+                } else {
+                    DatabaseRecoveryView(gate: database)
+                }
+            }
+            .onAppear { AppLock.shared.updateWindow() }
+            // Nobuyomi's type: SF Rounded throughout.
+            .fontDesign(.rounded)
         }
         .onChange(of: scenePhase) { phase in
             AppLock.shared.phaseChanged(phase)
+            guard database.isOpen else {
+                // Nothing else has started. Coming back, as after unlocking the device, tries again.
+                if phase == .active { database.tryOpen() }
+                return
+            }
+            let bootstrap = DurableStateBootstrap.shared
             switch phase {
             case .background:
                 bootstrap.setCompletionForeground(false)
@@ -74,6 +88,11 @@ struct NobuyomiApp: App {
     private static func handleAppRefresh(task: BGAppRefreshTask) {
         let completion = BackgroundTaskCompletion(task: task)
         let taskWrapper = Task { @MainActor in
+            // A check can wake the app before its database opens, such as while the device is locked.
+            guard case .success = AppDatabase.open() else {
+                completion.finish(success: false)
+                return
+            }
             let bootstrap = DurableStateBootstrap.shared
             guard await bootstrap.prepare() else {
                 completion.finish(success: false)
