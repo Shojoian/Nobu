@@ -57,6 +57,8 @@ these notes.
 * An episode with no videos says why: the server listed none, the extension turned them all down, or
   finding the video address took too long.
 * Extensions that decrypt pages with zero-byte padding, such as Mangago, open their chapters.
+* Extensions that put scrambled pages back together with drawing settings such as smoothing or
+  dithering (MangaMachina, Rutoki and others) no longer stop with "Stub!".
 
 ### Library
 
