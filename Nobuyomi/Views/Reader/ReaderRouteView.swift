@@ -163,7 +163,7 @@ struct ReaderRouteView: View {
             .foregroundColor(.white)
             .padding(.horizontal, 16)
             .padding(.vertical, 12)
-            .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .nobuGlass(in: RoundedRectangle(cornerRadius: 20, style: .continuous), interactive: false)
             .environment(\.colorScheme, .dark)
             .padding(.horizontal, 16)
             .padding(.bottom, 96)

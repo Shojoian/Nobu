@@ -3,6 +3,17 @@
 Each version is a release on the [Releases](https://github.com/Shojoian/Nobu/releases) page, with
 these notes.
 
+## 0.8.0
+
+### Look
+
+* Each source in Browse has a gear button for its settings (server, quality, language), and a
+  source's page has it at the top beside the website button.
+* The reader's and player's floating buttons are Liquid Glass on iOS 26 and frosted glass before
+  it, and every one of them is at least 44 points. When you select chapters on a title's page, the
+  bar of actions floats over the list.
+* More opens Statistics and your extension repositories from its first rows.
+
 ## 0.7.4
 
 ### Install

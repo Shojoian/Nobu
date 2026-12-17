@@ -258,7 +258,7 @@ extension VideoPlayerView {
             Image(systemName: systemImage)
                 .font(.system(size: size, weight: .semibold))
                 .foregroundStyle(.white)
-                .frame(width: size + 19, height: size + 19)
+                .frame(width: max(44, size + 19), height: max(44, size + 19))
         }
         .accessibilityLabel(Text(label))
     }
@@ -273,7 +273,9 @@ extension VideoPlayerView {
             .foregroundStyle(.white)
             .padding(.horizontal, title == nil ? 10 : 12)
             .padding(.vertical, 7)
-            .background(.white.opacity(0.16), in: Capsule())
+            .nobuGlass(in: Capsule())
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
         }
         .accessibilityLabel(Text(label))
     }
