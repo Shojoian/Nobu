@@ -6,7 +6,7 @@ import xyz.nulldev.ts.config.GlobalConfigManager;
 
 /**
  * Replaces AndroidCompat's Build, whose device strings are all null. Extensions pass Build.MODEL and
- * the like to non-null parameters (a Jellyfin client's device name, user agents), and minified ones
+ * the like to non-null parameters (a media server client's device name, user agents), and minified ones
  * null-check them, so a null failed with "Cannot invoke Object.getClass()". The values describe a
  * common phone. SDK_INT stays 0 as before, so extensions keep the code paths they take today.
  * Classes in host.jar replace library classes of the same name.

@@ -52,13 +52,14 @@ these notes.
   the correct format" when a title has an emoji or another character outside the basic set, and a
   search with one reaches the extension as typed. One title the app can't read is left out instead
   of failing the whole list, and the Debug Logs say which field was wrong.
-* Anime sites built on Jellyfin (AgniSYS, Amader FTP, Fanush, RoarZone, Bijoy and others) open
-  instead of failing with a null error: extensions now see a real phone model and Android version.
+* Anime extensions for media servers open instead of failing with a null error: extensions now see
+  a real phone model and Android version.
 * An episode with no videos says why: the server listed none, the extension turned them all down, or
   finding the video address took too long.
-* Extensions that decrypt pages with zero-byte padding, such as Mangago, open their chapters.
+* Extensions that decrypt pages with zero-byte padding open their chapters instead of failing with
+  "Cannot find any provider".
 * Extensions that put scrambled pages back together with drawing settings such as smoothing or
-  dithering (MangaMachina, Rutoki and others) no longer stop with "Stub!".
+  dithering no longer stop with "Stub!".
 
 ### Library
 
