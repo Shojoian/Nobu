@@ -19,7 +19,7 @@
 
 * { box-sizing: border-box; }
 
-html { scroll-behavior: smooth; overflow-x: hidden; overflow-x: clip; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+html { background: #07080d; scroll-behavior: smooth; overflow-x: hidden; overflow-x: clip; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 
 body {
   margin: 0;
@@ -768,10 +768,10 @@ footer { padding: 50px 0 60px; border-top: 1px solid var(--border); margin-top: 
     scrollbar-width: none;
     margin: 0 -16px 28px;
     padding: 0 16px;
-    scroll-snap-type: x proximity;
+    scroll-padding-inline: 16px;
   }
   .screens-tabs::-webkit-scrollbar { display: none; }
-  .screens-tabs button { flex: none; scroll-snap-align: start; }
+  .screens-tabs button { flex: none; }
   .screens-stage .phone { --z: 0.92; }
   .screens-stage .copy h3 { font-size: 25px; }
   .features { grid-template-columns: 1fr; gap: 12px; }
@@ -783,6 +783,8 @@ footer { padding: 50px 0 60px; border-top: 1px solid var(--border); margin-top: 
   .copy-field code { flex-basis: 100%; white-space: normal; word-break: break-all; }
   .copy-field .btn { width: 100%; }
   .customize .phone { --z: 0.8; }
+  .swatches { display: grid; grid-template-columns: repeat(8, minmax(0, 40px)); gap: 8px; }
+  .swatch { width: 100%; height: auto; aspect-ratio: 1; }
   .icon-row img { width: 52px; height: 52px; }
   .faq summary { font-size: 17px; padding: 18px 52px 18px 20px; }
   .faq details p { padding: 0 20px 20px; }
