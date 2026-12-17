@@ -45,6 +45,18 @@ final class MainTabLayoutTests: XCTestCase {
         XCTAssertTrue(style.contains("func nobuGlass"))
     }
 
+    func testSourceSettingsHaveAVisibleGearButton() throws {
+        let list = try source("Nobuyomi/Views/Extensions/ExtensionsView.swift")
+        let page = try source("Nobuyomi/Views/Extensions/ExtensionSourceView.swift")
+        let row = try XCTUnwrap(list.range(of: "private func sourceRow"))
+
+        XCTAssertTrue(list[row.upperBound...].contains("settingsSource = source"))
+        XCTAssertTrue(list[row.upperBound...].contains("Image(systemName: \"gearshape\")"))
+        let toolbar = try XCTUnwrap(page.range(of: "ToolbarItemGroup(placement: .topBarTrailing)"))
+        let menu = try XCTUnwrap(page.range(of: "Menu {", range: toolbar.upperBound..<page.endIndex))
+        XCTAssertTrue(page[toolbar.upperBound..<menu.lowerBound].contains("showingSettings = true"))
+    }
+
     private func source(_ path: String) throws -> String {
         let root = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent()

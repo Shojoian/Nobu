@@ -77,6 +77,8 @@ these notes.
   their window in Split View and Slide Over.
 * The buttons at the top of each tab are Liquid Glass on iOS 26 and frosted glass before it, and are
   easier to hit (44 points). Their symbols and the search field follow your text size.
+* Each source in Browse has a gear button for its settings (server, quality, language), and a
+  source's page has it at the top beside the website button.
 * Settings > Appearance: hide the Global or History tab, show a title's cover blurred behind its
   whole page, and pick another app icon (Dark, Midnight, Sakura or Mono).
 
