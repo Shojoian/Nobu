@@ -80,7 +80,32 @@ struct PlayerEpisodesSheet: View {
     let play: (String) -> Void
     @Environment(\.dismiss) private var dismiss
 
-    private var ordered: [Anime.Episode] {
+    var body: some View {
+        NavigationStack {
+            PlayerEpisodeList(episodes: episodes, currentKey: currentKey) { key in
+                dismiss()
+                if key != currentKey { play(key) }
+            }
+            .navigationTitle("Episodes")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") { dismiss() }
+                }
+            }
+        }
+    }
+}
+
+/// The series' episodes in watching order, the one playing marked and in view.
+struct PlayerEpisodeList: View {
+    let episodes: [Anime.Episode]
+    let currentKey: String
+    /// Called with the tapped episode's key, the playing one's too; nil where the player can't change
+    /// episodes.
+    let play: ((String) -> Void)?
+
+    static func ordered(_ episodes: [Anime.Episode]) -> [Anime.Episode] {
         episodes.enumerated()
             .sorted { lhs, rhs in
                 switch (lhs.element.episode, rhs.element.episode) {
@@ -93,36 +118,36 @@ struct PlayerEpisodesSheet: View {
     }
 
     var body: some View {
-        NavigationStack {
-            ScrollViewReader { proxy in
-                List(ordered, id: \.key) { episode in
-                    Button {
-                        dismiss()
-                        if episode.key != currentKey { play(episode.key) }
-                    } label: {
-                        HStack {
-                            Text(episode.title ?? "")
-                                .foregroundStyle(episode.key == currentKey ? Color.nobuAccent : Color.primary)
-                                .multilineTextAlignment(.leading)
-                            Spacer(minLength: 8)
-                            if episode.key == currentKey {
-                                Image(systemName: "play.fill")
-                                    .foregroundStyle(Color.nobuAccent)
-                            }
+        ScrollViewReader { proxy in
+            List(Self.ordered(episodes), id: \.key) { episode in
+                Button {
+                    play?(episode.key)
+                } label: {
+                    HStack {
+                        Text(Self.name(of: episode))
+                            .foregroundStyle(episode.key == currentKey ? Color.nobuAccent : Color.primary)
+                            .multilineTextAlignment(.leading)
+                        Spacer(minLength: 8)
+                        if episode.key == currentKey {
+                            Image(systemName: "play.fill")
+                                .foregroundStyle(Color.nobuAccent)
                         }
                     }
-                    .id(episode.key)
                 }
-                .onAppear { proxy.scrollTo(currentKey, anchor: .center) }
+                .disabled(play == nil && episode.key != currentKey)
+                .id(episode.key)
             }
-            .navigationTitle("Episodes")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { dismiss() }
-                }
+            .onAppear { proxy.scrollTo(currentKey, anchor: .center) }
+            .onChange(of: currentKey) { key in
+                withAnimation { proxy.scrollTo(key, anchor: .center) }
             }
         }
+    }
+
+    private static func name(of episode: Anime.Episode) -> String {
+        if let title = episode.title, !title.isEmpty { return title }
+        if let number = episode.episode { return String(localized: "Episode \(VideoPlayerView.formattedNumber(number))") }
+        return ""
     }
 }
 

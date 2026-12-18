@@ -904,7 +904,7 @@ struct ExtensionEntryView: View {
     /// The episodes in watching order, for the player once it's minimized and this page may be gone.
     private func playerQueue(_ factory: MediaDetailReaderViewFactory) -> PlayerQueue {
         let source = source, shown = shown, items = items
-        return PlayerQueue(order: readingOrder.map(\.url)) { key in
+        var queue = PlayerQueue(order: readingOrder.map(\.url)) { key in
             guard let item = items.first(where: { $0.url == key }) else { return nil }
             ExtensionHistory.shared.record(source, entry: shown, item: item)
             return factory.makeVideoPlayerViewModel(
@@ -914,6 +914,10 @@ struct ExtensionEntryView: View {
                 episode: item.asEpisode
             )
         }
+        queue.comments = { key in
+            items.first { $0.url == key }.flatMap { CommentsTarget(source: source, entry: shown, item: $0) }
+        }
+        return queue
     }
 
     /// Goes on to another episode without leaving the player.

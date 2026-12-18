@@ -26,12 +26,13 @@ struct ReadingAndWatchingSettingsView: View {
 
             Section {
                 Toggle("Force Landscape", isOn: $preferences.forcesLandscape)
+                Toggle("Episodes and Comments Under the Video", isOn: $preferences.showsPanelUnderVideo)
                 Toggle("Play Next Episode", isOn: $preferences.playsNext)
                 Toggle("Remember Server and Quality", isOn: $preferences.remembersQuality)
             } header: {
                 Text("Watching")
             } footer: {
-                Text("Episodes open in landscape and stay there however the phone is held. The player's rotate button still turns it. The next episode starts five seconds after one ends.")
+                Text("Force Landscape opens episodes in landscape and keeps them there however the phone is held; the player's rotate button still turns it. Held upright otherwise, the video sits at the top with its episodes and comments under it. The next episode starts five seconds after one ends.")
             }
 
             Section {

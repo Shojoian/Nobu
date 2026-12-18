@@ -43,6 +43,10 @@ struct VideoPlayerView: View {
     @State private var screenshot: SharedPage?
     /// The sheets pause the video and resume it when they close.
     @State private var resumesAfterSheet = false
+    /// Held upright, the video is in a frame at the top with the panel under it.
+    @State private var portrait = false
+    @State private var panelTab: PlayerPanelTab = .episodes
+    @State private var showingComments = false
 
     @Environment(\.dismiss) private var dismiss
 
@@ -63,54 +67,78 @@ struct VideoPlayerView: View {
     }
 
     var body: some View {
-        player
-            .sheet(isPresented: $showingEpisodes, onDismiss: sheetClosed) {
-                PlayerEpisodesSheet(
-                    episodes: viewModel.anime.episodes ?? [],
-                    currentKey: viewModel.episode.key,
-                    play: { onPlayEpisode?($0) }
-                )
-            }
-            .sheet(isPresented: $showingSubtitleStyle) {
-                SubtitleStyleSheet(delay: $viewModel.subtitleDelay)
+        PortraitPlayerLayout(isEnabled: showsPanel, isActive: $portrait) {
+            player
+        } panel: {
+            PlayerPortraitPanel(
+                episodes: viewModel.anime.episodes ?? [], currentKey: viewModel.episode.key,
+                comments: commentsTarget, tab: $panelTab, play: onPlayEpisode
+            )
+        }
+        .sheet(isPresented: $showingComments) {
+            if let commentsTarget {
+                CommentsView(target: commentsTarget)
                     .presentationDetents([.medium, .large])
                     .presentationBackgroundInteraction(.enabled(upThrough: .medium))
             }
-            .sheet(item: $screenshot, onDismiss: sheetClosed) { ActivityView(items: [$0.image]) }
-            .sheet(isPresented: $showingPicture, onDismiss: sheetClosed) { PlayerPictureSheet().presentationDetents([.medium]) }
-            .sheet(isPresented: $showingSubtitleSearch, onDismiss: sheetClosed) {
-                OpenSubtitlesSheet(title: viewModel.anime.title, episode: viewModel.episode.episode.map { Int($0) }) { viewModel.selectSubtitle($0) }
-            }
-            .alert(
-                Text("\(missingPlayer?.name ?? "") Isn't Installed"),
-                isPresented: Binding(get: { missingPlayer != nil }, set: { if !$0 { missingPlayer = nil } })
-            ) {
-                Button("OK", role: .cancel) {}
-            } message: {
-                Text("Install it from the App Store to open episodes in it.")
-            }
-            .onChange(of: preferences.subtitleStyle) { _ in applySubtitleStyle() }
-            .onChange(of: viewModel.subtitleDelay) { _ in applySubtitleStyle() }
-            .onChange(of: viewModel.hasEnded) { ended in
-                if ended { episodeEnded() }
-            }
-            .onChange(of: chrome.isPlaying) { playing in
-                UIApplication.shared.isIdleTimerDisabled = playing
-                updateNowPlaying()
-                if playing, countdown == nil { viewModel.continued() }
-            }
-            .task { await watchSleepTimer() }
-            // AniSkip is asked once the video's length is known, which it uses to match the cut.
-            .task(id: "\(viewModel.episode.key) \(viewModel.duration > 0)") {
-                aniSkipSegments = []
-                guard preferences.usesAniSkip else { return }
-                let found = await AniSkip.segments(
-                    for: viewModel.episode, of: viewModel.anime, video: viewModel.selectedVideo, length: viewModel.duration
-                )
-                if !Task.isCancelled { aniSkipSegments = found }
-            }
-            .background { keyCommands }
+        }
+        .sheet(isPresented: $showingEpisodes, onDismiss: sheetClosed) {
+            PlayerEpisodesSheet(
+                episodes: viewModel.anime.episodes ?? [],
+                currentKey: viewModel.episode.key,
+                play: { onPlayEpisode?($0) }
+            )
+        }
+        .sheet(isPresented: $showingSubtitleStyle) {
+            SubtitleStyleSheet(delay: $viewModel.subtitleDelay)
+                .presentationDetents([.medium, .large])
+                .presentationBackgroundInteraction(.enabled(upThrough: .medium))
+        }
+        .sheet(item: $screenshot, onDismiss: sheetClosed) { ActivityView(items: [$0.image]) }
+        .sheet(isPresented: $showingPicture, onDismiss: sheetClosed) { PlayerPictureSheet().presentationDetents([.medium]) }
+        .sheet(isPresented: $showingSubtitleSearch, onDismiss: sheetClosed) {
+            OpenSubtitlesSheet(title: viewModel.anime.title, episode: viewModel.episode.episode.map { Int($0) }) { viewModel.selectSubtitle($0) }
+        }
+        .alert(
+            Text("\(missingPlayer?.name ?? "") Isn't Installed"),
+            isPresented: Binding(get: { missingPlayer != nil }, set: { if !$0 { missingPlayer = nil } })
+        ) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text("Install it from the App Store to open episodes in it.")
+        }
+        .onChange(of: preferences.subtitleStyle) { _ in applySubtitleStyle() }
+        .onChange(of: viewModel.subtitleDelay) { _ in applySubtitleStyle() }
+        .onChange(of: viewModel.hasEnded) { ended in
+            if ended { episodeEnded() }
+        }
+        .onChange(of: chrome.isPlaying) { playing in
+            UIApplication.shared.isIdleTimerDisabled = playing
+            updateNowPlaying()
+            if playing, countdown == nil { viewModel.continued() }
+        }
+        .task { await watchSleepTimer() }
+        // AniSkip is asked once the video's length is known, which it uses to match the cut.
+        .task(id: "\(viewModel.episode.key) \(viewModel.duration > 0)") {
+            aniSkipSegments = []
+            guard preferences.usesAniSkip else { return }
+            let found = await AniSkip.segments(
+                for: viewModel.episode, of: viewModel.anime, video: viewModel.selectedVideo, length: viewModel.duration
+            )
+            if !Task.isCancelled { aniSkipSegments = found }
+        }
+        .background { keyCommands }
     }
+
+    /// The panel under the video, when the phone is held upright and there's something to show in it.
+    private var showsPanel: Bool {
+        preferences.showsPanelUnderVideo && !preferences.forcesLandscape && (onPlayEpisode != nil || commentsTarget != nil)
+    }
+
+    private var commentsTarget: CommentsTarget? { queue?.comments?(viewModel.episode.key) }
+
+    /// Filling the screen, the video and its shading reach under the notch and the home indicator.
+    private var bleed: Edge.Set { portrait ? [] : .all }
 
     /// A keyboard's space, arrows and escape.
     private var keyCommands: some View {
@@ -130,19 +158,19 @@ struct VideoPlayerView: View {
 
     private var player: some View {
         ZStack {
-            Color.black.ignoresSafeArea()
+            Color.black.ignoresSafeArea(edges: bleed)
 
             switch viewModel.loadPhase {
             case .idle, .loading:
-                loadingView
+                PlayerLoadingView(title: viewModel.episode.title ?? viewModel.anime.title, close: close)
             case .failure(let error):
-                errorView(error)
+                PlayerErrorView(message: error, retry: { viewModel.retry() }, close: close)
             case .content:
                 contentView
             }
         }
-        .statusBarHidden(!controlsVisible)
-        .persistentSystemOverlays(controlsVisible ? .automatic : .hidden)
+        .statusBarHidden(!controlsVisible && !portrait)
+        .persistentSystemOverlays(controlsVisible || portrait ? .automatic : .hidden)
         .alert(
             "Continue Watching?",
             // The buttons answer the offer; closing the alert by itself never closes the player.
@@ -198,58 +226,6 @@ struct VideoPlayerView: View {
 
     // MARK: - States
 
-    private var loadingView: some View {
-        ZStack(alignment: .topLeading) {
-            VStack(spacing: 14) {
-                ProgressView()
-                    .progressViewStyle(CircularProgressViewStyle(tint: .white))
-                    .scaleEffect(1.4)
-                Text(viewModel.episode.title ?? viewModel.anime.title)
-                    .font(.headline)
-                    .foregroundStyle(.white)
-                    .multilineTextAlignment(.center)
-                Text("Finding video streams…")
-                    .font(.subheadline)
-                    .foregroundStyle(.white.opacity(0.7))
-            }
-            .padding(.horizontal, 32)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-
-            closeButton
-                .padding(12)
-        }
-    }
-
-    private func errorView(_ error: String) -> some View {
-        ZStack(alignment: .topLeading) {
-            VStack(spacing: 18) {
-                Image(systemName: "play.slash.fill")
-                    .font(.system(size: 48))
-                    .foregroundStyle(.white.opacity(0.8))
-                Text("This episode didn't load")
-                    .font(.title3.weight(.bold))
-                    .foregroundStyle(.white)
-                Text(error)
-                    .font(.footnote)
-                    .foregroundStyle(.white.opacity(0.7))
-                    .multilineTextAlignment(.center)
-                    .textSelection(.enabled)
-                HStack(spacing: 12) {
-                    Button("Try Again") { viewModel.retry() }
-                        .buttonStyle(.borderedProminent)
-                    Button("Close", action: close)
-                        .buttonStyle(.bordered)
-                        .tint(.white)
-                }
-            }
-            .padding(.horizontal, 32)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-
-            closeButton
-                .padding(12)
-        }
-    }
-
     @ViewBuilder
     private var contentView: some View {
         if let playing = viewModel.playbackSurface as? any PlaybackControlling,
@@ -257,7 +233,7 @@ struct VideoPlayerView: View {
             ZStack {
                 surfaceView(playing)
                     .videoFilters()
-                    .ignoresSafeArea()
+                    .ignoresSafeArea(edges: bleed)
                     .onAppear { attach(playing) }
                     .onChange(of: ObjectIdentifier(playing)) { _ in attach(playing) }
 
@@ -431,7 +407,7 @@ struct VideoPlayerView: View {
             verticalBegins: { upright in !pagesEpisodes(upright) },
             pinched: { out in if !locked { setFillsScreen(out) } }
         ))
-        .ignoresSafeArea()
+        .ignoresSafeArea(edges: bleed)
     }
 
     private func beginVerticalSwipe(at place: CGFloat) {
@@ -682,7 +658,7 @@ struct VideoPlayerView: View {
                 LinearGradient(colors: [.clear, .black.opacity(0.75)], startPoint: .top, endPoint: .bottom)
                     .frame(height: 170)
             }
-            .ignoresSafeArea()
+            .ignoresSafeArea(edges: bleed)
             .allowsHitTesting(false)
 
             VStack(spacing: 0) {
@@ -722,8 +698,11 @@ struct VideoPlayerView: View {
                 if chrome.isPictureInPicturePossible {
                     iconButton("pip.enter", label: "Picture in Picture") { chrome.togglePictureInPicture() }
                 }
-                if onPlayEpisode != nil {
+                if onPlayEpisode != nil, !portrait {
                     iconButton("list.bullet", label: "Episodes") { present($showingEpisodes) }
+                }
+                if commentsTarget != nil, !portrait {
+                    iconButton("text.bubble", label: "Comments") { showingComments = true }
                 }
                 settingsMenu(video: video)
             }

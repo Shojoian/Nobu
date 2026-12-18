@@ -10,6 +10,8 @@ struct PlayerQueue {
     let order: [String]
     /// A player for one of the series' episodes; nil for a key it doesn't have.
     let make: (String) -> VideoPlayerViewModel?
+    /// What the Comments button shows for an episode's key; nil where there are none.
+    var comments: ((String) -> CommentsTarget?)?
 
     func next(after key: String) -> String? {
         guard let index = order.firstIndex(of: key), index + 1 < order.count else { return nil }

@@ -20,6 +20,8 @@ struct FeedPlayerView: View {
     @State private var current: String?
     @State private var playback = FeedPlayback()
     @State private var showingEpisodes = false
+    /// The episode whose comments are open over the video, which plays on behind them.
+    @State private var comments: CommentsTarget?
     @State private var preferences = PlaybackPreferences.shared
     @State private var customization = CustomizationPreferences.shared
     @Environment(\.dismiss) private var dismiss
@@ -54,7 +56,17 @@ struct FeedPlayerView: View {
         // own theme and can leave the cover unable to close.
         .environment(\.colorScheme, .dark)
         .sheet(isPresented: $showingEpisodes) { episodeList }
+        .sheet(item: $comments) { target in
+            CommentsView(target: target)
+                .presentationDetents([.fraction(0.6), .large])
+                .presentationBackgroundInteraction(.enabled(upThrough: .fraction(0.6)))
+        }
         .task(id: current) { await start() }
+        // Swiping to another episode behind open comments shows that episode's.
+        .onChange(of: current) { key in
+            guard comments != nil, let episode = episodes.first(where: { $0.url == key }) else { return }
+            comments = CommentsTarget(source: source, entry: entry, item: episode)
+        }
         .onDisappear { playback.stop() }
     }
 
@@ -197,6 +209,9 @@ struct FeedPlayerView: View {
     private func sideButtons(_ episode: ExtensionItem) -> some View {
         VStack(spacing: 14) {
             feedButton("list.bullet", label: "Episodes") { showingEpisodes = true }
+            if let target = CommentsTarget(source: source, entry: entry, item: episode) {
+                feedButton("text.bubble", label: "Comments") { comments = target }
+            }
             feedButton("arrow.up.left.and.arrow.down.right", label: "Open in Player") { openPlayer(episode) }
             feedButton(
                 playback.fills ? "rectangle.arrowtriangle.2.inward" : "rectangle.arrowtriangle.2.outward",

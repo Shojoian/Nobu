@@ -78,6 +78,11 @@ final class PlaybackPreferences {
     var swipesBetweenEpisodes: Bool {
         didSet { defaults.set(swipesBetweenEpisodes, forKey: Keys.swipesEpisodes) }
     }
+    /// Held upright, the video sits at the top with its episodes and comments under it; turned
+    /// sideways, it fills the screen.
+    var showsPanelUnderVideo: Bool {
+        didSet { defaults.set(showsPanelUnderVideo, forKey: Keys.panelUnderVideo) }
+    }
     /// Swiping sideways moves through the video.
     var swipesToSeek: Bool {
         didSet { defaults.set(swipesToSeek, forKey: Keys.swipesToSeek) }
@@ -113,6 +118,7 @@ final class PlaybackPreferences {
         static let swipes = "nobu_player_swipes_brightness_volume"
         static let swipesToSeek = "nobu_player_swipes_to_seek"
         static let swipesEpisodes = "nobu_player_swipes_between_episodes"
+        static let panelUnderVideo = "nobu_player_panel_under_video"
         static let holdRate = "nobu_player_hold_rate"
         static let doubleTap = "nobu_player_double_tap_length"
         static let subtitleScale = "nobu_subtitle_scale"
@@ -145,6 +151,7 @@ final class PlaybackPreferences {
         swipesBrightnessAndVolume = defaults.object(forKey: Keys.swipes) as? Bool ?? true
         swipesToSeek = defaults.object(forKey: Keys.swipesToSeek) as? Bool ?? true
         swipesBetweenEpisodes = defaults.object(forKey: Keys.swipesEpisodes) as? Bool ?? true
+        showsPanelUnderVideo = defaults.object(forKey: Keys.panelUnderVideo) as? Bool ?? true
         holdRate = defaults.object(forKey: Keys.holdRate) as? Double ?? 2
         doubleTapLength = defaults.object(forKey: Keys.doubleTap) as? Int ?? 10
         var style = SubtitleStyle()

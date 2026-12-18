@@ -3,6 +3,29 @@
 Each version is a release on the [Releases](https://github.com/Shojoian/Nobu/releases) page, with
 these notes.
 
+## 0.8.2
+
+### Watching
+
+- Held upright, the player shows the video at the top with the series' episodes under it, so you can
+  pick the next one while watching. Turn the phone sideways, or tap the rotate button, for the full
+  screen. It can be turned off in Settings, under Episodes and Comments Under the Video.
+- Comments for anime: under the video a switch goes between Episodes and Comments, the full-screen
+  player has a Comments button, and the swipe feed has one too, which opens the comments over the
+  video while it keeps playing. They come from the source's episode page and from AniList's episode
+  threads; Stremio addons have no page of their own, so they show AniList's only.
+- A title's page and each episode's menu also open its comments, as they do for manga.
+
+### Fixes
+
+- When a site turns an extension's request down, the message says what happened and what may help,
+  such as "The site didn't accept the extension's request (HTTP 400)", instead of the bare error, and
+  Try Again is there as before.
+- A site that's busy or briefly down (HTTP 429, 5xx or a timeout) is asked once more by itself
+  before the error shows.
+- A Stremio search no longer fails when one of the addon's catalogs turns the search down; the other
+  catalogs' results show.
+
 ## 0.8.1
 
 ### Watching
