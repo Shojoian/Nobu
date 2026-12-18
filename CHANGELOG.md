@@ -15,11 +15,14 @@ these notes.
   video while it keeps playing. They come from the source's episode page and from AniList's episode
   threads; Stremio addons have no page of their own, so they show AniList's only.
 - A title's page and each episode's menu also open its comments, as they do for manga.
-- Vertical videos go to the swipe feed: when a series' video turns out to be upright (9:16), the
-  player hands it to the feed, and the series opens in the feed from then on. It can be turned off
-  in Settings, under Vertical Videos in the Swipe Feed.
-- The swipe feed has picture in picture, which also starts by itself when you leave Nobuyomi while
-  a video plays, and a Mini Player button that goes on with the episode in the small floating player.
+- The player picks itself between the full player and the swipe feed: when a series' video turns
+  out to be upright (9:16), the player hands it to the feed, and the series opens in the feed from
+  then on; when a video in such a series turns out to be wide, it goes back to the full player. It
+  can be turned off in Settings, under Vertical Videos in the Swipe Feed.
+- Picture in picture starts by itself when you swipe up to leave Nobuyomi while a video plays: in
+  the swipe feed, and now with the mpv engine too, as it already did with Apple's player.
+- The swipe feed has a Picture in Picture button, and a Mini Player button that goes on with the
+  episode in the small floating player.
 
 ### Fixes
 

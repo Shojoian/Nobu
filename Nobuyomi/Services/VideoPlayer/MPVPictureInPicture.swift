@@ -33,10 +33,15 @@ final class MPVPictureInPicture: NSObject {
         let controller = AVPictureInPictureController(contentSource: source)
         controller.delegate = self
         controller.requiresLinearPlayback = false
+        // Leaving Nobuyomi while a video plays opens picture in picture by itself; the frames start
+        // as it opens (see `pictureInPictureControllerWillStartPictureInPicture`).
+        controller.canStartPictureInPictureAutomaticallyFromInline = true
         self.controller = controller
     }
 
     var isActive: Bool { controller?.isPictureInPictureActive ?? false }
+    /// Picture in picture is opening, by a tap or by itself as Nobuyomi goes to the background.
+    private(set) var isOpening = false
 
     func toggle() {
         if isActive {
@@ -160,15 +165,42 @@ extension MPVPictureInPicture: AVPictureInPictureSampleBufferPlaybackDelegate {
 }
 
 extension MPVPictureInPicture: AVPictureInPictureControllerDelegate {
+    nonisolated func pictureInPictureControllerWillStartPictureInPicture(_ pictureInPictureController: AVPictureInPictureController) {
+        Task { @MainActor in
+            self.isOpening = true
+            // Opened by itself: mpv still draws into its own layer, so turn the frames on now.
+            guard !self.isStarting, !self.state.hasFrames, let surface = self.surface else { return }
+            self.displayLayer.flush()
+            self.state.resetFrames()
+            nonisolated(unsafe) let layer = self.displayLayer
+            let state = self.state
+            let timebase = self.timebase.map { TimebaseBox(timebase: $0) }
+            _ = await surface.startFrames { buffer in
+                Self.enqueue(buffer, to: layer, at: timebase.map { CMTimebaseGetTime($0.timebase) } ?? .zero)
+                state.frameDrawn()
+            }
+        }
+    }
+
+    nonisolated func pictureInPictureControllerDidStartPictureInPicture(_ pictureInPictureController: AVPictureInPictureController) {
+        Task { @MainActor in self.isOpening = false }
+    }
+
     nonisolated func pictureInPictureControllerDidStopPictureInPicture(_ pictureInPictureController: AVPictureInPictureController) {
-        Task { @MainActor in self.surface?.stopFrames() }
+        Task { @MainActor in
+            self.isOpening = false
+            self.surface?.stopFrames()
+        }
     }
 
     nonisolated func pictureInPictureController(
         _ pictureInPictureController: AVPictureInPictureController,
         failedToStartPictureInPictureWithError error: Error
     ) {
-        Task { @MainActor in self.surface?.stopFrames() }
+        Task { @MainActor in
+            self.isOpening = false
+            self.surface?.stopFrames()
+        }
     }
 
     nonisolated func pictureInPictureController(

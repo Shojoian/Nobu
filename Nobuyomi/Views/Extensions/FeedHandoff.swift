@@ -22,22 +22,32 @@ enum VerticalTitles {
         UserDefaults.standard.set(names, forKey: key)
     }
 
+    static func forget(_ source: ExtensionSource, _ entry: ExtensionEntry) {
+        let names = UserDefaults.standard.stringArray(forKey: key) ?? []
+        UserDefaults.standard.set(names.filter { $0 != name(source, entry) }, forKey: key)
+    }
+
     /// Whether a video this size is upright enough for the feed.
     nonisolated static func isVertical(_ size: CGSize) -> Bool {
         size.width > 0 && size.height > size.width * 1.2
     }
+
+    /// Whether a video this size is wide (such as 16:9), for the full player.
+    nonisolated static func isWide(_ size: CGSize) -> Bool {
+        size.height > 0 && size.width > size.height * 1.2
+    }
 }
 
 extension View {
-    /// Calls `perform` once the video in `surface` turns out to be vertical. It's checked as the video
-    /// starts, for up to 20 seconds.
-    func watchForVerticalVideo(_ surface: AVPlayerVideoPlaybackSurface?, isOn: Bool, perform: @escaping () -> Void) -> some View {
-        task(id: surface.map(ObjectIdentifier.init)) {
-            guard isOn, let player = surface?.player else { return }
+    /// Calls `perform` with the size of the video `player` plays, once it's known. It's checked as the
+    /// video starts, for up to 20 seconds.
+    func watchVideoShape(of player: AVPlayer?, isOn: Bool, perform: @escaping (CGSize) -> Void) -> some View {
+        task(id: player.map(ObjectIdentifier.init)) {
+            guard isOn, let player else { return }
             for _ in 0..<40 {
                 let size = player.currentItem?.presentationSize ?? .zero
-                if size.width > 0 {
-                    if VerticalTitles.isVertical(size) { perform() }
+                if size.width > 0, size.height > 0 {
+                    perform(size)
                     return
                 }
                 try? await Task.sleep(for: .milliseconds(500))

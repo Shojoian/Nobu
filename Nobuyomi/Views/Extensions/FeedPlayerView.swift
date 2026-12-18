@@ -71,6 +71,15 @@ struct FeedPlayerView: View {
             guard comments != nil, let episode = episodes.first(where: { $0.url == key }) else { return }
             comments = CommentsTarget(source: source, entry: entry, item: episode)
         }
+        // A series that opened here because its videos were vertical goes back to the full player
+        // when this one turns out to be wide.
+        .watchVideoShape(
+            of: playback.player, isOn: preferences.opensVerticalInFeed && VerticalTitles.contains(source, entry)
+        ) { size in
+            guard VerticalTitles.isWide(size), let episode = episodes.first(where: { $0.url == playback.episodeURL }) else { return }
+            VerticalTitles.forget(source, entry)
+            openPlayer(episode)
+        }
         .onDisappear { playback.stop() }
     }
 
@@ -413,7 +422,9 @@ final class FeedPlayback {
                 await player.seek(to: CMTime(seconds: Double(saved), preferredTimescale: 600))
                 guard !Task.isCancelled, episodeURL == item.url else { return }
             }
+            // Playback audio, active, lets picture in picture start by itself on leaving Nobuyomi.
             try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .moviePlayback)
+            try? AVAudioSession.sharedInstance().setActive(true)
             self.player = player
             player.play()
             state = .playing

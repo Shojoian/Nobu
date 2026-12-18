@@ -132,9 +132,10 @@ struct VideoPlayerView: View {
             if !Task.isCancelled { aniSkipSegments = found }
         }
         .background { keyCommands }
-        .watchForVerticalVideo(
-            viewModel.playbackSurface as? AVPlayerVideoPlaybackSurface, isOn: onVerticalVideo != nil && preferences.opensVerticalInFeed
-        ) { onVerticalVideo?() }
+        .watchVideoShape(
+            of: (viewModel.playbackSurface as? AVPlayerVideoPlaybackSurface)?.player,
+            isOn: onVerticalVideo != nil && preferences.opensVerticalInFeed
+        ) { if VerticalTitles.isVertical($0) { onVerticalVideo?() } }
     }
 
     /// The panel under the video, when the phone is held upright and there's something to show in it.

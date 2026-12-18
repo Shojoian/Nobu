@@ -249,7 +249,7 @@ final class MPVPlaybackSurface: PlaybackControlling {
     }
 
     private func enterBackground() {
-        guard pictureInPicture?.isActive != true else { return }
+        guard pictureInPicture?.isActive != true, pictureInPicture?.isOpening != true else { return }
         core?.set("pause", "yes")
         core?.set("vid", "no")
     }
