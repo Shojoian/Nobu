@@ -57,6 +57,16 @@ final class MiniPlayer {
         isExpanded = false
     }
 
+    /// Starts an episode straight in the window, without the full player: the swipe feed's, when it's
+    /// minimized. It goes on from where the feed stopped.
+    func start(_ viewModel: VideoPlayerViewModel, queue: PlayerQueue?) {
+        end()
+        playing = Playing(viewModel: viewModel, chrome: PlayerChromeModel(), queue: queue)
+        isExpanded = false
+        viewModel.appear()
+        viewModel.start()
+    }
+
     func expand() {
         guard let playing else { return }
         shown = playing
@@ -222,6 +232,10 @@ private struct MiniPlayerWindow: View {
         .onAppear(perform: beginNowPlaying)
         .onDisappear { nowPlaying.end() }
         .onChange(of: chrome.isPlaying) { _ in updateNowPlaying() }
+        // An episode started here has no Continue Watching alert: it goes on from where it stopped.
+        .onChange(of: viewModel.resumeOffer) { offer in
+            if offer != nil { viewModel.resolveResumeOffer(continueWatching: true) }
+        }
     }
 
     @ViewBuilder

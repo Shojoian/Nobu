@@ -83,6 +83,10 @@ final class PlaybackPreferences {
     var showsPanelUnderVideo: Bool {
         didSet { defaults.set(showsPanelUnderVideo, forKey: Keys.panelUnderVideo) }
     }
+    /// A series whose video turns out to be vertical (9:16) moves to the swipe feed, and opens there next time.
+    var opensVerticalInFeed: Bool {
+        didSet { defaults.set(opensVerticalInFeed, forKey: Keys.verticalInFeed) }
+    }
     /// Swiping sideways moves through the video.
     var swipesToSeek: Bool {
         didSet { defaults.set(swipesToSeek, forKey: Keys.swipesToSeek) }
@@ -119,6 +123,7 @@ final class PlaybackPreferences {
         static let swipesToSeek = "nobu_player_swipes_to_seek"
         static let swipesEpisodes = "nobu_player_swipes_between_episodes"
         static let panelUnderVideo = "nobu_player_panel_under_video"
+        static let verticalInFeed = "nobu_player_vertical_in_feed"
         static let holdRate = "nobu_player_hold_rate"
         static let doubleTap = "nobu_player_double_tap_length"
         static let subtitleScale = "nobu_subtitle_scale"
@@ -152,6 +157,7 @@ final class PlaybackPreferences {
         swipesToSeek = defaults.object(forKey: Keys.swipesToSeek) as? Bool ?? true
         swipesBetweenEpisodes = defaults.object(forKey: Keys.swipesEpisodes) as? Bool ?? true
         showsPanelUnderVideo = defaults.object(forKey: Keys.panelUnderVideo) as? Bool ?? true
+        opensVerticalInFeed = defaults.object(forKey: Keys.verticalInFeed) as? Bool ?? true
         holdRate = defaults.object(forKey: Keys.holdRate) as? Double ?? 2
         doubleTapLength = defaults.object(forKey: Keys.doubleTap) as? Int ?? 10
         var style = SubtitleStyle()

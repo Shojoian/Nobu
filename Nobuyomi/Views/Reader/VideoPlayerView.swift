@@ -14,6 +14,8 @@ struct VideoPlayerView: View {
     private let onNextEpisode: (() -> Void)?
     /// Plays another episode of the series.
     private let onPlayEpisode: ((String) -> Void)?
+    /// Hands a vertical (9:16) video to the swipe feed; nil where there's no feed.
+    private let onVerticalVideo: (() -> Void)?
 
     @State private var controlsVisible = true
     @State private var hideTask: Task<Void, Never>?
@@ -57,13 +59,15 @@ struct VideoPlayerView: View {
         chrome: PlayerChromeModel? = nil,
         queue: PlayerQueue? = nil,
         onNextEpisode: (() -> Void)? = nil,
-        onPlayEpisode: ((String) -> Void)? = nil
+        onPlayEpisode: ((String) -> Void)? = nil,
+        onVerticalVideo: (() -> Void)? = nil
     ) {
         _viewModel = StateObject(wrappedValue: viewModel())
         _chrome = StateObject(wrappedValue: chrome ?? PlayerChromeModel())
         self.queue = queue
         self.onNextEpisode = onNextEpisode
         self.onPlayEpisode = onPlayEpisode
+        self.onVerticalVideo = onVerticalVideo
     }
 
     var body: some View {
@@ -128,6 +132,9 @@ struct VideoPlayerView: View {
             if !Task.isCancelled { aniSkipSegments = found }
         }
         .background { keyCommands }
+        .watchForVerticalVideo(
+            viewModel.playbackSurface as? AVPlayerVideoPlaybackSurface, isOn: onVerticalVideo != nil && preferences.opensVerticalInFeed
+        ) { onVerticalVideo?() }
     }
 
     /// The panel under the video, when the phone is held upright and there's something to show in it.

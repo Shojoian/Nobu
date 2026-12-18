@@ -15,9 +15,16 @@ these notes.
   video while it keeps playing. They come from the source's episode page and from AniList's episode
   threads; Stremio addons have no page of their own, so they show AniList's only.
 - A title's page and each episode's menu also open its comments, as they do for manga.
+- Vertical videos go to the swipe feed: when a series' video turns out to be upright (9:16), the
+  player hands it to the feed, and the series opens in the feed from then on. It can be turned off
+  in Settings, under Vertical Videos in the Swipe Feed.
+- The swipe feed has picture in picture, which also starts by itself when you leave Nobuyomi while
+  a video plays, and a Mini Player button that goes on with the episode in the small floating player.
 
 ### Fixes
 
+- The swipe feed's side buttons (Episodes, Comments, Open in Player, Fill Screen) work again; before,
+  only the close button answered a tap.
 - When a site turns an extension's request down, the message says what happened and what may help,
   such as "The site didn't accept the extension's request (HTTP 400)", instead of the bare error, and
   Try Again is there as before.
