@@ -160,11 +160,16 @@ struct ExtensionEntryView: View {
                     })
             }
             .fullScreenCover(item: $playingEpisode, onDismiss: readingEnded) { player(for: $0) }
-            .fullScreenCover(isPresented: $showingFeed, onDismiss: feedEnded) {
-                FeedPlayerView(
-                    source: source, entry: shown, episodes: readingOrder, start: hasProgress ? nil : startItem
-                ) { episode in
-                    feedHandoff = episode
+            // The feed's cover hangs on a view of its own: several covers on one view can leave one
+            // that won't close.
+            .background {
+                Color.clear.fullScreenCover(isPresented: $showingFeed, onDismiss: feedEnded) {
+                    FeedPlayerView(
+                        source: source, entry: shown, episodes: readingOrder, start: hasProgress ? nil : startItem,
+                        onClose: { showingFeed = false }
+                    ) { episode in
+                        feedHandoff = episode
+                    }
                 }
             }
     }
