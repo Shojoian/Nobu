@@ -15,6 +15,11 @@ struct PlayerQueue {
         guard let index = order.firstIndex(of: key), index + 1 < order.count else { return nil }
         return order[index + 1]
     }
+
+    func previous(before key: String) -> String? {
+        guard let index = order.firstIndex(of: key), index > 0 else { return nil }
+        return order[index - 1]
+    }
 }
 
 /// The episode that keeps playing in a small window while the rest of the app is used. Minimizing

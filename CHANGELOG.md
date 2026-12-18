@@ -3,6 +3,14 @@
 Each version is a release on the [Releases](https://github.com/Shojoian/Nobu/releases) page, with
 these notes.
 
+## 0.8.1
+
+### Watching
+
+- Holding the phone upright, swipe up in the player for the next episode and down for the one before,
+  as in the swipe feed. Turned sideways, up and down swipes still change brightness and volume. It can be
+  turned off in Settings, under Swipe Up or Down for Episodes.
+
 ## 0.8.0
 
 ### Look

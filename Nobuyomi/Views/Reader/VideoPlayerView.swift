@@ -427,6 +427,8 @@ struct VideoPlayerView: View {
             horizontalBegan: { beginSeekSwipe() },
             horizontalMoved: { moved in moveSeekSwipe(moved) },
             swipeEnded: { endSwipe() },
+            verticalEnded: { moved, speed, upright in swipedEpisodes(EpisodeSwipe.direction(moved: moved, speed: speed), upright) },
+            verticalBegins: { upright in !pagesEpisodes(upright) },
             pinched: { out in if !locked { setFillsScreen(out) } }
         ))
         .ignoresSafeArea()
@@ -454,6 +456,23 @@ struct VideoPlayerView: View {
             adjustment = .volume(value)
         case .seek, nil:
             break
+        }
+    }
+
+    /// Upright, up and down swipes move between episodes instead.
+    private func pagesEpisodes(_ upright: Bool) -> Bool {
+        upright && !locked && preferences.swipesBetweenEpisodes && queue != nil
+    }
+
+    private func swipedEpisodes(_ swipe: EpisodeSwipe?, _ upright: Bool) {
+        guard pagesEpisodes(upright), let swipe, let queue else { return }
+        if swipe == .next, onNextEpisode != nil {
+            playNext()
+        } else if swipe == .previous, let before = queue.previous(before: viewModel.episode.key), let onPlayEpisode {
+            cancelCountdown()
+            onPlayEpisode(before)
+        } else {
+            viewModel.show(swipe == .next ? String(localized: "This is the last episode.") : String(localized: "This is the first episode."))
         }
     }
 
