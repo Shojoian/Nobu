@@ -329,7 +329,7 @@ h2 { font-size: clamp(32px, 4.2vw, 50px); line-height: 1.08; letter-spacing: -0.
   overflow: hidden;
   padding: 56px;
   display: grid;
-  grid-template-columns: 1.1fr 1fr;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
   gap: 40px;
 }
 .download::before {
@@ -344,7 +344,7 @@ h2 { font-size: clamp(32px, 4.2vw, 50px); line-height: 1.08; letter-spacing: -0.
   opacity: 0.6;
   pointer-events: none;
 }
-.download > * { position: relative; }
+.download > * { position: relative; min-width: 0; }
 .download h2 { margin-top: 0; }
 .download .big-icon { width: 92px; height: 92px; border-radius: 22px; margin-bottom: 20px; box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45); }
 .release-line { color: var(--text-2); margin: 0 0 24px; }
@@ -369,11 +369,9 @@ h2 { font-size: clamp(32px, 4.2vw, 50px); line-height: 1.08; letter-spacing: -0.
   min-width: 0;
   font: 13px/1.4 var(--mono);
   color: var(--text-2);
-  overflow-x: auto;
-  white-space: nowrap;
-  scrollbar-width: none;
+  overflow-wrap: anywhere;
+  word-break: break-all;
 }
-.copy-field code::-webkit-scrollbar { display: none; }
 
 .req { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
 .req span { font-size: 13px; padding: 6px 12px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); color: var(--text-2); }
@@ -741,7 +739,8 @@ footer { padding: 50px 0 60px; border-top: 1px solid var(--border); margin-top: 
   .screens-stage .copy { max-width: 560px; }
   .screens-stage .side { display: none; }
   .features { grid-template-columns: repeat(2, 1fr); }
-  .customize, .download { grid-template-columns: 1fr; padding: 32px; gap: 32px; }
+  .customize, .download { grid-template-columns: minmax(0, 1fr); padding: 32px; gap: 32px; }
+  .hero > *, .customize > *, .screens-stage > * { min-width: 0; }
   .customize .phone { justify-self: center; }
   .steps { grid-template-columns: 1fr; }
 }
@@ -780,7 +779,7 @@ footer { padding: 50px 0 60px; border-top: 1px solid var(--border); margin-top: 
   .download, .customize { padding: 22px; border-radius: 20px; }
   .install-card { padding: 20px; }
   .copy-field { flex-wrap: wrap; padding: 10px; }
-  .copy-field code { flex-basis: 100%; white-space: normal; word-break: break-all; }
+  .copy-field code { flex-basis: 100%; }
   .copy-field .btn { width: 100%; }
   .customize .phone { --z: 0.8; }
   .swatches { display: grid; grid-template-columns: repeat(8, minmax(0, 40px)); gap: 8px; }
