@@ -263,7 +263,8 @@ extension VideoPlayerView {
         .accessibilityLabel(Text(label))
     }
 
-    func pillButton(_ systemImage: String, title: String?, label: LocalizedStringKey, action: @escaping () -> Void) -> some View {
+    /// `compact` is the shorter pill for the video's frame above the episodes.
+    func pillButton(_ systemImage: String, title: String?, label: LocalizedStringKey, compact: Bool = false, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: 5) {
                 Image(systemName: systemImage)
@@ -272,9 +273,9 @@ extension VideoPlayerView {
             .font(.caption.weight(.semibold))
             .foregroundStyle(.white)
             .padding(.horizontal, title == nil ? 10 : 12)
-            .padding(.vertical, 7)
+            .padding(.vertical, compact ? 5 : 7)
             .nobuGlass(in: Capsule())
-            .frame(minHeight: 44)
+            .frame(minHeight: compact ? 32 : 44)
             .contentShape(Rectangle())
         }
         .accessibilityLabel(Text(label))

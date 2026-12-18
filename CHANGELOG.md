@@ -3,6 +3,14 @@
 Each version is a release on the [Releases](https://github.com/Shojoian/Nobu/releases) page, with
 these notes.
 
+## 0.8.3
+
+### Watching
+
+- Held upright, the player's controls fit inside the video above the episodes. In 0.8.2 the top and
+  bottom rows were cut off there. The controls now shrink to the room the video has, and on a small
+  screen the row of pill buttons gives way to a rotate button next to the time bar.
+
 ## 0.8.2
 
 ### Watching
