@@ -19,7 +19,7 @@
 
 * { box-sizing: border-box; }
 
-html { scroll-behavior: smooth; }
+html { background: #07080d; scroll-behavior: smooth; overflow-x: hidden; overflow-x: clip; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 
 body {
   margin: 0;
@@ -30,6 +30,7 @@ body {
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
+  overflow-x: clip;
 }
 
 a { color: inherit; }
@@ -41,16 +42,12 @@ img { max-width: 100%; display: block; }
 /* Background glow that follows the accent color */
 .glow {
   position: fixed;
-  inset: -20vh -20vw auto;
-  height: 90vh;
+  inset: 0;
   background:
-    radial-gradient(40% 50% at 25% 30%, color-mix(in srgb, var(--accent) 45%, transparent), transparent 70%),
-    radial-gradient(35% 45% at 80% 20%, color-mix(in srgb, var(--accent-2) 30%, transparent), transparent 70%);
-  filter: blur(40px);
-  opacity: 0.55;
+    radial-gradient(60% 45% at 20% 10%, color-mix(in srgb, var(--accent) 30%, transparent), transparent 70%),
+    radial-gradient(50% 40% at 90% 0%, color-mix(in srgb, var(--accent-2) 20%, transparent), transparent 70%);
   pointer-events: none;
   z-index: -1;
-  transition: background 0.6s ease;
 }
 
 /* ---------- Navigation ---------- */
@@ -113,6 +110,7 @@ img { max-width: 100%; display: block; }
 .btn svg { width: 20px; height: 20px; flex: none; }
 
 .btn-primary {
+  background: var(--accent);
   background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 88%, white), var(--accent));
   border-color: color-mix(in srgb, var(--accent) 70%, white);
   color: #fff;
@@ -437,12 +435,9 @@ footer { padding: 50px 0 60px; border-top: 1px solid var(--border); margin-top: 
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
 /* Reveal on scroll */
-.reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.7s ease, transform 0.7s ease; }
-.reveal.in { opacity: 1; transform: none; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .reveal { opacity: 1; transform: none; transition: none; }
   .feed-video, .hero-phones .phone { animation: none !important; }
 }
 
@@ -451,8 +446,8 @@ footer { padding: 50px 0 60px; border-top: 1px solid var(--border); margin-top: 
    ====================================================================== */
 
 .phone {
-  --pw: 300px;
-  width: var(--pw);
+  width: 300px;
+  zoom: var(--z, 1);
   aspect-ratio: 9 / 19.5;
   border-radius: 48px;
   padding: 11px;
@@ -463,7 +458,7 @@ footer { padding: 50px 0 60px; border-top: 1px solid var(--border); margin-top: 
     inset 0 0 0 2px rgba(255, 255, 255, 0.06);
   flex: none;
 }
-.phone.sm { --pw: 270px; }
+.phone.sm { --z: 0.9; }
 
 .screen {
   position: relative;
@@ -731,26 +726,67 @@ footer { padding: 50px 0 60px; border-top: 1px solid var(--border); margin-top: 
 /* ---------- Responsive ---------- */
 
 @media (max-width: 1000px) {
-  .hero { grid-template-columns: 1fr; text-align: left; padding-top: 48px; }
-  .hero-phones { height: 600px; max-width: 560px; margin-inline: auto; width: 100%; }
-  .screens-stage { grid-template-columns: 1fr; justify-items: center; text-align: left; }
+  .hero { grid-template-columns: 1fr; padding-top: 40px; gap: 28px; }
+  .hero-phones {
+    height: auto;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 10px 0 20px;
+  }
+  .hero-phones .phone { position: relative; --z: 0.85; }
+  .hero-phones .phone:nth-child(1) { left: auto; top: 34px; transform: rotate(-5deg); margin-right: -40px; }
+  .hero-phones .phone:nth-child(2) { right: auto; top: 0; transform: rotate(4deg); }
+  .screens-stage { grid-template-columns: 1fr; justify-items: center; gap: 32px; }
+  .screens-stage .copy { max-width: 560px; }
   .screens-stage .side { display: none; }
   .features { grid-template-columns: repeat(2, 1fr); }
-  .customize, .download { grid-template-columns: 1fr; padding: 32px; }
+  .customize, .download { grid-template-columns: 1fr; padding: 32px; gap: 32px; }
   .customize .phone { justify-self: center; }
   .steps { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 720px) {
+  .wrap { width: calc(100% - 32px); }
+  .nav { top: 8px; margin-top: 8px; }
   .nav-links { display: none; }
   .nav-inner .btn { margin-left: auto; }
-  .features { grid-template-columns: 1fr; }
+  h1 { font-size: clamp(38px, 11vw, 52px); margin: 18px 0 14px; }
+  .lede { font-size: 18px; margin-bottom: 24px; }
+  .cta-row .btn { flex: 1 1 auto; }
+  .cta-row .btn-primary { flex-basis: 100%; }
+  .meta-row { gap: 10px 16px; }
+  .hero-phones .phone { --z: 0.58; }
+  .hero-phones .phone:nth-child(1) { margin-right: -34px; top: 26px; }
+  section { padding: 56px 0; }
+  .section-head { margin-bottom: 28px; }
+  .section-head p { font-size: 17px; }
+  .screens-tabs {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin: 0 -16px 28px;
+    padding: 0 16px;
+    scroll-padding-inline: 16px;
+  }
+  .screens-tabs::-webkit-scrollbar { display: none; }
+  .screens-tabs button { flex: none; }
+  .screens-stage .phone { --z: 0.92; }
+  .screens-stage .copy h3 { font-size: 25px; }
+  .features { grid-template-columns: 1fr; gap: 12px; }
+  .feature { padding: 22px; }
   .feature.wide { grid-column: auto; }
-  section { padding: 64px 0; }
-  .hero-phones { height: 520px; }
-  .hero-phones .phone { --pw: 230px; }
-  .hero-phones .phone:nth-child(1) { left: 0; }
-  .hero-phones .phone:nth-child(2) { right: 0; }
-  .lede { font-size: 18px; }
-  .download, .customize { padding: 24px; }
+  .download, .customize { padding: 22px; border-radius: 20px; }
+  .install-card { padding: 20px; }
+  .copy-field { flex-wrap: wrap; padding: 10px; }
+  .copy-field code { flex-basis: 100%; white-space: normal; word-break: break-all; }
+  .copy-field .btn { width: 100%; }
+  .customize .phone { --z: 0.8; }
+  .swatches { display: grid; grid-template-columns: repeat(8, minmax(0, 40px)); gap: 8px; }
+  .swatch { width: 100%; height: auto; aspect-ratio: 1; }
+  .icon-row img { width: 52px; height: 52px; }
+  .faq summary { font-size: 17px; padding: 18px 52px 18px 20px; }
+  .faq details p { padding: 0 20px 20px; }
+  footer { margin-top: 0; }
 }

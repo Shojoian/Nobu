@@ -85,7 +85,6 @@
       t.tabIndex = on ? 0 : -1;
       const panel = document.getElementById(t.getAttribute("aria-controls"));
       panel.hidden = !on;
-      if (on) panel.classList.add("in");
     });
     if (focus) tab.focus();
   }
@@ -114,14 +113,4 @@
     if (match) setAccent(match);
   } catch { /* ignore */ }
 
-  // ---- Reveal on scroll ----
-  const reveals = document.querySelectorAll(".reveal");
-  if ("IntersectionObserver" in window) {
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
-    }, { rootMargin: "0px 0px -8% 0px" });
-    reveals.forEach((el) => io.observe(el));
-  } else {
-    reveals.forEach((el) => el.classList.add("in"));
-  }
 })();
