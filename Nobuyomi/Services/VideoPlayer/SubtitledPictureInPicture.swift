@@ -10,7 +10,7 @@ import UIKit
 /// that picture in picture shows.
 final class SubtitledPictureInPicture: NSObject {
     /// Holds the frames. It sits over the video and shows nothing until picture in picture starts.
-    let displayLayer = AVSampleBufferDisplayLayer()
+    let displayLayer: AVSampleBufferDisplayLayer
     let player: AVPlayer
 
     private weak var playerLayer: AVPlayerLayer?
@@ -22,11 +22,13 @@ final class SubtitledPictureInPicture: NSObject {
 
     init?(player: AVPlayer, playerLayer: AVPlayerLayer) {
         guard AVPictureInPictureController.isPictureInPictureSupported() else { return nil }
+        let displayLayer = AVSampleBufferDisplayLayer()
+        displayLayer.videoGravity = .resizeAspect
+        self.displayLayer = displayLayer
         self.player = player
         self.playerLayer = playerLayer
         pump = SubtitleFramePump(layer: displayLayer)
         super.init()
-        displayLayer.videoGravity = .resizeAspect
         let source = AVPictureInPictureController.ContentSource(sampleBufferDisplayLayer: displayLayer, playbackDelegate: self)
         let controller = AVPictureInPictureController(contentSource: source)
         controller.delegate = self
@@ -284,11 +286,10 @@ private nonisolated final class SubtitleFramePump: @unchecked Sendable {
             x: ((CGFloat(width) - size.width) / 2).rounded(), y: (CGFloat(height) * 0.06).rounded(),
             width: size.width.rounded(.up), height: size.height.rounded(.up)
         )
+        let background = box.insetBy(dx: -fontSize * 0.4, dy: -fontSize * 0.2)
+        let corner = min(fontSize * 0.3, background.width / 2, background.height / 2)
         context.setFillColor(CGColor(gray: 0, alpha: 0.55))
-        context.addPath(CGPath(
-            roundedRect: box.insetBy(dx: -fontSize * 0.4, dy: -fontSize * 0.2),
-            cornerWidth: fontSize * 0.3, cornerHeight: fontSize * 0.3, transform: nil
-        ))
+        context.addPath(CGPath(roundedRect: background, cornerWidth: corner, cornerHeight: corner, transform: nil))
         context.fillPath()
         let frame = CTFramesetterCreateFrame(framesetter, CFRange(location: 0, length: 0), CGPath(rect: box, transform: nil), nil)
         CTFrameDraw(frame, context)
