@@ -10,7 +10,7 @@ these notes.
 - Holding the phone upright, swipe up in the player for the next episode and down for the one before,
   as in the swipe feed. Turned sideways, up and down swipes still change brightness and volume. It can be
   turned off in Settings, under Swipe Up or Down for Episodes.
-- The swipe feed's close button sits below the status bar, where it can always be seen. Pulling the top
+- The swipe feed closes again: its close button works and sits below the status bar. Pulling the top
   bar down, or swiping right from the left edge, also closes the feed.
 
 ## 0.8.0
