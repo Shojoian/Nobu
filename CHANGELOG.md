@@ -10,6 +10,10 @@ these notes.
 - Held upright, the player's controls fit inside the video above the episodes. In 0.8.2 the top and
   bottom rows were cut off there. The controls now shrink to the room the video has, and on a small
   screen the row of pill buttons gives way to a rotate button next to the time bar.
+- Picture in picture works again with subtitles from a separate file: it opens by itself when you
+  leave Nobuyomi and shows the video straight away. In 0.8.2 it drew the subtitles into the window,
+  which kept it from opening by itself and left it black at first; that way is now a setting,
+  Subtitles in Picture in Picture, off unless you turn it on.
 
 ## 0.8.2
 
