@@ -286,7 +286,8 @@ final class VideoPlayerViewModel: ObservableObject {
         hasEnded = false
     }
 
-    private func show(_ message: String) {
+    /// A line over the video for a few seconds.
+    func show(_ message: String) {
         notice = message
         noticeTask?.cancel()
         noticeTask = Task { [weak self] in

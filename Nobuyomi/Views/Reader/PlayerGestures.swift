@@ -16,6 +16,11 @@ struct PlayerGestureView: UIViewRepresentable {
         var horizontalBegan: () -> Void = {}
         var horizontalMoved: (CGFloat) -> Void = { _ in }
         var swipeEnded: () -> Void = {}
+        /// An up or down swipe let go: how far it went and how fast, as parts of the height (per second
+        /// for speed; up is positive), and whether the screen was taller than wide.
+        var verticalEnded: (_ moved: CGFloat, _ speed: CGFloat, _ upright: Bool) -> Void = { _, _, _ in }
+        /// Whether up and down swipes start now; with false they still end through `verticalEnded`.
+        var verticalBegins: (_ upright: Bool) -> Bool = { _ in true }
         /// Pinched out (true) or in.
         var pinched: (Bool) -> Void = { _ in }
     }
@@ -83,18 +88,32 @@ struct PlayerGestureView: UIViewRepresentable {
             case .began:
                 let velocity = recognizer.velocity(in: view)
                 isVertical = abs(velocity.y) > abs(velocity.x)
-                if isVertical { handlers.verticalBegan(fraction(of: recognizer)) } else { handlers.horizontalBegan() }
+                if isVertical {
+                    if handlers.verticalBegins(isUpright(view)) { handlers.verticalBegan(fraction(of: recognizer)) }
+                } else {
+                    handlers.horizontalBegan()
+                }
             case .changed:
                 if isVertical {
                     handlers.verticalMoved(-moved.y / view.bounds.height)
                 } else {
                     handlers.horizontalMoved(moved.x / view.bounds.width)
                 }
-            case .ended, .cancelled, .failed:
+            case .ended:
+                if isVertical {
+                    let speed = -recognizer.velocity(in: view).y / view.bounds.height
+                    handlers.verticalEnded(-moved.y / view.bounds.height, speed, isUpright(view))
+                }
+                handlers.swipeEnded()
+            case .cancelled, .failed:
                 handlers.swipeEnded()
             default:
                 break
             }
+        }
+
+        private func isUpright(_ view: UIView) -> Bool {
+            view.bounds.height > view.bounds.width
         }
 
         private func fraction(of recognizer: UIGestureRecognizer) -> CGFloat {
@@ -108,6 +127,21 @@ struct PlayerGestureView: UIViewRepresentable {
             let start = recognizer.location(in: view)
             return view.bounds.insetBy(dx: 24, dy: 32).contains(start)
         }
+    }
+}
+
+/// With the phone held upright, a swipe up plays the next episode and a swipe down the one before,
+/// as in a feed of short videos.
+nonisolated enum EpisodeSwipe: Equatable, Sendable {
+    case next
+    case previous
+
+    /// A quarter of the height, or a quick flick of a tenth.
+    static func direction(moved: CGFloat, speed: CGFloat) -> EpisodeSwipe? {
+        let far = abs(moved) >= 0.25
+        let flicked = abs(moved) >= 0.1 && abs(speed) >= 1.2 && (speed > 0) == (moved > 0)
+        guard far || flicked else { return nil }
+        return moved > 0 ? .next : .previous
     }
 }
 
