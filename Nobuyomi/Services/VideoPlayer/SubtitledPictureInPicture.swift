@@ -226,7 +226,7 @@ private nonisolated final class SubtitleFramePump: @unchecked Sendable {
         guard timer == nil else { return }
         let output = AVPlayerItemVideoOutput(pixelBufferAttributes: [
             kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA,
-            kCVPixelBufferIOSurfacePropertiesKey as String: [String: Any]()
+            kCVPixelBufferIOSurfacePropertiesKey as String: [String: String]()
         ])
         item.add(output)
         self.output = output
