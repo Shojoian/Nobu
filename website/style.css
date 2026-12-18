@@ -20,6 +20,7 @@
 * { box-sizing: border-box; }
 
 html { background: #07080d; scroll-behavior: smooth; overflow-x: hidden; overflow-x: clip; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+section[id] { scroll-margin-top: 92px; }
 
 body {
   margin: 0;
