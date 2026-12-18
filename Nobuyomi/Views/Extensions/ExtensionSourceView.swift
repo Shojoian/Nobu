@@ -26,13 +26,23 @@ struct ExtensionSourceView: View {
     @State private var filters: [ExtensionFilter] = []
     @State private var pins = SourcePins.shared
     @State private var browserPage: BrowserPage?
+    @State private var customization = CustomizationPreferences.shared
 
-    private let columns = [GridItem(.adaptive(minimum: 108), spacing: 12)]
+    /// How this source's titles show: picked in its More menu, or the default from Settings.
+    private var layout: SourceLayout { customization.layout(for: source) }
+
+    private var columns: [GridItem] {
+        switch layout {
+        case .comfortable: [GridItem(.adaptive(minimum: 108), spacing: 12)]
+        case .compact: [GridItem(.adaptive(minimum: 80), spacing: 8)]
+        case .list: [GridItem(.flexible())]
+        }
+    }
 
     var body: some View {
         ScrollView {
             NobuSearchField(Text("Search \(source.name)"), text: $query) {
-                if !source.isLocal && !source.isSearchOnly {
+                if !source.isLocal && !source.isSearchOnly && !source.isStremio {
                     NobuSearchFieldButton(
                         label: "Filters",
                         systemImage: filters.isEmpty ? "line.3.horizontal.decrease" : "line.3.horizontal.decrease.circle.fill"
@@ -64,22 +74,26 @@ struct ExtensionSourceView: View {
                 .padding(.horizontal)
             }
 
-            LazyVGrid(columns: columns, spacing: 16) {
+            LazyVGrid(columns: columns, spacing: layout == .list ? 10 : 16) {
                 ForEach(entries) { entry in
                     NavigationLink {
                         ExtensionEntryView(source: source, entry: entry, readerFactory: readerFactory)
                     } label: {
-                        EntryCover(entry: entry, source: source)
-                            .overlay(alignment: .topLeading) {
-                                if library.contains(source, entry) {
-                                    Image(systemName: "heart.fill")
-                                        .font(.caption.weight(.bold))
-                                        .foregroundStyle(.red)
-                                        .padding(5)
-                                        .background(.black.opacity(0.45), in: Circle())
-                                        .padding(5)
+                        if layout == .list {
+                            EntryRow(entry: entry, source: source, isSaved: library.contains(source, entry))
+                        } else {
+                            EntryCover(entry: entry, source: source, compact: layout == .compact)
+                                .overlay(alignment: .topLeading) {
+                                    if library.contains(source, entry) {
+                                        Image(systemName: "heart.fill")
+                                            .font(.caption.weight(.bold))
+                                            .foregroundStyle(.red)
+                                            .padding(5)
+                                            .background(.black.opacity(0.45), in: Circle())
+                                            .padding(5)
+                                    }
                                 }
-                            }
+                        }
                     }
                     .buttonStyle(.plain)
                     .contextMenu {
@@ -131,18 +145,29 @@ struct ExtensionSourceView: View {
                         Label("Open Website or Sign In", systemImage: "safari")
                     }
                 }
+                if !source.isLocal {
+                    Button {
+                        showingSettings = true
+                    } label: {
+                        Label("Source Settings", systemImage: "gearshape")
+                    }
+                }
                 Menu {
+                    Picker(selection: Binding(
+                        get: { layout },
+                        set: { customization.setLayout($0, for: source) }
+                    )) {
+                        ForEach(SourceLayout.allCases) { option in
+                            Label(option.title, systemImage: option.systemImage).tag(option)
+                        }
+                    } label: {
+                        Label("Layout", systemImage: layout.systemImage)
+                    }
+                    .pickerStyle(.menu)
                     Button {
                         pins.toggle(source)
                     } label: {
                         Label(pins.isPinned(source) ? "Unpin" : "Pin to Top", systemImage: pins.isPinned(source) ? "pin.slash" : "pin")
-                    }
-                    if !source.isLocal {
-                        Button {
-                            showingSettings = true
-                        } label: {
-                            Label("Source Settings", systemImage: "gearshape")
-                        }
                     }
                     if let base = source.baseUrl, let url = URL(string: base) {
                         Button {
@@ -257,13 +282,15 @@ struct ExtensionSourceView: View {
 struct EntryCover: View {
     let entry: ExtensionEntry
     let source: ExtensionSource
+    /// Smaller covers with a smaller title, for the compact grid.
+    var compact = false
 
     var body: some View {
         CoverImage(url: entry.thumbnailUrl, source: source, entryURL: entry.url)
             .aspectRatio(2 / 3, contentMode: .fit)
             .overlay(alignment: .bottomLeading) {
                 Text(entry.title)
-                    .font(.caption.weight(.semibold))
+                    .font(compact ? .caption2.weight(.semibold) : .caption.weight(.semibold))
                     .foregroundStyle(.white)
                     .lineLimit(2)
                     .multilineTextAlignment(.leading)
@@ -277,6 +304,43 @@ struct EntryCover: View {
             }
             .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
             .shadow(color: .black.opacity(0.12), radius: 4, y: 2)
+    }
+}
+
+/// A title in the list layout: a small cover beside its name and description.
+struct EntryRow: View {
+    let entry: ExtensionEntry
+    let source: ExtensionSource
+    let isSaved: Bool
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 12) {
+            CoverImage(url: entry.thumbnailUrl, source: source, entryURL: entry.url)
+                .frame(width: 60, height: 90)
+                .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+            VStack(alignment: .leading, spacing: 4) {
+                Text(entry.title)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.primary)
+                    .lineLimit(2)
+                if let description = entry.description, !description.isEmpty {
+                    Text(description)
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(3)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            if isSaved {
+                Image(systemName: "heart.fill")
+                    .font(.caption.weight(.bold))
+                    .foregroundStyle(.red)
+                    .accessibilityLabel(Text("In Library"))
+            }
+        }
+        .padding(10)
+        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .contentShape(Rectangle())
     }
 }
 

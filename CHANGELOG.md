@@ -3,22 +3,60 @@
 Each version is a release on the [Releases](https://github.com/Shojoian/Nobu/releases) page, with
 these notes.
 
+## 0.8.0
+
+### Look
+
+* Each source in Browse has a gear button for its settings (server, quality, language), and a
+  source's page has it at the top beside the website button.
+* The reader's and player's floating buttons are Liquid Glass on iOS 26 and frosted glass before
+  it, and every one of them is at least 44 points. When you select chapters on a title's page, the
+  bar of actions floats over the list.
+* More opens Statistics and your extension repositories from its first rows.
+
+### Your way
+
+* Pick the app's accent color in Settings > Appearance: mint, blue, indigo, purple, pink, red,
+  orange or teal.
+* Each source can show its titles as a grid, a compact grid or a list, picked in the source's More
+  menu. Settings > Appearance sets the layout sources start with.
+* Reading presets set the default mode for manga, webtoons or western comics in one tap. Player
+  presets set Play Next Episode, landscape, skip intro and the player's gestures together, and you
+  can save your own.
+* A double tap in the swipe feed can fill the screen or skip ahead.
+
+### Watching
+
+* Any anime title can open as a swipe feed (Feed on its page), made for short dramas and clips.
+  Each episode fills the screen and plays when it comes into view, a swipe up goes to the next one,
+  and the feed opens where you stopped. Tap to pause, double-tap to fill the screen, and the
+  episode list and the full player are a tap away. With Play Next Episode on, the next one starts
+  by itself, and episodes count as watched near their end.
+
+### Sources
+
+* Streaming addons work as sources. Add an addon's manifest address (https or the addon link) as a
+  repository and install it: its catalogs show in Browse and search, titles get their details and
+  episodes from the addons that have them, and every addon with streams is asked for links, one
+  server each. Streams that are only torrents say that they need a torrent service, which Nobuyomi
+  doesn't have yet. Each addon's settings hold its address, a switch for its streams, and a link to
+  set it up on its site when it can be configured.
+
 ## 0.7.4
 
 ### Install
 
-* An AltStore source for AltStore, SideStore and Feather, which offers each new version by itself.
+* A sideloader source, which offers each new version by itself.
   Its address is in the README.
-* When a new version is out, Nobuyomi says so once, with a link to the release on GitHub, and you
-  update it from the source in LiveContainer, AltStore, SideStore or the app you installed it with.
+* When a new version is out, Nobuyomi says so once, with a link to the release, and you
+  update it from the source in the app you installed it with.
   Turn this off with Look for New Versions in Settings.
 
 ### Tracking
 
-* Five more trackers: Kitsu, MangaUpdates, Shikimori, Simkl and Bangumi, in Settings > Trackers.
-  Kitsu and MangaUpdates sign in with your account, Bangumi with an access token you create there,
-  and Shikimori and Simkl with an app you register on the site (each one's sign-in says how).
-  Simkl tracks anime only; MangaUpdates manga only.
+* Five more trackers in Settings > Trackers. Some sign in with your account, one with an access
+  token you create there, and the rest with an app you register on the site (each one's sign-in
+  says how). Two of them track only anime or only manga.
 * Their sign-in form opens on its first field, moves to the next one on Return and signs in from the
   last, and offers the passwords saved on the device. Passwords with letters such as "é" now reach
   the tracker as typed, and a tracker whose renewed sign-in has no expiry no longer renews it on
@@ -26,8 +64,8 @@ these notes.
 
 ### Watching
 
-* Search Subtitles, in the player's menu, finds subtitles on OpenSubtitles for the episode and adds
-  the one you pick. OpenSubtitles needs a free API key, entered in Settings > Trackers > Client IDs.
+* Search Subtitles, in the player's menu, finds subtitles online for the episode and adds
+  the one you pick. The subtitle service needs a free API key, entered in Settings > Trackers > Client IDs.
 * Picture, in the player's menu: brightness, contrast and saturation, kept for every episode until
   you reset them.
 * Dragging the seek bar shows the time you'd land on, with the frame there for videos the built-in
@@ -39,7 +77,7 @@ these notes.
 * Extensions that cut scrambled pages apart and put them back together work on the iPhone, and so
   do those that serve chapters as PDF files: each page becomes a picture.
 * Sites behind a proof-of-work bot check (the "making sure you're not a bot" page) are passed in the
-  hidden browser like Cloudflare's check.
+  hidden browser like other bot checks.
 * Extensions built with Android's newer WebView library work: script worlds and message bridges
   between the extension and its hidden browser, scripts run as each page starts, extra request
   headers for a site, and the browser version they check for. This fixes sources that failed with
@@ -115,7 +153,7 @@ these notes.
 * Extensions connect to sites with iOS's own networking, which sites behind bot checks accept more
   often. It falls back to the old way if a connection fails, and can be turned off in Settings >
   Network.
-* Only real Cloudflare checks are treated as checks; other refusals reach the extension as they are.
+* Only real bot checks are treated as checks; other refusals reach the extension as they are.
   A check the hidden browser can't pass opens over the screen that asked, the reader and player
   included, and the page loads once it passes.
 
@@ -123,8 +161,7 @@ these notes.
 
 ### Extensions
 
-* JavaScript and TypeScript extensions: Mangayomi's JavaScript sources (manga, anime and novels),
-  LNReader's novel plugins, Sora's modules and Seanime's manga and streaming providers. Add a
+* JavaScript and TypeScript extensions in four formats, for manga, anime and novels. Add a
   repository's or a module's address like any other. Modules and providers that only search open on
   search.
 * Repositories that publish no signing key can be added. Installing from one asks first; updates
@@ -142,17 +179,17 @@ these notes.
 
 ### Fixes
 
-* Discord Rich Presence no longer fills the log when its bridge can't be reached. It tries again
+* Rich presence no longer fills the log when its bridge can't be reached. It tries again
   less often, and Settings says why it couldn't connect.
 
 ## 0.7.0
 
 ### Watching
 
-* Picture in picture with mpv too, so DASH, MKV and other mpv streams keep playing over other apps.
-* Opening intros and endings are found with AniSkip when the extension gives no times; it can be
+* Picture in picture with the second engine too, so DASH, MKV and its other streams keep playing over other apps.
+* Opening intros and endings are found from a shared list of skip times when the extension gives no times; it can be
   turned off under Reading and Watching.
-* Open in Another Player: VLC, Infuse, Outplayer, nPlayer or SenPlayer, or copy the stream's address.
+* Open in Another Player sends the episode to another video player app, or copies the stream's address.
 
 ### Extensions
 
@@ -170,7 +207,7 @@ these notes.
 
 ### Watching
 
-* A second player engine, mpv, for what Apple's player can't play: DASH, MKV,
+* A second player engine for what the system player can't play: DASH, MKV,
   WebM, separate audio and styled subtitles. The player switches by itself.
 * A stream that fails gives way to the next one, and the server and quality you pick are remembered.
 * Subtitles with your own look and delay.
@@ -187,7 +224,7 @@ these notes.
 
 * The comments on a manga's or a chapter's own page, from the title page, a chapter's menu and the
   reader. Most comment systems work.
-* AniList's discussions about the manga, with spoilers hidden.
+* A tracking site's discussions about the manga, with spoilers hidden.
 
 ### Library and extensions
 
@@ -213,15 +250,15 @@ these notes.
 * Incognito Mode, and your own covers from Photos or a page in the reader.
 * Moving a title to another extension, with its read marks, bookmarks, categories and trackers.
 * Each source's own search filters, pinned sources, and extension updates one by one or all at once.
-* Extensions that need a web view, and Cloudflare checks passed in a hidden web view (a visible one when
+* Extensions that need a web view, and bot checks passed in a hidden web view (a visible one when
   a tap is needed).
 * Local Manga and Local Anime from the app's folder in Files.
 * Reader: crop borders, two pages in landscape, color filters, dimming and a warm tint; save or share a
   page; bookmarks; filters by translation group.
 * Downloads: a queue you can pause and reorder, automatic downloads of new chapters, downloading ahead
   while reading, deleting after reading, and only on the networks you allow.
-* Backups with everything, a copy every day, and restoring from Mihon and Aniyomi (`.tachibk`).
-* Tracking with AniList, MyAnimeList and MangaBaka.
+* Backups with everything, a copy every day, and restoring backups made by other apps (`.tachibk`).
+* Tracking with three tracking services.
 * App lock with Face ID, Touch ID or the passcode.
 
 ## 0.4.0
@@ -252,11 +289,11 @@ these notes.
 
 * Browse is the installed extensions, read in the app's reader and watched in its player.
 * Picture in picture, AirPlay, playback speed, and a rotate button for landscape.
-* Cloudflare checks passed in a web view.
+* Bot checks passed in a web view.
 * The accent color is the logo's blue.
 
 ## 0.1.x
 
-* Mihon and Aniyomi extensions run on the device, on a Java runtime inside the app.
+* Kotlin manga and anime extensions run on the device, on a Java runtime inside the app.
 * Repositories, installing and removing extensions, browsing and searching sources.
 * The 伸 icon.

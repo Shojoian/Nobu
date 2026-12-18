@@ -248,7 +248,7 @@ private struct UpdateRows: View {
             } label: {
                 Label("Download", systemImage: "arrow.down.circle")
             }
-            .tint(.accentColor)
+            .tint(.nobuAccent)
         }
         .swipeActions(edge: .trailing) {
             Button {
@@ -306,7 +306,7 @@ private struct ChapterRow: View {
                 .font(.system(size: 14, weight: .bold))
                 .foregroundStyle(Color.nobuOnAccent)
                 .frame(width: 36, height: 36)
-                .background(Color.accentColor, in: Circle())
+                .background(Color.nobuAccent, in: Circle())
                 .accessibilityHidden(true)
         }
         .padding(.vertical, 2)

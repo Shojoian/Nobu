@@ -700,7 +700,7 @@ private struct LibraryCover: View {
                 .overlay {
                     if let isSelected {
                         RoundedRectangle(cornerRadius: 12, style: .continuous)
-                            .strokeBorder(Color.accentColor, lineWidth: isSelected ? 4 : 0)
+                            .strokeBorder(Color.nobuAccent, lineWidth: isSelected ? 4 : 0)
                     }
                 }
             if display == .comfortable {
@@ -732,7 +732,7 @@ private struct LibraryListRow: View {
         HStack(spacing: 12) {
             if let isSelected {
                 Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
-                    .foregroundStyle(isSelected ? Color.accentColor : Color.secondary)
+                    .foregroundStyle(isSelected ? Color.nobuAccent : Color.secondary)
             }
             CoverImage(url: title.entry.thumbnailUrl, source: title.source, entryURL: title.entry.url)
                 .frame(width: 46, height: 66)
@@ -806,7 +806,7 @@ private struct LibraryBadges: View {
     var body: some View {
         HStack(spacing: 4) {
             if showsUnread, preferences.showsUnread, let unread = title.unreadCount, unread > 0 {
-                badge(Text("\(unread)"), color: .accentColor)
+                badge(Text("\(unread)"), color: .nobuAccent)
             }
             if preferences.showsDownloaded {
                 let count = downloads.downloads(for: title.source, entryURL: title.entry.url).count
@@ -949,7 +949,7 @@ private struct LibraryOptionsSheet: View {
                     Text(genre).foregroundStyle(.primary)
                     Spacer()
                     if preferences.genres.contains(genre) {
-                        Image(systemName: "checkmark").foregroundStyle(Color.accentColor)
+                        Image(systemName: "checkmark").foregroundStyle(Color.nobuAccent)
                     }
                 }
             }

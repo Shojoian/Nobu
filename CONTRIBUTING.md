@@ -36,7 +36,7 @@ lefthook install
 
 ## Changes
 
-Branch from `main`, keep each pull request focused, and let GitHub Actions pass before merging.
+Branch from `main`, keep each pull request focused, and let the checks pass before merging.
 
 ## Signing
 

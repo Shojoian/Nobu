@@ -49,7 +49,7 @@ struct DiscoverErrorView: View {
                         .foregroundColor(.nobuOnAccent)
                         .frame(maxWidth: .infinity)
                         .frame(height: 50)
-                        .background(Color.accentColor)
+                        .background(Color.nobuAccent)
                         .cornerRadius(12)
                 }
                 .padding(.horizontal, 40)

@@ -1,6 +1,6 @@
 # Nobuyomi extension host
 
-Runs extensions written for the **Tachiyomi/Mihon** (manga) and **Aniyomi** (anime) extension APIs
+Runs extensions written for the common Kotlin manga and anime extension APIs
 without Android and without a server. It is the engine inside the Nobuyomi iOS app, on an embedded
 interpreter-only JVM, and it also runs on a desktop JVM for testing.
 
@@ -20,9 +20,9 @@ JavaScript and TypeScript extensions don't come here: the app runs them in JavaS
 repo index ──► APK ──► check signer ──► dex2jar ──► JAR ──► class loader ──► Source ──► JSON
 ```
 
-1. **Repo index**: `index.json` (Mihon's newer format) or `index.min.json` (the classic one). See
+1. **Repo index**: `index.json` (the newer format) or `index.min.json` (the classic one). See
    `RepoIndex.kt`.
-2. **Signer check**: the APK's signature is verified (v1, v2 and v3, with Google's apksig) and its
+2. **Signer check**: the APK's signature is verified (v1, v2 and v3, with apksig) and its
    certificate must match the repo's published key. For a repo without a key, the first install needs
    `trust=true` (the app asks the person first); the signer is then remembered for that package
    (`trusted-signers.txt`), so updates signed the same way install, and others are refused.
@@ -34,7 +34,7 @@ repo index ──► APK ──► check signer ──► dex2jar ──► JAR 
    Prebuilt JARs matter: some APKs are minified, and dex2jar's output for them can fail the JVM's
    bytecode verifier (`VerifyError`). `install ... dex2jar=true` forces conversion.
 4. **Load**: each extension gets its own class loader. Extensions find the Android classes they
-   expect (`SharedPreferences`, `Uri`, `WebView`, ...) in Suwayomi's AndroidCompat layer. Manga
+   expect (`SharedPreferences`, `Uri`, `WebView`, ...) in the AndroidCompat layer (see Sources below). Manga
    extension-lib 1.3 to 1.6 and anime 12 to 17 are implemented and tested. Other versions install
    too; one that calls something the host lacks fails at that call with an error that says what.
 5. **Call**: everything goes through `HostApi.call(method, paramsJson) -> resultJson`, the one
@@ -54,7 +54,7 @@ repo index ──► APK ──► check signer ──► dex2jar ──► JAR 
 | `videos`, `hoster` | An episode's videos by hoster, with subtitles, audio and intro times; a hoster that is only asked when picked |
 | `webUrl` | The page of a title, chapter or episode on its site |
 | `preferences`, `setPreference` | An extension's own settings |
-| `userAgent`, `setUserAgent` | The web view's user agent, for Cloudflare |
+| `userAgent`, `setUserAgent` | The web view's user agent, for bot checks |
 | `cookies`, `setCookies`, `clearCookies` | Cookies shared with the app's web views |
 | `setDns` | DNS over HTTPS for everything the host loads |
 | `certificates` | The certificate authorities Java trusts, as a PEM file |
@@ -99,7 +99,7 @@ offers extensions comes from iOS, through natives registered by `NobuHostService
   `web/HostWebView.kt`. Loading, `evaluateJavascript`, JavaScript interfaces, the client's page and
   request callbacks, cookies and the user agent work. A response returned from
   `shouldInterceptRequest` is not used, since WKWebView can't hand a page's requests to the app.
-- **Cloudflare**: a challenged request fails with the page's URL; the app passes the check in a hidden
+- **Bot checks**: a challenged request fails with the page's URL; the app passes the check in a hidden
   web view (`CloudflareSolver.swift`), gives the cookies back with `setCookies`, and tries again.
 - **Crypto and images**: cipher names with `PKCS7Padding`, as Android's provider takes them, are served
   by `crypto/Pkcs7Provider.kt`. The iOS runtime has no WebP encoder, so an image an extension saves as
