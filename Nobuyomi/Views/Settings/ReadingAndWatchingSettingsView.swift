@@ -48,6 +48,7 @@ struct ReadingAndWatchingSettingsView: View {
             }
 
             Section {
+                Toggle("Swipe Up or Down for Episodes", isOn: $preferences.swipesBetweenEpisodes)
                 Toggle("Swipe for Brightness and Volume", isOn: $preferences.swipesBrightnessAndVolume)
                 Toggle("Swipe Sideways to Seek", isOn: $preferences.swipesToSeek)
                 Picker("Double Tap", selection: $preferences.doubleTapLength) {

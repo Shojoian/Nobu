@@ -14,6 +14,8 @@ struct FeedPlayerView: View {
     let episodes: [ExtensionItem]
     /// Opens an episode in the full player, once the feed has closed.
     let onOpenPlayer: (ExtensionItem) -> Void
+    /// Closes the feed: the presenting screen clears what shows it.
+    let onClose: () -> Void
 
     @State private var current: String?
     @State private var playback = FeedPlayback()
@@ -24,18 +26,39 @@ struct FeedPlayerView: View {
 
     init(
         source: ExtensionSource, entry: ExtensionEntry, episodes: [ExtensionItem], start: ExtensionItem? = nil,
+        onClose: @escaping () -> Void = {},
         onOpenPlayer: @escaping (ExtensionItem) -> Void
     ) {
         self.source = source
         self.entry = entry
         self.episodes = episodes
         self.onOpenPlayer = onOpenPlayer
+        self.onClose = onClose
         let resume = ExtensionServices.progress?.lastReadChapter(for: ExtensionReadState.media(source, entry.url))
         let first = start?.url ?? episodes.first { $0.url == resume }?.url ?? episodes.first?.url
         _current = State(initialValue: first)
     }
 
     var body: some View {
+        // The bar stays inside the safe area, below the status bar and clear of the screen's
+        // rounded corners; the videos fill the whole screen behind it.
+        ZStack(alignment: .top) {
+            feed
+                .ignoresSafeArea()
+            topBar
+        }
+        .background(Color.black)
+        .overlay(alignment: .leading) { backEdge }
+        .statusBarHidden()
+        // Only this screen is dark: `preferredColorScheme` would reach up to the window, fight the app's
+        // own theme and can leave the cover unable to close.
+        .environment(\.colorScheme, .dark)
+        .sheet(isPresented: $showingEpisodes) { episodeList }
+        .task(id: current) { await start() }
+        .onDisappear { playback.stop() }
+    }
+
+    private var feed: some View {
         ScrollView(.vertical) {
             LazyVStack(spacing: 0) {
                 ForEach(episodes) { episode in
@@ -49,14 +72,25 @@ struct FeedPlayerView: View {
         .scrollTargetBehavior(.paging)
         .scrollPosition(id: $current)
         .scrollIndicators(.hidden)
-        .background(Color.black)
-        .ignoresSafeArea()
-        .overlay(alignment: .top) { topBar }
-        .statusBarHidden()
-        .preferredColorScheme(.dark)
-        .sheet(isPresented: $showingEpisodes) { episodeList }
-        .task(id: current) { await start() }
-        .onDisappear { playback.stop() }
+    }
+
+    /// Swiping right from the left edge closes the feed, as going back does elsewhere.
+    private var backEdge: some View {
+        Color.clear
+            .frame(width: 24)
+            .contentShape(Rectangle())
+            .gesture(
+                DragGesture(minimumDistance: 20).onEnded { drag in
+                    if drag.translation.width > 80, abs(drag.translation.height) < drag.translation.width { close() }
+                }
+            )
+            .accessibilityHidden(true)
+    }
+
+    private func close() {
+        playback.stop()
+        onClose()
+        dismiss()
     }
 
     // MARK: - Pages
@@ -183,11 +217,10 @@ struct FeedPlayerView: View {
         .accessibilityLabel(Text(label))
     }
 
+    /// Close, and the place in the list. Pulling the bar down also closes the feed.
     private var topBar: some View {
         HStack {
-            Button {
-                dismiss()
-            } label: {
+            Button(action: close) {
                 Image(systemName: "xmark")
                     .font(.headline)
                     .foregroundStyle(.white)
@@ -208,6 +241,13 @@ struct FeedPlayerView: View {
         }
         .padding(.horizontal, 16)
         .padding(.top, 8)
+        .padding(.bottom, 16)
+        .contentShape(Rectangle())
+        .gesture(
+            DragGesture(minimumDistance: 20).onEnded { drag in
+                if drag.translation.height > 60, drag.translation.height > abs(drag.translation.width) { close() }
+            }
+        )
     }
 
     private var episodeList: some View {
@@ -271,9 +311,8 @@ struct FeedPlayerView: View {
     }
 
     private func openPlayer(_ episode: ExtensionItem) {
-        playback.stop()
-        dismiss()
         onOpenPlayer(episode)
+        close()
     }
 }
 
