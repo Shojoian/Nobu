@@ -79,15 +79,15 @@ nonisolated enum AniListDiscussions {
 
     // MARK: - Queries
 
-    static func search(_ title: String) async throws -> [Media] {
+    static func search(_ title: String, anime: Bool = false) async throws -> [Media] {
         let query = """
-        query($q:String){Page(perPage:10){media(search:$q,type:MANGA){id title{userPreferred romaji english} coverImage{medium} format startDate{year}}}}
+        query($q:String,$t:MediaType){Page(perPage:10){media(search:$q,type:$t){id title{userPreferred romaji english} coverImage{medium} format startDate{year}}}}
         """
-        let data = try await send(query, ["q": title])
+        let data = try await send(query, ["q": title, "t": anime ? "ANIME" : "MANGA"])
         return try JSONDecoder().decode(Response<MediaPage>.self, from: data).data.page.media
     }
 
-    /// Threads about the title, the liveliest first. `about` narrows them, such as "Chapter 3".
+    /// Threads about the title, the liveliest first. `about` narrows them, such as "Chapter 3" or "Episode 3".
     static func threads(mediaID: Int, page: Int, about: String? = nil) async throws -> Page<Thread> {
         let query = """
         query($id:Int,$p:Int,$s:String){Page(page:$p,perPage:25){pageInfo{hasNextPage} threads(mediaCategoryId:$id,search:$s,sort:REPLIED_AT_DESC){id title replyCount likeCount createdAt siteUrl user{name avatar{medium}}}}}

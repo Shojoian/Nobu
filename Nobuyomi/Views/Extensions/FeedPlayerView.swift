@@ -1,4 +1,5 @@
 import AVFoundation
+import AVKit
 import SourceKit
 import SwiftUI
 import UIKit
@@ -16,10 +17,14 @@ struct FeedPlayerView: View {
     let onOpenPlayer: (ExtensionItem) -> Void
     /// Closes the feed: the presenting screen clears what shows it.
     let onClose: () -> Void
+    /// Goes on with an episode in the small floating player, once the feed has closed.
+    let onMinimize: ((ExtensionItem) -> Void)?
 
     @State private var current: String?
     @State private var playback = FeedPlayback()
     @State private var showingEpisodes = false
+    /// The episode whose comments are open over the video, which plays on behind them.
+    @State private var comments: CommentsTarget?
     @State private var preferences = PlaybackPreferences.shared
     @State private var customization = CustomizationPreferences.shared
     @Environment(\.dismiss) private var dismiss
@@ -27,6 +32,7 @@ struct FeedPlayerView: View {
     init(
         source: ExtensionSource, entry: ExtensionEntry, episodes: [ExtensionItem], start: ExtensionItem? = nil,
         onClose: @escaping () -> Void = {},
+        onMinimize: ((ExtensionItem) -> Void)? = nil,
         onOpenPlayer: @escaping (ExtensionItem) -> Void
     ) {
         self.source = source
@@ -34,6 +40,7 @@ struct FeedPlayerView: View {
         self.episodes = episodes
         self.onOpenPlayer = onOpenPlayer
         self.onClose = onClose
+        self.onMinimize = onMinimize
         let resume = ExtensionServices.progress?.lastReadChapter(for: ExtensionReadState.media(source, entry.url))
         let first = start?.url ?? episodes.first { $0.url == resume }?.url ?? episodes.first?.url
         _current = State(initialValue: first)
@@ -54,7 +61,26 @@ struct FeedPlayerView: View {
         // own theme and can leave the cover unable to close.
         .environment(\.colorScheme, .dark)
         .sheet(isPresented: $showingEpisodes) { episodeList }
+        .sheet(item: $comments) { target in
+            CommentsView(target: target)
+                .presentationDetents([.fraction(0.6), .large])
+                .presentationBackgroundInteraction(.enabled(upThrough: .fraction(0.6)))
+        }
         .task(id: current) { await start() }
+        // Swiping to another episode behind open comments shows that episode's.
+        .onChange(of: current) { key in
+            guard comments != nil, let episode = episodes.first(where: { $0.url == key }) else { return }
+            comments = CommentsTarget(source: source, entry: entry, item: episode)
+        }
+        // A series that opened here because its videos were vertical goes back to the full player
+        // when this one turns out to be wide.
+        .watchVideoShape(
+            of: playback.player, isOn: preferences.opensVerticalInFeed && VerticalTitles.contains(source, entry)
+        ) { size in
+            guard VerticalTitles.isWide(size), let episode = episodes.first(where: { $0.url == playback.episodeURL }) else { return }
+            VerticalTitles.forget(source, entry)
+            openPlayer(episode)
+        }
         .onDisappear { playback.stop() }
     }
 
@@ -100,13 +126,20 @@ struct FeedPlayerView: View {
         return ZStack {
             Color.black
             if isCurrent, let player = playback.player {
-                FeedVideoSurface(player: player, fills: playback.fills)
+                FeedVideoSurface(player: player, fills: playback.fills) { playback.attach($0) }
             } else {
                 CoverImage(url: episode.previewUrl ?? entry.thumbnailUrl, source: source, entryURL: entry.url)
                     .blur(radius: 24)
                     .opacity(0.35)
                     .clipped()
             }
+
+            // Taps on the picture pause or skip. They sit under the buttons, so a tap on a button
+            // reaches the button: on the whole page they took every tap but the close button's.
+            Color.clear
+                .contentShape(Rectangle())
+                .onTapGesture(count: 2) { if isCurrent { doubleTapped() } }
+                .onTapGesture { if isCurrent { playback.togglePause() } }
 
             if isCurrent { state(of: episode) }
 
@@ -130,9 +163,6 @@ struct FeedPlayerView: View {
                 }
             }
         }
-        .contentShape(Rectangle())
-        .onTapGesture(count: 2) { if isCurrent { doubleTapped() } }
-        .onTapGesture { if isCurrent { playback.togglePause() } }
         .accessibilityElement(children: .contain)
         .accessibilityAction(named: Text("Play or Pause")) { playback.togglePause() }
     }
@@ -197,7 +227,16 @@ struct FeedPlayerView: View {
     private func sideButtons(_ episode: ExtensionItem) -> some View {
         VStack(spacing: 14) {
             feedButton("list.bullet", label: "Episodes") { showingEpisodes = true }
+            if let target = CommentsTarget(source: source, entry: entry, item: episode) {
+                feedButton("text.bubble", label: "Comments") { comments = target }
+            }
             feedButton("arrow.up.left.and.arrow.down.right", label: "Open in Player") { openPlayer(episode) }
+            if onMinimize != nil {
+                feedButton("rectangle.bottomhalf.inset.filled", label: "Mini Player") { minimize(episode) }
+            }
+            if playback.canPictureInPicture {
+                feedButton("pip.enter", label: "Picture in Picture") { playback.togglePictureInPicture() }
+            }
             feedButton(
                 playback.fills ? "rectangle.arrowtriangle.2.inward" : "rectangle.arrowtriangle.2.outward",
                 label: playback.fills ? "Fit to Screen" : "Fill Screen"
@@ -314,6 +353,14 @@ struct FeedPlayerView: View {
         onOpenPlayer(episode)
         close()
     }
+
+    /// Closes the feed and goes on with the episode in the small player, from where it stopped.
+    private func minimize(_ episode: ExtensionItem) {
+        playback.stop()
+        onMinimize?(episode)
+        onClose()
+        dismiss()
+    }
 }
 
 /// The feed's one player: it plays the episode on screen, remembers where it stopped, and marks it
@@ -333,6 +380,8 @@ final class FeedPlayback {
     private(set) var episodeURL: String?
     private(set) var progress: Double = 0
     var fills = false
+    /// Picture in picture can start: the device has it and a video is on screen.
+    private(set) var canPictureInPicture = false
 
     /// Called when the episode on screen plays to its end.
     @ObservationIgnored var onEnd: (() -> Void)?
@@ -343,6 +392,8 @@ final class FeedPlayback {
     @ObservationIgnored private var statusObservation: NSKeyValueObservation?
     @ObservationIgnored private var lastSaved: Double = 0
     @ObservationIgnored private var markedWatched = false
+    /// Keeps the video playing in a floating window over other apps, or over the rest of Nobuyomi.
+    @ObservationIgnored private var pictureInPicture: AVPictureInPictureController?
 
     private nonisolated enum Failure: LocalizedError {
         case noVideo
@@ -372,7 +423,9 @@ final class FeedPlayback {
                 await player.seek(to: CMTime(seconds: Double(saved), preferredTimescale: 600))
                 guard !Task.isCancelled, episodeURL == item.url else { return }
             }
+            // Playback audio, active, lets picture in picture start by itself on leaving Nobuyomi.
             try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .moviePlayback)
+            try? AVAudioSession.sharedInstance().setActive(true)
             self.player = player
             player.play()
             state = .playing
@@ -397,6 +450,26 @@ final class FeedPlayback {
         }
     }
 
+    /// Picture in picture plays the layer on screen. It also starts by itself when Nobuyomi goes to
+    /// the background while a video plays.
+    func attach(_ layer: AVPlayerLayer) {
+        guard AVPictureInPictureController.isPictureInPictureSupported(),
+              pictureInPicture?.playerLayer !== layer else { return }
+        let controller: AVPictureInPictureController? = AVPictureInPictureController(playerLayer: layer)
+        controller?.canStartPictureInPictureAutomaticallyFromInline = true
+        pictureInPicture = controller
+        canPictureInPicture = controller != nil
+    }
+
+    func togglePictureInPicture() {
+        guard let pictureInPicture else { return }
+        if pictureInPicture.isPictureInPictureActive {
+            pictureInPicture.stopPictureInPicture()
+        } else {
+            pictureInPicture.startPictureInPicture()
+        }
+    }
+
     func skip(by seconds: Double) {
         guard let player else { return }
         let target = max(player.currentTime().seconds + seconds, 0)
@@ -413,6 +486,9 @@ final class FeedPlayback {
         statusObservation = nil
         player?.pause()
         player = nil
+        pictureInPicture?.stopPictureInPicture()
+        pictureInPicture = nil
+        canPictureInPicture = false
         episodeURL = nil
         context = nil
         progress = 0
@@ -471,12 +547,17 @@ final class FeedPlayback {
 private struct FeedVideoSurface: UIViewRepresentable {
     let player: AVPlayer
     let fills: Bool
+    /// Hands the layer on for picture in picture.
+    let onLayer: (AVPlayerLayer) -> Void
 
     func makeUIView(context: Context) -> PlayerLayerView {
         let view = PlayerLayerView()
         view.backgroundColor = .black
         view.playerLayer.player = player
         view.playerLayer.videoGravity = fills ? .resizeAspectFill : .resizeAspect
+        // After this update: picture in picture shows a button, which changes the view.
+        let layer = view.playerLayer
+        Task { @MainActor in onLayer(layer) }
         return view
     }
 

@@ -10,6 +10,8 @@ struct PlayerQueue {
     let order: [String]
     /// A player for one of the series' episodes; nil for a key it doesn't have.
     let make: (String) -> VideoPlayerViewModel?
+    /// What the Comments button shows for an episode's key; nil where there are none.
+    var comments: ((String) -> CommentsTarget?)?
 
     func next(after key: String) -> String? {
         guard let index = order.firstIndex(of: key), index + 1 < order.count else { return nil }
@@ -53,6 +55,16 @@ final class MiniPlayer {
             playing = Playing(viewModel: viewModel, chrome: chrome, queue: queue)
         }
         isExpanded = false
+    }
+
+    /// Starts an episode straight in the window, without the full player: the swipe feed's, when it's
+    /// minimized. It goes on from where the feed stopped.
+    func start(_ viewModel: VideoPlayerViewModel, queue: PlayerQueue?) {
+        end()
+        playing = Playing(viewModel: viewModel, chrome: PlayerChromeModel(), queue: queue)
+        isExpanded = false
+        viewModel.appear()
+        viewModel.start()
     }
 
     func expand() {
@@ -208,6 +220,7 @@ private struct MiniPlayerWindow: View {
         ZStack {
             Color.black
             surface
+            subtitle
             Color.clear
                 .contentShape(Rectangle())
                 .onTapGesture(perform: expand)
@@ -220,6 +233,10 @@ private struct MiniPlayerWindow: View {
         .onAppear(perform: beginNowPlaying)
         .onDisappear { nowPlaying.end() }
         .onChange(of: chrome.isPlaying) { _ in updateNowPlaying() }
+        // An episode started here has no Continue Watching alert: it goes on from where it stopped.
+        .onChange(of: viewModel.resumeOffer) { offer in
+            if offer != nil { viewModel.resolveResumeOffer(continueWatching: true) }
+        }
     }
 
     @ViewBuilder
@@ -235,7 +252,10 @@ private struct MiniPlayerWindow: View {
                 }
             }
             .allowsHitTesting(false)
-            .onAppear { chrome.attach(playing) }
+            .onAppear {
+                chrome.attach(playing)
+                chrome.followSubtitles(of: viewModel)
+            }
             .onChange(of: ObjectIdentifier(playing)) { _ in chrome.attach(playing) }
         } else if case .failure = viewModel.loadPhase {
             Image(systemName: "play.slash.fill")
@@ -244,6 +264,29 @@ private struct MiniPlayerWindow: View {
         } else {
             ProgressView()
                 .tint(.white)
+        }
+    }
+
+    /// The subtitle the full player would show, small. mpv draws its own into the video.
+    @ViewBuilder
+    private var subtitle: some View {
+        if let text = viewModel.currentSubtitleText {
+            VStack {
+                Spacer()
+                Text(text)
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(.white)
+                    .multilineTextAlignment(.center)
+                    .lineLimit(3)
+                    .minimumScaleFactor(0.8)
+                    .shadow(color: .black, radius: 1)
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 2)
+                    .background(.black.opacity(0.45), in: RoundedRectangle(cornerRadius: 4))
+                    .padding(.horizontal, 8)
+                    .padding(.bottom, 10)
+            }
+            .allowsHitTesting(false)
         }
     }
 

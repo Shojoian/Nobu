@@ -42,12 +42,16 @@ struct PlayerSurfaceView: UIViewRepresentable {
         view.backgroundColor = .black
         view.playerLayer.player = player
         view.playerLayer.videoGravity = gravity
-        chrome.attachLayer(view.playerLayer)
+        chrome.attachLayer(view.playerLayer, in: view)
         return view
     }
 
     func updateUIView(_ view: PlayerLayerView, context: Context) {
-        if view.playerLayer.player !== player { view.playerLayer.player = player }
+        // Picture in picture with drawn subtitles takes the player off the layer while it runs.
+        if view.playerLayer.player !== player, view.overlay == nil || view.playerLayer.player != nil {
+            view.playerLayer.player = player
+            chrome.attachLayer(view.playerLayer, in: view)
+        }
         if view.playerLayer.videoGravity != gravity { view.playerLayer.videoGravity = gravity }
     }
 }
@@ -57,6 +61,26 @@ final class PlayerLayerView: UIView {
 
     var playerLayer: AVPlayerLayer {
         (layer as? AVPlayerLayer) ?? AVPlayerLayer()
+    }
+
+    /// Picture in picture's own layer, when it draws the subtitles. Empty, it shows nothing here.
+    var overlay: CALayer? {
+        didSet {
+            guard overlay !== oldValue else { return }
+            oldValue?.removeFromSuperlayer()
+            if let overlay {
+                overlay.frame = bounds
+                layer.addSublayer(overlay)
+            }
+        }
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        overlay?.frame = bounds
+        CATransaction.commit()
     }
 }
 

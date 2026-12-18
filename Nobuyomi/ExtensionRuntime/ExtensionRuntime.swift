@@ -22,7 +22,9 @@ nonisolated final class ExtensionRuntime: @unchecked Sendable {
             switch self {
             case .notBundled:
                 return String(localized: "This build doesn't include the extension runtime.")
-            case let .host(message, _), let .cloudflare(_, message):
+            case let .host(message, type):
+                return ExtensionFailure.describe(message: message, type: type)
+            case let .cloudflare(_, message):
                 return message
             case let .invalidResponse(detail):
                 return String(localized: "The extension runtime returned something unexpected: \(detail)")

@@ -3,6 +3,43 @@
 Each version is a release on the [Releases](https://github.com/Shojoian/Nobu/releases) page, with
 these notes.
 
+## 0.8.2
+
+### Watching
+
+- Held upright, the player shows the video at the top with the series' episodes under it, so you can
+  pick the next one while watching. Turn the phone sideways, or tap the rotate button, for the full
+  screen. It can be turned off in Settings, under Episodes and Comments Under the Video.
+- Comments for anime: under the video a switch goes between Episodes and Comments, the full-screen
+  player has a Comments button, and the swipe feed has one too, which opens the comments over the
+  video while it keeps playing. They come from the source's episode page and from AniList's episode
+  threads; Stremio addons have no page of their own, so they show AniList's only.
+- A title's page and each episode's menu also open its comments, as they do for manga.
+- The player picks itself between the full player and the swipe feed: when a series' video turns
+  out to be upright (9:16), the player hands it to the feed, and the series opens in the feed from
+  then on; when a video in such a series turns out to be wide, it goes back to the full player. It
+  can be turned off in Settings, under Vertical Videos in the Swipe Feed.
+- Picture in picture starts by itself when you swipe up to leave Nobuyomi while a video plays: in
+  the swipe feed, and now with the mpv engine too, as it already did with Apple's player.
+- The swipe feed has a Picture in Picture button, and a Mini Player button that goes on with the
+  episode in the small floating player.
+- Subtitles show in the mini player, and in picture in picture when they come from a file of their
+  own: Nobuyomi draws them into the picture in picture window, which otherwise shows only subtitles
+  inside the stream.
+
+### Fixes
+
+- Starting or ending picture in picture no longer leaves the video out of place in the player.
+- The swipe feed's side buttons (Episodes, Comments, Open in Player, Fill Screen) work again; before,
+  only the close button answered a tap.
+- When a site turns an extension's request down, the message says what happened and what may help,
+  such as "The site didn't accept the extension's request (HTTP 400)", instead of the bare error, and
+  Try Again is there as before.
+- A site that's busy or briefly down (HTTP 429, 5xx or a timeout) is asked once more by itself
+  before the error shows.
+- A Stremio search no longer fails when one of the addon's catalogs turns the search down; the other
+  catalogs' results show.
+
 ## 0.8.1
 
 ### Watching

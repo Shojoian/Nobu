@@ -397,15 +397,21 @@ enum StremioAddons {
             guard !trimmed.isEmpty else { return ExtensionEntriesPage(entries: [], hasNextPage: false) }
             catalogs = addon.manifest.catalogs.filter(\.supportsSearch)
             guard page == 1 else { return ExtensionEntriesPage(entries: [], hasNextPage: false) }
-            let pages = try await withThrowingTaskGroup(of: [ExtensionEntry].self) { group in
+            // One catalog that turns the search down (some answer 400 for a search they list) leaves
+            // the others' results; only when every one fails does the search.
+            let answers = await withTaskGroup(of: Result<[ExtensionEntry], any Error>.self) { group in
                 for catalog in catalogs {
-                    group.addTask { try await catalogEntries(addon, catalog, extra: [("search", trimmed)]) }
+                    group.addTask {
+                        do { return .success(try await catalogEntries(addon, catalog, extra: [("search", trimmed)])) } catch { return .failure(error) }
+                    }
                 }
-                var all: [ExtensionEntry] = []
-                for try await found in group { all += found }
+                var all: [Result<[ExtensionEntry], any Error>] = []
+                for await answer in group { all.append(answer) }
                 return all
             }
-            return ExtensionEntriesPage(entries: unique(pages), hasNextPage: false)
+            let found = answers.compactMap { try? $0.get() }
+            if found.isEmpty, case .failure(let error)? = answers.first { throw error }
+            return ExtensionEntriesPage(entries: unique(found.flatMap { $0 }), hasNextPage: false)
         case .popular, .latest:
             let browsable = addon.manifest.catalogs.filter(\.isBrowsable)
             let index = mode == .latest && browsable.count > 1 ? 1 : 0
@@ -653,7 +659,7 @@ enum StremioAddons {
         request.setValue("application/json", forHTTPHeaderField: "Accept")
         let (data, response) = try await URLSession.shared.data(for: request)
         if let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode) {
-            throw URLError(.badServerResponse)
+            throw ExtensionRuntime.RuntimeError.host(message: "HTTP error \(http.statusCode)", type: "HttpException")
         }
         return try JSONDecoder().decode(Value.self, from: data)
     }

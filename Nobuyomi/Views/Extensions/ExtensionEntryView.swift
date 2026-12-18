@@ -24,6 +24,10 @@ struct ExtensionEntryView: View {
     @State private var showingFeed = false
     /// The episode the feed handed to the full player, which opens once the feed has closed.
     @State private var feedHandoff: ExtensionItem?
+    /// Where the feed opens instead of where watching stopped; and the episode it opens on once the
+    /// player, which found the video vertical, has closed.
+    @State private var feedStart: ExtensionItem?
+    @State private var feedAfterPlayer: ExtensionItem?
     /// Bumped when the reader or player closes, so read marks are read again.
     @State private var progressRevision = 0
     @State private var library = ExtensionLibrary.shared
@@ -152,46 +156,26 @@ struct ExtensionEntryView: View {
                 ItemOptionsSheet(order: $order, filter: $filter, groups: groups, isAnime: isAnime)
                     .presentationDetents([.medium, .large])
             }
-            .sheet(isPresented: $showingOtherSources) { otherSources }
+            .sheet(isPresented: $showingOtherSources) { OtherExtensionsSheet(title: shown.title, kind: source.kind, readerFactory: readerFactory) }
             .fullScreenCover(item: $readerDestination, onDismiss: readingEnded) { destination in
                 readerFactory?.destination(for: destination)
                     .environment(\.readerComments, { [items, source, entry] key in
                         items.first { $0.url == key }.flatMap { CommentsTarget(source: source, entry: entry, item: $0) }
                     })
             }
-            .fullScreenCover(item: $playingEpisode, onDismiss: readingEnded) { player(for: $0) }
+            .fullScreenCover(item: $playingEpisode, onDismiss: playerEnded) { player(for: $0) }
             // The feed's cover hangs on a view of its own: several covers on one view can leave one
             // that won't close.
             .background {
                 Color.clear.fullScreenCover(isPresented: $showingFeed, onDismiss: feedEnded) {
                     FeedPlayerView(
-                        source: source, entry: shown, episodes: readingOrder, start: hasProgress ? nil : startItem,
-                        onClose: { showingFeed = false }
+                        source: source, entry: shown, episodes: readingOrder, start: feedStart ?? (hasProgress ? nil : startItem),
+                        onClose: { showingFeed = false }, onMinimize: minimize
                     ) { episode in
                         feedHandoff = episode
                     }
                 }
             }
-    }
-
-    private var otherSources: some View {
-        NavigationStack {
-            ScrollView {
-                ExtensionAvailabilitySection(
-                    titles: [shown.title],
-                    kind: source.kind,
-                    readerFactory: readerFactory
-                )
-                .padding(.vertical, 16)
-            }
-            .navigationTitle("Other Extensions")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { showingOtherSources = false }
-                }
-            }
-        }
     }
 
     @ViewBuilder
@@ -208,6 +192,12 @@ struct ExtensionEntryView: View {
                 onNextEpisode: nextEpisode(after: episode).map { next -> () -> Void in { play(next) } },
                 onPlayEpisode: { key in
                     if let item = items.first(where: { $0.url == key }) { play(item) }
+                },
+                // Once a title is known to be vertical, the player opened anyway stays the player.
+                onVerticalVideo: VerticalTitles.contains(source, shown) ? nil : {
+                    VerticalTitles.remember(source, shown)
+                    feedAfterPlayer = episode
+                    playingEpisode = nil
                 }
             )
             .id(episode.id)
@@ -378,6 +368,7 @@ struct ExtensionEntryView: View {
 
     /// Opens the full player for the episode the feed handed over, and refreshes the watched marks.
     private func feedEnded() {
+        feedStart = nil
         if let episode = feedHandoff {
             feedHandoff = nil
             play(episode)
@@ -528,6 +519,22 @@ struct ExtensionEntryView: View {
         progressRevision += 1
         guard ExtensionServices.settings?.autoSyncTrackersToLocal == true, let progress else { return }
         mark(items.filter { $0.number >= 0 && $0.number <= Float(progress) }, read: true)
+    }
+
+    /// The player closed: it may hand a vertical video on to the feed.
+    private func playerEnded() {
+        readingEnded()
+        guard let episode = feedAfterPlayer else { return }
+        feedAfterPlayer = nil
+        feedStart = episode
+        showingFeed = true
+    }
+
+    /// The feed's episode keeps playing in the small window over the app.
+    private func minimize(_ episode: ExtensionItem) {
+        guard let readerFactory else { return }
+        let queue = playerQueue(readerFactory)
+        if let viewModel = queue.make(episode.url) { MiniPlayer.shared.start(viewModel, queue: queue) }
     }
 
     private func readingEnded() {
@@ -896,6 +903,9 @@ struct ExtensionEntryView: View {
                 ),
                 pluginID: ExtensionPluginID.make(source)
             )
+        } else if VerticalTitles.contains(source, shown), PlaybackPreferences.shared.opensVerticalInFeed {
+            feedStart = item
+            showingFeed = true
         } else {
             playingEpisode = item
         }
@@ -904,7 +914,7 @@ struct ExtensionEntryView: View {
     /// The episodes in watching order, for the player once it's minimized and this page may be gone.
     private func playerQueue(_ factory: MediaDetailReaderViewFactory) -> PlayerQueue {
         let source = source, shown = shown, items = items
-        return PlayerQueue(order: readingOrder.map(\.url)) { key in
+        var queue = PlayerQueue(order: readingOrder.map(\.url)) { key in
             guard let item = items.first(where: { $0.url == key }) else { return nil }
             ExtensionHistory.shared.record(source, entry: shown, item: item)
             return factory.makeVideoPlayerViewModel(
@@ -914,6 +924,10 @@ struct ExtensionEntryView: View {
                 episode: item.asEpisode
             )
         }
+        queue.comments = { key in
+            items.first { $0.url == key }.flatMap { CommentsTarget(source: source, entry: shown, item: $0) }
+        }
+        return queue
     }
 
     /// Goes on to another episode without leaving the player.

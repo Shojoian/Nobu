@@ -3,7 +3,7 @@ import Observation
 import SwiftUI
 import WebKit
 
-/// The manga, or its chapter, whose comments to show.
+/// The manga or anime, or its chapter or episode, whose comments to show.
 nonisolated struct CommentsTarget: Identifiable, Hashable, Sendable {
     let source: ExtensionSource
     let entry: ExtensionEntry
@@ -12,26 +12,38 @@ nonisolated struct CommentsTarget: Identifiable, Hashable, Sendable {
 
     var id: String { source.id + "\u{1}" + entry.url + "\u{1}" + (item?.url ?? "") }
 
-    /// Nil for anime and for files on the device.
+    /// Nil for files on the device.
     init?(source: ExtensionSource, entry: ExtensionEntry, item: ExtensionItem? = nil) {
-        guard source.kind == .manga, !source.isLocal else { return nil }
+        guard !source.isLocal else { return nil }
         self.source = source
         self.entry = entry
         self.item = item
     }
+
+    var isAnime: Bool { source.kind == .anime }
+    /// A Stremio addon has no site of its own to read comments from: only AniList's are shown.
+    var hasSitePage: Bool { !source.isStremio }
 }
 
-/// What people say about a manga or a chapter: the source's own comments, and AniList's.
+/// What people say about a title, a chapter or an episode: the source's own comments, and AniList's.
 struct CommentsView: View {
     let target: CommentsTarget
+    /// False where the view sits inside another screen, such as under the video in the player.
+    var isSheet = true
 
     private enum Place: Hashable {
         case site
         case aniList
     }
 
-    @State private var place: Place = .site
+    @State private var place: Place
     @Environment(\.dismiss) private var dismiss
+
+    init(target: CommentsTarget, isSheet: Bool = true) {
+        self.target = target
+        self.isSheet = isSheet
+        _place = State(initialValue: target.hasSitePage ? .site : .aniList)
+    }
 
     var body: some View {
         NavigationStack {
@@ -42,20 +54,23 @@ struct CommentsView: View {
                 }
             }
             .safeAreaInset(edge: .top, spacing: 0) {
-                Picker("Comments From", selection: $place) {
-                    Text(target.source.name).tag(Place.site)
-                    Text(verbatim: "AniList").tag(Place.aniList)
+                if target.hasSitePage {
+                    Picker("Comments From", selection: $place) {
+                        Text(target.source.name).tag(Place.site)
+                        Text(verbatim: "AniList").tag(Place.aniList)
+                    }
+                    .pickerStyle(.segmented)
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 8)
+                    .background(.bar)
                 }
-                .pickerStyle(.segmented)
-                .padding(.horizontal, 16)
-                .padding(.vertical, 8)
-                .background(.bar)
             }
             .navigationTitle(target.item?.name ?? target.entry.title)
             .navigationBarTitleDisplayMode(.inline)
+            .toolbar(isSheet ? .automatic : .hidden, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { dismiss() }
+                    if isSheet { Button("Done") { dismiss() } }
                 }
             }
         }
@@ -136,14 +151,18 @@ private struct SiteComments: View {
             if target.item != nil {
                 Section {
                     Picker("Comments On", selection: Binding(get: { showsSeries }, set: { choose(series: $0) })) {
-                        Text("This Chapter").tag(false)
+                        (target.isAnime ? Text("This Episode") : Text("This Chapter")).tag(false)
                         Text("The Series").tag(true)
                     }
                     .pickerStyle(.segmented)
                     .listRowBackground(Color.clear)
                     .listRowInsets(EdgeInsets())
                 } footer: {
-                    if fellBack { Text("The chapter's page showed no comments, so these are the series'.") }
+                    if fellBack {
+                        target.isAnime
+                            ? Text("The episode's page showed no comments, so these are the series'.")
+                            : Text("The chapter's page showed no comments, so these are the series'.")
+                    }
                 }
             }
             if !comments.isEmpty {
@@ -401,7 +420,7 @@ private final class AniListThreadsModel {
         defer { isLoading = false }
         failure = nil
         do {
-            candidates = try await AniListDiscussions.search(target.entry.title)
+            candidates = try await AniListDiscussions.search(target.entry.title, anime: target.isAnime)
             let linked = ExtensionServices.trackers?
                 .trackerId(for: ExtensionReadState.media(target.source, target.entry.url), providerId: "anilist")
                 .flatMap(Int.init)
@@ -434,7 +453,7 @@ private final class AniListThreadsModel {
         about = []
         if let number = target.item?.number, number >= 0 {
             let name = VideoPlayerView.formattedNumber(number)
-            let words = "Chapter \(name)"
+            let words = target.isAnime ? "Episode \(name)" : "Chapter \(name)"
             // The search also finds 12 for 1.
             let pattern = try Regex("(?i)\(words)(?![0-9.])")
             about = try await AniListDiscussions.threads(mediaID: choice.id, page: 1, about: words).values

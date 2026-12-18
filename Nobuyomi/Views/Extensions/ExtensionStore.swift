@@ -378,6 +378,12 @@ final class ExtensionStore {
         try await ready()
         do {
             return try await runtime.call(method, params)
+        } catch let ExtensionRuntime.RuntimeError.host(message, type)
+            where ExtensionFailure(message: message, type: type).isTransient {
+            // A busy site or a dropped answer often works a moment later; asked once more, by itself.
+            let busy = ExtensionFailure(message: message, type: type) == .http(429)
+            try await Task.sleep(for: .seconds(busy ? 3 : 1.5))
+            return try await runtime.call(method, params)
         } catch let ExtensionRuntime.RuntimeError.cloudflare(url, message) {
             guard passesChallenges else { throw ExtensionRuntime.RuntimeError.cloudflare(url: url, message: message) }
             var passed = await CloudflareSolver.shared.solve(url)
