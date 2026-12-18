@@ -220,6 +220,7 @@ private struct MiniPlayerWindow: View {
         ZStack {
             Color.black
             surface
+            subtitle
             Color.clear
                 .contentShape(Rectangle())
                 .onTapGesture(perform: expand)
@@ -251,7 +252,10 @@ private struct MiniPlayerWindow: View {
                 }
             }
             .allowsHitTesting(false)
-            .onAppear { chrome.attach(playing) }
+            .onAppear {
+                chrome.attach(playing)
+                chrome.followSubtitles(of: viewModel)
+            }
             .onChange(of: ObjectIdentifier(playing)) { _ in chrome.attach(playing) }
         } else if case .failure = viewModel.loadPhase {
             Image(systemName: "play.slash.fill")
@@ -260,6 +264,29 @@ private struct MiniPlayerWindow: View {
         } else {
             ProgressView()
                 .tint(.white)
+        }
+    }
+
+    /// The subtitle the full player would show, small. mpv draws its own into the video.
+    @ViewBuilder
+    private var subtitle: some View {
+        if let text = viewModel.currentSubtitleText {
+            VStack {
+                Spacer()
+                Text(text)
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(.white)
+                    .multilineTextAlignment(.center)
+                    .lineLimit(3)
+                    .minimumScaleFactor(0.8)
+                    .shadow(color: .black, radius: 1)
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 2)
+                    .background(.black.opacity(0.45), in: RoundedRectangle(cornerRadius: 4))
+                    .padding(.horizontal, 8)
+                    .padding(.bottom, 10)
+            }
+            .allowsHitTesting(false)
         }
     }
 

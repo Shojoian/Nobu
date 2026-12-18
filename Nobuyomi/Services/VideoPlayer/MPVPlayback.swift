@@ -42,6 +42,13 @@ final class MPVVideoView: UIView {
         fatalError("init(coder:) is not used")
     }
 
+    /// Sizes mpv's layer to the view again. mpv sets up a new output when picture in picture ends, which
+    /// can leave the picture at the size or place it had before, off the player.
+    func refreshDrawable() {
+        setNeedsLayout()
+        layoutIfNeeded()
+    }
+
     override func layoutSubviews() {
         super.layoutSubviews()
         guard bounds.width > 1, bounds.height > 1 else { return }
@@ -106,6 +113,7 @@ final class MPVPlaybackSurface: PlaybackControlling {
                 Task { @MainActor in
                     guard let self, self.pictureInPicture?.isActive != true else { return }
                     self.core?.set("vid", "auto")
+                    self.refreshDrawableSoon()
                 }
             }
         ]
@@ -288,6 +296,17 @@ final class MPVPlaybackSurface: PlaybackControlling {
         let inBackground = UIApplication.shared.applicationState == .background
         core?.stopFrames(vo: "gpu-next", hwdec: Self.hwdec, showsVideo: !inBackground)
         if inBackground { core?.set("pause", "yes") }
+        refreshDrawableSoon()
+    }
+
+    /// Puts the picture back in place once mpv's new output is up.
+    private func refreshDrawableSoon() {
+        Task { @MainActor [weak view] in
+            for wait in [250, 750] {
+                try? await Task.sleep(for: .milliseconds(wait))
+                view?.refreshDrawable()
+            }
+        }
     }
 
     func setFillsScreen(_ fills: Bool) {

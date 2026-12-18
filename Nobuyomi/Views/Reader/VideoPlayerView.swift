@@ -504,6 +504,7 @@ struct VideoPlayerView: View {
 
     private func attach(_ playing: any PlaybackControlling) {
         chrome.attach(playing)
+        chrome.followSubtitles(of: viewModel)
         if !(playing is AVPlayerVideoPlaybackSurface) { chrome.detachLayer() }
         #if canImport(Libmpv)
         if let pictureInPicture = (playing as? MPVPlaybackSurface)?.pictureInPicture {

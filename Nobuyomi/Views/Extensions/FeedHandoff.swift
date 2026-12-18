@@ -42,7 +42,7 @@ extension View {
     /// Calls `perform` with the size of the video `player` plays, once it's known. It's checked as the
     /// video starts, for up to 20 seconds.
     func watchVideoShape(of player: AVPlayer?, isOn: Bool, perform: @escaping (CGSize) -> Void) -> some View {
-        task(id: player.map(ObjectIdentifier.init)) {
+        task(id: player.map(ObjectIdentifier.init)) { @MainActor in
             guard isOn, let player else { return }
             for _ in 0..<40 {
                 let size = player.currentItem?.presentationSize ?? .zero

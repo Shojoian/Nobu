@@ -2,6 +2,7 @@ import AVKit
 import Combine
 import MediaPlayer
 import Observation
+import SourceKit
 import SwiftUI
 
 /// The player's state for the controls: playing or not, buffering, speed, fit or fill, a seek in flight,
@@ -26,6 +27,11 @@ final class PlayerChromeModel: ObservableObject {
     /// Starts or stops picture in picture run by the engine itself (mpv).
     private var engineToggle: (@MainActor () -> Void)?
     private var possibleObservation: NSKeyValueObservation?
+    /// Picture in picture that draws the subtitles, for a subtitle file on Apple's player.
+    private var subtitled: SubtitledPictureInPicture?
+    private weak var host: PlayerLayerView?
+    private var usesOverlaySubtitles = false
+    private var subtitleWatch: AnyCancellable?
 
     var gravity: AVLayerVideoGravity { fillsScreen ? .resizeAspectFill : .resizeAspect }
 
@@ -49,7 +55,12 @@ final class PlayerChromeModel: ObservableObject {
         if tracks != surface.tracks { tracks = surface.tracks }
     }
 
-    func attachLayer(_ layer: AVPlayerLayer) {
+    func attachLayer(_ layer: AVPlayerLayer, in view: PlayerLayerView? = nil) {
+        if let view, view !== host {
+            if subtitled?.isInUse != true { endSubtitledPictureInPicture() }
+            host = view
+        }
+        defer { refreshSubtitledPictureInPicture() }
         guard AVPictureInPictureController.isPictureInPictureSupported(),
               let controller = AVPictureInPictureController(playerLayer: layer) else { return }
         controller.canStartPictureInPictureAutomaticallyFromInline = true
@@ -65,6 +76,8 @@ final class PlayerChromeModel: ObservableObject {
     }
 
     func detachLayer() {
+        endSubtitledPictureInPicture()
+        host = nil
         possibleObservation = nil
         pictureInPicture = nil
         engineToggle = nil
@@ -136,12 +149,57 @@ final class PlayerChromeModel: ObservableObject {
             engineToggle()
             return
         }
+        if let subtitled {
+            subtitled.toggle()
+            return
+        }
         guard let pictureInPicture else { return }
         if pictureInPicture.isPictureInPictureActive {
             pictureInPicture.stopPictureInPicture()
         } else {
             pictureInPicture.startPictureInPicture()
         }
+    }
+
+    // MARK: - Subtitles in picture in picture
+
+    /// Keeps picture in picture's subtitles in step with the ones the player draws over the video.
+    func followSubtitles(of viewModel: VideoPlayerViewModel) {
+        subtitleWatch = viewModel.$selectedSubtitle.combineLatest(viewModel.$currentSubtitleText)
+            .sink { [weak self] subtitle, text in
+                guard let self else { return }
+                let overlay = subtitle.map { !$0.isHardsub } ?? false
+                if overlay != self.usesOverlaySubtitles {
+                    self.usesOverlaySubtitles = overlay
+                    self.refreshSubtitledPictureInPicture()
+                }
+                self.subtitled?.show(text)
+            }
+    }
+
+    /// With a subtitle file on Apple's player, picture in picture draws the subtitles itself;
+    /// otherwise the player's own picture in picture runs, which shows the stream's subtitles.
+    private func refreshSubtitledPictureInPicture() {
+        // The next episode, or another stream, plays on a new player.
+        if let subtitled, !subtitled.isInUse, subtitled.player !== host?.playerLayer.player {
+            endSubtitledPictureInPicture()
+        }
+        if usesOverlaySubtitles, let host, subtitled == nil,
+           let player = host.playerLayer.player,
+           let made = SubtitledPictureInPicture(player: player, playerLayer: host.playerLayer) {
+            subtitled = made
+            host.overlay = made.displayLayer
+        } else if !usesOverlaySubtitles, subtitled?.isInUse != true {
+            endSubtitledPictureInPicture()
+        }
+        pictureInPicture?.canStartPictureInPictureAutomaticallyFromInline = subtitled == nil
+    }
+
+    private func endSubtitledPictureInPicture() {
+        subtitled?.end()
+        if let subtitled, host?.overlay === subtitled.displayLayer { host?.overlay = nil }
+        subtitled = nil
+        pictureInPicture?.canStartPictureInPictureAutomaticallyFromInline = true
     }
 
     static func rateLabel(_ rate: Float) -> String {

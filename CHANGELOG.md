@@ -23,9 +23,13 @@ these notes.
   the swipe feed, and now with the mpv engine too, as it already did with Apple's player.
 - The swipe feed has a Picture in Picture button, and a Mini Player button that goes on with the
   episode in the small floating player.
+- Subtitles show in the mini player, and in picture in picture when they come from a file of their
+  own: Nobuyomi draws them into the picture in picture window, which otherwise shows only subtitles
+  inside the stream.
 
 ### Fixes
 
+- Starting or ending picture in picture no longer leaves the video out of place in the player.
 - The swipe feed's side buttons (Episodes, Comments, Open in Player, Fill Screen) work again; before,
   only the close button answered a tap.
 - When a site turns an extension's request down, the message says what happened and what may help,

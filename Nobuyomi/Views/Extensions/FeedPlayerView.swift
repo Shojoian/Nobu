@@ -1,4 +1,5 @@
 import AVFoundation
+import AVKit
 import SourceKit
 import SwiftUI
 import UIKit
@@ -556,7 +557,7 @@ private struct FeedVideoSurface: UIViewRepresentable {
         view.playerLayer.videoGravity = fills ? .resizeAspectFill : .resizeAspect
         // After this update: picture in picture shows a button, which changes the view.
         let layer = view.playerLayer
-        DispatchQueue.main.async { onLayer(layer) }
+        Task { @MainActor in onLayer(layer) }
         return view
     }
 
