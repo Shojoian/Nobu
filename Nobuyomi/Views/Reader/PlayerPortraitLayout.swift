@@ -1,4 +1,5 @@
 import SwiftUI
+import SourceKit
 
 /// What the panel under the video shows while the phone is held upright.
 enum PlayerPanelTab: Hashable {
