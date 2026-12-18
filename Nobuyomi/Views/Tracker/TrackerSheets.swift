@@ -230,7 +230,7 @@ struct TrackerSearchSheet: View {
                             .fontWeight(.bold)
                             .frame(maxWidth: .infinity)
                             .padding()
-                            .background(viewModel.selectedMedia == nil ? Color.gray : Color.accentColor)
+                            .background(viewModel.selectedMedia == nil ? Color.gray : Color.nobuAccent)
                             .foregroundColor(viewModel.selectedMedia == nil ? .white : .nobuOnAccent)
                             .cornerRadius(10)
                     }
@@ -312,7 +312,7 @@ private struct TrackerSearchResultRow: View {
                 Text(media.format ?? (isAnime ? String(localized: "Anime") : String(localized: "Manga")))
                     .font(.caption2)
                     .padding(4)
-                    .background(Color.accentColor.opacity(0.1))
+                    .background(Color.nobuAccent.opacity(0.1))
                     .cornerRadius(4)
             }
 

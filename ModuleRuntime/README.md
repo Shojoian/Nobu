@@ -12,12 +12,12 @@ one.
 
 ## What it runs
 
-| Kind | Written for | A repository is | Media |
-| --- | --- | --- | --- |
-| JavaScript sources | Mangayomi | an index listing sources (`sourceCodeUrl`); only its JavaScript sources are used | Manga, anime, novels |
-| Novel plugins | LNReader | an index of compiled plugins (`id`, `site`, `url`) | Novels |
-| Modules | Sora (Sulfur) | one module's JSON (`sourceName`, `scriptUrl`), or a list of them | Anime, novels |
-| Providers | Seanime | one extension's JSON (`type`, `payload` or `payloadURI`), or a list of them | Manga, anime |
+| Kind | A repository is | Media |
+| --- | --- | --- |
+| JavaScript sources | an index listing sources (`sourceCodeUrl`); only its JavaScript sources are used | Manga, anime, novels |
+| Novel plugins | an index of compiled plugins (`id`, `site`, `url`) | Novels |
+| Modules | one module's JSON (`sourceName`, `scriptUrl`), or a list of them | Anime, novels |
+| Providers | one extension's JSON (`type`, `payload` or `payloadURI`), or a list of them | Manga, anime |
 
 `src/manager.js` reads a repository, tells which kind it is (`isIndex` in each file under
 `src/flavors/`), downloads and test-loads a module when it's installed, and passes the app's calls to
@@ -31,7 +31,7 @@ extension API:
 
 - **JavaScript sources**: `MProvider`, `Client`, `SharedPreferences`, `Document`/`Element` and the
   helper functions. Their search filters come back with default states filled in. A source that calls
-  one of Mangayomi's built-in video host readers gets no videos from it, and still offers the servers
+  one of its original app's built-in video host readers gets no videos from it, and still offers the servers
   it reads itself.
 - **Novel plugins**: `require` of the `@libs/*` modules (fetch, storage, filter inputs, novel status,
   AES, errors), cheerio, htmlparser2 and dayjs. Plugin settings become the source's settings.
@@ -43,11 +43,11 @@ extension API:
 Modules and providers have no popular or latest lists, only search, so their sources open on search
 (`searchOnly`).
 
-A request that meets a Cloudflare check ends the call with the page's address, so the app can pass the
+A request that meets a bot check ends the call with the page's address, so the app can pass the
 check in a hidden web view and try again, as it does for the host.
 
-Not supported: Mangayomi's Dart sources, anything that needs a web view to run a page's script
-(`evaluateJavascriptViaWebview`, ChromeDP), EPUB parsing in Mangayomi sources, and protobuf requests in
+Not supported: sources written in Dart, anything that needs a web view to run a page's script
+(`evaluateJavascriptViaWebview`, ChromeDP), EPUB parsing in JavaScript sources, and protobuf requests in
 novel plugins.
 
 ## On iOS

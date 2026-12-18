@@ -46,8 +46,8 @@ public struct PluginResultRow: View {
                         .font(.caption2)
                         .padding(.horizontal, 6)
                         .padding(.vertical, 2)
-                        .background(Color.accentColor.opacity(0.15))
-                        .foregroundStyle(Color.accentColor)
+                        .background(Color.nobuAccent.opacity(0.15))
+                        .foregroundStyle(Color.nobuAccent)
                         .clipShape(Capsule())
                         .padding(.top, 4)
                 }

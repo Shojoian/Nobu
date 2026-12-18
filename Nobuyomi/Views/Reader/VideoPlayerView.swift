@@ -698,7 +698,7 @@ struct VideoPlayerView: View {
             HStack(spacing: 0) {
                 if viewModel.playbackSurface is AVPlayerVideoPlaybackSurface {
                     AirPlayButton()
-                        .frame(width: 32, height: 32)
+                        .frame(width: 44, height: 44)
                 }
                 if chrome.isPictureInPicturePossible {
                     iconButton("pip.enter", label: "Picture in Picture") { chrome.togglePictureInPicture() }
@@ -709,7 +709,7 @@ struct VideoPlayerView: View {
                 settingsMenu(video: video)
             }
             .padding(.horizontal, 3)
-            .background(.white.opacity(0.14), in: Capsule())
+            .nobuGlass(in: Capsule())
 
             closeButton
         }
@@ -736,7 +736,7 @@ struct VideoPlayerView: View {
             Image(systemName: "gearshape.fill")
                 .font(.system(size: 17, weight: .semibold))
                 .foregroundStyle(.white)
-                .frame(width: 36, height: 36)
+                .frame(width: 44, height: 44)
         }
         .accessibilityLabel(Text("Playback Settings"))
         .simultaneousGesture(TapGesture().onEnded { hideTask?.cancel() })
@@ -939,7 +939,7 @@ struct VideoPlayerView: View {
                         }
                     }
                 )
-                .tint(.accentColor)
+                .tint(.nobuAccent)
                 .seekPreview(time: scrubTime, surface: viewModel.playbackSurface)
                 Text(duration > 0 ? Self.formattedTime(duration) : "--:--")
                     .monospacedDigit()
@@ -1003,8 +1003,8 @@ struct VideoPlayerView: View {
             Image(systemName: systemImage)
                 .font(.system(size: 17, weight: .bold))
                 .foregroundStyle(.white)
-                .frame(width: 36, height: 36)
-                .background(.white.opacity(0.14), in: Circle())
+                .frame(width: 44, height: 44)
+                .nobuGlass(in: Circle())
         }
         .accessibilityLabel(Text(label))
     }

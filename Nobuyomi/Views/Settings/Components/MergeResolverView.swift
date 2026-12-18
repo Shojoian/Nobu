@@ -117,11 +117,11 @@ struct ConflictDetailCard: View {
             .padding(10)
             .background(
                 RoundedRectangle(cornerRadius: 12)
-                    .fill(isSelected ? Color.accentColor : Color(UIColor.secondarySystemBackground))
+                    .fill(isSelected ? Color.nobuAccent : Color(UIColor.secondarySystemBackground))
             )
             .overlay(
                 RoundedRectangle(cornerRadius: 12)
-                    .stroke(isSelected ? Color.accentColor : Color.clear, lineWidth: 2)
+                    .stroke(isSelected ? Color.nobuAccent : Color.clear, lineWidth: 2)
             )
         }
         .buttonStyle(.plain)

@@ -166,7 +166,7 @@ private struct SortRows: View {
                         Spacer()
                         if filter.index == index {
                             Image(systemName: filter.checked == true ? "arrow.up" : "arrow.down")
-                                .foregroundStyle(Color.accentColor)
+                                .foregroundStyle(Color.nobuAccent)
                         }
                     }
                 }
@@ -193,7 +193,7 @@ private struct GroupRow: View {
                 Spacer()
                 if chosenCount > 0 {
                     Text("\(chosenCount)")
-                        .foregroundStyle(Color.accentColor)
+                        .foregroundStyle(Color.nobuAccent)
                         .monospacedDigit()
                 }
             }

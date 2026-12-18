@@ -582,7 +582,7 @@ private struct NovelReaderFooterView: View {
         }
         .padding(.horizontal, 24)
         .padding(.vertical, 14)
-        .background(.ultraThinMaterial, in: Capsule())
+        .nobuGlass(in: Capsule())
         .environment(\.colorScheme, .dark)
         .padding(.horizontal, 20)
         .padding(.bottom, safeAreaBottom)
@@ -1073,7 +1073,7 @@ struct NovelReaderSettingsView: View {
 
                 Button(action: { lineSpacing -= 2 }) {
                     Image(systemName: "minus")
-                        .frame(width: 36, height: 36)
+                        .frame(width: 44, height: 44)
                 }
                 .disabled(lineSpacing <= NovelReaderViewModel.lineSpacingRange.lowerBound)
                 .accessibilityLabel("Less Line Spacing")
@@ -1085,7 +1085,7 @@ struct NovelReaderSettingsView: View {
 
                 Button(action: { lineSpacing += 2 }) {
                     Image(systemName: "plus")
-                        .frame(width: 36, height: 36)
+                        .frame(width: 44, height: 44)
                 }
                 .disabled(lineSpacing >= NovelReaderViewModel.lineSpacingRange.upperBound)
                 .accessibilityLabel("More Line Spacing")

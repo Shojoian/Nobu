@@ -81,7 +81,7 @@ struct TrackerSettingsView: View {
                 }
             } icon: {
                 Image(systemName: "person.crop.circle.fill")
-                    .foregroundStyle(Color.accentColor)
+                    .foregroundStyle(Color.nobuAccent)
             }
 
             Button(role: .destructive) {

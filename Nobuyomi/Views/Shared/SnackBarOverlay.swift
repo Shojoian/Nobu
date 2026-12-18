@@ -85,11 +85,11 @@ struct SnackBarOverlay: View {
                         } label: {
                             Text(actionTitle)
                                 .font(.subheadline.weight(.semibold))
-                                .foregroundColor(.accentColor)
+                                .foregroundColor(.nobuAccent)
                                 .padding(.horizontal, 12)
                                 .frame(minHeight: 44)
                         }
-                        .background(Color.accentColor.opacity(0.15))
+                        .background(Color.nobuAccent.opacity(0.15))
                         .clipShape(Capsule())
                     }
                 }
@@ -164,7 +164,7 @@ struct SnackBarOverlay: View {
                 .foregroundColor(.red)
         case .info:
             Image(systemName: "info.circle.fill")
-                .foregroundColor(.accentColor)
+                .foregroundColor(.nobuAccent)
         }
     }
 }

@@ -187,7 +187,7 @@ struct CategoryAssignmentSheet: View {
                 } else if isLinked {
                     Image(systemName: "checkmark.circle.fill")
                         .font(.title3)
-                        .foregroundColor(.accentColor)
+                        .foregroundColor(.nobuAccent)
                         .transition(reduceMotion ? .identity : .scale.combined(with: .opacity))
                         .accessibilityHidden(true)
                 } else {

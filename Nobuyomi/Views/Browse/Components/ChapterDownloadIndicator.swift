@@ -38,7 +38,7 @@ struct ChapterDownloadIndicator: View {
     private var tint: Color {
         switch state {
         case .downloaded, .downloading:
-            return .accentColor
+            return .nobuAccent
         case .failed, .damaged:
             return .orange
         case .queued, .waiting, .held:
@@ -72,7 +72,7 @@ private struct DownloadProgressRing: View {
             Circle().stroke(Color.secondary.opacity(0.3), lineWidth: 2)
             Circle()
                 .trim(from: 0, to: fraction ?? 0)
-                .stroke(Color.accentColor, style: StrokeStyle(lineWidth: 2, lineCap: .round))
+                .stroke(Color.nobuAccent, style: StrokeStyle(lineWidth: 2, lineCap: .round))
                 .rotationEffect(.degrees(-90))
         }
     }

@@ -22,6 +22,7 @@ struct AppearanceSettingsView: View {
                 }
                 .pickerStyle(SegmentedPickerStyle())
             }
+            AccentAndLayoutSections()
             Section {
                 Toggle("Global", isOn: Binding(
                     get: { viewModel.showsGlobalTab },

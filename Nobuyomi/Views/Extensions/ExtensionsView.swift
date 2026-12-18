@@ -215,7 +215,7 @@ struct ExtensionsView: View {
                     showingRepos = true
                 } label: {
                     HStack(spacing: 12) {
-                        NobuIconTile(systemImage: "arrow.down", color: .accentColor, size: 36)
+                        NobuIconTile(systemImage: "arrow.down", color: .nobuAccent, size: 36)
                         VStack(alignment: .leading, spacing: 2) {
                             Group {
                                 if updates.count == 1 {
@@ -259,7 +259,7 @@ struct ExtensionsView: View {
                 }
             }
             .padding(12)
-            .background(Color.accentColor.opacity(0.14), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .background(Color.nobuAccent.opacity(0.14), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
             .padding(.horizontal, 16)
         }
     }
@@ -292,7 +292,7 @@ struct ExtensionsView: View {
                         } label: {
                             Label(pins.isPinned(source) ? "Unpin" : "Pin", systemImage: pins.isPinned(source) ? "pin.slash" : "pin")
                         }
-                        .tint(.accentColor)
+                        .tint(.nobuAccent)
                     }
                     .contextMenu {
                         Button {
@@ -344,6 +344,19 @@ extension ExtensionsView {
                     .foregroundStyle(.tertiary)
                     .accessibilityHidden(true)
             }
+            if !source.isLocal {
+                Button {
+                    settingsSource = source
+                } label: {
+                    Image(systemName: "gearshape")
+                        .font(.body)
+                        .frame(minWidth: 44, minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.borderless)
+                .foregroundStyle(.secondary)
+                .accessibilityLabel(Text("\(source.name) Settings"))
+            }
         }
     }
 }
@@ -385,9 +398,9 @@ struct ExtensionIcon: View {
             } else {
                 Image(systemName: kind == .anime ? "play.rectangle.fill" : "book.closed.fill")
                     .font(.system(size: 17))
-                    .foregroundStyle(Color.accentColor)
+                    .foregroundStyle(Color.nobuAccent)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .background(Color.accentColor.opacity(0.12))
+                    .background(Color.nobuAccent.opacity(0.12))
             }
         }
         .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
@@ -671,7 +684,7 @@ struct ExtensionReposView: View {
             Button("Add Repository", action: addRepo)
                 .disabled(newRepoURL.trimmingCharacters(in: .whitespaces).isEmpty)
         } footer: {
-            Text("Nobuyomi comes without extensions or repositories. Add the address of one you trust: an extension index, or the JSON file of a JavaScript or TypeScript module. Installing an extension runs its code on this device.")
+            Text("Nobuyomi comes without extensions or repositories. Add the address of one you trust: an extension index, the JSON file of a JavaScript or TypeScript module, or a Stremio addon's manifest.json. Installing an extension runs its code on this device.")
         }
 
         Section("Repositories") {

@@ -176,7 +176,7 @@ struct DiscoverView: View {
         style: PillStyle,
         onRemove: @escaping () -> Void
     ) -> some View {
-        let tint: Color = style == .exclude ? .red : .accentColor
+        let tint: Color = style == .exclude ? .red : .nobuAccent
         return Button(action: onRemove) {
             HStack(spacing: 4) {
                 Text(label)
@@ -507,8 +507,8 @@ struct DiscoverSearchRow: View {
                             .font(.caption2.weight(.semibold))
                             .padding(.horizontal, 6)
                             .padding(.vertical, 2)
-                            .background(Color.accentColor.opacity(0.12))
-                            .foregroundStyle(Color.accentColor)
+                            .background(Color.nobuAccent.opacity(0.12))
+                            .foregroundStyle(Color.nobuAccent)
                             .cornerRadius(6)
                     }
                     if let score = media.averageScore {

@@ -294,6 +294,8 @@ private struct DurableApplicationView: View {
             // A minimized episode plays on in a window over every tab.
             .overlay { MiniPlayerOverlay() }
             .preferredColorScheme(settingsStore.appTheme.colorScheme)
+            // The accent color picked in Settings > Appearance.
+            .tint(Color.nobuAccent)
             .onOpenURL { url in
                 appScope.router.handleRepositoryDeepLink(url)
             }
