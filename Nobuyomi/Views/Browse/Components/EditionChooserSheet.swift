@@ -200,6 +200,7 @@ struct EditionChooserSheet: View {
                     }
                 }
             }
+            .sumiList()
             .navigationTitle(Text("Scanlators", comment: "Title of the sheet where the user chooses which scanlators to download."))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

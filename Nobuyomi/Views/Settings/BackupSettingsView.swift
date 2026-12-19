@@ -59,6 +59,7 @@ struct BackupSettingsView: View {
                 .disabled(uiTestRestoreUnavailable)
             }
         }
+        .sumiList()
         .navigationTitle("Backup & Restore")
         .fileExporter(
             isPresented: Binding(

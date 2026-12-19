@@ -107,6 +107,7 @@ struct ExtensionDownloadsView: View {
                     }
                 }
             }
+            .sumiList()
             .navigationTitle("Downloads")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

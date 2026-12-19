@@ -97,6 +97,7 @@ struct SubscriptionEventReviewSheet: View {
                     }
                 }
             }
+            .sumiList()
             .navigationTitle(Text("New Chapters", comment: "Title of the sheet where the person decides about new chapters of a rule"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

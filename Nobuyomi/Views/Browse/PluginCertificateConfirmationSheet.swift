@@ -59,6 +59,7 @@ struct PluginCertificateConfirmationSheet: View {
                         .foregroundStyle(.secondary)
                 }
             }
+            .sumiList()
             .navigationTitle("Trust Certificate")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

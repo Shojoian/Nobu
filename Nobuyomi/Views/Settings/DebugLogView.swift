@@ -41,6 +41,7 @@ struct DebugLogView: View {
                 }
             }
         }
+        .sumiList()
         .searchable(text: $viewModel.searchText)
         .navigationTitle("Debug Logs")
         .navigationBarTitleDisplayMode(.inline)

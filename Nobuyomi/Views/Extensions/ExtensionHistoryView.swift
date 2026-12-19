@@ -42,6 +42,7 @@ struct ExtensionHistoryView: View {
                     UpdateRows(updates: updates, query: query, readerFactory: readerFactory)
                 }
             }
+            .sumiList()
             .listStyle(.insetGrouped)
             .listSectionSpacing(.compact)
             .scrollDismissesKeyboard(.immediately)

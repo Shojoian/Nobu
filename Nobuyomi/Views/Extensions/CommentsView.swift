@@ -220,6 +220,7 @@ private struct SiteComments: View {
                 }
             }
         }
+        .sumiList()
         .listStyle(.insetGrouped)
     }
 
@@ -542,6 +543,7 @@ private struct AniListThreads: View {
                 )
             }
         }
+        .sumiList()
         .task { await model.start() }
     }
 
@@ -598,6 +600,7 @@ private struct AniListThreadView: View {
                 if isLoading { ProgressView().frame(maxWidth: .infinity) }
             }
         }
+        .sumiList()
         .listStyle(.insetGrouped)
         .navigationTitle(thread.title ?? "")
         .navigationBarTitleDisplayMode(.inline)

@@ -82,6 +82,7 @@ struct TrackerSheetOrchestrator: View {
                     }
                 }
             }
+            .sumiList()
             .task { selectionViewModel.start() }
             .onDisappear(perform: selectionViewModel.cancelOwnedWork)
             .navigationTitle("Select Tracker")
@@ -210,6 +211,7 @@ struct TrackerSearchSheet: View {
                         viewModel.select(mediaID: media.id)
                     }
                 }
+                .sumiList()
 
                 if let attribution = viewModel.attribution {
                     Text(attribution)
@@ -364,6 +366,7 @@ struct TrackerDetailsSheet: View {
                 detailsForm
             }
         }
+        .sumiList()
         .navigationTitle("Update Entry")
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(viewModel.isDurableOperationInFlight)

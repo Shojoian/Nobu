@@ -118,6 +118,7 @@ struct MassMigrationView: View {
             List {
                 if didSearch { results } else { sourcePicker }
             }
+            .sumiList()
             .navigationTitle("Move \(model.rows.count) Titles")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

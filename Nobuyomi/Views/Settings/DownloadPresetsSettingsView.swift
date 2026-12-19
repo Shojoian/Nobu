@@ -74,6 +74,7 @@ struct DownloadPresetsSettingsView: View {
                 }
             }
         }
+        .sumiList()
         .navigationTitle(String(
             localized: "Download Presets",
             comment: "Navigation title of the custom download presets editor."
@@ -392,6 +393,7 @@ struct DownloadPresetEditorView: View {
                     }
                 }
             }
+            .sumiList()
             .navigationTitle(draft.existingID == nil
                 ? String(localized: "New Preset", comment: "Download preset editor title when adding a preset.")
                 : String(localized: "Edit Preset", comment: "Download preset editor title when editing a preset."))

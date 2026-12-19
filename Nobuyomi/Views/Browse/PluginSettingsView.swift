@@ -26,6 +26,7 @@ struct PluginSettingsView: View {
             Form {
                 settingsContent
             }
+            .sumiList()
             .navigationTitle("\(viewModel.plugin.info.name) Settings")
             .navigationBarTitleDisplayMode(.inline)
             .navigationBarItems(trailing: Button("Done") {
@@ -278,6 +279,7 @@ private struct PluginSettingsSectionView: View {
                 if let summary = section.summary { Text(summary) }
             }
         }
+        .sumiList()
         .navigationTitle(section.title)
     }
 }

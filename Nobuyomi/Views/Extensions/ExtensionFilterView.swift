@@ -33,6 +33,7 @@ struct ExtensionFilterView: View {
                     FilterRow(filter: $filters[index])
                 }
             }
+            .sumiList()
             .navigationTitle("Filters")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

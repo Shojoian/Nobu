@@ -78,6 +78,7 @@ struct NetworkSettingsView: View {
                 Text("Use this when a source stays blocked by Cloudflare or a website login stops working.")
             }
         }
+        .sumiList()
         .navigationTitle("Network")
         .navigationBarTitleDisplayMode(.inline)
         .confirmationDialog(

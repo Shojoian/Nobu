@@ -49,6 +49,7 @@ struct DiscoverFilterView: View {
                 countrySection
                 tagSection
             }
+            .sumiList()
             .navigationTitle("Filters")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

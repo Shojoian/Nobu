@@ -40,6 +40,7 @@ struct TrackerSettingsView: View {
                 )
             }
         }
+        .sumiList()
         .navigationTitle("Trackers")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear(perform: viewModel.refreshAuthoritativeState)

@@ -38,6 +38,7 @@ struct CategorySettingsView: View {
                 Text("Your Lists")
             }
         }
+        .sumiList()
         .navigationTitle("Manage Lists")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -127,6 +128,7 @@ struct CategorySettingsView: View {
                     Text("Enter a name for your new list.")
                 }
             }
+            .sumiList()
             .navigationTitle("New List")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -185,6 +187,7 @@ struct EditCategoryView: View {
                 Text("Tap Done to save. Going back discards your changes.")
             }
         }
+        .sumiList()
         .navigationTitle("Edit List")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {

@@ -53,6 +53,7 @@ struct ExtensionSettingsView: View {
                     }
                 }
             }
+            .sumiList()
             .navigationTitle(source.name)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -221,6 +222,7 @@ private struct MultiSelectPreferenceView: View {
                 }
             }
         }
+        .sumiList()
         .navigationTitle(preference.title)
         .navigationBarTitleDisplayMode(.inline)
         .onAppear { selected = Set(preference.values) }

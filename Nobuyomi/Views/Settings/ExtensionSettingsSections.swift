@@ -36,6 +36,7 @@ struct DownloadsSettingsView: View {
             }
             ExtensionDownloadsStorageSection()
         }
+        .sumiList()
         .navigationTitle("Downloads")
         .navigationBarTitleDisplayMode(.inline)
     }

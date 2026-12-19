@@ -17,6 +17,7 @@ struct MergeResolverView: View {
                     }
                 }
             }
+            .sumiList()
             .navigationTitle("Resolve Conflicting Data")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

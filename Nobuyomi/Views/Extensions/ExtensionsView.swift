@@ -90,6 +90,7 @@ struct ExtensionsView: View {
                     }
                 }
             }
+            .sumiList()
             .listStyle(.insetGrouped)
             .listSectionSpacing(.compact)
             .scrollDismissesKeyboard(.immediately)
@@ -464,6 +465,7 @@ struct LanguageFilterView: View {
                     }
                 }
             }
+            .sumiList()
             .navigationTitle("Languages")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -519,6 +521,7 @@ struct ExtensionReposView: View {
                     repositorySections
                 }
             }
+            .sumiList()
             .listSectionSpacing(.compact)
             .scrollDismissesKeyboard(.immediately)
             .navigationTitle("Extensions")
@@ -807,6 +810,7 @@ struct RepoExtensionsView: View {
                 }
             }
         }
+        .sumiList()
         .navigationTitle(store.repos[repoURL]?.name ?? String(localized: "Extensions"))
         .searchable(text: $query)
         .toolbar {

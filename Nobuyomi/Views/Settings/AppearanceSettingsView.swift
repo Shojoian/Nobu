@@ -47,6 +47,7 @@ struct AppearanceSettingsView: View {
             }
             AppIconSection(viewModel: viewModel)
         }
+        .sumiList()
         .navigationTitle("Appearance")
         .navigationBarTitleDisplayMode(.inline)
         .alert(item: Binding(

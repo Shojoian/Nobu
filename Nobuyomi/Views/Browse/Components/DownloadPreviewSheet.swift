@@ -56,6 +56,7 @@ struct DownloadPreviewSheet: View {
                 alternativesSection
                 sizeSection
             }
+            .sumiList()
             .navigationTitle(preview.action.title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

@@ -119,6 +119,7 @@ struct RepositoriesView: View {
                 }
             }
         }
+        .sumiList()
     }
 
     private var addRepositorySheet: some View {
@@ -147,6 +148,7 @@ struct RepositoriesView: View {
                     }
                 }
             }
+            .sumiList()
             .navigationTitle("Add Repository")
             .navigationBarTitleDisplayMode(.inline)
             .navigationBarItems(
@@ -265,6 +267,7 @@ struct RepoDetailView: View {
                 }
             }
         }
+        .sumiList()
     }
 }
 

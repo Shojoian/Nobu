@@ -707,6 +707,7 @@ private struct SourceSettingsUnavailableView: View {
                         .foregroundStyle(.secondary)
                 }
             }
+            .sumiList()
             .navigationTitle("\(pluginName) Settings")
             .navigationBarTitleDisplayMode(.inline)
             .navigationBarItems(trailing: Button("Done") { dismiss() })

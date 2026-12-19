@@ -869,6 +869,7 @@ private struct LibraryOptionsSheet: View {
                 case .display: displaySections
                 }
             }
+            .sumiList()
             .navigationTitle("Sort and Filter")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -954,6 +955,7 @@ private struct LibraryOptionsSheet: View {
                 }
             }
         }
+        .sumiList()
         .navigationTitle("Genres")
     }
 }

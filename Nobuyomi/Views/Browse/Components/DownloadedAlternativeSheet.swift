@@ -73,6 +73,7 @@ struct DownloadedAlternativeSheet: View {
     var body: some View {
         NavigationView {
             List { content }
+            .sumiList()
                 .navigationTitle(Text("Downloaded Versions", comment: "Title of the sheet that lists the saved copies of a chapter's reading position"))
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {

@@ -66,6 +66,7 @@ struct PrivacySettingsView: View {
                 Text("Shows what you're reading or watching on your Discord profile. Needs a Rich Presence bridge, usually on a computer on the same network: enter that computer's address, such as ws://192.168.1.20:3000.")
             }
         }
+        .sumiList()
         .navigationTitle("Privacy")
         .navigationBarTitleDisplayMode(.inline)
         .onDisappear {

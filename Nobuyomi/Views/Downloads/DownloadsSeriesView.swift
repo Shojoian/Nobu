@@ -38,6 +38,7 @@ struct DownloadsSeriesView: View {
                 Text("No downloaded chapters", comment: "Downloaded series is empty after deletion")
             }
         }
+        .sumiList()
         .navigationTitle(series?.title ?? String(localized: "Downloads", comment: "Empty downloaded series title"))
         .toolbar {
             ToolbarItem(placement: .navigationBarTrailing) { EditButton() }

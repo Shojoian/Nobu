@@ -95,6 +95,7 @@ struct DownloadsView: View {
                 Text("Downloaded", comment: "Downloads manager stored inventory section")
             }
         }
+        .sumiList()
         .navigationTitle(Text("Downloads", comment: "Downloads manager title"))
         .toolbar {
             ToolbarItem(placement: .navigationBarTrailing) { EditButton() }

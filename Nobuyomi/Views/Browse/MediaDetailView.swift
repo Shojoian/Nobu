@@ -841,6 +841,7 @@ struct MediaDetailView<M: MediaDisplayable>: View {
             }
             .disabled(viewModel.isRelinkMutationInFlight)
         }
+        .sumiList()
         .listStyle(.insetGrouped)
     }
 }

@@ -49,6 +49,7 @@ struct MigrationReportView: View {
             summarySection
             unresolvedSourcesSection
         }
+        .sumiList()
         .listStyle(.insetGrouped)
         .navigationTitle("Import Results")
         .navigationBarTitleDisplayMode(.inline)
@@ -314,6 +315,7 @@ struct RemapPickerView: View {
                     Text("Choose the Nobuyomi plugin that matches \"\(foreignId)\". This mapping will be remembered for future imports.")
                 }
             }
+            .sumiList()
             .listStyle(.insetGrouped)
             .searchable(text: $searchText, prompt: "Search plugins…")
             .navigationTitle("Remap Source")

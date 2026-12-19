@@ -232,6 +232,7 @@ struct ItemOptionsSheet: View {
                     }
                 }
             }
+            .sumiList()
             .navigationTitle("Sort & Filter")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

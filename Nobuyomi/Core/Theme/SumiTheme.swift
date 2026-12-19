@@ -4,29 +4,11 @@ import UIKit
 // Sumi, the app's look: warm paper and soft ink, with one seal red kept for the main action and for
 // what is unread. Every color has a light and a dark value in the asset catalog (Assets/Sumi).
 
-extension Color {
-    /// The page behind everything: warm paper, or night.
-    static let sumiPaper = Color("SumiPaper")
-    /// Cards, rows and fields that sit on the paper.
-    static let sumiSurface = Color("SumiSurface")
-    /// Fills one step up: tiles, segmented controls, empty bars.
-    static let sumiRaised = Color("SumiRaised")
-    /// Hairlines between rows and around cards.
-    static let sumiLine = Color("SumiLine")
-    /// Text and icons.
-    static let sumiInk = Color("SumiInk")
-    /// Second-level text: dates, counts, captions.
-    static let sumiInkSoft = Color("SumiInkSoft")
-    /// The seal: the main action and unread marks.
-    static let sumiSeal = Color("SumiSeal")
-    static let sumiOnSeal = Color("SumiOnSeal")
-    /// Anime and novels, where a kind needs its own color.
-    static let sumiIndigo = Color("SumiIndigo")
-    static let sumiPine = Color("SumiPine")
-    /// The floating tab capsule and what is drawn on it.
-    static let sumiBar = Color("SumiBar")
-    static let sumiOnBar = Color("SumiOnBar")
-}
+// The colors come from the asset catalog's generated symbols: `Color.sumiPaper` (the page),
+// `.sumiSurface` (cards and rows), `.sumiRaised` (tiles, empty bars), `.sumiLine` (hairlines),
+// `.sumiInk` and `.sumiInkSoft` (text), `.sumiSeal` and `.sumiOnSeal` (the main action and what is
+// unread), `.sumiIndigo` and `.sumiPine` (anime and novels), `.sumiBar` and `.sumiOnBar` (the tab
+// capsule).
 
 /// Sumi's two typefaces: Space Grotesk for titles, Inter for the interface. Both follow Dynamic Type.
 enum SumiFont {
@@ -215,6 +197,13 @@ extension Button where Label == SwiftUI.Label<Text, Image> {
 }
 
 extension View {
+    /// A list or form on Sumi's paper. Its rows keep the system's grouped fill, white or charcoal,
+    /// which reads as Sumi's cards.
+    func sumiList() -> some View {
+        scrollContentBackground(.hidden)
+            .background(Color.sumiPaper)
+    }
+
     /// A card on the paper: the surface color with a hairline edge.
     func sumiCard(cornerRadius: CGFloat = 20) -> some View {
         background(Color.sumiSurface, in: RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))

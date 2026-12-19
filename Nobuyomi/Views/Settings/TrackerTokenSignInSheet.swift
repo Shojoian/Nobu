@@ -53,6 +53,7 @@ struct TrackerTokenSignInSheet: View {
                 }
             }
         }
+        .sumiList()
         .navigationTitle(provider.name)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { toolbar }
@@ -121,6 +122,7 @@ struct TrackerTokenSignInSheet: View {
                 }
             }
         }
+        .sumiList()
         .navigationTitle(provider.name)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { toolbar }

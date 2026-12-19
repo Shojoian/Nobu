@@ -90,6 +90,7 @@ struct ExtensionMigrationView: View {
                     Text("To")
                 }
             }
+            .sumiList()
             .navigationTitle("Move Title")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -137,6 +138,7 @@ private struct MigrationConfirmation: View {
                         .foregroundStyle(.red)
                 }
             }
+            .sumiList()
             .navigationTitle("Move to \(hit.source.name)")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

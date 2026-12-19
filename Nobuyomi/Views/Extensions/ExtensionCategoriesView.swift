@@ -47,6 +47,7 @@ struct ExtensionCategoriesSheet: View {
                     }
                 }
             }
+            .sumiList()
             .navigationTitle("Categories")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -121,6 +122,7 @@ struct ExtensionCategoryManagerView: View {
                 }
             }
         }
+        .sumiList()
         .navigationTitle("Categories")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { EditButton() }

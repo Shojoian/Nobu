@@ -53,6 +53,7 @@ struct CategoryAssignmentSheet: View {
                         .disabled(viewModel.isCreatingAndAssigning)
                     }
                 }
+                .sumiList()
                 .navigationTitle("Add to List")
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
@@ -121,6 +122,7 @@ struct CategoryAssignmentSheet: View {
                     Text("Enter a name for your new list.")
                 }
             }
+            .sumiList()
             .navigationTitle("New List")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

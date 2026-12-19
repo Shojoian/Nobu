@@ -69,6 +69,7 @@ struct ExtensionBackupView<OlderBackups: View>: View {
                 }
             }
         }
+        .sumiList()
         .navigationTitle("Backup & Restore")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear { automatic = ExtensionBackups.automaticBackups }
@@ -168,6 +169,7 @@ private struct RestoreSummaryView: View {
                         .foregroundStyle(.secondary)
                 }
             }
+            .sumiList()
             .navigationTitle("Restored")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

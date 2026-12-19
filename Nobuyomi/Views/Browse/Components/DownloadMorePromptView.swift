@@ -63,6 +63,7 @@ struct DownloadMorePromptView: View {
                     }
                 }
             }
+            .sumiList()
             .navigationTitle(String(
                 localized: "Download More",
                 comment: "Download More prompt: title of the count prompt."

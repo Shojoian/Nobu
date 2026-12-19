@@ -65,6 +65,7 @@ struct OptionSelectionView: View {
                 Text("Selection limit reached.").font(.caption).foregroundColor(.orange)
             }
         }
+        .sumiList()
     }
 
     @ViewBuilder private var selectedRows: some View {
