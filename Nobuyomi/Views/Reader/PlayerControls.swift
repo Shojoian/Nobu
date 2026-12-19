@@ -27,15 +27,22 @@ extension VideoPlayerView {
             .ignoresSafeArea(edges: bleed)
             .allowsHitTesting(false)
 
-            // The largest set of controls that fits the video's frame, so none is ever cut off.
-            ViewThatFits(in: .vertical) {
-                controlStack(video: video, size: .regular)
-                controlStack(video: video, size: .compact)
-                controlStack(video: video, size: .minimal)
+            // One set of controls, sized to the video's frame so none is ever cut off. (Measuring
+            // three sets to pick one built every button three times over.)
+            GeometryReader { geometry in
+                controlStack(video: video, size: Self.controlsSize(forHeight: geometry.size.height))
+                    .frame(width: geometry.size.width, height: geometry.size.height)
             }
             .dynamicTypeSize(...DynamicTypeSize.xxLarge)
         }
         .clipped()
+    }
+
+    /// The largest set of controls that fits a frame this tall, in points.
+    static func controlsSize(forHeight height: CGFloat) -> PlayerControlsSize {
+        if height >= 260 { return .regular }
+        if height >= 200 { return .compact }
+        return .minimal
     }
 
     private func controlStack(video: Anime.Video, size: PlayerControlsSize) -> some View {
