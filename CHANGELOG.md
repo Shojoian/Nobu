@@ -3,6 +3,35 @@
 Each version is a release on the [Releases](https://github.com/Shojoian/Nobu/releases) page, with
 these notes.
 
+## 0.9.1
+
+### Look
+
+- The look from 0.8.4 is back, with its app icons (Classic, Dark, Midnight, Sakura and Mono) and
+  the system's icons. The Sumi look from 0.9.0 is gone: many of its icons showed as empty squares,
+  and the app icon previews were blank.
+
+### Watching
+
+- The swipe feed's buttons (episodes, comments, open in player, mini player, picture in picture,
+  fill) now float over the feed instead of riding in each page, so a tap reaches them while the
+  feed scrolls.
+
+## 0.9.0
+
+### Look
+
+- Nobuyomi has a new look, Sumi: warm paper and soft ink in light mode, near-black in dark mode,
+  and one seal red for the main button and for what is unread. Titles use Space Grotesk and the
+  interface uses Inter.
+- New icons throughout, drawn for Nobuyomi on one grid, in place of the system's symbols.
+- A new app icon, a bookmark ribbon under a red seal, with Paper, Black, Midnight, Mono, Sakura and
+  Pine versions in Appearance.
+- Seal is the new default accent color. An accent you picked before stays as it was.
+- Library's Continue shelf shows cards with a play button, the title page has a plain paper header
+  with a kind and status tag, Browse opens Trending from a card and picks kinds with chips, and
+  lists and settings sit on the paper.
+
 ## 0.8.4
 
 ### Watching

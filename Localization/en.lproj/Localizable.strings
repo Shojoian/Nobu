@@ -470,7 +470,7 @@ History: resume reading or watching a series */
 
 "Copy Logs" = "Copy Logs";
 
-"Could not install \"%@\": %@" = "Could not install \"%1$@\": %2$@";
+"Could not install \"%@\" : %@" = "Could not install \"%1$@\" : %2$@";
 
 "Could not read installed plugin metadata for %@: %@" = "Could not read installed plugin metadata for %1$@: %2$@";
 

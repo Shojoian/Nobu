@@ -54,6 +54,15 @@ struct FeedPlayerView: View {
                 .ignoresSafeArea()
             topBar
         }
+        // The buttons float over the feed instead of riding in each page: inside the paging scroll
+        // view, the scroll's own touch handling could take a tap before the button got it.
+        .overlay(alignment: .bottomTrailing) {
+            if let episode = episodes.first(where: { $0.url == current }) {
+                sideButtons(episode)
+                    .padding(.trailing, 16)
+                    .padding(.bottom, 20)
+            }
+        }
         .background(Color.black)
         .overlay(alignment: .leading) { backEdge }
         .statusBarHidden()
@@ -148,8 +157,9 @@ struct FeedPlayerView: View {
                 HStack(alignment: .bottom, spacing: 12) {
                     info(episode)
                     Spacer(minLength: 0)
-                    sideButtons(episode)
                 }
+                // Room for the floating buttons at the right.
+                .padding(.trailing, 64)
                 .padding(.horizontal, 16)
                 .padding(.bottom, 10)
                 if isCurrent {
@@ -250,7 +260,9 @@ struct FeedPlayerView: View {
                 .font(.title3)
                 .foregroundStyle(.white)
                 .frame(width: 48, height: 48)
-                .nobuGlass(in: Circle())
+                // Not interactive glass: its own press handling could keep the tap from the button.
+                .nobuGlass(in: Circle(), interactive: false)
+                .contentShape(Circle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text(label))
@@ -264,7 +276,8 @@ struct FeedPlayerView: View {
                     .font(.headline)
                     .foregroundStyle(.white)
                     .frame(width: 44, height: 44)
-                    .nobuGlass(in: Circle())
+                    .nobuGlass(in: Circle(), interactive: false)
+                    .contentShape(Circle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel(Text("Close"))
