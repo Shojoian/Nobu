@@ -14,6 +14,9 @@ these notes.
 - A new app icon, a bookmark ribbon under a red seal, with Paper, Black, Midnight, Mono, Sakura and
   Pine versions in Appearance.
 - Seal is the new default accent color. An accent you picked before stays as it was.
+- Library's Continue shelf shows cards with a play button, the title page has a plain paper header
+  with a kind and status tag, Browse opens Trending from a card and picks kinds with chips, and
+  lists and settings sit on the paper.
 
 ## 0.8.4
 
