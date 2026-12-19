@@ -115,28 +115,28 @@ private struct MainTabContentView: View {
     private var tabs: some View {
         if #available(iOS 18.0, *) {
             TabView(selection: $router.selectedTab) {
-                Tab("Library", systemImage: "books.vertical.fill", value: AppRootTab.library) {
+                Tab("Library", image: "nobu-library", value: AppRootTab.library) {
                     libraryScreen
                 }
-                Tab("Updates", systemImage: "bell", value: AppRootTab.updates) {
+                Tab("Updates", image: "nobu-updates", value: AppRootTab.updates) {
                     updatesScreen
                 }
                 .badge(updates.newCount)
-                Tab("Browse", systemImage: "safari", value: AppRootTab.browse) {
+                Tab("Browse", image: "nobu-browse", value: AppRootTab.browse) {
                     browseScreen
                 }
                 .badge(extensionStore.availableUpdates.count)
                 if showsGlobalTab {
-                    Tab("Global", systemImage: "globe", value: AppRootTab.discover) {
+                    Tab("Global", image: "nobu-trending", value: AppRootTab.discover) {
                         globalScreen
                     }
                 }
                 if showsHistoryTab {
-                    Tab("History", systemImage: "clock.arrow.circlepath", value: AppRootTab.search) {
+                    Tab("History", image: "nobu-history", value: AppRootTab.search) {
                         historyScreen
                     }
                 }
-                Tab("More", systemImage: "ellipsis.circle", value: AppRootTab.settings) {
+                Tab("More", image: "nobu-more", value: AppRootTab.settings) {
                     moreScreen
                 }
                 .badge(appUpdates.available == nil ? 0 : 1)
@@ -146,28 +146,28 @@ private struct MainTabContentView: View {
         } else {
             TabView(selection: $router.selectedTab) {
                 libraryScreen
-                    .tabItem { Label("Library", systemImage: "books.vertical.fill") }
+                    .tabItem { Label("Library", image: "nobu-library") }
                     .tag(AppRootTab.library)
                 updatesScreen
-                    .tabItem { Label("Updates", systemImage: "bell") }
+                    .tabItem { Label("Updates", image: "nobu-updates") }
                     .badge(updates.newCount)
                     .tag(AppRootTab.updates)
                 browseScreen
-                    .tabItem { Label("Browse", systemImage: "safari") }
+                    .tabItem { Label("Browse", image: "nobu-browse") }
                     .badge(extensionStore.availableUpdates.count)
                     .tag(AppRootTab.browse)
                 if showsGlobalTab {
                     globalScreen
-                        .tabItem { Label("Global", systemImage: "globe") }
+                        .tabItem { Label("Global", image: "nobu-trending") }
                         .tag(AppRootTab.discover)
                 }
                 if showsHistoryTab {
                     historyScreen
-                        .tabItem { Label("History", systemImage: "clock.arrow.circlepath") }
+                        .tabItem { Label("History", image: "nobu-history") }
                         .tag(AppRootTab.search)
                 }
                 moreScreen
-                    .tabItem { Label("More", systemImage: "ellipsis.circle") }
+                    .tabItem { Label("More", image: "nobu-more") }
                     .badge(appUpdates.available == nil ? 0 : 1)
                     .tag(AppRootTab.settings)
             }

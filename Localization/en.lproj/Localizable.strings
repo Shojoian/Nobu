@@ -269,6 +269,8 @@ Title of the sheet that sets up automatic downloads for a series */
 
 "Best Match" = "Best Match";
 
+"Black" = "Black";
+
 "Brightness" = "Brightness";
 
 "Browse" = "Browse";
@@ -470,7 +472,7 @@ History: resume reading or watching a series */
 
 "Copy Logs" = "Copy Logs";
 
-"Could not install \"%@\": %@" = "Could not install \"%1$@\": %2$@";
+"Could not install \"%@\" : %@" = "Could not install \"%1$@\" : %2$@";
 
 "Could not read installed plugin metadata for %@: %@" = "Could not read installed plugin metadata for %1$@: %2$@";
 
@@ -1636,6 +1638,8 @@ History: the page a chapter was left on */
 
 "Paging" = "Paging";
 
+"Paper" = "Paper";
+
 "Part of the backup is damaged or from an unsupported version." = "Part of the backup is damaged or from an unsupported version.";
 
 /* Rule sheet: pause the rule */
@@ -1658,6 +1662,8 @@ History: the page a chapter was left on */
 "Paused read progress was recorded before this source's server or account settings changed. It is sent to the server and account configured now. Nothing is sent until you confirm." = "Paused read progress was recorded before this source's server or account settings changed. It is sent to the server and account configured now. Nothing is sent until you confirm.";
 
 "Personal Access Token" = "Personal Access Token";
+
+"Pine" = "Pine";
 
 "Planning" = "Planning";
 
@@ -2073,6 +2079,8 @@ Downloads queue: retry a failed or paused job */
 
 "Scrolling" = "Scrolling";
 
+"Seal" = "Seal";
+
 "Seamless Reading" = "Seamless Reading";
 
 "Search" = "Search";
@@ -2331,6 +2339,8 @@ History: the source a series was read on was removed */
 
 /* Subtitle button when no subtitle is selected */
 "Subtitles" = "Subtitles";
+
+"Sumi" = "Sumi";
 
 /* Anime season */
 "Summer" = "Summer";

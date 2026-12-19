@@ -193,6 +193,12 @@
 		<string>Nunito-Bold.ttf</string>
 		<string>Merriweather-Regular.ttf</string>
 		<string>Merriweather-Bold.ttf</string>
+		<string>SpaceGrotesk-Medium.ttf</string>
+		<string>SpaceGrotesk-Bold.ttf</string>
+		<string>Inter-Regular.ttf</string>
+		<string>Inter-Medium.ttf</string>
+		<string>Inter-SemiBold.ttf</string>
+		<string>Inter-Bold.ttf</string>
 	</array>
 </dict>
 </plist>

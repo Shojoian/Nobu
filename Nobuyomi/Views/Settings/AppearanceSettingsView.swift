@@ -79,11 +79,13 @@ private struct AppIconSection: View {
     }
 
     private let choices = [
-        Choice(name: nil, title: "Classic", preview: "AppIcon"),
-        Choice(name: "AppIcon-Dark", title: "Dark", preview: "AppIcon-Dark"),
+        Choice(name: nil, title: "Sumi", preview: "AppIcon"),
+        Choice(name: "AppIcon-Paper", title: "Paper", preview: "AppIcon-Paper"),
+        Choice(name: "AppIcon-Dark", title: "Black", preview: "AppIcon-Dark"),
         Choice(name: "AppIcon-Midnight", title: "Midnight", preview: "AppIcon-Midnight"),
+        Choice(name: "AppIcon-Mono", title: "Mono", preview: "AppIcon-Mono"),
         Choice(name: "AppIcon-Sakura", title: "Sakura", preview: "AppIcon-Sakura"),
-        Choice(name: "AppIcon-Mono", title: "Mono", preview: "AppIcon-Mono")
+        Choice(name: "AppIcon-Pine", title: "Pine", preview: "AppIcon-Pine")
     ]
 
     @ObservedObject var viewModel: AppearanceSettingsViewModel
