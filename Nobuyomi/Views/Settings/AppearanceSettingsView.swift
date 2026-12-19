@@ -47,7 +47,6 @@ struct AppearanceSettingsView: View {
             }
             AppIconSection(viewModel: viewModel)
         }
-        .sumiList()
         .navigationTitle("Appearance")
         .navigationBarTitleDisplayMode(.inline)
         .alert(item: Binding(
@@ -80,13 +79,11 @@ private struct AppIconSection: View {
     }
 
     private let choices = [
-        Choice(name: nil, title: "Sumi", preview: "AppIcon"),
-        Choice(name: "AppIcon-Paper", title: "Paper", preview: "AppIcon-Paper"),
-        Choice(name: "AppIcon-Dark", title: "Black", preview: "AppIcon-Dark"),
+        Choice(name: nil, title: "Classic", preview: "AppIcon"),
+        Choice(name: "AppIcon-Dark", title: "Dark", preview: "AppIcon-Dark"),
         Choice(name: "AppIcon-Midnight", title: "Midnight", preview: "AppIcon-Midnight"),
-        Choice(name: "AppIcon-Mono", title: "Mono", preview: "AppIcon-Mono"),
         Choice(name: "AppIcon-Sakura", title: "Sakura", preview: "AppIcon-Sakura"),
-        Choice(name: "AppIcon-Pine", title: "Pine", preview: "AppIcon-Pine")
+        Choice(name: "AppIcon-Mono", title: "Mono", preview: "AppIcon-Mono")
     ]
 
     @ObservedObject var viewModel: AppearanceSettingsViewModel
@@ -102,7 +99,7 @@ private struct AppIconSection: View {
                         Text(choice.title).foregroundStyle(.primary)
                         Spacer()
                         if viewModel.appIconName == choice.name {
-                            Image(sumi: "checkmark").foregroundStyle(.tint)
+                            Image(systemName: "checkmark").foregroundStyle(.tint)
                         }
                     }
                 }

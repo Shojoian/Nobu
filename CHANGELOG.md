@@ -3,6 +3,20 @@
 Each version is a release on the [Releases](https://github.com/Shojoian/Nobu/releases) page, with
 these notes.
 
+## 0.9.1
+
+### Look
+
+- The look from 0.8.4 is back, with its app icons (Classic, Dark, Midnight, Sakura and Mono) and
+  the system's icons. The Sumi look from 0.9.0 is gone: many of its icons showed as empty squares,
+  and the app icon previews were blank.
+
+### Watching
+
+- The swipe feed's buttons (episodes, comments, open in player, mini player, picture in picture,
+  fill) now float over the feed instead of riding in each page, so a tap reaches them while the
+  feed scrolls.
+
 ## 0.9.0
 
 ### Look

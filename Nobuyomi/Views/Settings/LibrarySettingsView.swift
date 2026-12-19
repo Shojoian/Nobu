@@ -84,7 +84,6 @@ struct LibrarySettingsView: View {
 
             LibraryUpdateRulesSection()
         }
-        .sumiList()
         .navigationTitle("Library")
         .navigationBarTitleDisplayMode(.inline)
         .alert(item: Binding(

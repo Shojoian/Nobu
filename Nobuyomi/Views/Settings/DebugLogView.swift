@@ -41,7 +41,6 @@ struct DebugLogView: View {
                 }
             }
         }
-        .sumiList()
         .searchable(text: $viewModel.searchText)
         .navigationTitle("Debug Logs")
         .navigationBarTitleDisplayMode(.inline)
@@ -50,13 +49,13 @@ struct DebugLogView: View {
                 Button {
                     Task { await viewModel.fetchLogs() }
                 } label: {
-                    Image(sumi: "arrow.clockwise")
+                    Image(systemName: "arrow.clockwise")
                         .accessibilityLabel("Refresh Logs")
                 }
             }
             ToolbarItem(placement: .navigationBarTrailing) {
                 Button(action: viewModel.copyLogs) {
-                    Image(sumi: "doc.on.doc")
+                    Image(systemName: "doc.on.doc")
                         .accessibilityLabel("Copy Logs")
                 }
                 .disabled(viewModel.filteredLogs.isEmpty)

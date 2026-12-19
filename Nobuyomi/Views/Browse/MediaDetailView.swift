@@ -411,7 +411,7 @@ struct MediaDetailView<M: MediaDisplayable>: View {
                 .foregroundStyle(.secondary)
                 .frame(maxWidth: .infinity, alignment: .leading)
             Button(action: viewModel.dismissRelinkDownloadsNotice) {
-                Image(sumi: "xmark")
+                Image(systemName: "xmark")
                     .frame(minWidth: 44, minHeight: 44)
                     .contentShape(Rectangle())
             }
@@ -441,7 +441,7 @@ struct MediaDetailView<M: MediaDisplayable>: View {
     private func detailFailureBanner(message: String, needsSignIn: Bool, notice: MediaDetailOfflineNotice?) -> some View {
         VStack(spacing: 12) {
             if let notice, notice.kind == .offline {
-                Image(sumi: "wifi.slash")
+                Image(systemName: "wifi.slash")
                     .font(.system(size: 36, weight: .thin))
                     .foregroundStyle(.secondary)
                 Text(String(
@@ -456,7 +456,7 @@ struct MediaDetailView<M: MediaDisplayable>: View {
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
             } else {
-                Image(sumi: "exclamationmark.triangle")
+                Image(systemName: "exclamationmark.triangle")
                     .font(.system(size: 36, weight: .thin))
                     .foregroundStyle(.red)
                 Text(message)
@@ -489,7 +489,7 @@ struct MediaDetailView<M: MediaDisplayable>: View {
                 Button {
                     viewModel.resumeReading()
                 } label: {
-                    Label(resumeTitle, sumi: resumeIcon)
+                    Label(resumeTitle, systemImage: resumeIcon)
                     .font(.subheadline.weight(.semibold))
                     .frame(maxWidth: .infinity)
                 }
@@ -601,7 +601,7 @@ struct MediaDetailView<M: MediaDisplayable>: View {
                     } label: {
                         Label(
                             order.localizedTitle,
-                            sumi: viewModel.sortOrder == order ? "checkmark" : order.icon
+                            systemImage: viewModel.sortOrder == order ? "checkmark" : order.icon
                         )
                     }
                 }
@@ -614,7 +614,7 @@ struct MediaDetailView<M: MediaDisplayable>: View {
                     } label: {
                         Label(
                             option.localizedTitle,
-                            sumi: viewModel.filterOption == option
+                            systemImage: viewModel.filterOption == option
                                 ? "checkmark"
                                 : option.icon
                         )
@@ -630,7 +630,7 @@ struct MediaDetailView<M: MediaDisplayable>: View {
                         viewModel.filterOption = .all
                     }
                 } label: {
-                    Label("Reset Filters", sumi: "arrow.counterclockwise")
+                    Label("Reset Filters", systemImage: "arrow.counterclockwise")
                 }
             }
         } label: {
@@ -711,14 +711,14 @@ struct MediaDetailView<M: MediaDisplayable>: View {
                     viewModel.performDownloadAction(action, for: chapter)
                 }
             } label: {
-                Label { action.title } icon: { Image(sumi: action.systemImage) }
+                Label { action.title } icon: { Image(systemName: action.systemImage) }
             }
         }
     }
 
     private var relinkBanner: some View {
         VStack(spacing: 16) {
-            Image(sumi: "link.badge.plus")
+            Image(systemName: "link.badge.plus")
                 .font(.system(size: 36, weight: .thin))
                 .foregroundStyle(.orange)
             VStack(spacing: 4) {
@@ -729,7 +729,7 @@ struct MediaDetailView<M: MediaDisplayable>: View {
                     .multilineTextAlignment(.center)
             }
             Button(action: viewModel.openRelink) {
-                Label("Search & Link", sumi: "magnifyingglass")
+                Label("Search & Link", systemImage: "magnifyingglass")
                     .font(.subheadline.weight(.semibold))
                     .frame(maxWidth: .infinity)
             }
@@ -784,7 +784,7 @@ struct MediaDetailView<M: MediaDisplayable>: View {
 
     private func relinkEmptyState(message: String) -> some View {
         VStack(spacing: 12) {
-            Image(sumi: "magnifyingglass")
+            Image(systemName: "magnifyingglass")
                 .font(.system(size: 36, weight: .thin))
                 .foregroundStyle(.secondary)
             Text(message)
@@ -834,14 +834,13 @@ struct MediaDetailView<M: MediaDisplayable>: View {
                             .lineLimit(1)
                     }
                     Spacer()
-                    Image(sumi: "arrow.right.circle")
+                    Image(systemName: "arrow.right.circle")
                         .foregroundStyle(Color.nobuAccent)
                 }
                 .padding(.vertical, 4)
             }
             .disabled(viewModel.isRelinkMutationInFlight)
         }
-        .sumiList()
         .listStyle(.insetGrouped)
     }
 }
@@ -869,7 +868,7 @@ private struct ActiveFilterPill: View {
         Button(action: onRemove) {
             HStack(spacing: 4) {
                 Text(label).font(.caption).fontWeight(.medium)
-                Image(sumi: "xmark").font(.system(size: 9, weight: .bold))
+                Image(systemName: "xmark").font(.system(size: 9, weight: .bold))
             }
             .padding(.horizontal, 10)
             .padding(.vertical, 5)

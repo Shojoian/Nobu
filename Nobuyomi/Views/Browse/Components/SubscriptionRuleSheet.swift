@@ -51,7 +51,6 @@ struct SubscriptionRuleSheet: View {
                 }
                 actionsSection
             }
-            .sumiList()
             .disabled(model.isWorking)
             .navigationTitle(Text("Automatic Downloads", comment: "Title of the sheet that sets up automatic downloads for a series"))
             .navigationBarTitleDisplayMode(.inline)

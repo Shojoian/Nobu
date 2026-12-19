@@ -106,7 +106,6 @@ struct RefreshFailuresView: View {
                 }
             }
         }
-        .sumiList()
         .navigationTitle("Update Problems")
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -163,7 +162,6 @@ struct UpcomingView: View {
                 }
             }
         }
-        .sumiList()
         .navigationTitle("Upcoming")
         .task { load() }
     }
@@ -254,7 +252,6 @@ struct StatisticsView: View {
                 ForEach(top(library.titles.map(\.source.name)), id: \.name) { LabeledContent($0.name, value: $0.count.formatted()) }
             }
         }
-        .sumiList()
         .navigationTitle("Statistics")
     }
 

@@ -142,7 +142,7 @@ struct EditionChooserSheet: View {
                                             guard let index = chosen.firstIndex(of: reference), index > 1 else { return }
                                             chosen.swapAt(index, index - 1)
                                         } label: {
-                                            Image(sumi: "arrow.up")
+                                            Image(systemName: "arrow.up")
                                         }
                                         .accessibilityLabel(Text("Move earlier", comment: "Move an approved fallback group earlier in priority order."))
                                     }
@@ -200,7 +200,6 @@ struct EditionChooserSheet: View {
                     }
                 }
             }
-            .sumiList()
             .navigationTitle(Text("Scanlators", comment: "Title of the sheet where the user chooses which scanlators to download."))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -229,7 +228,7 @@ struct EditionChooserSheet: View {
                 Text(title).foregroundColor(.primary)
                 Spacer()
                 if mode == value {
-                    Image(sumi: "checkmark").foregroundColor(.nobuAccent).accessibilityHidden(true)
+                    Image(systemName: "checkmark").foregroundColor(.nobuAccent).accessibilityHidden(true)
                 }
             }
         }
@@ -321,7 +320,7 @@ struct EditionChooserSheet: View {
                 }
                 Spacer()
                 if isChosen(option.ref) {
-                    Image(sumi: "checkmark").foregroundColor(.nobuAccent).accessibilityHidden(true)
+                    Image(systemName: "checkmark").foregroundColor(.nobuAccent).accessibilityHidden(true)
                 }
             }
         }

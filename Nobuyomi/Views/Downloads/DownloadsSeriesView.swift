@@ -24,7 +24,7 @@ struct DownloadsSeriesView: View {
                             Label {
                                 Text("Open Series", comment: "Open saved Library details; reading is through details")
                             } icon: {
-                                Image(sumi: "info.circle")
+                                Image(systemName: "info.circle")
                             }
                         }
                     }
@@ -38,7 +38,6 @@ struct DownloadsSeriesView: View {
                 Text("No downloaded chapters", comment: "Downloaded series is empty after deletion")
             }
         }
-        .sumiList()
         .navigationTitle(series?.title ?? String(localized: "Downloads", comment: "Empty downloaded series title"))
         .toolbar {
             ToolbarItem(placement: .navigationBarTrailing) { EditButton() }

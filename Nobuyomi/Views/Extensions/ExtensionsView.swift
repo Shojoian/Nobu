@@ -76,7 +76,7 @@ struct ExtensionsView: View {
                         Button {
                             showingRepos = true
                         } label: {
-                            Label("Add a repository and install extensions", sumi: "plus.circle.fill")
+                            Label("Add a repository and install extensions", systemImage: "plus.circle.fill")
                         }
                     }
                 } else if hiddenCount > 0 {
@@ -90,7 +90,6 @@ struct ExtensionsView: View {
                     }
                 }
             }
-            .sumiList()
             .listStyle(.insetGrouped)
             .listSectionSpacing(.compact)
             .scrollDismissesKeyboard(.immediately)
@@ -142,7 +141,7 @@ struct ExtensionsView: View {
         case .failed(let message):
             Section {
                 VStack(alignment: .leading, spacing: 8) {
-                    Label("The extension runtime didn't start", sumi: "exclamationmark.triangle")
+                    Label("The extension runtime didn't start", systemImage: "exclamationmark.triangle")
                         .foregroundStyle(.red)
                     Text(message)
                         .font(.footnote)
@@ -158,60 +157,6 @@ struct ExtensionsView: View {
         }
     }
 
-    /// Sumi's seal card that opens Global's trending titles.
-    private func trendingCard(_ action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            HStack(spacing: 14) {
-                Image(sumi: "flame")
-                    .font(.system(size: 26))
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Trending")
-                        .font(SumiFont.text(17, weight: .bold))
-                    Text("This season, across every source")
-                        .font(SumiFont.caption)
-                        .opacity(0.85)
-                }
-                Spacer(minLength: 0)
-                Image(sumi: "chevron.right")
-                    .font(.system(size: 16))
-            }
-            .foregroundStyle(Color.nobuOnAccent)
-            .padding(16)
-            .background(Color.nobuAccent, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-            .contentShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
-        }
-        .buttonStyle(.plain)
-        .padding(.horizontal, 16)
-        .accessibilityLabel(Text("Trending"))
-    }
-
-    /// The kinds as Sumi's chips: one on at a time.
-    private var kindChips: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
-                kindChip(title: String(localized: "All"), kind: .all)
-                kindChip(title: String(localized: "Anime"), kind: .anime)
-                kindChip(title: String(localized: "Manga"), kind: .manga)
-                if hasNovels {
-                    kindChip(title: String(localized: "Novels"), kind: .novels)
-                }
-            }
-            .padding(.horizontal, 16)
-        }
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel(Text("Kind"))
-    }
-
-    private func kindChip(title: String, kind chipKind: BrowseKind) -> some View {
-        Button {
-            kind = chipKind
-        } label: {
-            NobuChip(title: title, isOn: kind == chipKind)
-        }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(kind == chipKind ? .isSelected : [])
-    }
-
     /// The header, the search field, extension updates and the kinds, above the sources.
     private var top: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -225,7 +170,7 @@ struct ExtensionsView: View {
                 Button {
                     showingRepos = true
                 } label: {
-                    NobuPillIcon(systemImage: "puzzlepiece.extension")
+                    NobuPillIcon(systemImage: "square.grid.2x2")
                 }
                 .accessibilityLabel(Text("Extensions"))
                 .disabled(store.status != .ready)
@@ -238,11 +183,17 @@ struct ExtensionsView: View {
             }
             // Typing narrows the sources; Search sends it to every source.
             NobuSearchField(Text("Search every source"), text: $query, onSubmit: searchEverySource)
-            if let openGlobal {
-                trendingCard(openGlobal)
-            }
             updatesBanner
-            kindChips
+            Picker("Kind", selection: $kind) {
+                Text("All").tag(BrowseKind.all)
+                Text("Anime").tag(BrowseKind.anime)
+                Text("Manga").tag(BrowseKind.manga)
+                if hasNovels {
+                    Text("Novels").tag(BrowseKind.novels)
+                }
+            }
+            .pickerStyle(.segmented)
+            .padding(.horizontal, 16)
         }
         .padding(.bottom, 4)
     }
@@ -339,7 +290,7 @@ struct ExtensionsView: View {
                         Button {
                             pins.toggle(source)
                         } label: {
-                            Label(pins.isPinned(source) ? "Unpin" : "Pin", sumi: pins.isPinned(source) ? "pin.slash" : "pin")
+                            Label(pins.isPinned(source) ? "Unpin" : "Pin", systemImage: pins.isPinned(source) ? "pin.slash" : "pin")
                         }
                         .tint(.nobuAccent)
                     }
@@ -347,13 +298,13 @@ struct ExtensionsView: View {
                         Button {
                             pins.toggle(source)
                         } label: {
-                            Label(pins.isPinned(source) ? "Unpin" : "Pin to Top", sumi: pins.isPinned(source) ? "pin.slash" : "pin")
+                            Label(pins.isPinned(source) ? "Unpin" : "Pin to Top", systemImage: pins.isPinned(source) ? "pin.slash" : "pin")
                         }
                         if !source.isLocal {
                             Button {
                                 settingsSource = source
                             } label: {
-                                Label("Settings", sumi: "gearshape")
+                                Label("Settings", systemImage: "gearshape")
                             }
                         }
                     }
@@ -388,7 +339,7 @@ extension ExtensionsView {
                 .font(.subheadline.weight(.semibold))
                 .buttonStyle(.borderless)
             } else {
-                Image(sumi: "chevron.right")
+                Image(systemName: "chevron.right")
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(.tertiary)
                     .accessibilityHidden(true)
@@ -397,7 +348,7 @@ extension ExtensionsView {
                 Button {
                     settingsSource = source
                 } label: {
-                    Image(sumi: "gearshape")
+                    Image(systemName: "gearshape")
                         .font(.body)
                         .frame(minWidth: 44, minHeight: 44)
                         .contentShape(Rectangle())
@@ -426,7 +377,7 @@ private struct SourceRow: View {
             }
             Spacer(minLength: 0)
             if isPinned {
-                Image(sumi: "pin.fill")
+                Image(systemName: "pin.fill")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -445,7 +396,7 @@ struct ExtensionIcon: View {
             if let image = state.image {
                 image.resizable().scaledToFit()
             } else {
-                Image(sumi: kind == .anime ? "play.rectangle.fill" : "book.closed.fill")
+                Image(systemName: kind == .anime ? "play.rectangle.fill" : "book.closed.fill")
                     .font(.system(size: 17))
                     .foregroundStyle(Color.nobuAccent)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -513,7 +464,6 @@ struct LanguageFilterView: View {
                     }
                 }
             }
-            .sumiList()
             .navigationTitle("Languages")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -569,7 +519,6 @@ struct ExtensionReposView: View {
                     repositorySections
                 }
             }
-            .sumiList()
             .listSectionSpacing(.compact)
             .scrollDismissesKeyboard(.immediately)
             .navigationTitle("Extensions")
@@ -650,7 +599,7 @@ struct ExtensionReposView: View {
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         if let repo = repoName(of: ext) {
-                            Label(repo, sumi: "shippingbox")
+                            Label(repo, systemImage: "shippingbox")
                                 .font(.caption2)
                                 .foregroundStyle(.tertiary)
                                 .lineLimit(1)
@@ -665,14 +614,14 @@ struct ExtensionReposView: View {
                     Button(role: .destructive) {
                         uninstall(ext.packageName)
                     } label: {
-                        Label("Uninstall", sumi: "trash")
+                        Label("Uninstall", systemImage: "trash")
                     }
                 }
                 .contextMenu {
                     Button(role: .destructive) {
                         uninstall(ext.packageName)
                     } label: {
-                        Label("Uninstall", sumi: "trash")
+                        Label("Uninstall", systemImage: "trash")
                     }
                 }
             }
@@ -761,7 +710,7 @@ struct ExtensionReposView: View {
                     Button(role: .destructive) {
                         store.removeRepo(url)
                     } label: {
-                        Label("Remove", sumi: "trash")
+                        Label("Remove", systemImage: "trash")
                     }
                 }
             }
@@ -818,7 +767,7 @@ struct RepoExtensionsView: View {
     var body: some View {
         List {
             if let loadError {
-                Label(loadError, sumi: "exclamationmark.triangle")
+                Label(loadError, systemImage: "exclamationmark.triangle")
                     .foregroundStyle(.red)
             } else if store.repos[repoURL] == nil {
                 HStack(spacing: 12) {
@@ -858,7 +807,6 @@ struct RepoExtensionsView: View {
                 }
             }
         }
-        .sumiList()
         .navigationTitle(store.repos[repoURL]?.name ?? String(localized: "Extensions"))
         .searchable(text: $query)
         .toolbar {
@@ -866,7 +814,7 @@ struct RepoExtensionsView: View {
                 Button {
                     showingLanguages = true
                 } label: {
-                    Label("Languages", sumi: languages.enabledLanguages == nil ? "character.bubble" : "character.bubble.fill")
+                    Label("Languages", systemImage: languages.enabledLanguages == nil ? "character.bubble" : "character.bubble.fill")
                 }
             }
         }
@@ -934,7 +882,7 @@ struct RepoExtensionsView: View {
                     Menu {
                         Button("Uninstall", role: .destructive) { uninstall(ext) }
                     } label: {
-                        Label("Installed", sumi: "checkmark.circle.fill")
+                        Label("Installed", systemImage: "checkmark.circle.fill")
                             .labelStyle(.iconOnly)
                             .font(.title3)
                             .foregroundStyle(.green)

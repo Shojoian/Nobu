@@ -1076,7 +1076,6 @@
     "Backup Error" : {},
     "Backup State" : {},
     "Best Match" : {},
-    "Black" : {},
     "Brightness" : {},
     "Browse" : {},
     "Browse Discover" : {},
@@ -2340,7 +2339,6 @@
     },
     "Paginating..." : {},
     "Paging" : {},
-    "Paper" : {},
     "Part of the backup is damaged or from an unsupported version." : {},
     "Paused" : {
       "comment" : "Automatic downloads: status of a rule the person paused"
@@ -2357,7 +2355,6 @@
     "Paused read progress for this source is deleted without being sent. Your local reading history is unchanged." : {},
     "Paused read progress was recorded before this source's server or account settings changed. It is sent to the server and account configured now. Nothing is sent until you confirm." : {},
     "Personal Access Token" : {},
-    "Pine" : {},
     "Planning" : {},
     "Playback stopped because the source or network settings changed. Try again." : {
       "comment" : "Video player error when settings changed while an episode was loading or playing."
@@ -2781,7 +2778,6 @@
       }
     },
     "Scrolling" : {},
-    "Seal" : {},
     "Seamless Reading" : {},
     "Search" : {},
     "Search %@" : {},
@@ -3006,7 +3002,6 @@
     "Subtitles" : {
       "comment" : "Subtitle button when no subtitle is selected"
     },
-    "Sumi" : {},
     "Summer" : {
       "comment" : "Anime season"
     },
@@ -3239,7 +3234,6 @@
     "This saved copy is no longer available." : {
       "comment" : "Reader failure after choosing a specific downloaded alternative that became unavailable."
     },
-    "This season, across every source" : {},
     "This series is no longer available on MangaBaka. Stop tracking it and link it again." : {},
     "This source can't list more uploads. The chapter list is unchanged." : {
       "comment" : "Scanlator sheet: the source does not offer a list of every upload, so nothing was added to the chapter list."

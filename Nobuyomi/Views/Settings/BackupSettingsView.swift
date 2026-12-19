@@ -30,7 +30,7 @@ struct BackupSettingsView: View {
             Section(header: Text("Export")) {
                 Button(action: { _ = viewModel.beginExport() }) {
                     HStack {
-                        Label("Create Backup", sumi: "square.and.arrow.up")
+                        Label("Create Backup", systemImage: "square.and.arrow.up")
                         Spacer()
                         if viewModel.managerSnapshot.isExporting {
                             ProgressView()
@@ -46,7 +46,7 @@ struct BackupSettingsView: View {
             ) {
                 Button(action: requestImport) {
                     HStack {
-                        Label("Restore from Backup", sumi: "square.and.arrow.down")
+                        Label("Restore from Backup", systemImage: "square.and.arrow.down")
                         Spacer()
                         if viewModel.managerSnapshot.isRestoring
                             || viewModel.operationKind == .mergeAnalysis
@@ -59,7 +59,6 @@ struct BackupSettingsView: View {
                 .disabled(uiTestRestoreUnavailable)
             }
         }
-        .sumiList()
         .navigationTitle("Backup & Restore")
         .fileExporter(
             isPresented: Binding(

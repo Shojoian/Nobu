@@ -15,7 +15,6 @@ struct NobuyomiApp: App {
     private static let refreshTaskIdentifier = "Na.Shojoian.Nobu.refresh"
 
     init() {
-        SumiFont.applyToNavigationBars()
         // The handler is MainActor-isolated in this target, so iOS must call it on the main queue;
         // with no queue it runs on a background one and fails the runtime isolation check.
         BGTaskScheduler.shared.register(forTaskWithIdentifier: Self.refreshTaskIdentifier, using: .main) { task in
@@ -185,7 +184,7 @@ private struct BootstrapGateView: View {
             .interactiveDismissDisabled()
         case .restoreCommittedRefreshPending:
             VStack(spacing: 16) {
-                Image(sumi: "arrow.clockwise.circle")
+                Image(systemName: "arrow.clockwise.circle")
                     .font(.largeTitle)
                 Text("Restore committed; refresh pending")
                     .font(.headline)
@@ -239,7 +238,7 @@ private struct BootstrapFailureView: View {
 
     var body: some View {
         VStack(spacing: 16) {
-            Image(sumi: "arrow.clockwise.circle")
+            Image(systemName: "arrow.clockwise.circle")
                 .font(.largeTitle)
             Text(title)
                 .font(.headline)
@@ -292,9 +291,6 @@ private struct DurableApplicationView: View {
 
     var body: some View {
         MainTabView(appScope: appScope)
-            // Sumi's paper behind every screen, and its interface face.
-            .background(Color.sumiPaper.ignoresSafeArea())
-            .font(SumiFont.text(17))
             // A minimized episode plays on in a window over every tab.
             .overlay { MiniPlayerOverlay() }
             .preferredColorScheme(settingsStore.appTheme.colorScheme)

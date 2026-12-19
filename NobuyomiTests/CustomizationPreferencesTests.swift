@@ -23,7 +23,7 @@ final class CustomizationPreferencesTests: XCTestCase {
 
     func testAccentAndLayoutsAreKept() {
         let first = CustomizationPreferences(defaults: defaults)
-        XCTAssertEqual(first.accent, .seal)
+        XCTAssertEqual(first.accent, .mint)
         XCTAssertEqual(first.layout(for: source), .comfortable)
         first.accent = .purple
         first.setLayout(.list, for: source)

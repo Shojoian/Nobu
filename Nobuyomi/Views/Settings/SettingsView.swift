@@ -101,7 +101,6 @@ struct SettingsView: View {
                     AppUpdateRows()
                 }
             }
-            .sumiList()
             .listSectionSpacing(.compact)
             .nobuTabRoot(Text("More"))
             .sheet(isPresented: $showingLanguages) {

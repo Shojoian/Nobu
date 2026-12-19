@@ -1109,7 +1109,7 @@ private struct MangaContinuousChapterPrompt: View {
     private var content: some View {
         VStack(spacing: 16) {
             if let notice {
-                Image(sumi: notice.systemImage)
+                Image(systemName: notice.systemImage)
                     .font(.system(size: 40))
                     .foregroundColor(.white)
                     .accessibilityHidden(true)
@@ -1118,11 +1118,11 @@ private struct MangaContinuousChapterPrompt: View {
                 case .loading:
                     ProgressView().tint(.white)
                 case .tap:
-                    Image(sumi: isNext ? "arrow.down.circle" : "arrow.up.circle")
+                    Image(systemName: isNext ? "arrow.down.circle" : "arrow.up.circle")
                         .font(.system(size: 40))
                         .foregroundColor(.white)
                 case .failed:
-                    Image(sumi: "arrow.clockwise.circle")
+                    Image(systemName: "arrow.clockwise.circle")
                         .font(.system(size: 40))
                         .foregroundColor(.white)
                 }

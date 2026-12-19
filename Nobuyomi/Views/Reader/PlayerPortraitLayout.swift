@@ -68,8 +68,7 @@ struct PlayerPortraitPanel: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        // Sumi's night paper under the episodes.
-        .background(Color.sumiPaper)
+        .background(Color(.systemBackground))
         .environment(\.colorScheme, .dark)
     }
 
@@ -134,7 +133,7 @@ struct PlayerErrorView: View {
 
     private var details: some View {
         VStack(spacing: 18) {
-            Image(sumi: "play.slash.fill")
+            Image(systemName: "play.slash.fill")
                 .font(.system(size: 48))
                 .foregroundStyle(.white.opacity(0.8))
             Text("This episode didn't load")
@@ -163,7 +162,7 @@ struct PlayerCloseButton: View {
 
     var body: some View {
         Button(action: action) {
-            Image(sumi: "xmark")
+            Image(systemName: "xmark")
                 .font(.system(size: 17, weight: .bold))
                 .foregroundStyle(.white)
                 .frame(width: 44, height: 44)

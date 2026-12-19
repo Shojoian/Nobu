@@ -85,7 +85,6 @@ struct StorageSettingsView: View {
                 .disabled(viewModel.isClearingCache)
             }
         }
-        .sumiList()
         .navigationTitle("Storage")
         .navigationBarTitleDisplayMode(.inline)
         .task {

@@ -44,7 +44,7 @@ struct TrackerSheetOrchestrator: View {
     private var unauthenticatedView: some View {
         NavigationView {
             VStack(spacing: 20) {
-                Image(sumi: "exclamationmark.triangle")
+                Image(systemName: "exclamationmark.triangle")
                     .font(.system(size: 50))
                     .foregroundColor(.orange)
                 Text("No Trackers Authenticated")
@@ -77,12 +77,11 @@ struct TrackerSheetOrchestrator: View {
                             .font(.caption)
                             .foregroundColor(provider.isTracked ? .green : .secondary)
                             .padding(.trailing, 4)
-                        Image(sumi: "chevron.right")
+                        Image(systemName: "chevron.right")
                             .foregroundColor(.gray)
                     }
                 }
             }
-            .sumiList()
             .task { selectionViewModel.start() }
             .onDisappear(perform: selectionViewModel.cancelOwnedWork)
             .navigationTitle("Select Tracker")
@@ -167,7 +166,7 @@ struct TrackerSearchSheet: View {
         NavigationView {
             VStack {
                 HStack {
-                    Image(sumi: "magnifyingglass")
+                    Image(systemName: "magnifyingglass")
                         .foregroundColor(.gray)
                     TextField(
                         "Search \(viewModel.providerName)",
@@ -211,7 +210,6 @@ struct TrackerSearchSheet: View {
                         viewModel.select(mediaID: media.id)
                     }
                 }
-                .sumiList()
 
                 if let attribution = viewModel.attribution {
                     Text(attribution)
@@ -321,7 +319,7 @@ private struct TrackerSearchResultRow: View {
             Spacer()
 
             if isSelected {
-                Image(sumi: "checkmark.circle.fill")
+                Image(systemName: "checkmark.circle.fill")
                     .foregroundColor(.green)
                     .font(.title2)
             }
@@ -352,7 +350,7 @@ struct TrackerDetailsSheet: View {
                 }
             case .failure:
                 VStack(spacing: 12) {
-                    Image(sumi: "exclamationmark.triangle.fill")
+                    Image(systemName: "exclamationmark.triangle.fill")
                         .foregroundColor(.orange)
                     Text(viewModel.remoteLoadErrorMessage ?? String(localized: "Tracker progress is unavailable."))
                         .font(.caption)
@@ -366,7 +364,6 @@ struct TrackerDetailsSheet: View {
                 detailsForm
             }
         }
-        .sumiList()
         .navigationTitle("Update Entry")
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(viewModel.isDurableOperationInFlight)
@@ -550,7 +547,7 @@ struct TrackerDetailsSheet: View {
                     : "")
             ) {
                 Button(action: viewModel.prepareLocalProgressSync) {
-                    Label("Sync Local History", sumi: "arrow.triangle.2.circlepath")
+                    Label("Sync Local History", systemImage: "arrow.triangle.2.circlepath")
                 }
 
                 Button(action: viewModel.openExternalURL) {
@@ -558,7 +555,7 @@ struct TrackerDetailsSheet: View {
                         if viewModel.isOpeningExternalURL {
                             ProgressView()
                         }
-                        Label("View on \(viewModel.providerName)", sumi: "safari")
+                        Label("View on \(viewModel.providerName)", systemImage: "safari")
                     }
                 }
                 .disabled(viewModel.isOpeningExternalURL)
@@ -570,7 +567,7 @@ struct TrackerDetailsSheet: View {
                                 ProgressView()
                                     .accessibilityLabel("Stopping tracking")
                             }
-                            Label("Stop Tracking", sumi: "link")
+                            Label("Stop Tracking", systemImage: "link")
                                 .foregroundColor(.red)
                         }
                     }
