@@ -184,12 +184,13 @@ final class PlayerChromeModel: ObservableObject {
         if let subtitled, !subtitled.isInUse, subtitled.player !== host?.playerLayer.player {
             endSubtitledPictureInPicture()
         }
-        if usesOverlaySubtitles, let host, subtitled == nil,
+        let wanted = usesOverlaySubtitles && PlaybackPreferences.shared.subtitlesInPictureInPicture
+        if wanted, let host, subtitled == nil,
            let player = host.playerLayer.player,
            let made = SubtitledPictureInPicture(player: player, playerLayer: host.playerLayer) {
             subtitled = made
             host.overlay = made.displayLayer
-        } else if !usesOverlaySubtitles, subtitled?.isInUse != true {
+        } else if !wanted, subtitled?.isInUse != true {
             endSubtitledPictureInPicture()
         }
         pictureInPicture?.canStartPictureInPictureAutomaticallyFromInline = subtitled == nil

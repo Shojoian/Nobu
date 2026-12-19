@@ -87,6 +87,11 @@ final class PlaybackPreferences {
     var opensVerticalInFeed: Bool {
         didSet { defaults.set(opensVerticalInFeed, forKey: Keys.verticalInFeed) }
     }
+    /// With Apple's player, picture in picture draws the subtitles from a separate file over the video.
+    /// Off by default: it draws each frame itself, which is slower to start and can't open by itself.
+    var subtitlesInPictureInPicture: Bool {
+        didSet { defaults.set(subtitlesInPictureInPicture, forKey: Keys.subtitlesInPictureInPicture) }
+    }
     /// Swiping sideways moves through the video.
     var swipesToSeek: Bool {
         didSet { defaults.set(swipesToSeek, forKey: Keys.swipesToSeek) }
@@ -124,6 +129,7 @@ final class PlaybackPreferences {
         static let swipesEpisodes = "nobu_player_swipes_between_episodes"
         static let panelUnderVideo = "nobu_player_panel_under_video"
         static let verticalInFeed = "nobu_player_vertical_in_feed"
+        static let subtitlesInPictureInPicture = "nobu_player_subtitles_in_pip"
         static let holdRate = "nobu_player_hold_rate"
         static let doubleTap = "nobu_player_double_tap_length"
         static let subtitleScale = "nobu_subtitle_scale"
@@ -158,6 +164,7 @@ final class PlaybackPreferences {
         swipesBetweenEpisodes = defaults.object(forKey: Keys.swipesEpisodes) as? Bool ?? true
         showsPanelUnderVideo = defaults.object(forKey: Keys.panelUnderVideo) as? Bool ?? true
         opensVerticalInFeed = defaults.object(forKey: Keys.verticalInFeed) as? Bool ?? true
+        subtitlesInPictureInPicture = defaults.bool(forKey: Keys.subtitlesInPictureInPicture)
         holdRate = defaults.object(forKey: Keys.holdRate) as? Double ?? 2
         doubleTapLength = defaults.object(forKey: Keys.doubleTap) as? Int ?? 10
         var style = SubtitleStyle()

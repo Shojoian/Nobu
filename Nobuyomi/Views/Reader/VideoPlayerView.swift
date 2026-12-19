@@ -11,18 +11,18 @@ struct VideoPlayerView: View {
     /// The series' episodes, for the player once it's minimized.
     private let queue: PlayerQueue?
     /// Plays the next episode; nil when there is none.
-    private let onNextEpisode: (() -> Void)?
+    let onNextEpisode: (() -> Void)?
     /// Plays another episode of the series.
     private let onPlayEpisode: ((String) -> Void)?
     /// Hands a vertical (9:16) video to the swipe feed; nil where there's no feed.
     private let onVerticalVideo: (() -> Void)?
 
     @State private var controlsVisible = true
-    @State private var hideTask: Task<Void, Never>?
-    @State private var scrubTime: Double?
-    @State private var locked = false
+    @State var hideTask: Task<Void, Never>?
+    @State var scrubTime: Double?
+    @State var locked = false
     @State private var seekFlash: SeekFlash?
-    @State private var preferences = PlaybackPreferences.shared
+    @State var preferences = PlaybackPreferences.shared
     /// Skip Intro's fixed jump was used, so it isn't offered again in this episode.
     @State private var usedFixedSkip = false
     /// Where each opening skipped by itself began: going back into one plays it.
@@ -46,7 +46,7 @@ struct VideoPlayerView: View {
     /// The sheets pause the video and resume it when they close.
     @State private var resumesAfterSheet = false
     /// Held upright, the video is in a frame at the top with the panel under it.
-    @State private var portrait = false
+    @State var portrait = false
     @State private var panelTab: PlayerPanelTab = .episodes
     @State private var showingComments = false
 
@@ -146,7 +146,10 @@ struct VideoPlayerView: View {
     private var commentsTarget: CommentsTarget? { queue?.comments?(viewModel.episode.key) }
 
     /// Filling the screen, the video and its shading reach under the notch and the home indicator.
-    private var bleed: Edge.Set { portrait ? [] : .all }
+    /// The screen model and the player's state, for the controls in PlayerControls.swift.
+    var screenModel: VideoPlayerViewModel { viewModel }
+    var playerChrome: PlayerChromeModel { chrome }
+    var bleed: Edge.Set { portrait ? [] : .all }
 
     /// A keyboard's space, arrows and escape.
     private var keyCommands: some View {
@@ -318,7 +321,7 @@ struct VideoPlayerView: View {
                         .padding(.vertical, 4)
                         .background(.black.opacity(style.hasBackground ? 0.35 : 0), in: RoundedRectangle(cornerRadius: 6))
                         .padding(.horizontal, landscape ? 60 : 16)
-                        .padding(.bottom, (controlsVisible && !locked ? (landscape ? 96 : 120) : 18) + geometry.size.height * 0.6 * style.raise)
+                        .padding(.bottom, (controlsVisible && !locked ? (landscape ? 96 : portrait ? 64 : 120) : 18) + geometry.size.height * 0.6 * style.raise)
                         .animation(.easeOut(duration: 0.2), value: controlsVisible)
                 }
             }
@@ -379,7 +382,7 @@ struct VideoPlayerView: View {
             }
         }
         .padding(.trailing, 16)
-        .padding(.bottom, controlsVisible ? 96 : 24)
+        .padding(.bottom, controlsVisible ? (portrait ? 64 : 96) : 24)
     }
 
     private func skipOpeningAutomatically(at now: Double) {
@@ -516,7 +519,7 @@ struct VideoPlayerView: View {
         updateNowPlaying()
     }
 
-    private func setFillsScreen(_ fills: Bool) {
+    func setFillsScreen(_ fills: Bool) {
         chrome.setFillsScreen(fills)
         #if canImport(Libmpv)
         (viewModel.playbackSurface as? MPVPlaybackSurface)?.setFillsScreen(fills)
@@ -645,7 +648,7 @@ struct VideoPlayerView: View {
     }
 
     /// Hides the controls after a few seconds of playback without interaction.
-    private func scheduleHide() {
+    func scheduleHide() {
         hideTask?.cancel()
         guard controlsVisible else { return }
         hideTask = Task {
@@ -657,32 +660,7 @@ struct VideoPlayerView: View {
 
     // MARK: - Controls
 
-    private func controls(video: Anime.Video) -> some View {
-        ZStack {
-            // Shading so white controls read over bright video.
-            VStack(spacing: 0) {
-                LinearGradient(colors: [.black.opacity(0.7), .clear], startPoint: .top, endPoint: .bottom)
-                    .frame(height: 130)
-                Spacer()
-                LinearGradient(colors: [.clear, .black.opacity(0.75)], startPoint: .top, endPoint: .bottom)
-                    .frame(height: 170)
-            }
-            .ignoresSafeArea(edges: bleed)
-            .allowsHitTesting(false)
-
-            VStack(spacing: 0) {
-                topBar(video: video)
-                Spacer()
-                centerControls
-                Spacer()
-                bottomBar
-            }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 8)
-        }
-    }
-
-    private func topBar(video: Anime.Video) -> some View {
+    func topBar(video: Anime.Video) -> some View {
         HStack(spacing: 12) {
             roundButton("chevron.down", label: "Minimize", action: minimize)
 
@@ -894,92 +872,6 @@ struct VideoPlayerView: View {
                 Text(tracks.first(where: \.isSelected)?.name ?? String(localized: "Off"))
             }
             .pickerStyle(.menu)
-        }
-    }
-
-    private var centerControls: some View {
-        HStack(spacing: 44) {
-            iconButton("gobackward.10", label: "Back 10 Seconds", size: 26) { chrome.skip(by: -10); scheduleHide() }
-            Button {
-                chrome.togglePlay()
-                scheduleHide()
-            } label: {
-                ZStack {
-                    if chrome.isBuffering {
-                        ProgressView()
-                            .progressViewStyle(CircularProgressViewStyle(tint: .white))
-                            .scaleEffect(1.3)
-                    } else {
-                        Image(systemName: chrome.isPlaying ? "pause.fill" : "play.fill")
-                            .font(.system(size: 34, weight: .bold))
-                            .foregroundStyle(.white)
-                    }
-                }
-                .frame(width: 70, height: 70)
-                .background(.white.opacity(0.16), in: Circle())
-            }
-            .accessibilityLabel(Text(chrome.isPlaying ? "Pause" : "Play"))
-            iconButton("goforward.10", label: "Forward 10 Seconds", size: 26) { chrome.skip(by: 10); scheduleHide() }
-        }
-    }
-
-    private var bottomBar: some View {
-        let duration = max(viewModel.duration, 0)
-        let shown = scrubTime ?? chrome.pendingSeek ?? viewModel.currentTime
-        return VStack(spacing: 6) {
-            HStack(spacing: 10) {
-                Text(Self.formattedTime(shown))
-                    .monospacedDigit()
-                Slider(
-                    value: Binding(
-                        get: { min(shown, max(duration, 1)) },
-                        set: { scrubTime = $0 }
-                    ),
-                    in: 0...max(duration, 1),
-                    onEditingChanged: { editing in
-                        if editing {
-                            hideTask?.cancel()
-                        } else if let target = scrubTime {
-                            chrome.seek(to: target)
-                            scrubTime = nil
-                            scheduleHide()
-                        }
-                    }
-                )
-                .tint(.nobuAccent)
-                .seekPreview(time: scrubTime, surface: viewModel.playbackSurface)
-                Text(duration > 0 ? Self.formattedTime(duration) : "--:--")
-                    .monospacedDigit()
-            }
-            .font(.caption.weight(.medium))
-            .foregroundStyle(.white)
-
-            HStack(spacing: 8) {
-                pillButton("lock.fill", title: nil, label: "Lock Controls") {
-                    locked = true
-                    scheduleHide()
-                }
-                pillButton(
-                    chrome.fillsScreen ? "rectangle.arrowtriangle.2.inward" : "rectangle.arrowtriangle.2.outward",
-                    title: nil,
-                    label: "Fill Screen"
-                ) {
-                    setFillsScreen(!chrome.fillsScreen)
-                }
-                pillButton("rotate.right", title: nil, label: "Rotate") {
-                    OrientationLock.toggle()
-                }
-                Spacer()
-                pillButton("forward.fill", title: "+\(preferences.skipLength)s", label: "Skip Forward") {
-                    chrome.skip(by: Double(preferences.skipLength))
-                    scheduleHide()
-                }
-                if let onNextEpisode {
-                    pillButton("forward.end.fill", title: String(localized: "Next"), label: "Next Episode") {
-                        onNextEpisode()
-                    }
-                }
-            }
         }
     }
 
