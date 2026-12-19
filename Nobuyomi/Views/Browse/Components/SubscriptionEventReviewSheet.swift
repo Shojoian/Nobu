@@ -8,7 +8,7 @@ struct SubscriptionCandidateRowView: View {
     var body: some View {
         HStack(alignment: .top, spacing: 10) {
             if let isSelected {
-                Image(sumi: isSelected ? "checkmark.circle.fill" : "circle")
+                Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
                     .foregroundColor(isSelected ? .nobuAccent : .secondary)
                     .accessibilityHidden(true)
             }
@@ -33,7 +33,7 @@ struct SubscriptionCandidateRowView: View {
             }
             Spacer(minLength: 0)
             if row.isLocked {
-                Image(sumi: "lock.fill")
+                Image(systemName: "lock.fill")
                     .foregroundColor(.secondary)
                     .accessibilityLabel(Text("Locked", comment: "Review row: the chapter is locked behind a paywall"))
             }
@@ -97,7 +97,6 @@ struct SubscriptionEventReviewSheet: View {
                     }
                 }
             }
-            .sumiList()
             .navigationTitle(Text("New Chapters", comment: "Title of the sheet where the person decides about new chapters of a rule"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

@@ -40,7 +40,6 @@ struct SearchFilterSheet: View {
                     if section.flags.contains(.page) {
                         NavigationLink {
                             Form { sectionRows(section, visibleIDs: presentation.visibleControlIDs) }
-                            .sumiList()
                                 .navigationTitle(section.title)
                         } label: {
                             VStack(alignment: .leading) {
@@ -61,7 +60,6 @@ struct SearchFilterSheet: View {
                     }
                 }
             }
-            .sumiList()
             .navigationTitle("Filters")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -98,7 +96,7 @@ struct SearchFilterSheet: View {
                     optionCatalog: optionCatalogs[control.id]
                 )
             } else {
-                Label("This filter requires a newer version of Nobuyomi.", sumi: "exclamationmark.triangle")
+                Label("This filter requires a newer version of Nobuyomi.", systemImage: "exclamationmark.triangle")
                     .foregroundStyle(.secondary)
             }
         }

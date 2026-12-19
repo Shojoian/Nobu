@@ -17,7 +17,6 @@ struct MergeResolverView: View {
                     }
                 }
             }
-            .sumiList()
             .navigationTitle("Resolve Conflicting Data")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -95,10 +94,10 @@ struct ConflictDetailCard: View {
                     Spacer()
                     Group {
                         if isSelected {
-                            Image(sumi: "checkmark.circle.fill")
+                            Image(systemName: "checkmark.circle.fill")
                                 .foregroundColor(.nobuOnAccent)
                         } else {
-                            Image(sumi: "circle")
+                            Image(systemName: "circle")
                                 .foregroundColor(.secondary)
                         }
                     }
@@ -106,11 +105,11 @@ struct ConflictDetailCard: View {
                 }
 
                 VStack(alignment: .leading, spacing: 2) {
-                    Label(category ?? String(localized: "Uncategorized"), sumi: "folder")
+                    Label(category ?? String(localized: "Uncategorized"), systemImage: "folder")
                         .font(.caption2)
                         .foregroundColor(isSelected ? .nobuOnAccent : .primary)
 
-                    Label("\(history) history entries", sumi: "text.book.closed")
+                    Label("\(history) history entries", systemImage: "text.book.closed")
                         .font(.caption2)
                         .foregroundColor(isSelected ? .nobuOnAccent : .primary)
                 }

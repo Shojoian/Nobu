@@ -293,7 +293,7 @@ struct DiscoverDetailView: View {
                                 .frame(width: 40, height: 40)
                                 .clipShape(RoundedRectangle(cornerRadius: 8))
                         } else {
-                            Image(sumi: "puzzlepiece.extension.fill")
+                            Image(systemName: "puzzlepiece.extension.fill")
                                 .foregroundStyle(Color.nobuAccent).imageScale(.large)
                                 .frame(width: 40, height: 40)
                         }
@@ -351,7 +351,7 @@ struct DiscoverDetailView: View {
                 matchesList(matches)
             case .noCompatiblePlugins:
                 VStack(spacing: 12) {
-                    Image(sumi: "puzzlepiece.extension")
+                    Image(systemName: "puzzlepiece.extension")
                         .font(.system(size: 36, weight: .thin))
                         .foregroundStyle(.secondary)
                     Text("No plugins installed")
@@ -368,7 +368,7 @@ struct DiscoverDetailView: View {
                 .padding(.horizontal, 16)
             case .empty:
                 VStack(spacing: 12) {
-                    Image(sumi: "magnifyingglass")
+                    Image(systemName: "magnifyingglass")
                         .font(.system(size: 36, weight: .thin))
                         .foregroundStyle(.secondary)
                     Text("No matches found")
@@ -386,7 +386,7 @@ struct DiscoverDetailView: View {
                     }
 
                     HStack {
-                        Image(sumi: "exclamationmark.triangle.fill")
+                        Image(systemName: "exclamationmark.triangle.fill")
                             .foregroundStyle(.orange)
                         Text("Some plugins failed: \(failedPlugins.joined(separator: ", "))")
                             .font(.caption)
@@ -396,7 +396,7 @@ struct DiscoverDetailView: View {
                 }
             case .fatalFailure(let error):
                 VStack(spacing: 12) {
-                    Image(sumi: "exclamationmark.triangle")
+                    Image(systemName: "exclamationmark.triangle")
                         .font(.system(size: 36, weight: .thin))
                         .foregroundStyle(.red)
                     Text("Error")
@@ -489,7 +489,7 @@ struct SourceDestinationHost: View {
                     resolverViewModel.manualDestinationPopRequested()
                 } label: {
                     HStack(spacing: 4) {
-                        Image(sumi: "chevron.backward")
+                        Image(systemName: "chevron.backward")
                         Text("Back")
                     }
                 }
@@ -569,7 +569,7 @@ private struct DiscoverRecommendationCard: View {
             } else {
                 ZStack {
                     Color.nobuCardBackground
-                    Image(sumi: "photo.on.rectangle.angled").foregroundStyle(.tertiary)
+                    Image(systemName: "photo.on.rectangle.angled").foregroundStyle(.tertiary)
                 }
                 .frame(width: 110, height: 160)
                 .cornerRadius(8)
@@ -613,7 +613,7 @@ private struct ResolvedSourceRow: View {
                     .clipShape(RoundedRectangle(cornerRadius: 8))
                     .opacity(match.decision == .discard ? 0.4 : 1.0)
             } else {
-                Image(sumi: "puzzlepiece.extension.fill")
+                Image(systemName: "puzzlepiece.extension.fill")
                     .foregroundStyle(Color.nobuAccent).imageScale(.large)
                     .frame(width: 40, height: 40)
                     .opacity(match.decision == .discard ? 0.4 : 1.0)
@@ -641,7 +641,7 @@ private struct ResolvedSourceRow: View {
                     Button("Confirm", action: onConfirm)
                     Button("Reject", role: .destructive, action: onReject)
                 } label: {
-                    Image(sumi: "ellipsis.circle")
+                    Image(systemName: "ellipsis.circle")
                         .foregroundStyle(.secondary)
                         .padding(8)
                 }

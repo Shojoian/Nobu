@@ -35,7 +35,7 @@ struct SourceView: View {
                     searchControls
                     if viewModel.hasSettings {
                         Button(action: { viewModel.showSettings = true }) {
-                            Image(sumi: "gear")
+                            Image(systemName: "gear")
                         }
                         .accessibilityLabel("Source settings")
                     }
@@ -170,7 +170,7 @@ struct SourceView: View {
                         .font(.headline)
                         .foregroundColor(.primary)
                 } icon: {
-                    Image(sumi: "archivebox.fill")
+                    Image(systemName: "archivebox.fill")
                         .foregroundStyle(.orange)
                 }
                 Spacer()
@@ -193,7 +193,7 @@ struct SourceView: View {
                 if viewModel.isDeletingArchivedPlugin {
                     ProgressView().frame(maxWidth: .infinity)
                 } else {
-                    Label("Remove Plugin", sumi: "trash")
+                    Label("Remove Plugin", systemImage: "trash")
                         .frame(maxWidth: .infinity)
                 }
             }
@@ -228,7 +228,7 @@ struct SourceView: View {
                                 .font(.title2)
                                 .fontWeight(.bold)
                                 .foregroundColor(.primary)
-                            Image(sumi: "chevron.right")
+                            Image(systemName: "chevron.right")
                                 .foregroundColor(.secondary)
                         }
                     }
@@ -395,7 +395,7 @@ struct SourceView: View {
                                 Text(link.title)
                                     .font(.body)
                                 Spacer()
-                                Image(sumi: "chevron.right")
+                                Image(systemName: "chevron.right")
                             }
                             .padding()
                             .background(Color(.secondarySystemBackground))
@@ -457,14 +457,14 @@ struct SourceView: View {
                             viewModel.selectSort(.select(option.value))
                         } label: {
                             if (viewModel.filterValues[sort.id] ?? sort.kind.defaultValue) == .select(option.value) {
-                                Label(option.label, sumi: "checkmark")
+                                Label(option.label, systemImage: "checkmark")
                             } else {
                                 Text(option.label)
                             }
                         }
                     }
                 } label: {
-                    Image(sumi: "arrow.up.arrow.down")
+                    Image(systemName: "arrow.up.arrow.down")
                 }
                 .disabled(!viewModel.sortEnabled)
                 .accessibilityLabel("Sort")
@@ -472,7 +472,7 @@ struct SourceView: View {
             }
             if !capabilities.sections.isEmpty {
                 Button { viewModel.showSearchFilters = true } label: {
-                    Image(sumi: "line.3.horizontal.decrease.circle")
+                    Image(systemName: "line.3.horizontal.decrease.circle")
                 }
                 .disabled(!viewModel.filtersEnabled)
                 .accessibilityLabel("Filters")
@@ -682,7 +682,7 @@ private struct SourceHomeButton: View {
             action()
             dismissSearch()
         } label: {
-            Image(sumi: "house")
+            Image(systemName: "house")
                 .frame(width: 44, height: 44)
         }
         .accessibilityLabel("Source home")
@@ -700,14 +700,13 @@ private struct SourceSettingsUnavailableView: View {
         NavigationView {
             Form {
                 Section {
-                    Label("These settings can't be shown.", sumi: "exclamationmark.triangle.fill")
+                    Label("These settings can't be shown.", systemImage: "exclamationmark.triangle.fill")
                         .foregroundColor(.red)
                     Text(reason)
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
             }
-            .sumiList()
             .navigationTitle("\(pluginName) Settings")
             .navigationBarTitleDisplayMode(.inline)
             .navigationBarItems(trailing: Button("Done") { dismiss() })

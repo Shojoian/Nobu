@@ -282,7 +282,7 @@ struct ExtensionLibraryView: View {
                         NavigationLink {
                             RefreshFailuresView(readerFactory: readerFactory)
                         } label: {
-                            Label("\(library.refreshFailures.count) titles couldn't be checked", sumi: "exclamationmark.triangle")
+                            Label("\(library.refreshFailures.count) titles couldn't be checked", systemImage: "exclamationmark.triangle")
                                 .font(.footnote)
                         }
                         .padding(.horizontal, 16)
@@ -422,15 +422,10 @@ struct ExtensionLibraryView: View {
     /// What was read or watched last, as wide cards that resume it.
     private var continueShelf: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("Continue")
-                .font(SumiFont.label)
-                .textCase(.uppercase)
-                .tracking(0.7)
-                .foregroundStyle(Color.sumiInkSoft)
-                .accessibilityAddTraits(.isHeader)
-                .padding(.horizontal, 20)
-            VStack(spacing: 10) {
-                    ForEach(continuing.prefix(3)) { record in
+            NobuSectionTitle(Text("Continue"))
+            ScrollView(.horizontal, showsIndicators: false) {
+                LazyHStack(alignment: .top, spacing: 12) {
+                    ForEach(continuing) { record in
                         NavigationLink {
                             ExtensionEntryView(
                                 source: record.source,
@@ -443,8 +438,9 @@ struct ExtensionLibraryView: View {
                         }
                         .buttonStyle(.plain)
                     }
+                }
+                .padding(.horizontal, 16)
             }
-            .padding(.horizontal, 20)
         }
         .padding(.top, 4)
     }
@@ -533,39 +529,39 @@ struct ExtensionLibraryView: View {
             isSelecting = true
             selection = [title.id]
         } label: {
-            Label("Select", sumi: "checkmark.circle")
+            Label("Select", systemImage: "checkmark.circle")
         }
         Button {
             selection = [title.id]
             showingCategories = true
         } label: {
-            Label("Categories", sumi: "folder")
+            Label("Categories", systemImage: "folder")
         }
         Button {
             selection = [title.id]
             showingSeries = true
         } label: {
-            Label("Series", sumi: "square.stack")
+            Label("Series", systemImage: "square.stack")
         }
         Button {
             library.setPinned(title.pinned != true, title.source, entryURL: title.entry.url)
         } label: {
-            Label(title.pinned == true ? "Unpin" : "Pin to Top", sumi: title.pinned == true ? "pin.slash" : "pin")
+            Label(title.pinned == true ? "Unpin" : "Pin to Top", systemImage: title.pinned == true ? "pin.slash" : "pin")
         }
         Button {
             mark([title], read: true)
         } label: {
-            Label("Mark All as Read", sumi: "checkmark.circle.fill")
+            Label("Mark All as Read", systemImage: "checkmark.circle.fill")
         }
         Button {
             downloadUnread([title], limit: 5)
         } label: {
-            Label("Download Next 5 Unread", sumi: "arrow.down.circle")
+            Label("Download Next 5 Unread", systemImage: "arrow.down.circle")
         }
         Button(role: .destructive) {
             library.remove(title.source, entryURL: title.entry.url)
         } label: {
-            Label("Remove from Library", sumi: "heart.slash")
+            Label("Remove from Library", systemImage: "heart.slash")
         }
     }
 
@@ -574,40 +570,40 @@ struct ExtensionLibraryView: View {
         Button {
             Task { await library.refresh() }
         } label: {
-            Label("Check for New Chapters", sumi: "arrow.clockwise")
+            Label("Check for New Chapters", systemImage: "arrow.clockwise")
         }
         Button {
             isSelecting = true
         } label: {
-            Label("Select", sumi: "checkmark.circle")
+            Label("Select", systemImage: "checkmark.circle")
         }
         Button {
             showingManager = true
         } label: {
-            Label("Edit Categories", sumi: "folder")
+            Label("Edit Categories", systemImage: "folder")
         }
         Button {
             randomTitle = titles.randomElement()
         } label: {
-            Label("Open a Random Title", sumi: "dice")
+            Label("Open a Random Title", systemImage: "dice")
         }
         .disabled(titles.isEmpty)
         Divider()
         Button {
             showingUpcoming = true
         } label: {
-            Label("Upcoming", sumi: "calendar")
+            Label("Upcoming", systemImage: "calendar")
         }
         Button {
             showingStatistics = true
         } label: {
-            Label("Statistics", sumi: "chart.bar")
+            Label("Statistics", systemImage: "chart.bar")
         }
     }
 
     private var emptyState: some View {
         VStack(spacing: 12) {
-            Image(sumi: "heart.circle.fill")
+            Image(systemName: "heart.circle.fill")
                 .font(.system(size: 56))
                 .foregroundStyle(.red.opacity(0.85))
             Text("Your library is empty")
@@ -656,7 +652,7 @@ struct ExtensionLibraryView: View {
 
     private func selectionButton(_ systemImage: String, label: LocalizedStringKey, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Image(sumi: systemImage)
+            Image(systemName: systemImage)
                 .font(.title3)
                 .frame(maxWidth: .infinity, minHeight: 36)
         }
@@ -709,8 +705,7 @@ private struct LibraryCover: View {
                 }
             if display == .comfortable {
                 Text(title.entry.title)
-                    .font(SumiFont.text(13, weight: .semibold, relativeTo: .caption))
-                    .foregroundStyle(Color.sumiInk)
+                    .font(.caption.weight(.semibold))
                     .lineLimit(2)
                     .multilineTextAlignment(.leading)
             }
@@ -736,7 +731,7 @@ private struct LibraryListRow: View {
     var body: some View {
         HStack(spacing: 12) {
             if let isSelected {
-                Image(sumi: isSelected ? "checkmark.circle.fill" : "circle")
+                Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
                     .foregroundStyle(isSelected ? Color.nobuAccent : Color.secondary)
             }
             CoverImage(url: title.entry.thumbnailUrl, source: title.source, entryURL: title.entry.url)
@@ -760,41 +755,35 @@ private struct LibraryListRow: View {
     }
 }
 
-/// A title to pick up again: a card with its cover, where reading or watching stopped, and a play
-/// button, as in Sumi.
+/// A title to pick up again: its cover, wide, and where reading or watching stopped.
 private struct ContinueCard: View {
     let record: HistoryRecord
 
     var body: some View {
-        HStack(spacing: 14) {
+        VStack(alignment: .leading, spacing: 2) {
             CoverImage(url: record.entry.thumbnailUrl, source: record.source, entryURL: record.entry.url)
-                .frame(width: 58, height: 87)
-                .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
-            VStack(alignment: .leading, spacing: 4) {
-                Text(record.entry.title)
-                    .font(SumiFont.text(16, weight: .semibold))
-                    .foregroundStyle(Color.sumiInk)
-                    .lineLimit(2)
-                    .multilineTextAlignment(.leading)
-                Text(verbatim: "\(detail) · \(record.source.name)")
-                    .font(SumiFont.caption)
-                    .foregroundStyle(Color.sumiInkSoft)
-                    .lineLimit(1)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            Image(sumi: "play.fill")
-                .font(.system(size: 18))
-                .foregroundStyle(isAnime ? Color.sumiPaper : Color.sumiOnSeal)
-                .frame(width: 44, height: 44)
-                .background(isAnime ? Color.sumiInk : Color.sumiSeal, in: Circle())
-                .accessibilityHidden(true)
+                .frame(width: 244, height: 137)
+                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .overlay(alignment: .bottomLeading) {
+                    Image(systemName: record.source.kind == .anime ? "play.fill" : "book.fill")
+                        .font(.system(size: 14, weight: .bold))
+                        .foregroundStyle(.white)
+                        .frame(width: 34, height: 34)
+                        .background(.black.opacity(0.55), in: Circle())
+                        .padding(10)
+                }
+                .padding(.bottom, 6)
+            Text(record.entry.title)
+                .font(.subheadline.weight(.semibold))
+                .lineLimit(1)
+            Text(verbatim: detail)
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
         }
-        .padding(12)
-        .sumiCard()
+        .frame(width: 244, alignment: .leading)
         .contentShape(Rectangle())
     }
-
-    private var isAnime: Bool { record.source.kind == .anime }
 
     /// The chapter or episode, and for an episode the time it stopped at.
     private var detail: String {
@@ -817,16 +806,16 @@ private struct LibraryBadges: View {
     var body: some View {
         HStack(spacing: 4) {
             if showsUnread, preferences.showsUnread, let unread = title.unreadCount, unread > 0 {
-                badge(Text("\(unread)"), color: .sumiSeal, foreground: .sumiOnSeal)
+                badge(Text("\(unread)"), color: .nobuAccent)
             }
             if preferences.showsDownloaded {
                 let count = downloads.downloads(for: title.source, entryURL: title.entry.url).count
-                if count > 0 { badge(Text("\(count)"), color: .sumiPine) }
+                if count > 0 { badge(Text("\(count)"), color: .green) }
             }
             if preferences.showsLanguage, !title.source.lang.isEmpty {
                 badge(Text(title.source.lang.uppercased()), color: .black.opacity(0.55))
             }
-            Image(sumi: title.source.kind == .anime ? "play.rectangle.fill" : "book.closed.fill")
+            Image(systemName: title.source.kind == .anime ? "play.rectangle.fill" : "book.closed.fill")
                 .font(.caption2)
                 .foregroundStyle(.white)
                 .padding(4)
@@ -834,10 +823,10 @@ private struct LibraryBadges: View {
         }
     }
 
-    private func badge(_ text: Text, color: Color, foreground: Color = .white) -> some View {
+    private func badge(_ text: Text, color: Color) -> some View {
         text
-            .font(SumiFont.text(11, weight: .bold, relativeTo: .caption2))
-            .foregroundStyle(foreground)
+            .font(.caption2.weight(.bold))
+            .foregroundStyle(.white)
             .padding(.horizontal, 6)
             .padding(.vertical, 2)
             .background(color, in: Capsule())
@@ -880,7 +869,6 @@ private struct LibraryOptionsSheet: View {
                 case .display: displaySections
                 }
             }
-            .sumiList()
             .navigationTitle("Sort and Filter")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -961,12 +949,11 @@ private struct LibraryOptionsSheet: View {
                     Text(genre).foregroundStyle(.primary)
                     Spacer()
                     if preferences.genres.contains(genre) {
-                        Image(sumi: "checkmark").foregroundStyle(Color.nobuAccent)
+                        Image(systemName: "checkmark").foregroundStyle(Color.nobuAccent)
                     }
                 }
             }
         }
-        .sumiList()
         .navigationTitle("Genres")
     }
 }

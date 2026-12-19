@@ -41,14 +41,14 @@ struct SubtitleStyleSection: View {
     var body: some View {
         Section {
             HStack {
-                Image(sumi: "textformat.size.smaller")
+                Image(systemName: "textformat.size.smaller")
                 Slider(value: $preferences.subtitleStyle.scale, in: 0.6...2, step: 0.1) { Text("Size") }
-                Image(sumi: "textformat.size.larger")
+                Image(systemName: "textformat.size.larger")
             }
             HStack {
-                Image(sumi: "arrow.down.to.line")
+                Image(systemName: "arrow.down.to.line")
                 Slider(value: $preferences.subtitleStyle.raise, in: 0...1, step: 0.05) { Text("Height") }
-                Image(sumi: "arrow.up.to.line")
+                Image(systemName: "arrow.up.to.line")
             }
             Picker("Color", selection: $preferences.subtitleStyle.color) {
                 ForEach(Self.colors, id: \.value) { Text($0.name).tag($0.value) }
@@ -129,7 +129,7 @@ struct PlayerEpisodeList: View {
                             .multilineTextAlignment(.leading)
                         Spacer(minLength: 8)
                         if episode.key == currentKey {
-                            Image(sumi: "play.fill")
+                            Image(systemName: "play.fill")
                                 .foregroundStyle(Color.nobuAccent)
                         }
                     }

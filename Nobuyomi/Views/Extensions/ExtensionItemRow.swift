@@ -27,7 +27,7 @@ struct ItemRow: View {
             VStack(alignment: .leading, spacing: 3) {
                 HStack(alignment: .firstTextBaseline, spacing: 5) {
                     if isBookmarked {
-                        Image(sumi: "bookmark.fill")
+                        Image(systemName: "bookmark.fill")
                             .font(.caption)
                             .foregroundStyle(Color.nobuAccent)
                             .accessibilityLabel(Text("Bookmarked"))
@@ -72,7 +72,7 @@ struct ItemRow: View {
             }
             Spacer(minLength: 0)
             if isRead {
-                Image(sumi: "checkmark")
+                Image(systemName: "checkmark")
                     .font(.caption.weight(.bold))
                     .foregroundStyle(.tertiary)
                     .accessibilityLabel(Text(isAnime ? "Watched" : "Read"))
@@ -96,13 +96,13 @@ struct DownloadButton: View {
             switch state {
             case .none:
                 Button(action: onDownload) {
-                    Image(sumi: "arrow.down.circle")
+                    Image(systemName: "arrow.down.circle")
                         .foregroundStyle(.secondary)
                 }
                 .accessibilityLabel(Text("Download"))
             case .queued:
                 Button(action: onCancel) {
-                    Image(sumi: "clock")
+                    Image(systemName: "clock")
                         .foregroundStyle(.secondary)
                 }
                 .accessibilityLabel(Text("Queued, tap to cancel"))
@@ -115,16 +115,16 @@ struct DownloadButton: View {
             case .downloaded:
                 Menu {
                     Button(role: .destructive, action: onDelete) {
-                        Label("Delete Download", sumi: "trash")
+                        Label("Delete Download", systemImage: "trash")
                     }
                 } label: {
-                    Image(sumi: "arrow.down.circle.fill")
+                    Image(systemName: "arrow.down.circle.fill")
                         .foregroundStyle(.green)
                 }
                 .accessibilityLabel(Text("Downloaded"))
             case .failed:
                 Button(action: onDownload) {
-                    Image(sumi: "exclamationmark.arrow.circlepath")
+                    Image(systemName: "exclamationmark.arrow.circlepath")
                         .foregroundStyle(.orange)
                 }
                 .accessibilityLabel(Text("Download failed, tap to retry"))

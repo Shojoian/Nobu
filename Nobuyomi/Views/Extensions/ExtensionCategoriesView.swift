@@ -31,7 +31,7 @@ struct ExtensionCategoriesSheet: View {
                                     .foregroundStyle(.primary)
                                 Spacer()
                                 if chosen.contains(category.id) {
-                                    Image(sumi: "checkmark")
+                                    Image(systemName: "checkmark")
                                         .foregroundStyle(Color.nobuAccent)
                                 }
                             }
@@ -47,7 +47,6 @@ struct ExtensionCategoriesSheet: View {
                     }
                 }
             }
-            .sumiList()
             .navigationTitle("Categories")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -122,7 +121,6 @@ struct ExtensionCategoryManagerView: View {
                 }
             }
         }
-        .sumiList()
         .navigationTitle("Categories")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { EditButton() }

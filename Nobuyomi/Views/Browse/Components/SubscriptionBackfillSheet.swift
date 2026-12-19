@@ -34,7 +34,6 @@ struct SubscriptionBackfillSheet: View {
                     loaded
                 }
             }
-            .sumiList()
             .navigationTitle(Text("Unread Chapters", comment: "Title of the sheet where the person approves unread chapters for download"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

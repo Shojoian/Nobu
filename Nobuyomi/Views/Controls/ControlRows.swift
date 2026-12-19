@@ -51,7 +51,7 @@ struct ControlValueRow: View {
                 // Settings renders its credential-backed editor before reaching this row.
                 EmptyView()
             case .unsupported(let tag):
-                Label("This control type (\(tag)) is not supported.", sumi: "questionmark.circle")
+                Label("This control type (\(tag)) is not supported.", systemImage: "questionmark.circle")
                     .foregroundColor(.secondary)
             }
             if let summary = control.summary, !summary.isEmpty {

@@ -155,7 +155,7 @@ struct MatchPicker: View {
                     RoundedRectangle(cornerRadius: 7, style: .continuous)
                         .strokeBorder(Color(.systemGray3), lineWidth: 2)
                 } else {
-                    Image(sumi: match == .only ? "checkmark" : "minus")
+                    Image(systemName: match == .only ? "checkmark" : "minus")
                         .font(.system(size: 13, weight: .heavy))
                         .foregroundStyle(match == .only ? Color.nobuOnAccent : Color.white)
                 }
@@ -232,7 +232,6 @@ struct ItemOptionsSheet: View {
                     }
                 }
             }
-            .sumiList()
             .navigationTitle("Sort & Filter")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

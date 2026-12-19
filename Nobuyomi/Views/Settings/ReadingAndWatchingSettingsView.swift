@@ -89,7 +89,6 @@ struct ReadingAndWatchingSettingsView: View {
                 Text("Some extensions say where the opening and ending are, and the button jumps exactly past them. Otherwise AniSkip, a list its users keep, is asked for the episode's times, which sends the title and episode number to aniskip.com and anilist.co. When neither knows, the button jumps by the skip length. Automatic skipping needs known times.")
             }
         }
-        .sumiList()
         .navigationTitle("Reading and Watching")
         .navigationBarTitleDisplayMode(.inline)
     }

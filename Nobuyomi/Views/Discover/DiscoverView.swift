@@ -72,7 +72,7 @@ struct DiscoverView: View {
 
     private var noSearchResultsView: some View {
         VStack(spacing: 12) {
-            Image(sumi: "magnifyingglass")
+            Image(systemName: "magnifyingglass")
                 .font(.system(size: 48, weight: .thin))
                 .foregroundStyle(.secondary)
             Text("No results found")
@@ -181,7 +181,7 @@ struct DiscoverView: View {
             HStack(spacing: 4) {
                 Text(label)
                     .font(.caption.weight(.medium))
-                Image(sumi: "xmark")
+                Image(systemName: "xmark")
                     .font(.caption2.weight(.bold))
             }
             .padding(.horizontal, 10)
@@ -513,7 +513,7 @@ struct DiscoverSearchRow: View {
                     }
                     if let score = media.averageScore {
                         HStack(spacing: 2) {
-                            Image(sumi: "star.fill")
+                            Image(systemName: "star.fill")
                                 .font(.caption2)
                             Text("\(score)%")
                                 .font(.caption2.weight(.medium))

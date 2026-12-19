@@ -49,7 +49,6 @@ struct DiscoverFilterView: View {
                 countrySection
                 tagSection
             }
-            .sumiList()
             .navigationTitle("Filters")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -122,7 +121,7 @@ struct DiscoverFilterView: View {
                     Button {
                         localFilters.year = nil
                     } label: {
-                        Image(sumi: "xmark.circle.fill")
+                        Image(systemName: "xmark.circle.fill")
                             .foregroundStyle(.secondary)
                     }
                     .buttonStyle(.plain)
@@ -207,7 +206,7 @@ struct DiscoverFilterView: View {
                         Text(DiscoverOptionLabels.format(value)).foregroundColor(.primary)
                         Spacer()
                         if localFilters.format == value {
-                            Image(sumi: "checkmark")
+                            Image(systemName: "checkmark")
                                 .foregroundColor(.nobuAccent)
                                 .font(.body.weight(.semibold))
                         }
@@ -230,7 +229,7 @@ struct DiscoverFilterView: View {
                         Text(DiscoverOptionLabels.status(value)).foregroundColor(.primary)
                         Spacer()
                         if localFilters.status == value {
-                            Image(sumi: "checkmark")
+                            Image(systemName: "checkmark")
                                 .foregroundColor(.nobuAccent)
                                 .font(.body.weight(.semibold))
                         }
@@ -253,7 +252,7 @@ struct DiscoverFilterView: View {
                         Text(DiscoverOptionLabels.country(value)).foregroundColor(.primary)
                         Spacer()
                         if localFilters.countryOfOrigin == value {
-                            Image(sumi: "checkmark")
+                            Image(systemName: "checkmark")
                                 .foregroundColor(.nobuAccent)
                                 .font(.body.weight(.semibold))
                         }
@@ -273,7 +272,7 @@ struct DiscoverFilterView: View {
             } else {
                 // Inline search field for tags
                 HStack {
-                    Image(sumi: "magnifyingglass")
+                    Image(systemName: "magnifyingglass")
                         .foregroundStyle(.secondary)
                     TextField("Search tags...", text: $tagSearchText)
                         .disableAutocorrection(true)
@@ -281,7 +280,7 @@ struct DiscoverFilterView: View {
                         Button {
                             tagSearchText = ""
                         } label: {
-                            Image(sumi: "xmark.circle.fill")
+                            Image(systemName: "xmark.circle.fill")
                                 .foregroundStyle(.secondary)
                         }
                         .buttonStyle(.plain)
@@ -366,7 +365,7 @@ struct DiscoverFilterView: View {
         return Button(action: onTap) {
             HStack(spacing: 4) {
                 if isExcluded {
-                    Image(sumi: "minus")
+                    Image(systemName: "minus")
                         .font(.caption2.weight(.bold))
                 }
                 Text(label)

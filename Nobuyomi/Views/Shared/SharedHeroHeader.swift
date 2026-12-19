@@ -115,7 +115,7 @@ public struct SharedHeroHeader: View {
             } else {
                 ZStack {
                     Color.nobuCardBackground
-                    Image(sumi: "photo.on.rectangle.angled").foregroundStyle(.tertiary)
+                    Image(systemName: "photo.on.rectangle.angled").foregroundStyle(.tertiary)
                 }
             }
         }
