@@ -158,6 +158,60 @@ struct ExtensionsView: View {
         }
     }
 
+    /// Sumi's seal card that opens Global's trending titles.
+    private func trendingCard(_ action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 14) {
+                Image(sumi: "flame")
+                    .font(.system(size: 26))
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Trending")
+                        .font(SumiFont.text(17, weight: .bold))
+                    Text("This season, across every source")
+                        .font(SumiFont.caption)
+                        .opacity(0.85)
+                }
+                Spacer(minLength: 0)
+                Image(sumi: "chevron.right")
+                    .font(.system(size: 16))
+            }
+            .foregroundStyle(Color.nobuOnAccent)
+            .padding(16)
+            .background(Color.nobuAccent, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .padding(.horizontal, 16)
+        .accessibilityLabel(Text("Trending"))
+    }
+
+    /// The kinds as Sumi's chips: one on at a time.
+    private var kindChips: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                kindChip(title: String(localized: "All"), kind: .all)
+                kindChip(title: String(localized: "Anime"), kind: .anime)
+                kindChip(title: String(localized: "Manga"), kind: .manga)
+                if hasNovels {
+                    kindChip(title: String(localized: "Novels"), kind: .novels)
+                }
+            }
+            .padding(.horizontal, 16)
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(Text("Kind"))
+    }
+
+    private func kindChip(title: String, kind chipKind: BrowseKind) -> some View {
+        Button {
+            kind = chipKind
+        } label: {
+            NobuChip(title: title, isOn: kind == chipKind)
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(kind == chipKind ? .isSelected : [])
+    }
+
     /// The header, the search field, extension updates and the kinds, above the sources.
     private var top: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -171,7 +225,7 @@ struct ExtensionsView: View {
                 Button {
                     showingRepos = true
                 } label: {
-                    NobuPillIcon(systemImage: "square.grid.2x2")
+                    NobuPillIcon(systemImage: "puzzlepiece.extension")
                 }
                 .accessibilityLabel(Text("Extensions"))
                 .disabled(store.status != .ready)
@@ -184,17 +238,11 @@ struct ExtensionsView: View {
             }
             // Typing narrows the sources; Search sends it to every source.
             NobuSearchField(Text("Search every source"), text: $query, onSubmit: searchEverySource)
-            updatesBanner
-            Picker("Kind", selection: $kind) {
-                Text("All").tag(BrowseKind.all)
-                Text("Anime").tag(BrowseKind.anime)
-                Text("Manga").tag(BrowseKind.manga)
-                if hasNovels {
-                    Text("Novels").tag(BrowseKind.novels)
-                }
+            if let openGlobal {
+                trendingCard(openGlobal)
             }
-            .pickerStyle(.segmented)
-            .padding(.horizontal, 16)
+            updatesBanner
+            kindChips
         }
         .padding(.bottom, 4)
     }

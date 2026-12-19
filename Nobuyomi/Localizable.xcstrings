@@ -3239,6 +3239,7 @@
     "This saved copy is no longer available." : {
       "comment" : "Reader failure after choosing a specific downloaded alternative that became unavailable."
     },
+    "This season, across every source" : {},
     "This series is no longer available on MangaBaka. Stop tracking it and link it again." : {},
     "This source can't list more uploads. The chapter list is unchanged." : {
       "comment" : "Scanlator sheet: the source does not offer a list of every upload, so nothing was added to the chapter list."

@@ -2791,6 +2791,8 @@ Automatic downloads: why unread chapters cannot be listed */
 /* Reader failure after choosing a specific downloaded alternative that became unavailable. */
 "This saved copy is no longer available." = "This saved copy is no longer available.";
 
+"This season, across every source" = "This season, across every source";
+
 /* Automatic downloads: a rule for the series exists already, so a new one was not made */
 "This series already has a rule. It was reloaded." = "This series already has a rule. It was reloaded.";
 
