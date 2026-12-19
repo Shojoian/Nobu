@@ -282,7 +282,7 @@ struct ExtensionLibraryView: View {
                         NavigationLink {
                             RefreshFailuresView(readerFactory: readerFactory)
                         } label: {
-                            Label("\(library.refreshFailures.count) titles couldn't be checked", systemImage: "exclamationmark.triangle")
+                            Label("\(library.refreshFailures.count) titles couldn't be checked", sumi: "exclamationmark.triangle")
                                 .font(.footnote)
                         }
                         .padding(.horizontal, 16)
@@ -529,39 +529,39 @@ struct ExtensionLibraryView: View {
             isSelecting = true
             selection = [title.id]
         } label: {
-            Label("Select", systemImage: "checkmark.circle")
+            Label("Select", sumi: "checkmark.circle")
         }
         Button {
             selection = [title.id]
             showingCategories = true
         } label: {
-            Label("Categories", systemImage: "folder")
+            Label("Categories", sumi: "folder")
         }
         Button {
             selection = [title.id]
             showingSeries = true
         } label: {
-            Label("Series", systemImage: "square.stack")
+            Label("Series", sumi: "square.stack")
         }
         Button {
             library.setPinned(title.pinned != true, title.source, entryURL: title.entry.url)
         } label: {
-            Label(title.pinned == true ? "Unpin" : "Pin to Top", systemImage: title.pinned == true ? "pin.slash" : "pin")
+            Label(title.pinned == true ? "Unpin" : "Pin to Top", sumi: title.pinned == true ? "pin.slash" : "pin")
         }
         Button {
             mark([title], read: true)
         } label: {
-            Label("Mark All as Read", systemImage: "checkmark.circle.fill")
+            Label("Mark All as Read", sumi: "checkmark.circle.fill")
         }
         Button {
             downloadUnread([title], limit: 5)
         } label: {
-            Label("Download Next 5 Unread", systemImage: "arrow.down.circle")
+            Label("Download Next 5 Unread", sumi: "arrow.down.circle")
         }
         Button(role: .destructive) {
             library.remove(title.source, entryURL: title.entry.url)
         } label: {
-            Label("Remove from Library", systemImage: "heart.slash")
+            Label("Remove from Library", sumi: "heart.slash")
         }
     }
 
@@ -570,40 +570,40 @@ struct ExtensionLibraryView: View {
         Button {
             Task { await library.refresh() }
         } label: {
-            Label("Check for New Chapters", systemImage: "arrow.clockwise")
+            Label("Check for New Chapters", sumi: "arrow.clockwise")
         }
         Button {
             isSelecting = true
         } label: {
-            Label("Select", systemImage: "checkmark.circle")
+            Label("Select", sumi: "checkmark.circle")
         }
         Button {
             showingManager = true
         } label: {
-            Label("Edit Categories", systemImage: "folder")
+            Label("Edit Categories", sumi: "folder")
         }
         Button {
             randomTitle = titles.randomElement()
         } label: {
-            Label("Open a Random Title", systemImage: "dice")
+            Label("Open a Random Title", sumi: "dice")
         }
         .disabled(titles.isEmpty)
         Divider()
         Button {
             showingUpcoming = true
         } label: {
-            Label("Upcoming", systemImage: "calendar")
+            Label("Upcoming", sumi: "calendar")
         }
         Button {
             showingStatistics = true
         } label: {
-            Label("Statistics", systemImage: "chart.bar")
+            Label("Statistics", sumi: "chart.bar")
         }
     }
 
     private var emptyState: some View {
         VStack(spacing: 12) {
-            Image(systemName: "heart.circle.fill")
+            Image(sumi: "heart.circle.fill")
                 .font(.system(size: 56))
                 .foregroundStyle(.red.opacity(0.85))
             Text("Your library is empty")
@@ -652,7 +652,7 @@ struct ExtensionLibraryView: View {
 
     private func selectionButton(_ systemImage: String, label: LocalizedStringKey, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Image(systemName: systemImage)
+            Image(sumi: systemImage)
                 .font(.title3)
                 .frame(maxWidth: .infinity, minHeight: 36)
         }
@@ -731,7 +731,7 @@ private struct LibraryListRow: View {
     var body: some View {
         HStack(spacing: 12) {
             if let isSelected {
-                Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
+                Image(sumi: isSelected ? "checkmark.circle.fill" : "circle")
                     .foregroundStyle(isSelected ? Color.nobuAccent : Color.secondary)
             }
             CoverImage(url: title.entry.thumbnailUrl, source: title.source, entryURL: title.entry.url)
@@ -765,7 +765,7 @@ private struct ContinueCard: View {
                 .frame(width: 244, height: 137)
                 .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
                 .overlay(alignment: .bottomLeading) {
-                    Image(systemName: record.source.kind == .anime ? "play.fill" : "book.fill")
+                    Image(sumi: record.source.kind == .anime ? "play.fill" : "book.fill")
                         .font(.system(size: 14, weight: .bold))
                         .foregroundStyle(.white)
                         .frame(width: 34, height: 34)
@@ -815,7 +815,7 @@ private struct LibraryBadges: View {
             if preferences.showsLanguage, !title.source.lang.isEmpty {
                 badge(Text(title.source.lang.uppercased()), color: .black.opacity(0.55))
             }
-            Image(systemName: title.source.kind == .anime ? "play.rectangle.fill" : "book.closed.fill")
+            Image(sumi: title.source.kind == .anime ? "play.rectangle.fill" : "book.closed.fill")
                 .font(.caption2)
                 .foregroundStyle(.white)
                 .padding(4)
@@ -949,7 +949,7 @@ private struct LibraryOptionsSheet: View {
                     Text(genre).foregroundStyle(.primary)
                     Spacer()
                     if preferences.genres.contains(genre) {
-                        Image(systemName: "checkmark").foregroundStyle(Color.nobuAccent)
+                        Image(sumi: "checkmark").foregroundStyle(Color.nobuAccent)
                     }
                 }
             }

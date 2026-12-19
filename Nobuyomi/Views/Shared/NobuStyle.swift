@@ -123,7 +123,7 @@ struct NobuSearchField<Accessory: View>: View {
                 Button {
                     text = ""
                 } label: {
-                    Image(systemName: "xmark.circle.fill")
+                    Image(sumi: "xmark.circle.fill")
                         .foregroundStyle(.secondary)
                         .frame(minWidth: 32, minHeight: 44)
                         .contentShape(Rectangle())
@@ -214,7 +214,7 @@ struct NobuChip: View {
             }
             Text(title)
             if opensMenu {
-                Image(systemName: "chevron.down")
+                Image(sumi: "chevron.down")
                     .font(.caption2.weight(.bold))
             }
         }

@@ -94,10 +94,10 @@ struct ConflictDetailCard: View {
                     Spacer()
                     Group {
                         if isSelected {
-                            Image(systemName: "checkmark.circle.fill")
+                            Image(sumi: "checkmark.circle.fill")
                                 .foregroundColor(.nobuOnAccent)
                         } else {
-                            Image(systemName: "circle")
+                            Image(sumi: "circle")
                                 .foregroundColor(.secondary)
                         }
                     }
@@ -105,11 +105,11 @@ struct ConflictDetailCard: View {
                 }
 
                 VStack(alignment: .leading, spacing: 2) {
-                    Label(category ?? String(localized: "Uncategorized"), systemImage: "folder")
+                    Label(category ?? String(localized: "Uncategorized"), sumi: "folder")
                         .font(.caption2)
                         .foregroundColor(isSelected ? .nobuOnAccent : .primary)
 
-                    Label("\(history) history entries", systemImage: "text.book.closed")
+                    Label("\(history) history entries", sumi: "text.book.closed")
                         .font(.caption2)
                         .foregroundColor(isSelected ? .nobuOnAccent : .primary)
                 }

@@ -16,7 +16,7 @@ struct CategoryAssignmentSheet: View {
                     if viewModel.userCategories.isEmpty {
                         Section {
                             VStack(spacing: 12) {
-                                Image(systemName: "folder.badge.plus")
+                                Image(sumi: "folder.badge.plus")
                                     .font(.system(size: 32, weight: .thin))
                                     .foregroundStyle(.secondary)
                                 Text("No custom lists yet")
@@ -47,7 +47,7 @@ struct CategoryAssignmentSheet: View {
                         Button {
                             viewModel.presentAddCategory()
                         } label: {
-                            Label("New List", systemImage: "plus")
+                            Label("New List", sumi: "plus")
                                 .font(.body.weight(.medium))
                         }
                         .disabled(viewModel.isCreatingAndAssigning)
@@ -185,13 +185,13 @@ struct CategoryAssignmentSheet: View {
                     ProgressView()
                         .accessibilityLabel("Saving")
                 } else if isLinked {
-                    Image(systemName: "checkmark.circle.fill")
+                    Image(sumi: "checkmark.circle.fill")
                         .font(.title3)
                         .foregroundColor(.nobuAccent)
                         .transition(reduceMotion ? .identity : .scale.combined(with: .opacity))
                         .accessibilityHidden(true)
                 } else {
-                    Image(systemName: "circle")
+                    Image(sumi: "circle")
                         .font(.title3)
                         .foregroundColor(Color(.tertiaryLabel))
                         .transition(reduceMotion ? .identity : .scale.combined(with: .opacity))

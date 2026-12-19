@@ -79,7 +79,7 @@ struct MangaImage: View {
 
     private var failureView: some View {
         VStack(spacing: 12) {
-            Image(systemName: "exclamationmark.triangle")
+            Image(sumi: "exclamationmark.triangle")
                 .foregroundColor(foreground.opacity(0.7))
                 .font(.largeTitle)
             Text("Couldn't load this page")
@@ -95,7 +95,7 @@ struct MangaImage: View {
 
     private var invalidURLView: some View {
         VStack(spacing: 12) {
-            Image(systemName: "photo")
+            Image(sumi: "photo")
                 .foregroundColor(foreground.opacity(0.5))
                 .font(.largeTitle)
             Text("This page has no valid image address")

@@ -84,20 +84,26 @@ enum SumiFont {
     }
 }
 
-/// Sumi's own glyphs. Each is an asset named `nobu-<name>`, drawn on a 24-point grid with a 1.8 stroke.
-enum NobuGlyph {
+/// Sumi's own glyphs. Each is a custom symbol named `nobu.<name>`, drawn on a 24-point grid with a 1.8 stroke.
+nonisolated enum NobuGlyph {
     /// The Sumi glyph that stands in for a system symbol, or nil where Sumi has none and the
     /// symbol is kept.
     static func name(for systemName: String) -> String? {
         if let exact = map[systemName] { return exact }
-        // Variants such as `.circle`, `.fill` and `.circle.fill` share their base's glyph.
+        // Variants such as `.circle`, `.fill` and `.circle.fill` share their base's glyph. A slashed
+        // symbol (off, removed) keeps the system's, as Sumi has no slashed glyphs.
+        if systemName.contains(".slash") || exceptions.contains(systemName) { return nil }
         var base = systemName
-        for suffix in [".fill", ".circle", ".square", ".slash"] where base.hasSuffix(suffix) {
+        for suffix in [".fill", ".circle", ".square"] where base.hasSuffix(suffix) {
             base.removeLast(suffix.count)
             if let found = map[base] { return found }
         }
         return nil
     }
+
+    /// Symbols that mark a choice as on or off in pairs (a filled circle next to an empty one), so
+    /// they stay the system's to keep both halves alike.
+    static let exceptions: Set<String> = ["checkmark.circle", "checkmark.circle.fill", "circle", "largecircle.fill.circle"]
 
     /// The system symbols the app uses, matched to Sumi's glyphs.
     static let map: [String: String] = [
@@ -111,7 +117,7 @@ enum NobuGlyph {
         "line.3.horizontal.decrease": "filter", "line.3.horizontal.decrease.circle": "filter",
         "arrow.up.arrow.down": "sort", "arrow.up.and.down": "sort",
         "plus": "plus", "plus.circle": "plus", "plus.circle.fill": "plus",
-        "checkmark": "check", "checkmark.circle": "check", "checkmark.circle.fill": "check",
+        "checkmark": "check",
         "xmark": "close", "xmark.circle.fill": "close",
         "chevron.left": "back", "chevron.backward": "back", "chevron.right": "chev",
         "arrow.down.circle": "download", "arrow.down.circle.fill": "download", "arrow.down.to.line": "download",
@@ -135,11 +141,11 @@ enum NobuGlyph {
         "textformat": "textsize", "textformat.size": "textsize",
         "chart.bar": "chart", "chart.bar.fill": "chart",
         "checkmark.shield": "shield", "hand.raised.fill": "shield",
-        "wifi": "wifi", "wifi.slash": "wifi", "wifi.exclamationmark": "wifi",
+        "wifi": "wifi", "wifi.exclamationmark": "wifi",
         "internaldrive.fill": "storage", "externaldrive.badge.exclamationmark": "storage", "archivebox.fill": "storage",
         "puzzlepiece.extension": "extension", "puzzlepiece.extension.fill": "extension",
         "shippingbox": "repo", "server.rack": "repo",
-        "eye": "eye", "eye.slash": "eye",
+        "eye": "eye",
         "book": "book", "book.fill": "book", "book.closed": "book", "text.book.closed": "book",
         "calendar": "calendar", "folder": "folder", "folder.badge.plus": "folder",
         "link": "link", "link.badge.plus": "link",
@@ -164,19 +170,47 @@ struct NobuSymbol: View {
     @ScaledMetric private var scale: CGFloat = 1
 
     var body: some View {
+        // A Sumi glyph fills 88% of its point size, as tall as a system symbol of the same size.
+        Image(sumi: systemName)
+            .font(.system(size: size * scale / 0.88))
+            .frame(width: size * scale, height: size * scale)
+            .accessibilityHidden(true)
+    }
+}
+
+extension Image {
+    /// Sumi's glyph for a system symbol name (a custom symbol, so it follows the font like the
+    /// system's own), or the system symbol where Sumi has none.
+    nonisolated init(sumi systemName: String) {
         if let glyph = NobuGlyph.name(for: systemName) {
-            Image("nobu-" + glyph)
-                .renderingMode(.template)
-                .resizable()
-                .scaledToFit()
-                .frame(width: size * scale, height: size * scale)
-                .accessibilityHidden(true)
+            self.init("nobu." + glyph)
         } else {
-            Image(systemName: systemName)
-                .font(.system(size: size * 0.82, weight: .medium))
-                .frame(width: size * scale, height: size * scale)
-                .accessibilityHidden(true)
+            self.init(systemName: systemName)
         }
+    }
+}
+
+extension Label where Title == Text, Icon == Image {
+    /// `Label(_:systemImage:)` with Sumi's glyph in place of the system symbol.
+    init(_ titleKey: LocalizedStringKey, sumi systemName: String) {
+        self.init { Text(titleKey) } icon: { Image(sumi: systemName) }
+    }
+
+    @_disfavoredOverload
+    init<S: StringProtocol>(_ title: S, sumi systemName: String) {
+        self.init { Text(title) } icon: { Image(sumi: systemName) }
+    }
+}
+
+extension Button where Label == SwiftUI.Label<Text, Image> {
+    /// `Button(_:systemImage:role:action:)` with Sumi's glyph.
+    init(_ titleKey: LocalizedStringKey, sumi systemName: String, role: ButtonRole? = nil, action: @escaping () -> Void) {
+        self.init(role: role, action: action) { SwiftUI.Label(titleKey, sumi: systemName) }
+    }
+
+    @_disfavoredOverload
+    init<S: StringProtocol>(_ title: S, sumi systemName: String, role: ButtonRole? = nil, action: @escaping () -> Void) {
+        self.init(role: role, action: action) { SwiftUI.Label(title, sumi: systemName) }
     }
 }
 

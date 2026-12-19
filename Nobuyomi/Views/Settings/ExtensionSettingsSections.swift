@@ -120,7 +120,7 @@ struct AppLockSection: View {
                 get: { lock.isEnabled },
                 set: { newValue in Task { await lock.setEnabled(newValue) } }
             )) {
-                Label("Require Face ID or Passcode", systemImage: "lock")
+                Label("Require Face ID or Passcode", sumi: "lock")
             }
             if lock.isEnabled {
                 Picker("Lock", selection: $lock.delay) {
@@ -131,7 +131,7 @@ struct AppLockSection: View {
                 }
             }
             Toggle(isOn: $lock.hidesInSwitcher) {
-                Label("Hide in App Switcher", systemImage: "rectangle.on.rectangle.slash")
+                Label("Hide in App Switcher", sumi: "rectangle.on.rectangle.slash")
             }
             if let failure = lock.failure {
                 Text(failure)

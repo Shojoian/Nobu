@@ -44,7 +44,7 @@ struct TrackerSheetOrchestrator: View {
     private var unauthenticatedView: some View {
         NavigationView {
             VStack(spacing: 20) {
-                Image(systemName: "exclamationmark.triangle")
+                Image(sumi: "exclamationmark.triangle")
                     .font(.system(size: 50))
                     .foregroundColor(.orange)
                 Text("No Trackers Authenticated")
@@ -77,7 +77,7 @@ struct TrackerSheetOrchestrator: View {
                             .font(.caption)
                             .foregroundColor(provider.isTracked ? .green : .secondary)
                             .padding(.trailing, 4)
-                        Image(systemName: "chevron.right")
+                        Image(sumi: "chevron.right")
                             .foregroundColor(.gray)
                     }
                 }
@@ -166,7 +166,7 @@ struct TrackerSearchSheet: View {
         NavigationView {
             VStack {
                 HStack {
-                    Image(systemName: "magnifyingglass")
+                    Image(sumi: "magnifyingglass")
                         .foregroundColor(.gray)
                     TextField(
                         "Search \(viewModel.providerName)",
@@ -319,7 +319,7 @@ private struct TrackerSearchResultRow: View {
             Spacer()
 
             if isSelected {
-                Image(systemName: "checkmark.circle.fill")
+                Image(sumi: "checkmark.circle.fill")
                     .foregroundColor(.green)
                     .font(.title2)
             }
@@ -350,7 +350,7 @@ struct TrackerDetailsSheet: View {
                 }
             case .failure:
                 VStack(spacing: 12) {
-                    Image(systemName: "exclamationmark.triangle.fill")
+                    Image(sumi: "exclamationmark.triangle.fill")
                         .foregroundColor(.orange)
                     Text(viewModel.remoteLoadErrorMessage ?? String(localized: "Tracker progress is unavailable."))
                         .font(.caption)
@@ -547,7 +547,7 @@ struct TrackerDetailsSheet: View {
                     : "")
             ) {
                 Button(action: viewModel.prepareLocalProgressSync) {
-                    Label("Sync Local History", systemImage: "arrow.triangle.2.circlepath")
+                    Label("Sync Local History", sumi: "arrow.triangle.2.circlepath")
                 }
 
                 Button(action: viewModel.openExternalURL) {
@@ -555,7 +555,7 @@ struct TrackerDetailsSheet: View {
                         if viewModel.isOpeningExternalURL {
                             ProgressView()
                         }
-                        Label("View on \(viewModel.providerName)", systemImage: "safari")
+                        Label("View on \(viewModel.providerName)", sumi: "safari")
                     }
                 }
                 .disabled(viewModel.isOpeningExternalURL)
@@ -567,7 +567,7 @@ struct TrackerDetailsSheet: View {
                                 ProgressView()
                                     .accessibilityLabel("Stopping tracking")
                             }
-                            Label("Stop Tracking", systemImage: "link")
+                            Label("Stop Tracking", sumi: "link")
                                 .foregroundColor(.red)
                         }
                     }

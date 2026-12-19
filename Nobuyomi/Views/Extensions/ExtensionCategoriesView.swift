@@ -31,7 +31,7 @@ struct ExtensionCategoriesSheet: View {
                                     .foregroundStyle(.primary)
                                 Spacer()
                                 if chosen.contains(category.id) {
-                                    Image(systemName: "checkmark")
+                                    Image(sumi: "checkmark")
                                         .foregroundStyle(Color.nobuAccent)
                                 }
                             }

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="3300" height="2200">
+ <!--glyph: "", point size: 100.0, font version: "", template writer version: "138.0.0"-->
+ <g id="Notes">
+  <rect height="2200" id="artboard" style="fill:white;opacity:1" width="3300" x="0" y="0"/>
+  <line style="fill:none;stroke:black;opacity:1;stroke-width:0.5;" x1="263" x2="3036" y1="292" y2="292"/>
+  <text style="stroke:none;fill:black;font-family:sans-serif;font-size:13;font-weight:bold;" transform="matrix(1 0 0 1 263 322)">Weight/Scale Variations</text>
+  <text id="template-version" style="stroke:none;fill:black;font-family:sans-serif;font-size:13;" transform="matrix(1 0 0 1 3036 1933)">Template v.3.0</text>
+ </g>
+ <g id="Guides">
+  <line id="Baseline-S" style="fill:none;stroke:#27AAE1;opacity:1;stroke-width:0.5;" x1="263" x2="3036" y1="696" y2="696"/>
+  <line id="Capline-S" style="fill:none;stroke:#27AAE1;opacity:1;stroke-width:0.5;" x1="263" x2="3036" y1="625.541" y2="625.541"/>
+  <line id="Baseline-M" style="fill:none;stroke:#27AAE1;opacity:1;stroke-width:0.5;" x1="263" x2="3036" y1="1126" y2="1126"/>
+  <line id="Capline-M" style="fill:none;stroke:#27AAE1;opacity:1;stroke-width:0.5;" x1="263" x2="3036" y1="1055.54" y2="1055.54"/>
+  <line id="Baseline-L" style="fill:none;stroke:#27AAE1;opacity:1;stroke-width:0.5;" x1="263" x2="3036" y1="1556" y2="1556"/>
+  <line id="Capline-L" style="fill:none;stroke:#27AAE1;opacity:1;stroke-width:0.5;" x1="263" x2="3036" y1="1485.54" y2="1485.54"/>
+  <line id="left-margin-Regular-M" style="fill:none;stroke:#00AEEF;stroke-width:0.5;opacity:1.0;" x1="1400" x2="1400" y1="1030.79" y2="1150.12"/>
+  <line id="right-margin-Regular-M" style="fill:none;stroke:#00AEEF;stroke-width:0.5;opacity:1.0;" x1="1488" x2="1488" y1="1030.79" y2="1150.12"/>
+ </g>
+ <g id="Symbols">
+  <g id="Regular-M" transform="matrix(1 0 0 1 1400 1126)">
+   <path d="M56.40 -63.37 L56.47 -62.73 L56.47 -56.86 L73.33 -56.86 L73.98 -56.80 L74.60 -56.61 L75.17 -56.31 L75.67 -55.90 L76.08 -55.40 L76.38 -54.83 L76.57 -54.21 L76.63 -53.56 L76.57 -52.92 L76.38 -52.30 L76.08 -51.73 L75.67 -51.23 L75.17 -50.82 L74.60 -50.51 L73.98 -50.33 L73.33 -50.26 L69.06 -50.26 L65.62 -5.64 L65.52 -5.04 L65.30 -4.46 L64.99 -3.93 L64.58 -3.47 L64.09 -3.10 L63.54 -2.82 L62.95 -2.65 L62.33 -2.60 L25.67 -2.60 L25.05 -2.65 L24.46 -2.82 L23.91 -3.10 L23.42 -3.47 L23.01 -3.93 L22.70 -4.46 L22.48 -5.04 L22.38 -5.64 L18.94 -50.26 L14.67 -50.26 L14.02 -50.33 L13.40 -50.51 L12.83 -50.82 L12.33 -51.23 L11.92 -51.73 L11.62 -52.30 L11.43 -52.92 L11.37 -53.56 L11.43 -54.21 L11.62 -54.83 L11.92 -55.40 L12.33 -55.90 L12.83 -56.31 L13.40 -56.61 L14.02 -56.80 L14.67 -56.86 L31.53 -56.86 L31.53 -62.73 L31.60 -63.37 L31.78 -63.99 L32.09 -64.56 L32.50 -65.06 L33.00 -65.47 L33.57 -65.78 L34.19 -65.97 L34.83 -66.03 L53.17 -66.03 L53.81 -65.97 L54.43 -65.78 L55.00 -65.47 L55.50 -65.06 L55.91 -64.56 L56.22 -63.99 Z M25.56 -50.26 L28.72 -9.20 L59.28 -9.20 L62.44 -50.26 Z M49.87 -56.86 L49.87 -59.43 L38.13 -59.43 L38.13 -56.86 Z M33.62 -19.30 L33.43 -19.92 L33.37 -20.56 L33.37 -38.90 L33.43 -39.54 L33.62 -40.16 L33.92 -40.73 L34.33 -41.23 L34.83 -41.64 L35.40 -41.94 L36.02 -42.13 L36.67 -42.20 L37.31 -42.13 L37.93 -41.94 L38.50 -41.64 L39.00 -41.23 L39.41 -40.73 L39.72 -40.16 L39.90 -39.54 L39.97 -38.90 L39.97 -20.56 L39.90 -19.92 L39.72 -19.30 L39.41 -18.73 L39.00 -18.23 L38.50 -17.82 L37.93 -17.51 L37.31 -17.33 L36.67 -17.26 L36.02 -17.33 L35.40 -17.51 L34.83 -17.82 L34.33 -18.23 L33.92 -18.73 Z M48.59 -18.73 L48.28 -19.30 L48.10 -19.92 L48.03 -20.56 L48.03 -38.90 L48.10 -39.54 L48.28 -40.16 L48.59 -40.73 L49.00 -41.23 L49.50 -41.64 L50.07 -41.94 L50.69 -42.13 L51.33 -42.20 L51.98 -42.13 L52.60 -41.94 L53.17 -41.64 L53.67 -41.23 L54.08 -40.73 L54.38 -40.16 L54.57 -39.54 L54.63 -38.90 L54.63 -20.56 L54.57 -19.92 L54.38 -19.30 L54.08 -18.73 L53.67 -18.23 L53.17 -17.82 L52.60 -17.51 L51.98 -17.33 L51.33 -17.26 L50.69 -17.33 L50.07 -17.51 L49.50 -17.82 L49.00 -18.23 Z"/>
+  </g>
+ </g>
+</svg>

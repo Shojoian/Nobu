@@ -49,13 +49,13 @@ struct DebugLogView: View {
                 Button {
                     Task { await viewModel.fetchLogs() }
                 } label: {
-                    Image(systemName: "arrow.clockwise")
+                    Image(sumi: "arrow.clockwise")
                         .accessibilityLabel("Refresh Logs")
                 }
             }
             ToolbarItem(placement: .navigationBarTrailing) {
                 Button(action: viewModel.copyLogs) {
-                    Image(systemName: "doc.on.doc")
+                    Image(sumi: "doc.on.doc")
                         .accessibilityLabel("Copy Logs")
                 }
                 .disabled(viewModel.filteredLogs.isEmpty)

@@ -8,7 +8,7 @@ struct SubscriptionCandidateRowView: View {
     var body: some View {
         HStack(alignment: .top, spacing: 10) {
             if let isSelected {
-                Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
+                Image(sumi: isSelected ? "checkmark.circle.fill" : "circle")
                     .foregroundColor(isSelected ? .nobuAccent : .secondary)
                     .accessibilityHidden(true)
             }
@@ -33,7 +33,7 @@ struct SubscriptionCandidateRowView: View {
             }
             Spacer(minLength: 0)
             if row.isLocked {
-                Image(systemName: "lock.fill")
+                Image(sumi: "lock.fill")
                     .foregroundColor(.secondary)
                     .accessibilityLabel(Text("Locked", comment: "Review row: the chapter is locked behind a paywall"))
             }

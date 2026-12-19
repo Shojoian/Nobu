@@ -21,7 +21,7 @@ struct DownloadsView: View {
                         Label {
                             Text("Automatic Downloads", comment: "Downloads manager: opens the automatic download rules")
                         } icon: {
-                            Image(systemName: "arrow.down.circle")
+                            Image(sumi: "arrow.down.circle")
                         }
                     }
                     .accessibilityIdentifier("automaticDownloadsLink")
@@ -239,7 +239,7 @@ private struct DownloadsCover: View {
     }
 
     private var placeholder: some View {
-        Image(systemName: "book.closed").frame(maxWidth: .infinity, maxHeight: .infinity)
+        Image(sumi: "book.closed").frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(Color.nobuCardBackground)
     }
 }

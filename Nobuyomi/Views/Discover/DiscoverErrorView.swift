@@ -11,7 +11,7 @@ struct DiscoverErrorView: View {
         VStack(spacing: 24) {
             // Icon
             VStack(spacing: 16) {
-                Image(systemName: isOutage ? "antenna.radiowaves.left.and.right.slash" : "wifi.slash")
+                Image(sumi: isOutage ? "antenna.radiowaves.left.and.right.slash" : "wifi.slash")
                     .font(.system(size: 64, weight: .light))
                     .foregroundStyle(isOutage ? .orange : .secondary)
                     .opacity(isOutage ? 0.8 : 1.0)
@@ -57,7 +57,7 @@ struct DiscoverErrorView: View {
                 if isOutage {
                     Link(destination: discordURL) {
                         HStack {
-                            Image(systemName: "bubble.left.and.bubble.right.fill")
+                            Image(sumi: "bubble.left.and.bubble.right.fill")
                             Text("Check AniList Discord Status")
                         }
                         .font(.subheadline.weight(.medium))

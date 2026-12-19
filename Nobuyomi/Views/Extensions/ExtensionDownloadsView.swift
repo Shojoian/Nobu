@@ -43,7 +43,7 @@ struct ExtensionDownloadsView: View {
                 if !downloads.queue.isEmpty {
                     Section {
                         if downloads.isWaitingForNetwork {
-                            Label("Waiting for a network you allow downloads on (Settings > Network).", systemImage: "wifi.exclamationmark")
+                            Label("Waiting for a network you allow downloads on (Settings > Network).", sumi: "wifi.exclamationmark")
                                 .font(.footnote)
                                 .foregroundStyle(.secondary)
                         }
@@ -53,7 +53,7 @@ struct ExtensionDownloadsView: View {
                                     Button(role: .destructive) {
                                         downloads.cancel(job.id)
                                     } label: {
-                                        Label("Cancel", systemImage: "xmark")
+                                        Label("Cancel", sumi: "xmark")
                                     }
                                 }
                         }
@@ -91,7 +91,7 @@ struct ExtensionDownloadsView: View {
                                             .foregroundStyle(.secondary)
                                     }
                                     Spacer()
-                                    Image(systemName: item.source.kind == .anime ? "play.circle.fill" : "book.circle.fill")
+                                    Image(sumi: item.source.kind == .anime ? "play.circle.fill" : "book.circle.fill")
                                         .font(.title3)
                                         .foregroundStyle(Color.nobuAccent)
                                 }
@@ -100,7 +100,7 @@ struct ExtensionDownloadsView: View {
                                 Button(role: .destructive) {
                                     downloads.delete(item.id)
                                 } label: {
-                                    Label("Delete", systemImage: "trash")
+                                    Label("Delete", sumi: "trash")
                                 }
                             }
                         }
@@ -184,10 +184,10 @@ private struct QueueRow: View {
             }
             Spacer()
             if job.failure != nil {
-                Image(systemName: "exclamationmark.triangle.fill")
+                Image(sumi: "exclamationmark.triangle.fill")
                     .foregroundStyle(.orange)
             } else if !isActive {
-                Image(systemName: "clock")
+                Image(sumi: "clock")
                     .foregroundStyle(.secondary)
             } else {
                 Text("\(Int(job.progress * 100))%")

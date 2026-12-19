@@ -185,7 +185,7 @@ private struct BootstrapGateView: View {
             .interactiveDismissDisabled()
         case .restoreCommittedRefreshPending:
             VStack(spacing: 16) {
-                Image(systemName: "arrow.clockwise.circle")
+                Image(sumi: "arrow.clockwise.circle")
                     .font(.largeTitle)
                 Text("Restore committed; refresh pending")
                     .font(.headline)
@@ -239,7 +239,7 @@ private struct BootstrapFailureView: View {
 
     var body: some View {
         VStack(spacing: 16) {
-            Image(systemName: "arrow.clockwise.circle")
+            Image(sumi: "arrow.clockwise.circle")
                 .font(.largeTitle)
             Text(title)
                 .font(.headline)

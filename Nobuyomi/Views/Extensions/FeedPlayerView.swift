@@ -175,7 +175,7 @@ struct FeedPlayerView: View {
                 .controlSize(.large)
                 .tint(.white)
         case .paused:
-            Image(systemName: "play.fill")
+            Image(sumi: "play.fill")
                 .font(.system(size: 44))
                 .foregroundStyle(.white.opacity(0.85))
                 .frame(width: 88, height: 88)
@@ -183,7 +183,7 @@ struct FeedPlayerView: View {
                 .allowsHitTesting(false)
         case .failed(let message):
             VStack(spacing: 14) {
-                Label(message, systemImage: "exclamationmark.triangle")
+                Label(message, sumi: "exclamationmark.triangle")
                     .font(.footnote)
                     .multilineTextAlignment(.center)
                     .foregroundStyle(.white)
@@ -246,7 +246,7 @@ struct FeedPlayerView: View {
 
     private func feedButton(_ symbol: String, label: LocalizedStringKey, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Image(systemName: symbol)
+            Image(sumi: symbol)
                 .font(.title3)
                 .foregroundStyle(.white)
                 .frame(width: 48, height: 48)
@@ -260,7 +260,7 @@ struct FeedPlayerView: View {
     private var topBar: some View {
         HStack {
             Button(action: close) {
-                Image(systemName: "xmark")
+                Image(sumi: "xmark")
                     .font(.headline)
                     .foregroundStyle(.white)
                     .frame(width: 44, height: 44)
@@ -302,11 +302,11 @@ struct FeedPlayerView: View {
                                 .foregroundStyle(.primary)
                             Spacer()
                             if episode.url == current {
-                                Image(systemName: "play.fill")
+                                Image(sumi: "play.fill")
                                     .foregroundStyle(.tint)
                                     .accessibilityLabel(Text("Playing"))
                             } else if ExtensionReadState.isRead(source, entry.url, episode) {
-                                Image(systemName: "checkmark")
+                                Image(sumi: "checkmark")
                                     .foregroundStyle(.secondary)
                                     .accessibilityLabel(Text("Watched"))
                             }

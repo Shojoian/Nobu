@@ -95,7 +95,7 @@ struct CloudflareChallengeButton: View {
         Button {
             presented = true
         } label: {
-            Label("Verify in Browser", systemImage: "checkmark.shield")
+            Label("Verify in Browser", sumi: "checkmark.shield")
         }
         .buttonStyle(.borderedProminent)
         .sheet(isPresented: $presented) {

@@ -20,7 +20,7 @@ struct PrivacySettingsView: View {
                         Task { await viewModel.setIncognitoMode(value) }
                     }
                 )) {
-                    Label("Incognito Mode", systemImage: "eyes")
+                    Label("Incognito Mode", sumi: "eyes")
                 }
             }
 
@@ -33,7 +33,7 @@ struct PrivacySettingsView: View {
                         Task { await viewModel.setDiscordRPCEnabled(value) }
                     }
                 )) {
-                    Label("Discord Rich Presence", systemImage: "gamecontroller")
+                    Label("Discord Rich Presence", sumi: "gamecontroller")
                 }
 
                 if viewModel.showsDiscordDetails {

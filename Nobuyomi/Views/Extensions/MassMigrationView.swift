@@ -169,7 +169,7 @@ struct MassMigrationView: View {
                     Button {
                         chosen.removeAll { $0.id == source.id }
                     } label: {
-                        Image(systemName: "minus.circle.fill").foregroundStyle(.red)
+                        Image(sumi: "minus.circle.fill").foregroundStyle(.red)
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(Text("Remove"))
@@ -194,7 +194,7 @@ struct MassMigrationView: View {
                         Text(source.name)
                         LanguageBadge(language: source.lang)
                         Spacer()
-                        Image(systemName: "plus.circle")
+                        Image(sumi: "plus.circle")
                     }
                 }
             }
@@ -241,7 +241,7 @@ private struct MassMigrationRow: View {
             }
             if row.state == .found, let chosen = row.chosen {
                 HStack(spacing: 10) {
-                    Image(systemName: "arrow.turn.down.right")
+                    Image(sumi: "arrow.turn.down.right")
                         .foregroundStyle(.secondary)
                     CoverImage(url: chosen.entry.thumbnailUrl, source: chosen.source)
                         .frame(width: 38, height: 54)
@@ -261,7 +261,7 @@ private struct MassMigrationRow: View {
                                 Button("\(hit.entry.title) · \(hit.source.name)") { row.chosen = hit }
                             }
                         } label: {
-                            Image(systemName: "arrow.triangle.2.circlepath")
+                            Image(sumi: "arrow.triangle.2.circlepath")
                         }
                         .accessibilityLabel(Text("Pick Another"))
                     }
@@ -285,7 +285,7 @@ private struct MassMigrationRow: View {
                 .font(.caption)
                 .foregroundStyle(.secondary)
         case .moved:
-            Image(systemName: "checkmark.circle.fill")
+            Image(sumi: "checkmark.circle.fill")
                 .foregroundStyle(.green)
                 .accessibilityLabel(Text("Moved"))
         case .failed(let reason):

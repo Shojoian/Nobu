@@ -48,7 +48,7 @@ struct CategorySettingsView: View {
                 Button {
                     viewModel.presentAddCategory()
                 } label: {
-                    Image(systemName: "plus")
+                    Image(sumi: "plus")
                         .accessibilityLabel("New List")
                 }
                 .disabled(viewModel.isCreating)

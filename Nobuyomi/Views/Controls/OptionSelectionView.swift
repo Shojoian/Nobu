@@ -212,7 +212,7 @@ private struct GroupedOptionRows: View {
                         HStack {
                             Text(option.label).foregroundColor(.primary)
                             Spacer()
-                            if selected.contains(where: { $0.utf8.elementsEqual(option.value.utf8) }) { Image(systemName: "checkmark") }
+                            if selected.contains(where: { $0.utf8.elementsEqual(option.value.utf8) }) { Image(sumi: "checkmark") }
                         }
                     }
                     .buttonStyle(.plain)

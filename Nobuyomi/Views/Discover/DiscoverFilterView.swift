@@ -121,7 +121,7 @@ struct DiscoverFilterView: View {
                     Button {
                         localFilters.year = nil
                     } label: {
-                        Image(systemName: "xmark.circle.fill")
+                        Image(sumi: "xmark.circle.fill")
                             .foregroundStyle(.secondary)
                     }
                     .buttonStyle(.plain)
@@ -206,7 +206,7 @@ struct DiscoverFilterView: View {
                         Text(DiscoverOptionLabels.format(value)).foregroundColor(.primary)
                         Spacer()
                         if localFilters.format == value {
-                            Image(systemName: "checkmark")
+                            Image(sumi: "checkmark")
                                 .foregroundColor(.nobuAccent)
                                 .font(.body.weight(.semibold))
                         }
@@ -229,7 +229,7 @@ struct DiscoverFilterView: View {
                         Text(DiscoverOptionLabels.status(value)).foregroundColor(.primary)
                         Spacer()
                         if localFilters.status == value {
-                            Image(systemName: "checkmark")
+                            Image(sumi: "checkmark")
                                 .foregroundColor(.nobuAccent)
                                 .font(.body.weight(.semibold))
                         }
@@ -252,7 +252,7 @@ struct DiscoverFilterView: View {
                         Text(DiscoverOptionLabels.country(value)).foregroundColor(.primary)
                         Spacer()
                         if localFilters.countryOfOrigin == value {
-                            Image(systemName: "checkmark")
+                            Image(sumi: "checkmark")
                                 .foregroundColor(.nobuAccent)
                                 .font(.body.weight(.semibold))
                         }
@@ -272,7 +272,7 @@ struct DiscoverFilterView: View {
             } else {
                 // Inline search field for tags
                 HStack {
-                    Image(systemName: "magnifyingglass")
+                    Image(sumi: "magnifyingglass")
                         .foregroundStyle(.secondary)
                     TextField("Search tags...", text: $tagSearchText)
                         .disableAutocorrection(true)
@@ -280,7 +280,7 @@ struct DiscoverFilterView: View {
                         Button {
                             tagSearchText = ""
                         } label: {
-                            Image(systemName: "xmark.circle.fill")
+                            Image(sumi: "xmark.circle.fill")
                                 .foregroundStyle(.secondary)
                         }
                         .buttonStyle(.plain)
@@ -365,7 +365,7 @@ struct DiscoverFilterView: View {
         return Button(action: onTap) {
             HStack(spacing: 4) {
                 if isExcluded {
-                    Image(systemName: "minus")
+                    Image(sumi: "minus")
                         .font(.caption2.weight(.bold))
                 }
                 Text(label)

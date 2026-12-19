@@ -22,7 +22,7 @@ struct SearchCardView: View {
                             .fill(Color.red.opacity(0.15))
                             .frame(width: 110, height: 160)
                             .overlay(
-                                Image(systemName: "exclamationmark.triangle")
+                                Image(sumi: "exclamationmark.triangle")
                                     .foregroundStyle(.secondary)
                             )
                     } else {
@@ -38,7 +38,7 @@ struct SearchCardView: View {
                     .fill(Color.gray.opacity(0.15))
                     .frame(width: 110, height: 160)
                     .overlay(
-                        Image(systemName: "photo")
+                        Image(sumi: "photo")
                             .foregroundStyle(.secondary)
                     )
             }

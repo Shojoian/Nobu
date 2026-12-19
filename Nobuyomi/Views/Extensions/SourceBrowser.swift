@@ -161,17 +161,17 @@ struct SourceBrowser: View {
                         if model.isLoading { ProgressView() }
                     }
                     ToolbarItemGroup(placement: .bottomBar) {
-                        Button { model.webView.goBack() } label: { Label("Back", systemImage: "chevron.left") }
+                        Button { model.webView.goBack() } label: { Label("Back", sumi: "chevron.left") }
                             .disabled(!model.canGoBack)
                         Spacer()
-                        Button { model.webView.goForward() } label: { Label("Forward", systemImage: "chevron.right") }
+                        Button { model.webView.goForward() } label: { Label("Forward", sumi: "chevron.right") }
                             .disabled(!model.canGoForward)
                         Spacer()
-                        Button { model.webView.reload() } label: { Label("Reload", systemImage: "arrow.clockwise") }
+                        Button { model.webView.reload() } label: { Label("Reload", sumi: "arrow.clockwise") }
                         Spacer()
                         ShareLink(item: model.url ?? url)
                         Spacer()
-                        Button { openURL(model.url ?? url) } label: { Label("Open in Safari", systemImage: "safari") }
+                        Button { openURL(model.url ?? url) } label: { Label("Open in Safari", sumi: "safari") }
                     }
                 }
         }

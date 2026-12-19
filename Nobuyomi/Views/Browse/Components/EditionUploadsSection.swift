@@ -192,7 +192,7 @@ struct EditionUploadsSection: View {
                 }
                 Spacer()
                 if row.isSelectable {
-                    Image(systemName: isTicked ? "checkmark.circle.fill" : "circle")
+                    Image(sumi: isTicked ? "checkmark.circle.fill" : "circle")
                         .foregroundColor(isTicked ? .nobuAccent : .secondary)
                         .accessibilityHidden(true)
                 }

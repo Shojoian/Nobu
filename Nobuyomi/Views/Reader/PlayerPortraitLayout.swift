@@ -133,7 +133,7 @@ struct PlayerErrorView: View {
 
     private var details: some View {
         VStack(spacing: 18) {
-            Image(systemName: "play.slash.fill")
+            Image(sumi: "play.slash.fill")
                 .font(.system(size: 48))
                 .foregroundStyle(.white.opacity(0.8))
             Text("This episode didn't load")
@@ -162,7 +162,7 @@ struct PlayerCloseButton: View {
 
     var body: some View {
         Button(action: action) {
-            Image(systemName: "xmark")
+            Image(sumi: "xmark")
                 .font(.system(size: 17, weight: .bold))
                 .foregroundStyle(.white)
                 .frame(width: 44, height: 44)

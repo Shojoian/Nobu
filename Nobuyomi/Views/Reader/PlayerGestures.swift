@@ -160,13 +160,13 @@ struct PlayerAdjustmentView: View {
             HStack(spacing: 10) {
                 switch adjustment {
                 case .brightness(let value):
-                    Image(systemName: "sun.max.fill")
+                    Image(sumi: "sun.max.fill")
                     bar(value)
                 case .volume(let value):
-                    Image(systemName: value <= 0 ? "speaker.slash.fill" : "speaker.wave.2.fill")
+                    Image(sumi: value <= 0 ? "speaker.slash.fill" : "speaker.wave.2.fill")
                     bar(value)
                 case .seek(let seconds):
-                    Image(systemName: "arrow.left.and.right")
+                    Image(sumi: "arrow.left.and.right")
                     Text(VideoPlayerView.formattedTime(seconds))
                         .monospacedDigit()
                 }

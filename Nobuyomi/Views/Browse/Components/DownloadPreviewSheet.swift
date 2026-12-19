@@ -259,7 +259,7 @@ struct DownloadPreviewSheet: View {
                     } label: {
                         HStack {
                             rowView(row)
-                            Image(systemName: ticked.contains(row.key) ? "checkmark.circle.fill" : "circle")
+                            Image(sumi: ticked.contains(row.key) ? "checkmark.circle.fill" : "circle")
                                 .foregroundColor(ticked.contains(row.key) ? .nobuAccent : .secondary)
                                 .accessibilityHidden(true)
                         }

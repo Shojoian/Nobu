@@ -153,19 +153,19 @@ private struct HistoryRows: View {
                         Button(role: .destructive) {
                             history.remove(record)
                         } label: {
-                            Label("Remove", systemImage: "trash")
+                            Label("Remove", sumi: "trash")
                         }
                     }
                     .contextMenu {
                         Button {
                             openedTitle = record
                         } label: {
-                            Label("Open Title", systemImage: "info.circle")
+                            Label("Open Title", sumi: "info.circle")
                         }
                         Button(role: .destructive) {
                             history.remove(record)
                         } label: {
-                            Label("Remove from History", systemImage: "trash")
+                            Label("Remove from History", sumi: "trash")
                         }
                     }
                 }
@@ -237,7 +237,7 @@ private struct UpdateRows: View {
                 ChapterRow(source: record.source, entry: record.entry, item: record.item, date: nil)
                     .opacity(isRead ? 0.5 : 1)
                 if state == .downloaded {
-                    Image(systemName: "arrow.down.circle.fill")
+                    Image(sumi: "arrow.down.circle.fill")
                         .foregroundStyle(.green)
                 }
             }
@@ -246,7 +246,7 @@ private struct UpdateRows: View {
             Button {
                 downloads.enqueue(record.source, entry: record.entry, items: [record.item])
             } label: {
-                Label("Download", systemImage: "arrow.down.circle")
+                Label("Download", sumi: "arrow.down.circle")
             }
             .tint(.nobuAccent)
         }
@@ -257,7 +257,7 @@ private struct UpdateRows: View {
                     revision += 1
                 }
             } label: {
-                Label(isRead ? "Mark as Unread" : "Mark as Read", systemImage: isRead ? "circle" : "checkmark.circle")
+                Label(isRead ? "Mark as Unread" : "Mark as Read", sumi: isRead ? "circle" : "checkmark.circle")
             }
             .tint(.blue)
         }
@@ -302,7 +302,7 @@ private struct ChapterRow: View {
             }
             Spacer(minLength: 0)
             // The row resumes it; this shows how.
-            Image(systemName: source.kind == .anime ? "play.fill" : "book.fill")
+            Image(sumi: source.kind == .anime ? "play.fill" : "book.fill")
                 .font(.system(size: 14, weight: .bold))
                 .foregroundStyle(Color.nobuOnAccent)
                 .frame(width: 36, height: 36)

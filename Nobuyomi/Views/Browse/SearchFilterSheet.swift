@@ -96,7 +96,7 @@ struct SearchFilterSheet: View {
                     optionCatalog: optionCatalogs[control.id]
                 )
             } else {
-                Label("This filter requires a newer version of Nobuyomi.", systemImage: "exclamationmark.triangle")
+                Label("This filter requires a newer version of Nobuyomi.", sumi: "exclamationmark.triangle")
                     .foregroundStyle(.secondary)
             }
         }

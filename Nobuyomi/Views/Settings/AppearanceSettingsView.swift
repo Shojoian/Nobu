@@ -101,7 +101,7 @@ private struct AppIconSection: View {
                         Text(choice.title).foregroundStyle(.primary)
                         Spacer()
                         if viewModel.appIconName == choice.name {
-                            Image(systemName: "checkmark").foregroundStyle(.tint)
+                            Image(sumi: "checkmark").foregroundStyle(.tint)
                         }
                     }
                 }

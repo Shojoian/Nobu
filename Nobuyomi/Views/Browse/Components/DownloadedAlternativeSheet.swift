@@ -149,7 +149,7 @@ struct DownloadedAlternativeSheet: View {
             }
             Spacer(minLength: 8)
             if isSelected {
-                Image(systemName: "checkmark.circle.fill").foregroundStyle(.tint).accessibilityHidden(true)
+                Image(sumi: "checkmark.circle.fill").foregroundStyle(.tint).accessibilityHidden(true)
             }
         }
         .contentShape(Rectangle())

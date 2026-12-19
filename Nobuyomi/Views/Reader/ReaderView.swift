@@ -131,7 +131,7 @@ struct ReaderView: View {
                     .foregroundColor(.white)
             case .failure(let error, let needsSignIn):
                 VStack(spacing: 12) {
-                    Image(systemName: "exclamationmark.triangle")
+                    Image(sumi: "exclamationmark.triangle")
                         .font(.largeTitle)
                         .foregroundColor(.white.opacity(0.7))
                     Text("Couldn't load this chapter")
@@ -517,7 +517,7 @@ struct ReaderView: View {
 
     private func boundaryNoticeView(_ notice: ReaderBoundaryNotice, chapter: Manga.Chapter?, isNext: Bool) -> some View {
         VStack(spacing: 16) {
-            Image(systemName: notice.systemImage)
+            Image(sumi: notice.systemImage)
                 .font(.system(size: 40))
                 .foregroundColor(.white)
                 .accessibilityHidden(true)
@@ -718,7 +718,7 @@ private struct ReaderHeaderView: View {
             HStack(spacing: 0) {
                 if let onComments {
                     Button(action: onComments) {
-                        Image(systemName: "text.bubble")
+                        Image(sumi: "text.bubble")
                             .font(.body.weight(.semibold))
                             .frame(width: 44, height: 44)
                     }
@@ -726,16 +726,16 @@ private struct ReaderHeaderView: View {
                 }
                 Menu {
                     if let autoScrolls {
-                        Toggle(isOn: autoScrolls) { Label("Auto-Scroll", systemImage: "arrow.down.to.line.compact") }
+                        Toggle(isOn: autoScrolls) { Label("Auto-Scroll", sumi: "arrow.down.to.line.compact") }
                         Divider()
                     }
-                    Button(action: onSavePage) { Label("Save Page", systemImage: "square.and.arrow.down") }
-                    Button(action: onSharePage) { Label("Share Page", systemImage: "square.and.arrow.up") }
+                    Button(action: onSavePage) { Label("Save Page", sumi: "square.and.arrow.down") }
+                    Button(action: onSharePage) { Label("Share Page", sumi: "square.and.arrow.up") }
                     if let onSetCover {
-                        Button(action: onSetCover) { Label("Use as Cover", systemImage: "photo") }
+                        Button(action: onSetCover) { Label("Use as Cover", sumi: "photo") }
                     }
                 } label: {
-                    Image(systemName: "ellipsis")
+                    Image(sumi: "ellipsis")
                         .font(.body.weight(.bold))
                         .frame(width: 44, height: 44)
                 }
@@ -763,7 +763,7 @@ struct ReaderBackButton: View {
 
     var body: some View {
         Button(action: action) {
-            Image(systemName: "chevron.left")
+            Image(sumi: "chevron.left")
                 .font(.body.weight(.bold))
                 .foregroundColor(.white)
                 .frame(width: 44, height: 44)
@@ -878,7 +878,7 @@ private struct ReaderFooterView: View {
 
     private func toolLabel(_ title: String, systemImage: String) -> some View {
         VStack(spacing: 3) {
-            Image(systemName: systemImage)
+            Image(sumi: systemImage)
                 .font(.system(size: 18, weight: .semibold))
             Text(title)
                 .font(.caption2.weight(.semibold))
@@ -898,7 +898,7 @@ private struct ReaderFooterView: View {
     ) -> some View {
         if isAvailable {
             Button(action: action) {
-                Image(systemName: systemName)
+                Image(sumi: systemName)
                     .font(.system(size: 15, weight: .semibold))
                     .foregroundColor(.white)
                     .frame(width: 44, height: 44)
@@ -919,7 +919,7 @@ private struct ReaderFooterView: View {
         action: @escaping () -> Void
     ) -> some View {
         Button(action: action) {
-            Image(systemName: systemName)
+            Image(sumi: systemName)
                 .font(.title3.weight(.bold))
                 .foregroundColor(isEnabled ? .white : .white.opacity(0.3))
         }

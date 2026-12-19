@@ -76,7 +76,7 @@ struct ExtensionsView: View {
                         Button {
                             showingRepos = true
                         } label: {
-                            Label("Add a repository and install extensions", systemImage: "plus.circle.fill")
+                            Label("Add a repository and install extensions", sumi: "plus.circle.fill")
                         }
                     }
                 } else if hiddenCount > 0 {
@@ -141,7 +141,7 @@ struct ExtensionsView: View {
         case .failed(let message):
             Section {
                 VStack(alignment: .leading, spacing: 8) {
-                    Label("The extension runtime didn't start", systemImage: "exclamationmark.triangle")
+                    Label("The extension runtime didn't start", sumi: "exclamationmark.triangle")
                         .foregroundStyle(.red)
                     Text(message)
                         .font(.footnote)
@@ -290,7 +290,7 @@ struct ExtensionsView: View {
                         Button {
                             pins.toggle(source)
                         } label: {
-                            Label(pins.isPinned(source) ? "Unpin" : "Pin", systemImage: pins.isPinned(source) ? "pin.slash" : "pin")
+                            Label(pins.isPinned(source) ? "Unpin" : "Pin", sumi: pins.isPinned(source) ? "pin.slash" : "pin")
                         }
                         .tint(.nobuAccent)
                     }
@@ -298,13 +298,13 @@ struct ExtensionsView: View {
                         Button {
                             pins.toggle(source)
                         } label: {
-                            Label(pins.isPinned(source) ? "Unpin" : "Pin to Top", systemImage: pins.isPinned(source) ? "pin.slash" : "pin")
+                            Label(pins.isPinned(source) ? "Unpin" : "Pin to Top", sumi: pins.isPinned(source) ? "pin.slash" : "pin")
                         }
                         if !source.isLocal {
                             Button {
                                 settingsSource = source
                             } label: {
-                                Label("Settings", systemImage: "gearshape")
+                                Label("Settings", sumi: "gearshape")
                             }
                         }
                     }
@@ -339,7 +339,7 @@ extension ExtensionsView {
                 .font(.subheadline.weight(.semibold))
                 .buttonStyle(.borderless)
             } else {
-                Image(systemName: "chevron.right")
+                Image(sumi: "chevron.right")
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(.tertiary)
                     .accessibilityHidden(true)
@@ -348,7 +348,7 @@ extension ExtensionsView {
                 Button {
                     settingsSource = source
                 } label: {
-                    Image(systemName: "gearshape")
+                    Image(sumi: "gearshape")
                         .font(.body)
                         .frame(minWidth: 44, minHeight: 44)
                         .contentShape(Rectangle())
@@ -377,7 +377,7 @@ private struct SourceRow: View {
             }
             Spacer(minLength: 0)
             if isPinned {
-                Image(systemName: "pin.fill")
+                Image(sumi: "pin.fill")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -396,7 +396,7 @@ struct ExtensionIcon: View {
             if let image = state.image {
                 image.resizable().scaledToFit()
             } else {
-                Image(systemName: kind == .anime ? "play.rectangle.fill" : "book.closed.fill")
+                Image(sumi: kind == .anime ? "play.rectangle.fill" : "book.closed.fill")
                     .font(.system(size: 17))
                     .foregroundStyle(Color.nobuAccent)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -599,7 +599,7 @@ struct ExtensionReposView: View {
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         if let repo = repoName(of: ext) {
-                            Label(repo, systemImage: "shippingbox")
+                            Label(repo, sumi: "shippingbox")
                                 .font(.caption2)
                                 .foregroundStyle(.tertiary)
                                 .lineLimit(1)
@@ -614,14 +614,14 @@ struct ExtensionReposView: View {
                     Button(role: .destructive) {
                         uninstall(ext.packageName)
                     } label: {
-                        Label("Uninstall", systemImage: "trash")
+                        Label("Uninstall", sumi: "trash")
                     }
                 }
                 .contextMenu {
                     Button(role: .destructive) {
                         uninstall(ext.packageName)
                     } label: {
-                        Label("Uninstall", systemImage: "trash")
+                        Label("Uninstall", sumi: "trash")
                     }
                 }
             }
@@ -710,7 +710,7 @@ struct ExtensionReposView: View {
                     Button(role: .destructive) {
                         store.removeRepo(url)
                     } label: {
-                        Label("Remove", systemImage: "trash")
+                        Label("Remove", sumi: "trash")
                     }
                 }
             }
@@ -767,7 +767,7 @@ struct RepoExtensionsView: View {
     var body: some View {
         List {
             if let loadError {
-                Label(loadError, systemImage: "exclamationmark.triangle")
+                Label(loadError, sumi: "exclamationmark.triangle")
                     .foregroundStyle(.red)
             } else if store.repos[repoURL] == nil {
                 HStack(spacing: 12) {
@@ -814,7 +814,7 @@ struct RepoExtensionsView: View {
                 Button {
                     showingLanguages = true
                 } label: {
-                    Label("Languages", systemImage: languages.enabledLanguages == nil ? "character.bubble" : "character.bubble.fill")
+                    Label("Languages", sumi: languages.enabledLanguages == nil ? "character.bubble" : "character.bubble.fill")
                 }
             }
         }
@@ -882,7 +882,7 @@ struct RepoExtensionsView: View {
                     Menu {
                         Button("Uninstall", role: .destructive) { uninstall(ext) }
                     } label: {
-                        Label("Installed", systemImage: "checkmark.circle.fill")
+                        Label("Installed", sumi: "checkmark.circle.fill")
                             .labelStyle(.iconOnly)
                             .font(.title3)
                             .foregroundStyle(.green)

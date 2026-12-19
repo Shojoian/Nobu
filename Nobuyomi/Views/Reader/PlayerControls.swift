@@ -70,7 +70,7 @@ extension VideoPlayerView {
                             .progressViewStyle(CircularProgressViewStyle(tint: .white))
                             .scaleEffect(compact ? 1 : 1.3)
                     } else {
-                        Image(systemName: playerChrome.isPlaying ? "pause.fill" : "play.fill")
+                        Image(sumi: playerChrome.isPlaying ? "pause.fill" : "play.fill")
                             .font(.system(size: compact ? 24 : 34, weight: .bold))
                             .foregroundStyle(.white)
                     }

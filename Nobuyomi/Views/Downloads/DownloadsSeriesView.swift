@@ -24,7 +24,7 @@ struct DownloadsSeriesView: View {
                             Label {
                                 Text("Open Series", comment: "Open saved Library details; reading is through details")
                             } icon: {
-                                Image(systemName: "info.circle")
+                                Image(sumi: "info.circle")
                             }
                         }
                     }
