@@ -51,7 +51,7 @@ final class MainTabLayoutTests: XCTestCase {
         let row = try XCTUnwrap(list.range(of: "private func sourceRow"))
 
         XCTAssertTrue(list[row.upperBound...].contains("settingsSource = source"))
-        XCTAssertTrue(list[row.upperBound...].contains("Image(systemName: \"gearshape\")"))
+        XCTAssertTrue(list[row.upperBound...].contains("Image(sumi: \"gearshape\")"))
         let toolbar = try XCTUnwrap(page.range(of: "ToolbarItemGroup(placement: .topBarTrailing)"))
         let menu = try XCTUnwrap(page.range(of: "Menu {", range: toolbar.upperBound..<page.endIndex))
         XCTAssertTrue(page[toolbar.upperBound..<menu.lowerBound].contains("showingSettings = true"))
