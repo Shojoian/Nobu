@@ -52,18 +52,18 @@ extension VideoPlayerView {
 
     private func centerControls(compact: Bool) -> some View {
         HStack(spacing: compact ? 36 : 44) {
-            iconButton("gobackward.10", label: "Back 10 Seconds", size: compact ? 22 : 26) { chrome.skip(by: -10); scheduleHide() }
+            iconButton("gobackward.10", label: "Back 10 Seconds", size: compact ? 22 : 26) { playerChrome.skip(by: -10); scheduleHide() }
             Button {
-                chrome.togglePlay()
+                playerChrome.togglePlay()
                 scheduleHide()
             } label: {
                 ZStack {
-                    if chrome.isBuffering {
+                    if playerChrome.isBuffering {
                         ProgressView()
                             .progressViewStyle(CircularProgressViewStyle(tint: .white))
                             .scaleEffect(compact ? 1 : 1.3)
                     } else {
-                        Image(systemName: chrome.isPlaying ? "pause.fill" : "play.fill")
+                        Image(systemName: playerChrome.isPlaying ? "pause.fill" : "play.fill")
                             .font(.system(size: compact ? 24 : 34, weight: .bold))
                             .foregroundStyle(.white)
                     }
@@ -71,14 +71,14 @@ extension VideoPlayerView {
                 .frame(width: compact ? 50 : 70, height: compact ? 50 : 70)
                 .background(.white.opacity(0.16), in: Circle())
             }
-            .accessibilityLabel(Text(chrome.isPlaying ? "Pause" : "Play"))
-            iconButton("goforward.10", label: "Forward 10 Seconds", size: compact ? 22 : 26) { chrome.skip(by: 10); scheduleHide() }
+            .accessibilityLabel(Text(playerChrome.isPlaying ? "Pause" : "Play"))
+            iconButton("goforward.10", label: "Forward 10 Seconds", size: compact ? 22 : 26) { playerChrome.skip(by: 10); scheduleHide() }
         }
     }
 
     private func bottomBar(size: PlayerControlsSize) -> some View {
-        let duration = max(viewModel.duration, 0)
-        let shown = scrubTime ?? chrome.pendingSeek ?? viewModel.currentTime
+        let duration = max(screenModel.duration, 0)
+        let shown = scrubTime ?? playerChrome.pendingSeek ?? screenModel.currentTime
         return VStack(spacing: size == .regular ? 6 : 2) {
             HStack(spacing: 10) {
                 Text(Self.formattedTime(shown))
@@ -93,14 +93,14 @@ extension VideoPlayerView {
                         if editing {
                             hideTask?.cancel()
                         } else if let target = scrubTime {
-                            chrome.seek(to: target)
+                            playerChrome.seek(to: target)
                             scrubTime = nil
                             scheduleHide()
                         }
                     }
                 )
                 .tint(.nobuAccent)
-                .seekPreview(time: scrubTime, surface: viewModel.playbackSurface)
+                .seekPreview(time: scrubTime, surface: screenModel.playbackSurface)
                 Text(duration > 0 ? Self.formattedTime(duration) : "--:--")
                     .monospacedDigit()
                 if size == .minimal {
@@ -124,19 +124,19 @@ extension VideoPlayerView {
                 scheduleHide()
             }
             pillButton(
-                chrome.fillsScreen ? "rectangle.arrowtriangle.2.inward" : "rectangle.arrowtriangle.2.outward",
+                playerChrome.fillsScreen ? "rectangle.arrowtriangle.2.inward" : "rectangle.arrowtriangle.2.outward",
                 title: nil,
                 label: "Fill Screen",
                 compact: compact
             ) {
-                setFillsScreen(!chrome.fillsScreen)
+                setFillsScreen(!playerChrome.fillsScreen)
             }
             pillButton("rotate.right", title: nil, label: "Rotate", compact: compact) {
                 OrientationLock.toggle()
             }
             Spacer()
             pillButton("forward.fill", title: "+\(preferences.skipLength)s", label: "Skip Forward", compact: compact) {
-                chrome.skip(by: Double(preferences.skipLength))
+                playerChrome.skip(by: Double(preferences.skipLength))
                 scheduleHide()
             }
             if let onNextEpisode {

@@ -6,8 +6,8 @@ import SourceKit
 /// The episode player: the video, Nobuyomi's own controls (laid out inside the safe area, so nothing is
 /// clipped by the notch or the home indicator), subtitles drawn over the video, picture in picture and AirPlay.
 struct VideoPlayerView: View {
-    @StateObject var viewModel: VideoPlayerViewModel
-    @StateObject var chrome: PlayerChromeModel
+    @StateObject private var viewModel: VideoPlayerViewModel
+    @StateObject private var chrome: PlayerChromeModel
     /// The series' episodes, for the player once it's minimized.
     private let queue: PlayerQueue?
     /// Plays the next episode; nil when there is none.
@@ -146,6 +146,9 @@ struct VideoPlayerView: View {
     private var commentsTarget: CommentsTarget? { queue?.comments?(viewModel.episode.key) }
 
     /// Filling the screen, the video and its shading reach under the notch and the home indicator.
+    /// The screen model and the player's state, for the controls in PlayerControls.swift.
+    var screenModel: VideoPlayerViewModel { viewModel }
+    var playerChrome: PlayerChromeModel { chrome }
     var bleed: Edge.Set { portrait ? [] : .all }
 
     /// A keyboard's space, arrows and escape.
