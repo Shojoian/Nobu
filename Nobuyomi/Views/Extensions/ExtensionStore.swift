@@ -268,6 +268,30 @@ final class ExtensionStore {
         return nil
     }
 
+    /// An extension in an added repository, with the repository it comes from.
+    struct RepoMatch: Sendable {
+        let ext: RepoExtension
+        let repoURL: String
+    }
+
+    /// The extension in the added repositories that gives `source`, for a saved title whose extension
+    /// isn't installed. Repository indexes that haven't loaded yet are loaded first.
+    func repoExtension(providing source: ExtensionSource) async -> RepoMatch? {
+        func find() -> RepoMatch? {
+            for url in repoURLs {
+                guard let extensions = repos[url]?.extensions else { continue }
+                if let ext = extensions.first(where: { $0.packageName == source.packageName })
+                    ?? extensions.first(where: { $0.sources.contains { $0.id == source.id } }) {
+                    return RepoMatch(ext: ext, repoURL: url)
+                }
+            }
+            return nil
+        }
+        if let match = find() { return match }
+        await loadAllRepos()
+        return find()
+    }
+
     /// Every source language the installed sources and loaded repositories cover.
     var knownLanguages: [String] {
         var languages = Set(sources.map(\.lang))

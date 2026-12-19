@@ -812,7 +812,9 @@ struct ExtensionEntryView: View {
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                     .textSelection(.enabled)
-                if let challenge {
+                if missingExtension != nil {
+                    MissingExtensionInstallButton(source: source) { Task { await load() } }
+                } else if let challenge {
                     CloudflareChallengeButton(url: challenge) { Task { await load() } }
                 } else {
                     Button("Try Again") { Task { await load() } }
@@ -1023,7 +1025,7 @@ struct ExtensionEntryView: View {
     /// Says which extension a saved title needs, when it isn't installed (after a restore).
     private var missingExtension: String? {
         guard store.status == .ready, store.source(source.id) == nil else { return nil }
-        return String(localized: "The extension for \(source.name) isn't installed. Install it in Browse to open this title.")
+        return String(localized: "This title needs the \(source.name) extension, which isn't installed.")
     }
 
     /// Mihon's SManga status codes.

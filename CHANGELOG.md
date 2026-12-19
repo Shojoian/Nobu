@@ -17,6 +17,17 @@ these notes.
   fill) now float over the feed instead of riding in each page, so a tap reaches them while the
   feed scrolls.
 
+### Extensions
+
+- A saved title whose extension isn't installed, as after restoring a backup on another device,
+  now says which extension it needs and offers to install it from your repositories, instead of
+  showing only an error.
+
+### Settings
+
+- When iOS won't change the app icon, Appearance says so in plain words instead of showing an
+  error code. Installs through LiveContainer usually can't change their icon.
+
 ## 0.9.0
 
 ### Look
