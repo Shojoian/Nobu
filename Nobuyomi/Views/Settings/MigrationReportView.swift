@@ -49,6 +49,7 @@ struct MigrationReportView: View {
             summarySection
             unresolvedSourcesSection
         }
+        .sumiList()
         .listStyle(.insetGrouped)
         .navigationTitle("Import Results")
         .navigationBarTitleDisplayMode(.inline)
@@ -103,7 +104,7 @@ struct MigrationReportView: View {
                         }
                     }
                 } icon: {
-                    Image(systemName: allResolved ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
+                    Image(sumi: allResolved ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
                         .font(.title2)
                         .foregroundStyle(allResolved ? .green : .orange)
                         .symbolRenderingMode(.multicolor)
@@ -153,7 +154,7 @@ struct MigrationReportView: View {
                             .foregroundStyle(.secondary)
                     }
                 } icon: {
-                    Image(systemName: isResolved ? "checkmark.circle.fill" : "puzzlepiece.extension")
+                    Image(sumi: isResolved ? "checkmark.circle.fill" : "puzzlepiece.extension")
                         .foregroundStyle(isResolved ? .green : .orange)
                 }
 
@@ -178,7 +179,7 @@ struct MigrationReportView: View {
                                     ProgressView()
                                         .controlSize(.mini)
                                 } else {
-                                    Label("Install", systemImage: "arrow.down.circle")
+                                    Label("Install", sumi: "arrow.down.circle")
                                 }
                             }
                             .font(.subheadline)
@@ -194,7 +195,7 @@ struct MigrationReportView: View {
                     Button {
                         _ = viewModel.presentRemapPicker(foreignID: plugin.foreignId)
                     } label: {
-                        Label("Remap", systemImage: "arrow.triangle.swap")
+                        Label("Remap", sumi: "arrow.triangle.swap")
                             .font(.subheadline)
                             .padding(.horizontal, 12)
                             .padding(.vertical, 7)
@@ -314,6 +315,7 @@ struct RemapPickerView: View {
                     Text("Choose the Nobuyomi plugin that matches \"\(foreignId)\". This mapping will be remembered for future imports.")
                 }
             }
+            .sumiList()
             .listStyle(.insetGrouped)
             .searchable(text: $searchText, prompt: "Search plugins…")
             .navigationTitle("Remap Source")

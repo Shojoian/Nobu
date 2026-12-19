@@ -25,7 +25,7 @@ struct ExtensionSettingsView: View {
 
                 if let error {
                     Section {
-                        Label(error, systemImage: "exclamationmark.triangle")
+                        Label(error, sumi: "exclamationmark.triangle")
                             .foregroundStyle(.red)
                             .font(.footnote)
                             .textSelection(.enabled)
@@ -46,13 +46,14 @@ struct ExtensionSettingsView: View {
                 if source.isStremio, let configure = StremioAddons.configureURL(source) {
                     Section {
                         Link(destination: configure) {
-                            Label("Set Up on the Addon's Site", systemImage: "safari")
+                            Label("Set Up on the Addon's Site", sumi: "safari")
                         }
                     } footer: {
                         Text("After setting it up, copy the new addon address into Addon Address above.")
                     }
                 }
             }
+            .sumiList()
             .navigationTitle(source.name)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -209,7 +210,7 @@ private struct MultiSelectPreferenceView: View {
                                 .foregroundStyle(.primary)
                             Spacer()
                             if selected.contains(value) {
-                                Image(systemName: "checkmark")
+                                Image(sumi: "checkmark")
                                     .foregroundStyle(Color.nobuAccent)
                             }
                         }
@@ -221,6 +222,7 @@ private struct MultiSelectPreferenceView: View {
                 }
             }
         }
+        .sumiList()
         .navigationTitle(preference.title)
         .navigationBarTitleDisplayMode(.inline)
         .onAppear { selected = Set(preference.values) }

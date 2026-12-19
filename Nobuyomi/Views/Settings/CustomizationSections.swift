@@ -18,7 +18,7 @@ struct AccentAndLayoutSections: View {
                             .frame(width: 44, height: 44)
                             .overlay {
                                 if customization.accent == accent {
-                                    Image(systemName: "checkmark")
+                                    Image(sumi: "checkmark")
                                         .font(.headline.weight(.bold))
                                         .foregroundStyle(accent.foreground)
                                 }
@@ -41,7 +41,7 @@ struct AccentAndLayoutSections: View {
         Section {
             Picker("Default Layout", selection: $customization.defaultSourceLayout) {
                 ForEach(SourceLayout.allCases) { layout in
-                    Label(layout.title, systemImage: layout.systemImage).tag(layout)
+                    Label(layout.title, sumi: layout.systemImage).tag(layout)
                 }
             }
             if customization.customizedSourceCount > 0 {
@@ -92,7 +92,7 @@ struct PresetSections: View {
                 name = ""
                 naming = true
             } label: {
-                Label("Save Current Settings", systemImage: "plus")
+                Label("Save Current Settings", sumi: "plus")
             }
         } header: {
             Text("Player Presets")
@@ -126,7 +126,7 @@ struct PresetSections: View {
             }
             Spacer()
             if isOn {
-                Image(systemName: "checkmark")
+                Image(sumi: "checkmark")
                     .foregroundStyle(.tint)
                     .accessibilityLabel(Text("In Use"))
             }

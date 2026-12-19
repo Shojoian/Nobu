@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="3300" height="2200">
+ <!--glyph: "", point size: 100.0, font version: "", template writer version: "138.0.0"-->
+ <g id="Notes">
+  <rect height="2200" id="artboard" style="fill:white;opacity:1" width="3300" x="0" y="0"/>
+  <line style="fill:none;stroke:black;opacity:1;stroke-width:0.5;" x1="263" x2="3036" y1="292" y2="292"/>
+  <text style="stroke:none;fill:black;font-family:sans-serif;font-size:13;font-weight:bold;" transform="matrix(1 0 0 1 263 322)">Weight/Scale Variations</text>
+  <text id="template-version" style="stroke:none;fill:black;font-family:sans-serif;font-size:13;" transform="matrix(1 0 0 1 3036 1933)">Template v.3.0</text>
+ </g>
+ <g id="Guides">
+  <line id="Baseline-S" style="fill:none;stroke:#27AAE1;opacity:1;stroke-width:0.5;" x1="263" x2="3036" y1="696" y2="696"/>
+  <line id="Capline-S" style="fill:none;stroke:#27AAE1;opacity:1;stroke-width:0.5;" x1="263" x2="3036" y1="625.541" y2="625.541"/>
+  <line id="Baseline-M" style="fill:none;stroke:#27AAE1;opacity:1;stroke-width:0.5;" x1="263" x2="3036" y1="1126" y2="1126"/>
+  <line id="Capline-M" style="fill:none;stroke:#27AAE1;opacity:1;stroke-width:0.5;" x1="263" x2="3036" y1="1055.54" y2="1055.54"/>
+  <line id="Baseline-L" style="fill:none;stroke:#27AAE1;opacity:1;stroke-width:0.5;" x1="263" x2="3036" y1="1556" y2="1556"/>
+  <line id="Capline-L" style="fill:none;stroke:#27AAE1;opacity:1;stroke-width:0.5;" x1="263" x2="3036" y1="1485.54" y2="1485.54"/>
+  <line id="left-margin-Regular-M" style="fill:none;stroke:#00AEEF;stroke-width:0.5;opacity:1.0;" x1="1400" x2="1400" y1="1030.79" y2="1150.12"/>
+  <line id="right-margin-Regular-M" style="fill:none;stroke:#00AEEF;stroke-width:0.5;opacity:1.0;" x1="1488" x2="1488" y1="1030.79" y2="1150.12"/>
+ </g>
+ <g id="Symbols">
+  <g id="Regular-M" transform="matrix(1 0 0 1 1400 1126)">
+   <path d="M17.22 -60.34 L42.89 -69.50 L43.62 -69.67 L44.38 -69.67 L45.11 -69.50 L70.78 -60.34 L71.38 -60.05 L71.92 -59.64 L72.36 -59.13 L72.69 -58.54 L72.90 -57.90 L72.97 -57.23 L72.97 -37.06 L72.90 -34.75 L72.71 -32.57 L72.40 -30.44 L71.98 -28.36 L71.44 -26.33 L70.86 -24.54 L70.12 -22.63 L69.19 -20.61 L68.33 -18.99 L67.29 -17.26 L66.06 -15.46 L63.65 -12.50 L62.15 -10.93 L59.31 -8.39 L57.72 -7.17 L55.93 -5.94 L54.21 -4.89 L50.76 -3.10 L48.75 -2.23 L46.83 -1.51 L45.02 -0.92 L44.35 -0.78 L43.65 -0.78 L42.98 -0.92 L41.02 -1.57 L37.38 -3.04 L35.42 -4.00 L32.07 -5.94 L30.42 -7.07 L28.83 -8.28 L27.17 -9.68 L24.47 -12.37 L23.05 -14.01 L21.84 -15.60 L20.81 -17.11 L19.76 -18.82 L18.73 -20.78 L17.88 -22.63 L17.14 -24.54 L16.56 -26.33 L16.02 -28.36 L15.60 -30.44 L15.29 -32.57 L15.10 -34.75 L15.03 -37.06 L15.03 -57.23 L15.10 -57.90 L15.31 -58.54 L15.64 -59.13 L16.08 -59.64 L16.62 -60.05 Z M66.37 -54.90 L44.00 -62.89 L21.63 -54.90 L21.69 -35.21 L21.84 -33.40 L22.09 -31.65 L22.87 -28.28 L24.00 -25.12 L24.69 -23.61 L26.31 -20.75 L27.23 -19.40 L29.30 -16.87 L30.43 -15.68 L32.90 -13.48 L35.60 -11.52 L38.53 -9.82 L41.65 -8.38 L44.00 -7.53 L46.35 -8.38 L47.93 -9.07 L49.47 -9.82 L52.40 -11.52 L55.10 -13.48 L56.37 -14.55 L58.70 -16.87 L59.77 -18.11 L61.69 -20.75 L62.54 -22.16 L64.00 -25.12 L65.13 -28.28 L65.91 -31.65 L66.16 -33.40 L66.31 -35.21 L66.37 -37.11 Z M39.23 -24.42 L38.73 -24.83 L30.67 -32.90 L30.26 -33.40 L29.95 -33.97 L29.76 -34.59 L29.70 -35.23 L29.76 -35.87 L29.95 -36.49 L30.26 -37.06 L30.67 -37.56 L31.17 -37.97 L31.74 -38.28 L32.36 -38.47 L33.00 -38.53 L33.64 -38.47 L34.26 -38.28 L34.83 -37.97 L35.33 -37.56 L41.09 -31.80 L54.53 -44.92 L55.03 -45.33 L55.61 -45.63 L56.23 -45.81 L56.87 -45.86 L57.52 -45.79 L58.13 -45.60 L58.70 -45.28 L59.19 -44.87 L59.60 -44.36 L59.90 -43.79 L60.08 -43.17 L60.13 -42.52 L60.06 -41.88 L59.87 -41.26 L59.56 -40.70 L59.14 -40.20 L43.37 -24.80 L42.87 -24.40 L42.30 -24.10 L41.69 -23.92 L41.05 -23.86 L40.41 -23.93 L39.79 -24.12 Z"/>
+  </g>
+ </g>
+</svg>

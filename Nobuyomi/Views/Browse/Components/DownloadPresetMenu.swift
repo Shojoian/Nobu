@@ -17,7 +17,7 @@ struct DownloadPresetMenu: View {
                 Button {
                     onSelect(.builtIn(preset))
                 } label: {
-                    Label(preset.menuTitle, systemImage: preset.systemImage)
+                    Label(preset.menuTitle, sumi: preset.systemImage)
                 }
                 .disabled(!isEnabled)
             }
@@ -27,7 +27,7 @@ struct DownloadPresetMenu: View {
                         localized: "Download More…",
                         comment: "Download menu item: ask for a count and download that many missing chapters after the last read one."
                     ),
-                    systemImage: "plus.circle"
+                    sumi: "plus.circle"
                 )
             }
             .disabled(!isEnabled)
@@ -49,11 +49,11 @@ struct DownloadPresetMenu: View {
                         localized: "Scanlators…",
                         comment: "Download menu item: choose which scanlators' chapters the download presets select."
                     ),
-                    systemImage: "person.2"
+                    sumi: "person.2"
                 )
             }
         } label: {
-            Image(systemName: "arrow.down.circle")
+            Image(sumi: "arrow.down.circle")
                 .font(.system(size: 20))
                 .foregroundStyle(Color.secondary)
         }

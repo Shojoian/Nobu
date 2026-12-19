@@ -20,7 +20,7 @@ struct PrivacySettingsView: View {
                         Task { await viewModel.setIncognitoMode(value) }
                     }
                 )) {
-                    Label("Incognito Mode", systemImage: "eyes")
+                    Label("Incognito Mode", sumi: "eyes")
                 }
             }
 
@@ -33,7 +33,7 @@ struct PrivacySettingsView: View {
                         Task { await viewModel.setDiscordRPCEnabled(value) }
                     }
                 )) {
-                    Label("Discord Rich Presence", systemImage: "gamecontroller")
+                    Label("Discord Rich Presence", sumi: "gamecontroller")
                 }
 
                 if viewModel.showsDiscordDetails {
@@ -66,6 +66,7 @@ struct PrivacySettingsView: View {
                 Text("Shows what you're reading or watching on your Discord profile. Needs a Rich Presence bridge, usually on a computer on the same network: enter that computer's address, such as ws://192.168.1.20:3000.")
             }
         }
+        .sumiList()
         .navigationTitle("Privacy")
         .navigationBarTitleDisplayMode(.inline)
         .onDisappear {

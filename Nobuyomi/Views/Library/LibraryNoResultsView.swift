@@ -26,7 +26,7 @@ struct LibraryNoResultsView: View {
 
     private var searchResult: some View {
         VStack(spacing: 12) {
-            Image(systemName: "magnifyingglass")
+            Image(sumi: "magnifyingglass")
                 .font(.system(size: 44, weight: .thin))
                 .foregroundStyle(.tertiary)
             Text("No Results")
@@ -41,7 +41,7 @@ struct LibraryNoResultsView: View {
 
     private var searchAndFilterResult: some View {
         VStack(spacing: 12) {
-            Image(systemName: "magnifyingglass")
+            Image(sumi: "magnifyingglass")
                 .font(.system(size: 44, weight: .thin))
                 .foregroundStyle(.tertiary)
             Text("No Results")
@@ -59,7 +59,7 @@ struct LibraryNoResultsView: View {
 
     private var filterResult: some View {
         VStack(spacing: 12) {
-            Image(systemName: "line.3.horizontal.decrease.circle")
+            Image(sumi: "line.3.horizontal.decrease.circle")
                 .font(.system(size: 44, weight: .thin))
                 .foregroundStyle(.tertiary)
             Text(

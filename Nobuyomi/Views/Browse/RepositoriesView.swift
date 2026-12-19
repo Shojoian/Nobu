@@ -29,7 +29,7 @@ struct RepositoriesView: View {
         .navigationTitle("Repositories")
         .navigationBarItems(
             trailing: Button(action: viewModel.presentAddRepository) {
-                Image(systemName: "plus")
+                Image(sumi: "plus")
             }
             .accessibilityLabel("Add Repository")
         )
@@ -55,7 +55,7 @@ struct RepositoriesView: View {
 
     private var emptyStateView: some View {
         VStack(spacing: 16) {
-            Image(systemName: "globe.badge.chevron.backward")
+            Image(sumi: "globe.badge.chevron.backward")
                 .font(.system(size: 56, weight: .thin))
                 .foregroundStyle(.secondary)
                 .padding(.bottom, 4)
@@ -71,7 +71,7 @@ struct RepositoriesView: View {
                 .padding(.horizontal, 32)
 
             Button(action: viewModel.presentAddRepository) {
-                Label("Add Repository", systemImage: "plus")
+                Label("Add Repository", sumi: "plus")
                     .font(.subheadline.weight(.medium))
                     .padding(.horizontal, 20)
                     .padding(.vertical, 10)
@@ -113,12 +113,13 @@ struct RepositoriesView: View {
                     Button(role: .destructive) {
                         viewModel.requestDelete(repositoryURL: repository.url)
                     } label: {
-                        Label("Remove", systemImage: "trash")
+                        Label("Remove", sumi: "trash")
                     }
                     .disabled(viewModel.deletingRepositoryURLs.contains(repository.url))
                 }
             }
         }
+        .sumiList()
     }
 
     private var addRepositorySheet: some View {
@@ -141,12 +142,13 @@ struct RepositoriesView: View {
 
                 if let error = viewModel.addFailureMessage {
                     Section {
-                        Label(error, systemImage: "exclamationmark.circle")
+                        Label(error, sumi: "exclamationmark.circle")
                             .foregroundStyle(.red)
                             .font(.subheadline)
                     }
                 }
             }
+            .sumiList()
             .navigationTitle("Add Repository")
             .navigationBarTitleDisplayMode(.inline)
             .navigationBarItems(
@@ -207,7 +209,7 @@ struct RepoDetailView: View {
 
     private var missingIndexView: some View {
         VStack(spacing: 16) {
-            Image(systemName: "exclamationmark.triangle")
+            Image(sumi: "exclamationmark.triangle")
                 .font(.system(size: 48, weight: .thin))
                 .foregroundStyle(.secondary)
 
@@ -265,6 +267,7 @@ struct RepoDetailView: View {
                 }
             }
         }
+        .sumiList()
     }
 }
 
@@ -301,7 +304,7 @@ struct PackageRowView: View {
                     }
                 }
                 if pkg.isArchived {
-                    Label("Archived", systemImage: "archivebox.fill")
+                    Label("Archived", sumi: "archivebox.fill")
                         .font(.caption2)
                         .foregroundStyle(.orange)
                         .padding(.top, 2)
@@ -328,7 +331,7 @@ struct PackageRowView: View {
             .frame(width: 40, height: 40)
             .clipShape(RoundedRectangle(cornerRadius: 8))
         } else {
-            Image(systemName: "puzzlepiece.extension.fill")
+            Image(sumi: "puzzlepiece.extension.fill")
                 .foregroundStyle(Color.nobuAccent)
                 .imageScale(.large)
                 .frame(width: 40, height: 40)
@@ -431,7 +434,7 @@ struct PackageRowView: View {
                     .controlSize(.small)
 
             case .installed:
-                Label("Installed", systemImage: "checkmark")
+                Label("Installed", sumi: "checkmark")
                     .font(.caption.weight(.medium))
                     .foregroundStyle(.secondary)
                     .padding(.horizontal, 10)
@@ -485,7 +488,7 @@ struct PluginTypeBadge: View {
     }
 
     var body: some View {
-        Label(style.title, systemImage: style.icon)
+        Label(style.title, sumi: style.icon)
             .font(.caption2.weight(.semibold))
             .labelStyle(.titleAndIcon)
             .padding(.horizontal, 7)

@@ -11,6 +11,7 @@ struct AutomaticDownloadsView: View {
             limitsSection
             notificationsSection
         }
+        .sumiList()
         .navigationTitle(Text("Automatic Downloads", comment: "Title of the screen that lists the automatic download rules"))
         .onAppear { viewModel.attach() }
         .sheet(item: ruleSheetBinding) { _ in

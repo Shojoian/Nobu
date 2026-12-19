@@ -258,7 +258,7 @@ private struct MiniPlayerWindow: View {
             }
             .onChange(of: ObjectIdentifier(playing)) { _ in chrome.attach(playing) }
         } else if case .failure = viewModel.loadPhase {
-            Image(systemName: "play.slash.fill")
+            Image(sumi: "play.slash.fill")
                 .font(.title2)
                 .foregroundStyle(.white.opacity(0.8))
         } else {
@@ -325,7 +325,7 @@ private struct MiniPlayerWindow: View {
 
     private func button(systemImage: String, label: LocalizedStringKey, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Image(systemName: systemImage)
+            Image(sumi: systemImage)
                 .font(.system(size: 13, weight: .bold))
                 .foregroundStyle(.white)
                 .frame(width: 28, height: 28)

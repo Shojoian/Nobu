@@ -7,7 +7,7 @@ struct AppUpdateRows: View {
     var body: some View {
         if let release = updates.available {
             Link(destination: release.page) {
-                Label("Version \(release.version) is available", systemImage: "arrow.down.app")
+                Label("Version \(release.version) is available", sumi: "arrow.down.app")
             }
             Text("Update it from the source in the app you installed Nobuyomi with, such as LiveContainer, AltStore or SideStore.")
                 .font(.footnote)

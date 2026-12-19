@@ -16,7 +16,7 @@ struct SeekFlashView: View {
             if flash.seconds > 0 { Spacer() }
             Label(
                 flash.seconds > 0 ? "+\(Int(flash.seconds))s" : "\(Int(flash.seconds))s",
-                systemImage: flash.seconds > 0 ? "goforward" : "gobackward"
+                sumi: flash.seconds > 0 ? "goforward" : "gobackward"
             )
             .font(.headline)
             .foregroundStyle(.white)

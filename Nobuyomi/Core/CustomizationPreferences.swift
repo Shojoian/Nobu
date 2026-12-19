@@ -4,6 +4,8 @@ import SwiftUI
 
 /// The app's accent color, picked in Settings > Appearance.
 nonisolated enum AppAccent: String, CaseIterable, Sendable, Identifiable {
+    /// Sumi's seal red, the default.
+    case seal
     case mint
     case blue
     case indigo
@@ -17,6 +19,7 @@ nonisolated enum AppAccent: String, CaseIterable, Sendable, Identifiable {
 
     var title: String {
         switch self {
+        case .seal: String(localized: "Seal")
         case .mint: String(localized: "Mint")
         case .blue: String(localized: "Blue")
         case .indigo: String(localized: "Indigo")
@@ -30,6 +33,7 @@ nonisolated enum AppAccent: String, CaseIterable, Sendable, Identifiable {
 
     var color: Color {
         switch self {
+        case .seal: Color("SumiSeal")
         case .mint: Color("AccentColor")
         case .blue: .blue
         case .indigo: .indigo
@@ -41,9 +45,13 @@ nonisolated enum AppAccent: String, CaseIterable, Sendable, Identifiable {
         }
     }
 
-    /// Text and icons on an accent fill. The mint has its own; white reads on the others.
+    /// Text and icons on an accent fill. The seal and the mint have their own; white reads on the others.
     var foreground: Color {
-        self == .mint ? Color("AccentForeground") : .white
+        switch self {
+        case .seal: Color("SumiOnSeal")
+        case .mint: Color("AccentForeground")
+        default: .white
+        }
     }
 }
 
@@ -191,7 +199,7 @@ final class CustomizationPreferences {
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
-        accent = defaults.string(forKey: Keys.accent).flatMap(AppAccent.init(rawValue:)) ?? .mint
+        accent = defaults.string(forKey: Keys.accent).flatMap(AppAccent.init(rawValue:)) ?? .seal
         feedDoubleTap = defaults.string(forKey: Keys.feedDoubleTap).flatMap(FeedDoubleTap.init(rawValue:)) ?? .fillScreen
         defaultSourceLayout = defaults.string(forKey: Keys.defaultLayout).flatMap(SourceLayout.init(rawValue:)) ?? .comfortable
         sourceLayouts = defaults.dictionary(forKey: Keys.layouts) as? [String: String] ?? [:]

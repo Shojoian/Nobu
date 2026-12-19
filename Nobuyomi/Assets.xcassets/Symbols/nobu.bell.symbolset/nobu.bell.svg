@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="3300" height="2200">
+ <!--glyph: "", point size: 100.0, font version: "", template writer version: "138.0.0"-->
+ <g id="Notes">
+  <rect height="2200" id="artboard" style="fill:white;opacity:1" width="3300" x="0" y="0"/>
+  <line style="fill:none;stroke:black;opacity:1;stroke-width:0.5;" x1="263" x2="3036" y1="292" y2="292"/>
+  <text style="stroke:none;fill:black;font-family:sans-serif;font-size:13;font-weight:bold;" transform="matrix(1 0 0 1 263 322)">Weight/Scale Variations</text>
+  <text id="template-version" style="stroke:none;fill:black;font-family:sans-serif;font-size:13;" transform="matrix(1 0 0 1 3036 1933)">Template v.3.0</text>
+ </g>
+ <g id="Guides">
+  <line id="Baseline-S" style="fill:none;stroke:#27AAE1;opacity:1;stroke-width:0.5;" x1="263" x2="3036" y1="696" y2="696"/>
+  <line id="Capline-S" style="fill:none;stroke:#27AAE1;opacity:1;stroke-width:0.5;" x1="263" x2="3036" y1="625.541" y2="625.541"/>
+  <line id="Baseline-M" style="fill:none;stroke:#27AAE1;opacity:1;stroke-width:0.5;" x1="263" x2="3036" y1="1126" y2="1126"/>
+  <line id="Capline-M" style="fill:none;stroke:#27AAE1;opacity:1;stroke-width:0.5;" x1="263" x2="3036" y1="1055.54" y2="1055.54"/>
+  <line id="Baseline-L" style="fill:none;stroke:#27AAE1;opacity:1;stroke-width:0.5;" x1="263" x2="3036" y1="1556" y2="1556"/>
+  <line id="Capline-L" style="fill:none;stroke:#27AAE1;opacity:1;stroke-width:0.5;" x1="263" x2="3036" y1="1485.54" y2="1485.54"/>
+  <line id="left-margin-Regular-M" style="fill:none;stroke:#00AEEF;stroke-width:0.5;opacity:1.0;" x1="1400" x2="1400" y1="1030.79" y2="1150.12"/>
+  <line id="right-margin-Regular-M" style="fill:none;stroke:#00AEEF;stroke-width:0.5;opacity:1.0;" x1="1488" x2="1488" y1="1030.79" y2="1150.12"/>
+ </g>
+ <g id="Symbols">
+  <g id="Regular-M" transform="matrix(1 0 0 1 1400 1126)">
+   <path d="M13.86 -13.38 L18.70 -19.83 L18.71 -39.11 L18.95 -42.41 L19.62 -45.65 L20.71 -48.77 L21.99 -51.36 L23.80 -54.12 L25.96 -56.63 L28.43 -58.83 L31.54 -60.91 L34.52 -62.35 L37.25 -63.27 L40.91 -64.00 L44.22 -64.19 L47.09 -64.00 L50.75 -63.27 L53.88 -62.18 L56.46 -60.91 L59.57 -58.83 L62.04 -56.63 L63.93 -54.46 L65.80 -51.73 L67.29 -48.77 L68.49 -45.23 L69.10 -41.98 L69.30 -38.90 L69.30 -19.83 L74.14 -13.38 L74.48 -12.81 L74.70 -12.18 L74.80 -11.53 L74.76 -10.86 L74.58 -10.22 L74.29 -9.63 L73.88 -9.11 L73.37 -8.68 L72.79 -8.36 L72.16 -8.16 L71.50 -8.10 L16.50 -8.10 L15.84 -8.16 L15.21 -8.36 L14.63 -8.68 L14.12 -9.11 L13.71 -9.63 L13.42 -10.22 L13.24 -10.86 L13.20 -11.53 L13.30 -12.18 L13.52 -12.81 Z M25.00 -17.36 L24.64 -16.75 L23.10 -14.70 L64.90 -14.70 L63.36 -16.75 L63.00 -17.36 L62.78 -18.03 L62.70 -18.73 L62.70 -38.79 L62.53 -41.34 L62.06 -43.73 L61.27 -46.05 L60.19 -48.24 L58.83 -50.28 L57.22 -52.11 L55.38 -53.73 L53.35 -55.08 L51.15 -56.17 L48.84 -56.95 L46.44 -57.43 L44.00 -57.59 L41.56 -57.43 L39.16 -56.95 L36.85 -56.17 L34.65 -55.08 L32.62 -53.73 L30.78 -52.11 L29.17 -50.28 L27.81 -48.24 L26.73 -46.05 L25.94 -43.73 L25.47 -41.34 L25.30 -38.79 L25.30 -18.73 L25.22 -18.03 Z M51.98 1.01 L51.33 1.07 L36.67 1.07 L36.02 1.01 L35.40 0.82 L34.83 0.51 L34.33 0.10 L33.92 -0.40 L33.62 -0.97 L33.43 -1.59 L33.37 -2.23 L33.43 -2.87 L33.62 -3.49 L33.92 -4.06 L34.33 -4.56 L34.83 -4.97 L35.40 -5.28 L36.02 -5.47 L36.67 -5.53 L51.33 -5.53 L51.98 -5.47 L52.60 -5.28 L53.17 -4.97 L53.67 -4.56 L54.08 -4.06 L54.38 -3.49 L54.57 -2.87 L54.63 -2.23 L54.57 -1.59 L54.38 -0.97 L54.08 -0.40 L53.67 0.10 L53.17 0.51 L52.60 0.82 Z"/>
+  </g>
+ </g>
+</svg>

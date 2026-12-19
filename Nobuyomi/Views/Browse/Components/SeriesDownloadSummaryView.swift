@@ -29,7 +29,7 @@ struct SeriesDownloadSummaryView: View {
         VStack(alignment: .leading, spacing: 2) {
             if coversEntireSeries {
                 HStack(spacing: 4) {
-                    Image(systemName: "checkmark.circle.fill").accessibilityHidden(true)
+                    Image(sumi: "checkmark.circle.fill").accessibilityHidden(true)
                     Text(
                         "Entire series offline",
                         comment: "Series details: every chapter of the series is saved on this device, and the source confirmed its chapter list is complete."
@@ -39,7 +39,7 @@ struct SeriesDownloadSummaryView: View {
             }
             if !parts.isEmpty {
                 HStack(spacing: 4) {
-                    Image(systemName: "arrow.down.circle.fill").accessibilityHidden(true)
+                    Image(sumi: "arrow.down.circle.fill").accessibilityHidden(true)
                     ForEach(Array(parts.enumerated()), id: \.offset) { index, part in
                         if index > 0 { Text(verbatim: "·").accessibilityHidden(true) }
                         text(for: part)

@@ -236,7 +236,7 @@ struct ExtensionEntryView: View {
                     Button("Done") { endSelecting() }
                 } else {
                     if let url = webURL {
-                        ShareLink(item: url) { Label("Share", systemImage: "square.and.arrow.up") }
+                        ShareLink(item: url) { Label("Share", sumi: "square.and.arrow.up") }
                     }
                     moreMenu
                 }
@@ -269,58 +269,59 @@ struct ExtensionEntryView: View {
 
     private var header: some View {
         ZStack(alignment: .bottomLeading) {
-            // The cover, blurred, behind the title (behind the whole page with that setting on).
+            // With the cover behind the whole page (that setting on), room for it to show above the
+            // title; otherwise Sumi's plain paper.
             if coverBackground {
                 Color.clear.frame(height: 260)
-            } else {
-                CoverImage(url: shown.thumbnailUrl, source: source, entryURL: entry.url)
-                    .frame(height: 260)
-                    .frame(maxWidth: .infinity)
-                    .blur(radius: 28)
-                    .opacity(0.55)
-                    .overlay(
-                        LinearGradient(
-                            colors: [Color(.systemBackground).opacity(0.1), Color(.systemBackground)],
-                            startPoint: .top,
-                            endPoint: .bottom
-                        )
-                    )
-                    .clipped()
             }
 
             HStack(alignment: .bottom, spacing: 16) {
                 CoverImage(url: shown.thumbnailUrl, source: source, entryURL: entry.url)
-                    .frame(width: 118, height: 177)
-                    .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-                    .shadow(color: .black.opacity(0.3), radius: 10, y: 6)
+                    .frame(width: 128, height: 192)
+                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    .shadow(color: .black.opacity(0.22), radius: 15, y: 14)
 
                 VStack(alignment: .leading, spacing: 6) {
+                    if let status = Self.statusLabel(shown.status) {
+                        Text(verbatim: "\(kindName) · \(status)")
+                            .font(SumiFont.text(11, weight: .semibold, relativeTo: .caption2))
+                            .textCase(.uppercase)
+                            .tracking(0.4)
+                            .foregroundStyle(Color.sumiInk)
+                            .padding(.horizontal, 8)
+                            .frame(minHeight: 22)
+                            .background(Color.sumiRaised, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+                    }
                     Text(shown.title)
-                        .font(.title3.weight(.bold))
+                        .font(SumiFont.display(26, relativeTo: .title2))
+                        .tracking(-0.5)
+                        .foregroundStyle(Color.sumiInk)
                         .lineLimit(4)
                         .textSelection(.enabled)
-                    if let author = shown.author, !author.isEmpty {
-                        Label(author, systemImage: isAnime ? "film" : "person")
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                            .lineLimit(1)
-                    }
-                    if let status = Self.statusLabel(shown.status) {
-                        Label(status, systemImage: "clock")
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                    }
                     HStack(spacing: 6) {
-                        Text(source.name)
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(.secondary)
+                        if let author = shown.author, !author.isEmpty {
+                            Text(verbatim: "\(author) · \(source.name)")
+                        } else {
+                            Text(source.name)
+                        }
                         LanguageBadge(language: source.lang)
                     }
+                    .font(SumiFont.caption)
+                    .foregroundStyle(Color.sumiInkSoft)
+                    .lineLimit(1)
                 }
                 Spacer(minLength: 0)
             }
-            .padding(.horizontal, 16)
+            .padding(.horizontal, 20)
+            .padding(.top, coverBackground ? 0 : 12)
         }
+    }
+
+    /// Manga, anime or novel, for the tag over the title.
+    private var kindName: String {
+        if isAnime { return String(localized: "Anime") }
+        if source.isNovel { return String(localized: "Novel") }
+        return String(localized: "Manga")
     }
 
     // MARK: - Actions
@@ -332,20 +333,20 @@ struct ExtensionEntryView: View {
                     open(first)
                 } label: {
                     HStack(spacing: 8) {
-                        Image(systemName: isAnime ? "play.fill" : "book.fill")
+                        Image(sumi: isAnime ? "play.fill" : "book.fill")
                         if hasProgress { Text("Continue \(first.name)") } else if isAnime { Text("Watch \(first.name)") } else { Text("Read \(first.name)") }
                     }
-                    .font(.body.weight(.bold))
+                    .font(SumiFont.button)
                     .lineLimit(1)
-                    .padding(.horizontal, 16)
-                    .frame(maxWidth: .infinity, minHeight: 52)
-                    .background(Color.nobuAccent, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    .padding(.horizontal, 20)
+                    .frame(maxWidth: .infinity, minHeight: 50)
+                    .background(Color.nobuAccent, in: Capsule())
                     .foregroundStyle(Color.nobuOnAccent)
                 }
                 .buttonStyle(.plain)
             }
             HStack(spacing: 8) {
-                NobuActionTile(title: isSaved ? "In Library" : "Save", systemImage: isSaved ? "heart.fill" : "heart", tint: isSaved ? .red : .primary) {
+                NobuActionTile(title: isSaved ? "In Library" : "Save", systemImage: isSaved ? "heart.fill" : "heart", tint: isSaved ? .sumiSeal : .primary) {
                     toggleSaved()
                 }
                 .accessibilityLabel(Text(isSaved ? "Remove from Library" : "Add to Library"))
@@ -356,7 +357,7 @@ struct ExtensionEntryView: View {
                     NobuActionTile(title: "Comments", systemImage: "text.bubble") { commentsTarget = target }
                 }
                 if isAnime, !items.isEmpty {
-                    NobuActionTile(title: "Feed", systemImage: "rectangle.stack.fill") { showingFeed = true }
+                    NobuActionTile(title: "Feed", systemImage: "play.rectangle.on.rectangle") { showingFeed = true }
                         .accessibilityLabel(Text("Watch as a Swipe Feed"))
                 }
                 if let url = webURL {
@@ -429,42 +430,42 @@ struct ExtensionEntryView: View {
                 Button {
                     showingCategories = true
                 } label: {
-                    Label("Categories", systemImage: "folder")
+                    Label("Categories", sumi: "folder")
                 }
                 Toggle(isOn: Binding(
                     get: { library.title(source, entry.url)?.downloadsNew ?? DownloadPreferences.shared.downloadsNew },
                     set: { library.setDownloadsNew($0, source, entryURL: entry.url) }
                 )) {
-                    Label(isAnime ? "Download New Episodes" : "Download New Chapters", systemImage: "arrow.down.circle")
+                    Label(isAnime ? "Download New Episodes" : "Download New Chapters", sumi: "arrow.down.circle")
                 }
                 Button {
                     showingMigration = true
                 } label: {
-                    Label("Move to Another Extension", systemImage: "arrow.left.arrow.right")
+                    Label("Move to Another Extension", sumi: "arrow.left.arrow.right")
                 }
                 Button {
                     showingNotes = true
                 } label: {
-                    Label("Notes", systemImage: "note.text")
+                    Label("Notes", sumi: "note.text")
                 }
                 Button {
                     library.setPinned(!library.isPinned(source, entry.url), source, entryURL: entry.url)
                 } label: {
                     Label(
                         library.isPinned(source, entry.url) ? "Unpin" : "Pin to Top",
-                        systemImage: library.isPinned(source, entry.url) ? "pin.slash" : "pin"
+                        sumi: library.isPinned(source, entry.url) ? "pin.slash" : "pin"
                     )
                 }
                 Button {
                     showingCoverPicker = true
                 } label: {
-                    Label("Choose Cover", systemImage: "photo")
+                    Label("Choose Cover", sumi: "photo")
                 }
                 if library.title(source, entry.url)?.customCover != nil {
                     Button {
                         library.setCustomCover(nil, source, entryURL: entry.url)
                     } label: {
-                        Label("Use the Original Cover", systemImage: "arrow.uturn.backward")
+                        Label("Use the Original Cover", sumi: "arrow.uturn.backward")
                     }
                 }
                 Divider()
@@ -472,29 +473,29 @@ struct ExtensionEntryView: View {
             Button {
                 showingOtherSources = true
             } label: {
-                Label("Other Extensions", systemImage: "square.stack.3d.up")
+                Label("Other Extensions", sumi: "square.stack.3d.up")
             }
             if let url = webURL {
                 Button {
                     browserPage = BrowserPage(url: url)
                 } label: {
-                    Label("Open Website or Sign In", systemImage: "safari")
+                    Label("Open Website or Sign In", sumi: "safari")
                 }
             }
             Button {
                 isSelecting = true
             } label: {
-                Label("Select", systemImage: "checkmark.circle")
+                Label("Select", sumi: "checkmark.circle")
             }
             .disabled(items.isEmpty)
             Button {
                 mark(items, read: true)
             } label: {
-                Label(isAnime ? "Mark All as Watched" : "Mark All as Read", systemImage: "checkmark.circle.fill")
+                Label(isAnime ? "Mark All as Watched" : "Mark All as Read", sumi: "checkmark.circle.fill")
             }
             .disabled(items.isEmpty)
         } label: {
-            Label("More", systemImage: "ellipsis.circle")
+            Label("More", sumi: "ellipsis.circle")
         }
     }
 
@@ -552,26 +553,26 @@ struct ExtensionEntryView: View {
             mark([item], read: !read)
         } label: {
             if isAnime {
-                Label(read ? "Mark as Unwatched" : "Mark as Watched", systemImage: read ? "circle" : "checkmark.circle")
+                Label(read ? "Mark as Unwatched" : "Mark as Watched", sumi: read ? "circle" : "checkmark.circle")
             } else {
-                Label(read ? "Mark as Unread" : "Mark as Read", systemImage: read ? "circle" : "checkmark.circle")
+                Label(read ? "Mark as Unread" : "Mark as Read", sumi: read ? "circle" : "checkmark.circle")
             }
         }
         Button {
             mark(itemsBefore(item), read: true)
         } label: {
-            Label("Mark Earlier Ones", systemImage: "text.badge.checkmark")
+            Label("Mark Earlier Ones", sumi: "text.badge.checkmark")
         }
         Button {
             bookmarks.set(!bookmarked, source, entry.url, [item])
         } label: {
-            Label(bookmarked ? "Remove Bookmark" : "Bookmark", systemImage: bookmarked ? "bookmark.slash" : "bookmark")
+            Label(bookmarked ? "Remove Bookmark" : "Bookmark", sumi: bookmarked ? "bookmark.slash" : "bookmark")
         }
         if let target = CommentsTarget(source: source, entry: shown, item: item) {
             Button {
                 commentsTarget = target
             } label: {
-                Label("Comments", systemImage: "text.bubble")
+                Label("Comments", sumi: "text.bubble")
             }
         }
         if !source.isLocal {
@@ -579,13 +580,13 @@ struct ExtensionEntryView: View {
                 Button(role: .destructive) {
                     downloads.delete(ExtensionDownloads.key(source, item.url))
                 } label: {
-                    Label("Delete Download", systemImage: "trash")
+                    Label("Delete Download", sumi: "trash")
                 }
             } else {
                 Button {
                     downloads.enqueue(source, entry: shown, items: [item])
                 } label: {
-                    Label("Download", systemImage: "arrow.down.circle")
+                    Label("Download", sumi: "arrow.down.circle")
                 }
             }
         }
@@ -593,7 +594,7 @@ struct ExtensionEntryView: View {
             isSelecting = true
             selection = [item.id]
         } label: {
-            Label("Select", systemImage: "checkmark.circle")
+            Label("Select", sumi: "checkmark.circle")
         }
     }
 
@@ -654,7 +655,7 @@ struct ExtensionEntryView: View {
 
     private func selectionButton(_ systemImage: String, label: LocalizedStringKey, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Image(systemName: systemImage)
+            Image(sumi: systemImage)
                 .font(.title3)
                 .frame(maxWidth: .infinity, minHeight: 44)
         }
@@ -689,7 +690,7 @@ struct ExtensionEntryView: View {
                 Button {
                     showingNotes = true
                 } label: {
-                    Label(notes, systemImage: "note.text")
+                    Label(notes, sumi: "note.text")
                         .font(.callout)
                         .multilineTextAlignment(.leading)
                         .lineLimit(5)
@@ -745,34 +746,34 @@ struct ExtensionEntryView: View {
                         Button {
                             downloads.enqueue(source, entry: shown, items: Array(unreadInOrder.prefix(1)))
                         } label: {
-                            Label("Next Unread", systemImage: "1.circle")
+                            Label("Next Unread", sumi: "1.circle")
                         }
                         Button {
                             downloads.enqueue(source, entry: shown, items: Array(unreadInOrder.prefix(5)))
                         } label: {
-                            Label("Next 5 Unread", systemImage: "5.circle")
+                            Label("Next 5 Unread", sumi: "5.circle")
                         }
                         Button {
                             downloads.enqueue(source, entry: shown, items: Array(unreadInOrder.prefix(10)))
                         } label: {
-                            Label("Next 10 Unread", systemImage: "10.circle")
+                            Label("Next 10 Unread", sumi: "10.circle")
                         }
                         Button {
                             downloads.enqueue(source, entry: shown, items: unreadInOrder)
                         } label: {
-                            Label("All Unread", systemImage: "circle.dashed")
+                            Label("All Unread", sumi: "circle.dashed")
                         }
                         Button {
                             downloads.enqueue(source, entry: shown, items: ItemOrder(field: .number, descending: false).sorted(visibleItems))
                         } label: {
-                            Label("All", systemImage: "square.stack")
+                            Label("All", sumi: "square.stack")
                         }
                         if !downloads.downloads(for: source, entryURL: entry.url).isEmpty {
                             Divider()
                             Button(role: .destructive) {
                                 downloads.deleteAll(for: source, entryURL: entry.url)
                             } label: {
-                                Label("Delete Downloads", systemImage: "trash")
+                                Label("Delete Downloads", sumi: "trash")
                             }
                         }
                     } label: {
@@ -832,7 +833,7 @@ struct ExtensionEntryView: View {
             ForEach(visibleItems) { item in
                 HStack(spacing: 0) {
                     if isSelecting {
-                        Image(systemName: selection.contains(item.id) ? "checkmark.circle.fill" : "circle")
+                        Image(sumi: selection.contains(item.id) ? "checkmark.circle.fill" : "circle")
                             .font(.title3)
                             .foregroundStyle(selection.contains(item.id) ? Color.nobuAccent : Color.secondary)
                             .padding(.leading, 16)

@@ -21,7 +21,7 @@ struct DownloadsView: View {
                         Label {
                             Text("Automatic Downloads", comment: "Downloads manager: opens the automatic download rules")
                         } icon: {
-                            Image(systemName: "arrow.down.circle")
+                            Image(sumi: "arrow.down.circle")
                         }
                     }
                     .accessibilityIdentifier("automaticDownloadsLink")
@@ -95,6 +95,7 @@ struct DownloadsView: View {
                 Text("Downloaded", comment: "Downloads manager stored inventory section")
             }
         }
+        .sumiList()
         .navigationTitle(Text("Downloads", comment: "Downloads manager title"))
         .toolbar {
             ToolbarItem(placement: .navigationBarTrailing) { EditButton() }
@@ -239,7 +240,7 @@ private struct DownloadsCover: View {
     }
 
     private var placeholder: some View {
-        Image(systemName: "book.closed").frame(maxWidth: .infinity, maxHeight: .infinity)
+        Image(sumi: "book.closed").frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(Color.nobuCardBackground)
     }
 }

@@ -95,7 +95,7 @@ struct PlayerPictureSheet: View {
     ) -> some View {
         Section {
             HStack {
-                Image(systemName: systemImage)
+                Image(sumi: systemImage)
                     .foregroundStyle(.secondary)
                     .frame(width: 24)
                 Slider(value: value, in: range)
@@ -255,7 +255,7 @@ final class SeekPreviewer {
 extension VideoPlayerView {
     func iconButton(_ systemImage: String, label: LocalizedStringKey, size: CGFloat = 17, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Image(systemName: systemImage)
+            Image(sumi: systemImage)
                 .font(.system(size: size, weight: .semibold))
                 .foregroundStyle(.white)
                 .frame(width: max(44, size + 19), height: max(44, size + 19))
@@ -267,7 +267,7 @@ extension VideoPlayerView {
     func pillButton(_ systemImage: String, title: String?, label: LocalizedStringKey, compact: Bool = false, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: 5) {
-                Image(systemName: systemImage)
+                Image(sumi: systemImage)
                 if let title { Text(title) }
             }
             .font(.caption.weight(.semibold))

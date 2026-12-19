@@ -69,7 +69,7 @@ struct ExtensionMigrationView: View {
                                     }
                                 }
                                 Spacer(minLength: 0)
-                                Image(systemName: "chevron.right")
+                                Image(sumi: "chevron.right")
                                     .font(.caption.weight(.semibold))
                                     .foregroundStyle(.tertiary)
                             }
@@ -90,6 +90,7 @@ struct ExtensionMigrationView: View {
                     Text("To")
                 }
             }
+            .sumiList()
             .navigationTitle("Move Title")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -133,10 +134,11 @@ private struct MigrationConfirmation: View {
                     Text("Marks move to chapters with the same number. Downloads stay with the old title.")
                 }
                 if let failure {
-                    Label(failure, systemImage: "exclamationmark.triangle")
+                    Label(failure, sumi: "exclamationmark.triangle")
                         .foregroundStyle(.red)
                 }
             }
+            .sumiList()
             .navigationTitle("Move to \(hit.source.name)")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

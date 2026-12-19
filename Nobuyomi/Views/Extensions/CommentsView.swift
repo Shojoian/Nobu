@@ -124,14 +124,14 @@ private struct SiteComments: View {
                     showsPage.toggle()
                     Task { _ = await run("window.nobuComments && window.nobuComments.only(\(showsPage ? "true" : "false"))") }
                 } label: {
-                    Label(showsPage ? "Show Comments" : "Show the Page", systemImage: showsPage ? "text.bubble" : "doc.richtext")
+                    Label(showsPage ? "Show Comments" : "Show the Page", sumi: showsPage ? "text.bubble" : "doc.richtext")
                         .labelStyle(.titleAndIcon)
                 }
                 Spacer()
-                Button(action: reload) { Label("Reload", systemImage: "arrow.clockwise") }
+                Button(action: reload) { Label("Reload", sumi: "arrow.clockwise") }
                 Spacer()
                 if let url = model.url {
-                    Button { openURL(url) } label: { Label("Open in Safari", systemImage: "safari") }
+                    Button { openURL(url) } label: { Label("Open in Safari", sumi: "safari") }
                 }
             }
         }
@@ -194,7 +194,7 @@ private struct SiteComments: View {
                 }
             } else if let problem = failure ?? model.failure {
                 ContentUnavailableView {
-                    Label("The page didn't load", systemImage: "wifi.exclamationmark")
+                    Label("The page didn't load", sumi: "wifi.exclamationmark")
                 } description: {
                     Text(problem)
                 } actions: {
@@ -212,7 +212,7 @@ private struct SiteComments: View {
                 .listRowBackground(Color.clear)
             } else {
                 ContentUnavailableView {
-                    Label("No comments found", systemImage: "text.bubble")
+                    Label("No comments found", sumi: "text.bubble")
                 } description: {
                     Text("This page has none, or shows them in a way that can't be read. The page itself may have more.")
                 } actions: {
@@ -220,6 +220,7 @@ private struct SiteComments: View {
                 }
             }
         }
+        .sumiList()
         .listStyle(.insetGrouped)
     }
 
@@ -507,7 +508,7 @@ private struct AniListThreads: View {
                                 .lineLimit(2)
                                 .multilineTextAlignment(.leading)
                             Spacer()
-                            Image(systemName: "chevron.up.chevron.down")
+                            Image(sumi: "chevron.up.chevron.down")
                                 .font(.caption)
                         }
                     }
@@ -529,7 +530,7 @@ private struct AniListThreads: View {
                 }
             }
             if let failure = model.failure {
-                Label(failure, systemImage: "exclamationmark.triangle")
+                Label(failure, sumi: "exclamationmark.triangle")
                     .foregroundStyle(.secondary)
             }
             if model.isLoading {
@@ -542,6 +543,7 @@ private struct AniListThreads: View {
                 )
             }
         }
+        .sumiList()
         .task { await model.start() }
     }
 
@@ -558,8 +560,8 @@ private struct AniListThreads: View {
                     .font(.subheadline.weight(.medium))
                 HStack(spacing: 10) {
                     if let user = thread.user { Text(user.name) }
-                    Label("\(thread.replyCount ?? 0)", systemImage: "text.bubble")
-                    Label("\(thread.likeCount ?? 0)", systemImage: "heart")
+                    Label("\(thread.replyCount ?? 0)", sumi: "text.bubble")
+                    Label("\(thread.likeCount ?? 0)", sumi: "heart")
                 }
                 .font(.caption)
                 .foregroundStyle(.secondary)
@@ -598,13 +600,14 @@ private struct AniListThreadView: View {
                 if isLoading { ProgressView().frame(maxWidth: .infinity) }
             }
         }
+        .sumiList()
         .listStyle(.insetGrouped)
         .navigationTitle(thread.title ?? "")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             if let address = thread.siteUrl, let url = URL(string: address) {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Link(destination: url) { Label("Open on AniList", systemImage: "safari") }
+                    Link(destination: url) { Label("Open on AniList", sumi: "safari") }
                 }
             }
         }
@@ -654,7 +657,7 @@ private struct CommentRow: View {
                         .lineLimit(1)
                     Spacer(minLength: 0)
                     if !content.likes.isEmpty {
-                        Label(content.likes, systemImage: "heart")
+                        Label(content.likes, sumi: "heart")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
@@ -705,7 +708,7 @@ private struct CommentText: View {
                     Button {
                         revealed.insert(index)
                     } label: {
-                        Label("Spoiler: tap to show", systemImage: "eye.slash")
+                        Label("Spoiler: tap to show", sumi: "eye.slash")
                             .font(.footnote)
                             .padding(.horizontal, 10)
                             .padding(.vertical, 6)

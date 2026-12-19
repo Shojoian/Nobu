@@ -55,7 +55,7 @@ public struct PluginResultRow: View {
 
             Spacer()
 
-            Image(systemName: "chevron.right")
+            Image(sumi: "chevron.right")
                 .font(.caption)
                 .foregroundStyle(.tertiary)
         }

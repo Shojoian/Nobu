@@ -33,6 +33,7 @@ struct ExtensionFilterView: View {
                     FilterRow(filter: $filters[index])
                 }
             }
+            .sumiList()
             .navigationTitle("Filters")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -133,11 +134,11 @@ private struct TriStateRow: View {
                 Spacer()
                 switch state {
                 case 1:
-                    Image(systemName: "checkmark.square.fill").foregroundStyle(.green)
+                    Image(sumi: "checkmark.square.fill").foregroundStyle(.green)
                 case 2:
-                    Image(systemName: "xmark.square.fill").foregroundStyle(.red)
+                    Image(sumi: "xmark.square.fill").foregroundStyle(.red)
                 default:
-                    Image(systemName: "square").foregroundStyle(.secondary)
+                    Image(sumi: "square").foregroundStyle(.secondary)
                 }
             }
         }
@@ -165,7 +166,7 @@ private struct SortRows: View {
                             .foregroundStyle(.primary)
                         Spacer()
                         if filter.index == index {
-                            Image(systemName: filter.checked == true ? "arrow.up" : "arrow.down")
+                            Image(sumi: filter.checked == true ? "arrow.up" : "arrow.down")
                                 .foregroundStyle(Color.nobuAccent)
                         }
                     }

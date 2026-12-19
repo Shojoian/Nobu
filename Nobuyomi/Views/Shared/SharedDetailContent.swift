@@ -38,7 +38,7 @@ public struct SharedDetailContent: View {
         HStack(spacing: 10) {
             if isSaved {
                 Button(action: onSaveToggle) {
-                    Label("Saved", systemImage: "bookmark.fill")
+                    Label("Saved", sumi: "bookmark.fill")
                         .font(.subheadline.weight(.medium))
                         .frame(maxWidth: .infinity)
                 }
@@ -48,7 +48,7 @@ public struct SharedDetailContent: View {
                 .controlSize(.regular)
             } else {
                 Button(action: onSaveToggle) {
-                    Label("Save", systemImage: "bookmark")
+                    Label("Save", sumi: "bookmark")
                         .font(.subheadline.weight(.medium))
                         .frame(maxWidth: .infinity)
                 }
@@ -60,7 +60,7 @@ public struct SharedDetailContent: View {
             if let onTrackToggle = onTrackToggle {
                 if isTracked {
                     Button(action: onTrackToggle) {
-                        Label("Tracking", systemImage: "checkmark.circle.fill")
+                        Label("Tracking", sumi: "checkmark.circle.fill")
                             .font(.subheadline.weight(.medium))
                             .frame(maxWidth: .infinity)
                     }
@@ -69,7 +69,7 @@ public struct SharedDetailContent: View {
                     .controlSize(.regular)
                 } else {
                     Button(action: onTrackToggle) {
-                        Label("Track", systemImage: "arrow.triangle.2.circlepath")
+                        Label("Track", sumi: "arrow.triangle.2.circlepath")
                             .font(.subheadline.weight(.medium))
                             .frame(maxWidth: .infinity)
                     }

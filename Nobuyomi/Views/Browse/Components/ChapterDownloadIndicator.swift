@@ -18,20 +18,20 @@ struct ChapterDownloadIndicator: View {
     private var symbol: some View {
         switch state {
         case .downloaded:
-            Image(systemName: "arrow.down.circle.fill")
+            Image(sumi: "arrow.down.circle.fill")
         case .downloading(let completed, let total):
             DownloadProgressRing(fraction: ChapterDownloadState.fraction(completed: completed, total: total))
                 .frame(width: ringSize, height: ringSize)
         case .queued:
-            Image(systemName: "clock")
+            Image(sumi: "clock")
         case .waiting:
-            Image(systemName: "pause.circle")
+            Image(sumi: "pause.circle")
         case .failed:
-            Image(systemName: "exclamationmark.circle")
+            Image(sumi: "exclamationmark.circle")
         case .damaged:
-            Image(systemName: "exclamationmark.triangle")
+            Image(sumi: "exclamationmark.triangle")
         case .held:
-            Image(systemName: "pause.circle")
+            Image(sumi: "pause.circle")
         }
     }
 

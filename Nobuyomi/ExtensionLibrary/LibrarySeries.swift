@@ -88,7 +88,7 @@ struct LibrarySeriesSheet: View {
                                     Text(name).foregroundStyle(.primary)
                                     Spacer()
                                     if current == [name] {
-                                        Image(systemName: "checkmark").foregroundStyle(.tint)
+                                        Image(sumi: "checkmark").foregroundStyle(.tint)
                                     } else {
                                         Text(series.count(of: name), format: .number)
                                             .foregroundStyle(.secondary)

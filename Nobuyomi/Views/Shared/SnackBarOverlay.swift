@@ -157,13 +157,13 @@ struct SnackBarOverlay: View {
     private func icon(for style: ToastMessage.Style) -> some View {
         switch style {
         case .success:
-            Image(systemName: "checkmark.circle.fill")
+            Image(sumi: "checkmark.circle.fill")
                 .foregroundColor(.green)
         case .error:
-            Image(systemName: "exclamationmark.triangle.fill")
+            Image(sumi: "exclamationmark.triangle.fill")
                 .foregroundColor(.red)
         case .info:
-            Image(systemName: "info.circle.fill")
+            Image(sumi: "info.circle.fill")
                 .foregroundColor(.nobuAccent)
         }
     }

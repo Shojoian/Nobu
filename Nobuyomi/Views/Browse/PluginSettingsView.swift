@@ -26,6 +26,7 @@ struct PluginSettingsView: View {
             Form {
                 settingsContent
             }
+            .sumiList()
             .navigationTitle("\(viewModel.plugin.info.name) Settings")
             .navigationBarTitleDisplayMode(.inline)
             .navigationBarItems(trailing: Button("Done") {
@@ -66,7 +67,7 @@ struct PluginSettingsView: View {
             formLevelIssuesSection
             if let failure = viewModel.presentation.formFailure {
                 Section {
-                    Label("Some settings of this source couldn't be shown.", systemImage: "exclamationmark.triangle.fill")
+                    Label("Some settings of this source couldn't be shown.", sumi: "exclamationmark.triangle.fill")
                         .foregroundColor(.orange)
                     Text(failure.localizedDescription).font(.caption).foregroundColor(.secondary)
                 }
@@ -98,7 +99,7 @@ struct PluginSettingsView: View {
             Section {
                 Label(
                     "Plugin settings could not be loaded. No changes were applied.",
-                    systemImage: "exclamationmark.triangle.fill"
+                    sumi: "exclamationmark.triangle.fill"
                 )
                 .foregroundColor(.red)
                 Text(error)
@@ -118,7 +119,7 @@ struct PluginSettingsView: View {
         if !viewModel.formLevelIssues.isEmpty {
             Section {
                 ForEach(viewModel.formLevelIssues.indices, id: \.self) { index in
-                    Label(viewModel.formLevelIssues[index], systemImage: "exclamationmark.triangle.fill")
+                    Label(viewModel.formLevelIssues[index], sumi: "exclamationmark.triangle.fill")
                         .foregroundColor(.orange)
                         .font(.footnote)
                 }
@@ -164,13 +165,13 @@ struct PluginSettingsView: View {
                 }
 
                 if let success = viewModel.actionSuccessMessage {
-                    Label(success, systemImage: "checkmark.circle.fill")
+                    Label(success, sumi: "checkmark.circle.fill")
                         .foregroundColor(.green)
                         .font(.footnote)
                 }
 
                 if let error = viewModel.actionErrorMessage {
-                    Label(error, systemImage: "exclamationmark.triangle.fill")
+                    Label(error, sumi: "exclamationmark.triangle.fill")
                         .foregroundColor(.red)
                         .font(.footnote)
                 }
@@ -187,7 +188,7 @@ struct PluginSettingsView: View {
         }
         if let error = viewModel.inspectError {
             Section {
-                Label("Validation could not be completed.", systemImage: "exclamationmark.triangle")
+                Label("Validation could not be completed.", sumi: "exclamationmark.triangle")
                     .foregroundColor(.orange)
                 Text(error)
                     .font(.caption)
@@ -204,7 +205,7 @@ struct PluginSettingsView: View {
         }
         if let error = viewModel.reloadError {
             Section {
-                Label("Plugin settings could not be reloaded.", systemImage: "arrow.clockwise.circle")
+                Label("Plugin settings could not be reloaded.", sumi: "arrow.clockwise.circle")
                     .foregroundColor(.red)
                 Text(error)
                     .font(.caption)
@@ -216,7 +217,7 @@ struct PluginSettingsView: View {
         }
         if let error = viewModel.persistenceError {
             Section {
-                Label(error, systemImage: "exclamationmark.triangle.fill")
+                Label(error, sumi: "exclamationmark.triangle.fill")
                     .foregroundColor(.red)
             }
         }
@@ -229,13 +230,13 @@ struct PluginSettingsView: View {
                 if presentation.pendingCount > 0 {
                     Label(
                         "\(presentation.pendingCount) waiting to sync",
-                        systemImage: "arrow.triangle.2.circlepath"
+                        sumi: "arrow.triangle.2.circlepath"
                     )
                 }
                 if presentation.pausedCount > 0 {
                     Label(
                         "\(presentation.pausedCount) paused",
-                        systemImage: "pause.circle.fill"
+                        sumi: "pause.circle.fill"
                     )
                     .foregroundColor(.orange)
                     ForEach(presentation.pauseReasons, id: \.self) { reason in
@@ -256,7 +257,7 @@ struct PluginSettingsView: View {
                     ProgressView("Updating queued progress…")
                 }
                 if let error = viewModel.completionRecoveryError {
-                    Label(error, systemImage: "exclamationmark.triangle.fill")
+                    Label(error, sumi: "exclamationmark.triangle.fill")
                         .foregroundColor(.red)
                 }
             }
@@ -278,6 +279,7 @@ private struct PluginSettingsSectionView: View {
                 if let summary = section.summary { Text(summary) }
             }
         }
+        .sumiList()
         .navigationTitle(section.title)
     }
 }
@@ -316,7 +318,7 @@ private struct SettingsControlRow: View {
                     .buttonStyle(.borderless)
             }
             if effective.state == .invalid {
-                Label("Saved value isn't valid; the source uses the default.", systemImage: "exclamationmark.triangle.fill")
+                Label("Saved value isn't valid; the source uses the default.", sumi: "exclamationmark.triangle.fill")
                     .font(.caption).foregroundColor(.orange)
                 Button("Reset") { _ = viewModel.resetControl(control) }
                     .font(.caption)
@@ -324,7 +326,7 @@ private struct SettingsControlRow: View {
             }
             if let issues = viewModel.issuesBySettingKey[control.id], !issues.isEmpty {
                 ForEach(issues.indices, id: \.self) { index in
-                    Label(issues[index], systemImage: "exclamationmark.triangle.fill")
+                    Label(issues[index], sumi: "exclamationmark.triangle.fill")
                         .foregroundColor(.orange).font(.caption)
                 }
             }
@@ -345,7 +347,7 @@ private struct SecretSettingRow: View {
                 Text(control.title)
                 Spacer()
                 if isSaved {
-                    Label("Saved", systemImage: "lock.fill")
+                    Label("Saved", sumi: "lock.fill")
                         .font(.caption).foregroundStyle(.secondary)
                 }
             }

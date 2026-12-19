@@ -20,7 +20,7 @@ struct TrackerSettingsView: View {
                         Label {
                             Text(failure.message)
                         } icon: {
-                            Image(systemName: "exclamationmark.circle.fill")
+                            Image(sumi: "exclamationmark.circle.fill")
                         }
                         .font(.footnote)
                         .foregroundStyle(.red)
@@ -40,6 +40,7 @@ struct TrackerSettingsView: View {
                 )
             }
         }
+        .sumiList()
         .navigationTitle("Trackers")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear(perform: viewModel.refreshAuthoritativeState)
@@ -63,13 +64,13 @@ struct TrackerSettingsView: View {
         case .deferred:
             Label(
                 "Saved credentials will be checked when protected data is available.",
-                systemImage: "lock.fill"
+                sumi: "lock.fill"
             )
             .foregroundStyle(.secondary)
         case .unavailable:
             Label(
                 "Saved credentials are currently unavailable.",
-                systemImage: "exclamationmark.triangle.fill"
+                sumi: "exclamationmark.triangle.fill"
             )
             .foregroundStyle(.orange)
         case .ready where provider.isAuthenticated:
@@ -80,7 +81,7 @@ struct TrackerSettingsView: View {
                     Text("Logged in")
                 }
             } icon: {
-                Image(systemName: "person.crop.circle.fill")
+                Image(sumi: "person.crop.circle.fill")
                     .foregroundStyle(Color.nobuAccent)
             }
 

@@ -60,7 +60,7 @@ struct ExtensionSourceView: View {
                     filters = []
                     if query.isEmpty { mode = .popular } else { Task { await reload() } }
                 } label: {
-                    Label("Clear Filters", systemImage: "xmark.circle.fill")
+                    Label("Clear Filters", sumi: "xmark.circle.fill")
                         .font(.subheadline)
                 }
                 .buttonStyle(.bordered)
@@ -85,7 +85,7 @@ struct ExtensionSourceView: View {
                             EntryCover(entry: entry, source: source, compact: layout == .compact)
                                 .overlay(alignment: .topLeading) {
                                     if library.contains(source, entry) {
-                                        Image(systemName: "heart.fill")
+                                        Image(sumi: "heart.fill")
                                             .font(.caption.weight(.bold))
                                             .foregroundStyle(.red)
                                             .padding(5)
@@ -101,7 +101,7 @@ struct ExtensionSourceView: View {
                         Button {
                             library.toggle(source, entry)
                         } label: {
-                            Label(saved ? "Remove from Library" : "Add to Library", systemImage: saved ? "heart.slash" : "heart")
+                            Label(saved ? "Remove from Library" : "Add to Library", sumi: saved ? "heart.slash" : "heart")
                         }
                     }
                     .onAppear {
@@ -142,14 +142,14 @@ struct ExtensionSourceView: View {
                     Button {
                         browserPage = BrowserPage(url: url)
                     } label: {
-                        Label("Open Website or Sign In", systemImage: "safari")
+                        Label("Open Website or Sign In", sumi: "safari")
                     }
                 }
                 if !source.isLocal {
                     Button {
                         showingSettings = true
                     } label: {
-                        Label("Source Settings", systemImage: "gearshape")
+                        Label("Source Settings", sumi: "gearshape")
                     }
                 }
                 Menu {
@@ -158,16 +158,16 @@ struct ExtensionSourceView: View {
                         set: { customization.setLayout($0, for: source) }
                     )) {
                         ForEach(SourceLayout.allCases) { option in
-                            Label(option.title, systemImage: option.systemImage).tag(option)
+                            Label(option.title, sumi: option.systemImage).tag(option)
                         }
                     } label: {
-                        Label("Layout", systemImage: layout.systemImage)
+                        Label("Layout", sumi: layout.systemImage)
                     }
                     .pickerStyle(.menu)
                     Button {
                         pins.toggle(source)
                     } label: {
-                        Label(pins.isPinned(source) ? "Unpin" : "Pin to Top", systemImage: pins.isPinned(source) ? "pin.slash" : "pin")
+                        Label(pins.isPinned(source) ? "Unpin" : "Pin to Top", sumi: pins.isPinned(source) ? "pin.slash" : "pin")
                     }
                     if let base = source.baseUrl, let url = URL(string: base) {
                         Button {
@@ -176,11 +176,11 @@ struct ExtensionSourceView: View {
                                 await reload()
                             }
                         } label: {
-                            Label("Sign Out and Clear Cookies", systemImage: "rectangle.portrait.and.arrow.right")
+                            Label("Sign Out and Clear Cookies", sumi: "rectangle.portrait.and.arrow.right")
                         }
                     }
                 } label: {
-                    Label("More", systemImage: "ellipsis.circle")
+                    Label("More", sumi: "ellipsis.circle")
                 }
             }
         }
@@ -332,7 +332,7 @@ struct EntryRow: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             if isSaved {
-                Image(systemName: "heart.fill")
+                Image(sumi: "heart.fill")
                     .font(.caption.weight(.bold))
                     .foregroundStyle(.red)
                     .accessibilityLabel(Text("In Library"))
@@ -367,7 +367,7 @@ struct CoverImage: View {
                     if let image = state.image {
                         image.resizable().scaledToFill()
                     } else if state.error != nil || address == nil {
-                        Image(systemName: source.kind == .anime ? "play.rectangle" : "book.closed")
+                        Image(sumi: source.kind == .anime ? "play.rectangle" : "book.closed")
                             .font(.title2)
                             .foregroundStyle(.secondary)
                     }

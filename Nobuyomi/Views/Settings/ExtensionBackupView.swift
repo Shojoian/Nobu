@@ -25,7 +25,7 @@ struct ExtensionBackupView<OlderBackups: View>: View {
                     Task { await make() }
                 } label: {
                     HStack {
-                        Label("Create Backup", systemImage: "square.and.arrow.up")
+                        Label("Create Backup", sumi: "square.and.arrow.up")
                         Spacer()
                         if isWorking { ProgressView() }
                     }
@@ -34,7 +34,7 @@ struct ExtensionBackupView<OlderBackups: View>: View {
                 Button {
                     isImporting = true
                 } label: {
-                    Label("Restore from a File", systemImage: "square.and.arrow.down")
+                    Label("Restore from a File", sumi: "square.and.arrow.down")
                 }
                 .disabled(isWorking)
             } footer: {
@@ -51,7 +51,7 @@ struct ExtensionBackupView<OlderBackups: View>: View {
                             Text(file.deletingPathExtension().lastPathComponent)
                                 .foregroundStyle(.primary)
                             Spacer()
-                            Image(systemName: "arrow.counterclockwise")
+                            Image(sumi: "arrow.counterclockwise")
                         }
                     }
                 }
@@ -69,6 +69,7 @@ struct ExtensionBackupView<OlderBackups: View>: View {
                 }
             }
         }
+        .sumiList()
         .navigationTitle("Backup & Restore")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear { automatic = ExtensionBackups.automaticBackups }
@@ -168,6 +169,7 @@ private struct RestoreSummaryView: View {
                         .foregroundStyle(.secondary)
                 }
             }
+            .sumiList()
             .navigationTitle("Restored")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

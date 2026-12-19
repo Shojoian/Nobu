@@ -57,10 +57,10 @@ struct ExternalPlayerMenu: View {
                 Button {
                     UIPasteboard.general.url = stream
                 } label: {
-                    Label("Copy Stream Address", systemImage: "doc.on.doc")
+                    Label("Copy Stream Address", sumi: "doc.on.doc")
                 }
             } label: {
-                Label("Open in Another Player", systemImage: "arrow.up.forward.app")
+                Label("Open in Another Player", sumi: "arrow.up.forward.app")
             }
         }
     }

@@ -171,7 +171,7 @@ struct NovelPagingReaderView: View {
         return VStack {
             if !atTop { Spacer() }
             HStack(spacing: 8) {
-                Image(systemName: notice.systemImage)
+                Image(sumi: notice.systemImage)
                     .accessibilityHidden(true)
                 Text(notice.text)
             }
@@ -526,7 +526,7 @@ struct BatteryIndicator: View {
         Group {
             if level >= 0 {
                 HStack(spacing: 4) {
-                    Image(systemName: batteryIcon)
+                    Image(sumi: batteryIcon)
                         .font(.system(size: 10, weight: .regular))
                     Text("\(Int(level * 100))%")
                         .font(.system(size: 11, weight: .regular, design: .monospaced))

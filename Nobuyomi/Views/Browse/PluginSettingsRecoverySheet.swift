@@ -27,6 +27,7 @@ struct PluginSettingsRecoverySheet: View {
                             ProgressView("Loading source settings…")
                         }
                     }
+                    .sumiList()
                     .navigationTitle("Source Settings")
                     .navigationBarTitleDisplayMode(.inline)
                     .navigationBarItems(trailing: Button("Done") { dismiss() })

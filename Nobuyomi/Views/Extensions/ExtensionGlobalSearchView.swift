@@ -73,7 +73,7 @@ struct ExtensionGlobalSearchView: View {
 
     private var emptyState: some View {
         VStack(spacing: 12) {
-            Image(systemName: "magnifyingglass.circle.fill")
+            Image(sumi: "magnifyingglass.circle.fill")
                 .font(.system(size: 52))
                 .foregroundStyle(Color.nobuAccent)
             Text("Search every extension at once")

@@ -103,7 +103,7 @@ struct DeferredPluginView: View {
 
     private var missingPluginView: some View {
         VStack(spacing: 20) {
-            Image(systemName: "puzzlepiece.extension")
+            Image(sumi: "puzzlepiece.extension")
                 .font(.system(size: 52, weight: .thin))
                 .foregroundStyle(Color.nobuAccent)
             VStack(spacing: 6) {
@@ -223,7 +223,7 @@ struct DeferredPluginView: View {
                     if let savedFields {
                         savedFieldsHeader(savedFields)
                     }
-                    Image(systemName: "exclamationmark.triangle")
+                    Image(sumi: "exclamationmark.triangle")
                         .font(.system(size: 42, weight: .thin))
                         .foregroundStyle(.red)
                     Text(title).font(.headline)

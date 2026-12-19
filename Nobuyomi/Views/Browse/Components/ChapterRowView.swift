@@ -125,13 +125,13 @@ public struct ChapterRowView<C: ChapterDisplayable>: View {
     @ViewBuilder
     private var trailingIcon: some View {
         if chapter.isPaywalled {
-            Image(systemName: "lock.fill")
+            Image(sumi: "lock.fill")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
         } else if isRead {
-            Image(systemName: "checkmark.circle.fill").font(chapter is Anime.Episode ? .title3 : .subheadline).foregroundStyle(Color.secondary)
+            Image(sumi: "checkmark.circle.fill").font(chapter is Anime.Episode ? .title3 : .subheadline).foregroundStyle(Color.secondary)
         } else if chapter is Anime.Episode {
-             Image(systemName: "play.circle.fill")
+             Image(sumi: "play.circle.fill")
                         .font(.title3)
                         .foregroundStyle(Color.nobuAccent)
         }
