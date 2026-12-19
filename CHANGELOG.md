@@ -3,6 +3,13 @@
 Each version is a release on the [Releases](https://github.com/Shojoian/Nobu/releases) page, with
 these notes.
 
+## 0.8.4
+
+### Watching
+
+- Opening a video no longer crashes the app, as it did in 0.8.3. The player's controls now pick
+  their size from the video's frame directly, instead of laying out three sizes to choose one.
+
 ## 0.8.3
 
 ### Watching
