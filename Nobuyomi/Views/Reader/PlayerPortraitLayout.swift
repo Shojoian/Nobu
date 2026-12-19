@@ -68,7 +68,8 @@ struct PlayerPortraitPanel: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color(.systemBackground))
+        // Sumi's night paper under the episodes.
+        .background(Color.sumiPaper)
         .environment(\.colorScheme, .dark)
     }
 
