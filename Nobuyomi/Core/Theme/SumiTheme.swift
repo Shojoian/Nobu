@@ -138,7 +138,7 @@ nonisolated enum NobuGlyph {
         "forward.fill": "skip", "goforward.10": "skip", "gobackward.10": "rewind",
         "pip.enter": "pip", "arrow.up.left.and.arrow.down.right": "expand",
         "rectangle.stack.fill": "pages", "square.stack": "pages", "square.stack.3d.up": "pages",
-        "list.bullet.rectangle": "episodes", "rectangle.portrait.and.arrow.right": "feed",
+        "list.bullet.rectangle": "episodes", "play.rectangle.on.rectangle": "feed", "rectangle.portrait.and.arrow.right": "feed",
         "icloud": "cloud", "icloud.fill": "cloud", "photo.on.rectangle": "manga", "photo.on.rectangle.angled": "manga"
     ]
 }

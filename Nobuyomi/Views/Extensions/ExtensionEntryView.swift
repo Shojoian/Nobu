@@ -269,58 +269,59 @@ struct ExtensionEntryView: View {
 
     private var header: some View {
         ZStack(alignment: .bottomLeading) {
-            // The cover, blurred, behind the title (behind the whole page with that setting on).
+            // With the cover behind the whole page (that setting on), room for it to show above the
+            // title; otherwise Sumi's plain paper.
             if coverBackground {
                 Color.clear.frame(height: 260)
-            } else {
-                CoverImage(url: shown.thumbnailUrl, source: source, entryURL: entry.url)
-                    .frame(height: 260)
-                    .frame(maxWidth: .infinity)
-                    .blur(radius: 28)
-                    .opacity(0.55)
-                    .overlay(
-                        LinearGradient(
-                            colors: [Color(.systemBackground).opacity(0.1), Color(.systemBackground)],
-                            startPoint: .top,
-                            endPoint: .bottom
-                        )
-                    )
-                    .clipped()
             }
 
             HStack(alignment: .bottom, spacing: 16) {
                 CoverImage(url: shown.thumbnailUrl, source: source, entryURL: entry.url)
-                    .frame(width: 118, height: 177)
-                    .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-                    .shadow(color: .black.opacity(0.3), radius: 10, y: 6)
+                    .frame(width: 128, height: 192)
+                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    .shadow(color: .black.opacity(0.22), radius: 15, y: 14)
 
                 VStack(alignment: .leading, spacing: 6) {
+                    if let status = Self.statusLabel(shown.status) {
+                        Text(verbatim: "\(kindName) · \(status)")
+                            .font(SumiFont.text(11, weight: .semibold, relativeTo: .caption2))
+                            .textCase(.uppercase)
+                            .tracking(0.4)
+                            .foregroundStyle(Color.sumiInk)
+                            .padding(.horizontal, 8)
+                            .frame(minHeight: 22)
+                            .background(Color.sumiRaised, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+                    }
                     Text(shown.title)
-                        .font(.title3.weight(.bold))
+                        .font(SumiFont.display(26, relativeTo: .title2))
+                        .tracking(-0.5)
+                        .foregroundStyle(Color.sumiInk)
                         .lineLimit(4)
                         .textSelection(.enabled)
-                    if let author = shown.author, !author.isEmpty {
-                        Label(author, sumi: isAnime ? "film" : "person")
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                            .lineLimit(1)
-                    }
-                    if let status = Self.statusLabel(shown.status) {
-                        Label(status, sumi: "clock")
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                    }
                     HStack(spacing: 6) {
-                        Text(source.name)
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(.secondary)
+                        if let author = shown.author, !author.isEmpty {
+                            Text(verbatim: "\(author) · \(source.name)")
+                        } else {
+                            Text(source.name)
+                        }
                         LanguageBadge(language: source.lang)
                     }
+                    .font(SumiFont.caption)
+                    .foregroundStyle(Color.sumiInkSoft)
+                    .lineLimit(1)
                 }
                 Spacer(minLength: 0)
             }
-            .padding(.horizontal, 16)
+            .padding(.horizontal, 20)
+            .padding(.top, coverBackground ? 0 : 12)
         }
+    }
+
+    /// Manga, anime or novel, for the tag over the title.
+    private var kindName: String {
+        if isAnime { return String(localized: "Anime") }
+        if source.isNovel { return String(localized: "Novel") }
+        return String(localized: "Manga")
     }
 
     // MARK: - Actions
@@ -335,17 +336,17 @@ struct ExtensionEntryView: View {
                         Image(sumi: isAnime ? "play.fill" : "book.fill")
                         if hasProgress { Text("Continue \(first.name)") } else if isAnime { Text("Watch \(first.name)") } else { Text("Read \(first.name)") }
                     }
-                    .font(.body.weight(.bold))
+                    .font(SumiFont.button)
                     .lineLimit(1)
-                    .padding(.horizontal, 16)
-                    .frame(maxWidth: .infinity, minHeight: 52)
-                    .background(Color.nobuAccent, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    .padding(.horizontal, 20)
+                    .frame(maxWidth: .infinity, minHeight: 50)
+                    .background(Color.nobuAccent, in: Capsule())
                     .foregroundStyle(Color.nobuOnAccent)
                 }
                 .buttonStyle(.plain)
             }
             HStack(spacing: 8) {
-                NobuActionTile(title: isSaved ? "In Library" : "Save", systemImage: isSaved ? "heart.fill" : "heart", tint: isSaved ? .red : .primary) {
+                NobuActionTile(title: isSaved ? "In Library" : "Save", systemImage: isSaved ? "heart.fill" : "heart", tint: isSaved ? .sumiSeal : .primary) {
                     toggleSaved()
                 }
                 .accessibilityLabel(Text(isSaved ? "Remove from Library" : "Add to Library"))
@@ -356,7 +357,7 @@ struct ExtensionEntryView: View {
                     NobuActionTile(title: "Comments", systemImage: "text.bubble") { commentsTarget = target }
                 }
                 if isAnime, !items.isEmpty {
-                    NobuActionTile(title: "Feed", systemImage: "rectangle.stack.fill") { showingFeed = true }
+                    NobuActionTile(title: "Feed", systemImage: "play.rectangle.on.rectangle") { showingFeed = true }
                         .accessibilityLabel(Text("Watch as a Swipe Feed"))
                 }
                 if let url = webURL {

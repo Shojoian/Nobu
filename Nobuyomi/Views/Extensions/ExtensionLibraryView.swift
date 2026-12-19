@@ -422,10 +422,15 @@ struct ExtensionLibraryView: View {
     /// What was read or watched last, as wide cards that resume it.
     private var continueShelf: some View {
         VStack(alignment: .leading, spacing: 10) {
-            NobuSectionTitle(Text("Continue"))
-            ScrollView(.horizontal, showsIndicators: false) {
-                LazyHStack(alignment: .top, spacing: 12) {
-                    ForEach(continuing) { record in
+            Text("Continue")
+                .font(SumiFont.label)
+                .textCase(.uppercase)
+                .tracking(0.7)
+                .foregroundStyle(Color.sumiInkSoft)
+                .accessibilityAddTraits(.isHeader)
+                .padding(.horizontal, 20)
+            VStack(spacing: 10) {
+                    ForEach(continuing.prefix(3)) { record in
                         NavigationLink {
                             ExtensionEntryView(
                                 source: record.source,
@@ -438,9 +443,8 @@ struct ExtensionLibraryView: View {
                         }
                         .buttonStyle(.plain)
                     }
-                }
-                .padding(.horizontal, 16)
             }
+            .padding(.horizontal, 20)
         }
         .padding(.top, 4)
     }
@@ -705,7 +709,8 @@ private struct LibraryCover: View {
                 }
             if display == .comfortable {
                 Text(title.entry.title)
-                    .font(.caption.weight(.semibold))
+                    .font(SumiFont.text(13, weight: .semibold, relativeTo: .caption))
+                    .foregroundStyle(Color.sumiInk)
                     .lineLimit(2)
                     .multilineTextAlignment(.leading)
             }
@@ -755,35 +760,41 @@ private struct LibraryListRow: View {
     }
 }
 
-/// A title to pick up again: its cover, wide, and where reading or watching stopped.
+/// A title to pick up again: a card with its cover, where reading or watching stopped, and a play
+/// button, as in Sumi.
 private struct ContinueCard: View {
     let record: HistoryRecord
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
+        HStack(spacing: 14) {
             CoverImage(url: record.entry.thumbnailUrl, source: record.source, entryURL: record.entry.url)
-                .frame(width: 244, height: 137)
-                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-                .overlay(alignment: .bottomLeading) {
-                    Image(sumi: record.source.kind == .anime ? "play.fill" : "book.fill")
-                        .font(.system(size: 14, weight: .bold))
-                        .foregroundStyle(.white)
-                        .frame(width: 34, height: 34)
-                        .background(.black.opacity(0.55), in: Circle())
-                        .padding(10)
-                }
-                .padding(.bottom, 6)
-            Text(record.entry.title)
-                .font(.subheadline.weight(.semibold))
-                .lineLimit(1)
-            Text(verbatim: detail)
-                .font(.footnote)
-                .foregroundStyle(.secondary)
-                .lineLimit(1)
+                .frame(width: 58, height: 87)
+                .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+            VStack(alignment: .leading, spacing: 4) {
+                Text(record.entry.title)
+                    .font(SumiFont.text(16, weight: .semibold))
+                    .foregroundStyle(Color.sumiInk)
+                    .lineLimit(2)
+                    .multilineTextAlignment(.leading)
+                Text(verbatim: "\(detail) · \(record.source.name)")
+                    .font(SumiFont.caption)
+                    .foregroundStyle(Color.sumiInkSoft)
+                    .lineLimit(1)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            Image(sumi: "play.fill")
+                .font(.system(size: 18))
+                .foregroundStyle(isAnime ? Color.sumiPaper : Color.sumiOnSeal)
+                .frame(width: 44, height: 44)
+                .background(isAnime ? Color.sumiInk : Color.sumiSeal, in: Circle())
+                .accessibilityHidden(true)
         }
-        .frame(width: 244, alignment: .leading)
+        .padding(12)
+        .sumiCard()
         .contentShape(Rectangle())
     }
+
+    private var isAnime: Bool { record.source.kind == .anime }
 
     /// The chapter or episode, and for an episode the time it stopped at.
     private var detail: String {
@@ -806,11 +817,11 @@ private struct LibraryBadges: View {
     var body: some View {
         HStack(spacing: 4) {
             if showsUnread, preferences.showsUnread, let unread = title.unreadCount, unread > 0 {
-                badge(Text("\(unread)"), color: .nobuAccent)
+                badge(Text("\(unread)"), color: .sumiSeal, foreground: .sumiOnSeal)
             }
             if preferences.showsDownloaded {
                 let count = downloads.downloads(for: title.source, entryURL: title.entry.url).count
-                if count > 0 { badge(Text("\(count)"), color: .green) }
+                if count > 0 { badge(Text("\(count)"), color: .sumiPine) }
             }
             if preferences.showsLanguage, !title.source.lang.isEmpty {
                 badge(Text(title.source.lang.uppercased()), color: .black.opacity(0.55))
@@ -823,10 +834,10 @@ private struct LibraryBadges: View {
         }
     }
 
-    private func badge(_ text: Text, color: Color) -> some View {
+    private func badge(_ text: Text, color: Color, foreground: Color = .white) -> some View {
         text
-            .font(.caption2.weight(.bold))
-            .foregroundStyle(.white)
+            .font(SumiFont.text(11, weight: .bold, relativeTo: .caption2))
+            .foregroundStyle(foreground)
             .padding(.horizontal, 6)
             .padding(.vertical, 2)
             .background(color, in: Capsule())

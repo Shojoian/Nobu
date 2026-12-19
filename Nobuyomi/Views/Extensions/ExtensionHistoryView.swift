@@ -280,15 +280,16 @@ private struct ChapterRow: View {
     var body: some View {
         HStack(spacing: 12) {
             CoverImage(url: entry.thumbnailUrl, source: source, entryURL: entry.url)
-                .frame(width: 46, height: 66)
-                .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                .frame(width: 48, height: 72)
+                .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
             VStack(alignment: .leading, spacing: 3) {
                 Text(entry.title)
-                    .font(.subheadline.weight(.semibold))
+                    .font(SumiFont.text(15, weight: .semibold))
+                    .foregroundStyle(Color.sumiInk)
                     .lineLimit(2)
                 Text(item.name)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .font(SumiFont.text(14))
+                    .foregroundStyle(Color.sumiInk)
                     .lineLimit(1)
                 HStack(spacing: 4) {
                     if let date {
@@ -298,16 +299,16 @@ private struct ChapterRow: View {
                     Text(source.name)
                         .lineLimit(1)
                 }
-                .font(.caption2)
-                .foregroundStyle(.tertiary)
+                .font(SumiFont.text(12, relativeTo: .caption2))
+                .foregroundStyle(Color.sumiInkSoft)
             }
             Spacer(minLength: 0)
-            // The row resumes it; this shows how.
-            Image(sumi: source.kind == .anime ? "play.fill" : "book.fill")
-                .font(.system(size: 14, weight: .bold))
-                .foregroundStyle(Color.nobuOnAccent)
-                .frame(width: 36, height: 36)
-                .background(Color.nobuAccent, in: Circle())
+            // The row resumes it; this shows how, in ink as in Sumi's History.
+            Image(sumi: "play.fill")
+                .font(.system(size: 17))
+                .foregroundStyle(Color.sumiPaper)
+                .frame(width: 40, height: 40)
+                .background(Color.sumiInk, in: Circle())
                 .accessibilityHidden(true)
         }
         .padding(.vertical, 2)
