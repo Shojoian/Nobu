@@ -409,7 +409,7 @@ final class SourceViewModelTests: XCTestCase {
     func testClosingSettingsThatCouldNotBeShownKeepsTheSourceAndSearch() async {
         let context = PR7BSourceRunnerContextSpy()
         context.homeResult = .success(pr7bHome(ids: ["initial"]))
-        context.settingsResult = .failure(PluginCallError(kind: .incompatible, message: "Needs a newer Nobuyomi."))
+        context.settingsResult = .failure(PluginCallError(kind: .incompatible, message: "Needs a newer Kura."))
         let provider = PR7BSourceRunnerProviderSpy(contexts: [context])
         let viewModel = makeViewModel(provider: provider)
 
@@ -511,7 +511,7 @@ final class SourceViewModelTests: XCTestCase {
     func testSettingsThatCantBeReadStayVisibleWithTheReasonAndTheHomeStillLoads() async {
         let context = PR7BSourceRunnerContextSpy()
         context.homeResult = .success(pr7bHome(ids: ["home-a"]))
-        context.settingsResult = .failure(PluginCallError(kind: .incompatible, message: "Needs a newer Nobuyomi."))
+        context.settingsResult = .failure(PluginCallError(kind: .incompatible, message: "Needs a newer Kura."))
         let provider = PR7BSourceRunnerProviderSpy(contexts: [context])
         let viewModel = makeViewModel(provider: provider)
 
@@ -520,7 +520,7 @@ final class SourceViewModelTests: XCTestCase {
         XCTAssertEqual(viewModel.phase, .content)
         XCTAssertTrue(viewModel.hasSettings)
         XCTAssertNil(viewModel.settingsDestination)
-        XCTAssertEqual(viewModel.settingsUnavailableReason, "Needs a newer Nobuyomi.")
+        XCTAssertEqual(viewModel.settingsUnavailableReason, "Needs a newer Kura.")
         XCTAssertTrue(provider.evictedPluginIDs.isEmpty)
     }
 
@@ -548,7 +548,7 @@ final class SourceViewModelTests: XCTestCase {
 
     func testSettingsAreOnlyOfferedWhenTheyCanBeEdited() async {
         let context = PR7BSourceRunnerContextSpy()
-        context.settingsResult = .failure(PluginCallError(kind: .incompatible, message: "Needs a newer Nobuyomi."))
+        context.settingsResult = .failure(PluginCallError(kind: .incompatible, message: "Needs a newer Kura."))
         context.homeResult = .failure(PluginCallError(kind: .needsSettings, message: "Add your server URL"))
         let viewModel = makeViewModel(provider: PR7BSourceRunnerProviderSpy(contexts: [context]))
 

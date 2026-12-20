@@ -58,7 +58,7 @@ struct ExtensionBackupView<OlderBackups: View>: View {
             } header: {
                 Text("Automatic Backups")
             } footer: {
-                Text("The last five are kept in Files, under On My iPhone > Nobuyomi > Backups. Copy one elsewhere before deleting the app.")
+                Text("The last five are kept in Files, under On My iPhone > Kura > Backups. Copy one elsewhere before deleting the app.")
             }
 
             Section {

@@ -86,7 +86,7 @@ struct PluginCallErrorTests {
         let error = PluginCallError(.contractViolation(function: "get_manga_list", detail: "catalogContractViolation"))
 
         #expect(error == PluginCallError(
-            kind: .incompatible, message: "The source sent something this version of Nobuyomi can't read. Update the source or Nobuyomi."
+            kind: .incompatible, message: "The source sent something this version of Kura can't read. Update the source or Kura."
         ))
     }
 
@@ -94,7 +94,7 @@ struct PluginCallErrorTests {
         let error = PluginCallError(.contractViolation(function: "get_chapter_editions", detail: "chapterEditionsViolation"))
 
         #expect(error == PluginCallError(
-            kind: .incompatible, message: "The source sent something this version of Nobuyomi can't read. Update the source or Nobuyomi."
+            kind: .incompatible, message: "The source sent something this version of Kura can't read. Update the source or Kura."
         ))
     }
 
@@ -104,7 +104,7 @@ struct PluginCallErrorTests {
         ))
 
         #expect(error == PluginCallError(
-            kind: .incompatible, message: "The source sent something this version of Nobuyomi can't read. Update the source or Nobuyomi."
+            kind: .incompatible, message: "The source sent something this version of Kura can't read. Update the source or Kura."
         ))
         #expect(!error.message.contains("duplicate.key"))
     }

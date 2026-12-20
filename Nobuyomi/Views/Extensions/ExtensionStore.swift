@@ -27,7 +27,7 @@ final class ExtensionStore {
     var availableUpdates: [(update: RepoExtension, repoURL: String)] {
         installed.compactMap { ext in
             var best: (update: RepoExtension, repoURL: String)?
-            for (url, repo) in repos {
+            for (url, repo) in repos where isRepoEnabled(url) {
                 if let candidate = repo.extensions.first(where: { $0.packageName == ext.packageName }),
                    candidate.versionCode > (best?.update.versionCode ?? ext.versionCode) {
                     best = (candidate, url)
@@ -41,9 +41,17 @@ final class ExtensionStore {
     private let runtime = ExtensionRuntime.shared
     private var bootTask: Task<Void, Never>?
     private static let repoURLsKey = "extensionRepoURLs"
+    private static let disabledRepoURLsKey = "kura.disabledRepoURLs"
+    static let autoUpdateKey = "kura.updateExtensionsAutomatically"
+
+    /// Repositories that are kept but turned off: they offer no installs or updates until turned on.
+    private(set) var disabledRepoURLs: Set<String>
+    /// The extensions the last automatic update brought up to date, and the ones it couldn't.
+    private(set) var lastAutomaticUpdate: (updated: [String], failed: [String])?
 
     private init() {
         repoURLs = UserDefaults.standard.stringArray(forKey: Self.repoURLsKey) ?? []
+        disabledRepoURLs = Set(UserDefaults.standard.stringArray(forKey: Self.disabledRepoURLsKey) ?? [])
     }
 
     // MARK: - Runtime
@@ -75,7 +83,10 @@ final class ExtensionStore {
             await syncUserAgent()
             await refreshInstalled()
             // The indexes give Browse its extension icons and the language filter its languages.
-            Task { await loadAllRepos() }
+            Task {
+                await loadAllRepos()
+                await updateAutomaticallyIfWanted()
+            }
         } catch {
             status = .failed(error.localizedDescription)
         }
@@ -215,6 +226,19 @@ final class ExtensionStore {
         repoURLs.removeAll { $0 == url }
         repos[url] = nil
         UserDefaults.standard.set(repoURLs, forKey: Self.repoURLsKey)
+        setRepo(url, enabled: true)
+    }
+
+    func isRepoEnabled(_ url: String) -> Bool { !disabledRepoURLs.contains(url) }
+
+    /// Turns a repository off without removing it, or on again. An installed extension from a
+    /// repository that is off keeps working; it just gets no updates from it.
+    func setRepo(_ url: String, enabled: Bool) {
+        if enabled { disabledRepoURLs.remove(url) } else { disabledRepoURLs.insert(url) }
+        UserDefaults.standard.set(disabledRepoURLs.sorted(), forKey: Self.disabledRepoURLsKey)
+        if enabled, repos[url] == nil, repoURLs.contains(url) {
+            Task { _ = try? await loadRepo(url) }
+        }
     }
 
     /// Loads a repository's index: a Mihon or Aniyomi repository, or a list of JavaScript extensions
@@ -246,7 +270,7 @@ final class ExtensionStore {
 
     /// Loads every added repository's index, skipping ones that fail.
     func loadAllRepos() async {
-        for url in repoURLs where repos[url] == nil {
+        for url in repoURLs where repos[url] == nil && isRepoEnabled(url) {
             _ = try? await loadRepo(url)
         }
     }
@@ -278,7 +302,7 @@ final class ExtensionStore {
     /// isn't installed. Repository indexes that haven't loaded yet are loaded first.
     func repoExtension(providing source: ExtensionSource) async -> RepoMatch? {
         func find() -> RepoMatch? {
-            for url in repoURLs {
+            for url in repoURLs where isRepoEnabled(url) {
                 guard let extensions = repos[url]?.extensions else { continue }
                 if let ext = extensions.first(where: { $0.packageName == source.packageName })
                     ?? extensions.first(where: { $0.sources.contains { $0.id == source.id } }) {
@@ -316,6 +340,47 @@ final class ExtensionStore {
         if trust { params["trust"] = "true" }
         let _: InstalledExtension = try await runtime.call("install", params)
         await refreshInstalled()
+    }
+
+    /// Installs an extension APK the person picked in Files. No repository vouches for it, so the
+    /// first install fails with `needsTrust` until they accept its signer, as for a repository
+    /// without a key; later versions signed the same way install without asking.
+    func installFile(at url: URL, trust: Bool = false) async throws -> InstalledExtension {
+        let copy = try Self.readableCopy(of: url)
+        defer { try? FileManager.default.removeItem(at: copy.deletingLastPathComponent()) }
+        var params = ["path": copy.path]
+        if trust { params["trust"] = "true" }
+        let installed: InstalledExtension = try await runtime.call("installFile", params)
+        await refreshInstalled()
+        return installed
+    }
+
+    /// A copy of a picked file in the app's own temporary folder, where the runtime can read it.
+    nonisolated static func readableCopy(of url: URL) throws -> URL {
+        let scoped = url.startAccessingSecurityScopedResource()
+        defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("picked-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let copy = folder.appendingPathComponent(url.lastPathComponent.isEmpty ? "extension.apk" : url.lastPathComponent)
+        try FileManager.default.copyItem(at: url, to: copy)
+        return copy
+    }
+
+    /// Whether extensions update by themselves when Kura starts (off unless turned on).
+    var updatesAutomatically: Bool {
+        get { UserDefaults.standard.bool(forKey: Self.autoUpdateKey) }
+        set { UserDefaults.standard.set(newValue, forKey: Self.autoUpdateKey) }
+    }
+
+    /// Brings every extension with a newer version up to date, when the person turned that on.
+    /// Each update goes through the same signature checks as one by hand: an extension whose signer
+    /// changed doesn't update, and is listed as failed.
+    func updateAutomaticallyIfWanted() async {
+        guard updatesAutomatically else { return }
+        let names = availableUpdates.map(\.update.name)
+        guard !names.isEmpty else { return }
+        let failed = await updateAll()
+        lastAutomaticUpdate = (names.filter { !failed.contains($0) }, failed)
     }
 
     /// Whether `error` means the extension's signer has to be trusted before it installs.

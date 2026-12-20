@@ -196,14 +196,14 @@ struct DeferredPluginView: View {
     private static func incompatibilityMessage(_ incompatibility: PluginIncompatibility) -> Text {
         switch incompatibility {
         case .requiresNewerApp(let minimumVersion?):
-            return Text("This extension requires Nobuyomi \(minimumVersion) or later.")
+            return Text("This extension requires Kura \(minimumVersion) or later.")
         case .requiresNewerApp(nil):
-            return Text("This extension requires a newer version of Nobuyomi.")
+            return Text("This extension requires a newer version of Kura.")
         case .requiresSourceUpdate:
             // Reached only from the feed lookup, which checks every repository for a compatible build first.
             return Text(verbatim: String(
                 localized: "No compatible source update is available yet.",
-                comment: "Shown where a source was built for an older version of Nobuyomi and no repository offers a compatible version: a source package's status label, and a saved series' failure message. The source's publisher must release an update."
+                comment: "Shown where a source was built for an older version of Kura and no repository offers a compatible version: a source package's status label, and a saved series' failure message. The source's publisher must release an update."
             ))
         case .unsupportedFile:
             return Text(verbatim: incompatibility.message)

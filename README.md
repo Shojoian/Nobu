@@ -1,7 +1,7 @@
 <div align="center">
-  <img src="Nobuyomi/Assets.xcassets/AppIcon.appiconset/app.png" alt="Nobuyomi app icon" width="144" />
+  <img src="Nobuyomi/Assets.xcassets/AppIcon.appiconset/app.png" alt="Kura app icon" width="144" />
 
-  <h1>Nobuyomi</h1>
+  <h1>Kura</h1>
 
   <p><strong>Anime, manga and novels in one native iOS app, with the extensions you add.</strong></p>
   <p>For iPhone and iPad on iOS 17 or later. Free and open source.</p>
@@ -11,17 +11,17 @@
 
 ## What it is
 
-Nobuyomi is a native SwiftUI app for reading manga and novels and watching anime. It is a reader and
+Kura is a native SwiftUI app for reading manga and novels and watching anime. It is a reader and
 player only: it comes with **no extensions, no repositories and no content**. You add the repositories
 you choose, with Kotlin extensions for manga and anime or JavaScript and TypeScript extensions in four
 formats, or put your own files on the device.
 
-Extensions run **on the device**, so no server is needed. Nobuyomi carries a small Java runtime
+Extensions run **on the device**, so no server is needed. Kura carries a small Java runtime
 (OpenJDK's iOS port, interpreter only) and an extension host that loads each Kotlin extension; see
 [ExtensionHost/README.md](ExtensionHost/README.md). JavaScript and TypeScript extensions run in
 JavaScriptCore; see [ModuleRuntime/README.md](ModuleRuntime/README.md).
 
-Nobuyomi isn't affiliated with any other app, any extension or repository, or any site an extension
+Kura isn't affiliated with any other app, any extension or repository, or any site an extension
 reads, and it hosts no content.
 
 ## Features
@@ -47,6 +47,8 @@ reads, and it hosts no content.
 * Popular, latest and search, with each source's own search filters.
 * One search across every extension, and **Global**, which shows which of your extensions have a title.
 * Each extension's own settings, language filters, pinned sources, and updates one by one or all at once.
+* Install an extension from an `.apk` file in Files, turn a repository off without removing it, let
+  extensions update by themselves, and keep one extension out of History with its own incognito.
 * Moving titles to other extensions, one or many, with read marks, bookmarks, categories and trackers.
 * Anime with seasons, and novel extensions in the text reader.
 * Bot checks passed in a hidden web view, with a visible one when a tap is needed.
@@ -98,7 +100,7 @@ reads, and it hosts no content.
 
 ## Install
 
-Nobuyomi is distributed as an unsigned IPA for sideloading. Download the latest from the
+Kura is distributed as an unsigned IPA for sideloading. Download the latest from the
 [Releases](https://github.com/Shojoian/Nobu/releases) page; every release is built from this repository. [CHANGELOG.md](CHANGELOG.md) lists what each
 version added.
 
@@ -112,7 +114,7 @@ https://github.com/Shojoian/Nobu/releases/latest/download/apps.json
 
 In a sideloader that takes sources, add a new source and paste the address. Every release updates the source with its IPA, so the address stays the same.
 
-Nobuyomi also tells you once when a new version is out, with a link to its release here. Update it from
+Kura also tells you once when a new version is out, with a link to its release here. Update it from
 the source in whichever app you installed it with. **Settings >
 Look for New Versions** turns this off.
 
@@ -125,7 +127,7 @@ App stores don't allow apps that download and run code, which is what extensions
 2. Open the repository and install extensions. Installing one runs its code on your device.
 3. Open a source in Browse, and tap the heart on a title to keep it in the Library.
 
-To use your own files, put them in Files under *On My iPhone > Nobuyomi*:
+To use your own files, put them in Files under *On My iPhone > Kura*:
 
 ```
 Local Manga/<Series>/<Chapter folder, .cbz, .zip, .epub or .pdf>
@@ -134,7 +136,7 @@ Local Anime/<Series>/<Episode>.mp4 (or .mkv, .webm, ...)
 
 ### Trackers
 
-Trackers only let registered apps sign in, and Nobuyomi has no registration of its own. **Settings >
+Trackers only let registered apps sign in, and Kura has no registration of its own. **Settings >
 Trackers** lists where to register one (free), the redirect address to give, and a field for its client
 ID. Reopen the app after filling it in. Rich presence status works the same way.
 
@@ -166,7 +168,7 @@ more for JavaScript and TypeScript extensions.
 
 ## License
 
-Nobuyomi is licensed under the [Mozilla Public License 2.0](LICENSE). It includes code under
+Kura is licensed under the [Mozilla Public License 2.0](LICENSE). It includes code under
 MPL-2.0, Apache-2.0, MIT, BSD and ISC from other open-source projects, whose license notices are kept
 with that code (the extension host's sources are listed in [ExtensionHost/README.md](ExtensionHost/README.md),
 and the module runtime's libraries in [ModuleRuntime/README.md](ModuleRuntime/README.md)).
@@ -176,7 +178,7 @@ and how to relink with other builds of them.
 ## Content notice
 
 > [!WARNING]
-> Nobuyomi is a client and does not include, host or link to any content, extension or repository. You
+> Kura is a client and does not include, host or link to any content, extension or repository. You
 > are responsible for what you add and for complying with applicable laws, licenses and service terms.
 
 Series data from [MangaBaka](https://mangabaka.org) is licensed

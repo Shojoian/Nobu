@@ -235,15 +235,15 @@
     "one": "Keep the next %lld unread chapter",
     "other": "Keep the next %lld unread chapters"
   },
+  "Kura checks rules when it opens or when you refresh the Library, at most every %lld hours.": {
+    "description": "Automatic downloads: footer explaining when rules are checked. The placeholder is the number of hours of the update interval.",
+    "one": "Kura checks rules when it opens or when you refresh the Library, at most every %lld hour.",
+    "other": "Kura checks rules when it opens or when you refresh the Library, at most every %lld hours."
+  },
   "Next %lld Chapters": {
     "description": "Custom download preset summary: download the next N chapters from the last read one. The placeholder is the number of chapters, which needs plural forms.",
     "one": "Next %lld Chapter",
     "other": "Next %lld Chapters"
-  },
-  "Nobuyomi checks rules when it opens or when you refresh the Library, at most every %lld hours.": {
-    "description": "Automatic downloads: footer explaining when rules are checked. The placeholder is the number of hours of the update interval.",
-    "one": "Nobuyomi checks rules when it opens or when you refresh the Library, at most every %lld hour.",
-    "other": "Nobuyomi checks rules when it opens or when you refresh the Library, at most every %lld hours."
   },
   "Queued %lld chapters": {
     "description": "Series details: a download preset queued chapters. The placeholder is the number of chapters, which needs plural forms.\nSeries details: a download queued chapters. The placeholder is the number of chapters, which needs plural forms.",
@@ -265,12 +265,12 @@
     "other": "Score: %lld percent"
   },
   "Stopped after %lld pages, the most listed at once. More may exist.": {
-    "description": "Scanlator sheet: listing ended at Nobuyomi's cap on pages of results. The placeholder is that cap, a number, which needs plural forms.",
+    "description": "Scanlator sheet: listing ended at Kura's cap on pages of results. The placeholder is that cap, a number, which needs plural forms.",
     "one": "Stopped after %lld page, the most listed at once. More may exist.",
     "other": "Stopped after %lld pages, the most listed at once. More may exist."
   },
   "Stopped at the upload limit after %lld uploads. More may exist.": {
-    "description": "Scanlator sheet: listing ended at Nobuyomi's cap on uploads. The placeholder is how many uploads were listed, a number, which needs plural forms.",
+    "description": "Scanlator sheet: listing ended at Kura's cap on uploads. The placeholder is how many uploads were listed, a number, which needs plural forms.",
     "one": "Stopped at the upload limit after %lld upload. More may exist.",
     "other": "Stopped at the upload limit after %lld uploads. More may exist."
   },

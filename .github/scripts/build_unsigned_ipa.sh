@@ -11,7 +11,7 @@ CHANNEL="${CHANNEL:-stable}"
 OUTPUT_DIR="${1:-build/release}"
 ARCHIVE_PATH="${OUTPUT_DIR}/Nobuyomi.xcarchive"
 STAGING_DIR="${OUTPUT_DIR}/staging"
-IPA_NAME="Nobuyomi-${ARTIFACT_VERSION}-unsigned.ipa"
+IPA_NAME="Kura-${ARTIFACT_VERSION}-unsigned.ipa"
 IPA_PATH="${OUTPUT_DIR}/${IPA_NAME}"
 CHECKSUM_PATH="${IPA_PATH}.sha256"
 # TrollStore registers the .tipa extension; the file is the same unsigned IPA,

@@ -142,7 +142,7 @@ nonisolated enum SubscriptionRuleStatus: Equatable, Sendable {
         guard case .active(_, let failure?) = self else { return nil }
         switch failure {
         case .fetchFailed:
-            return String(localized: "The last check failed. If the source needs you to sign in or has changed its settings, check them. Nobuyomi tries again later.", comment: "Automatic downloads: note on a rule whose last check failed, whatever the reason")
+            return String(localized: "The last check failed. If the source needs you to sign in or has changed its settings, check them. Kura tries again later.", comment: "Automatic downloads: note on a rule whose last check failed, whatever the reason")
         case .incompleteCatalog:
             return String(localized: "At the last check the source returned only part of the chapter list, so nothing was judged.", comment: "Automatic downloads: note on a rule whose last check got an incomplete chapter list")
         case .unknownScope:
@@ -232,6 +232,6 @@ nonisolated extension DownloadHoldReason {
 nonisolated enum SubscriptionRuleFooter {
     /// The sentence under the rule list: when rules are checked. It promises nothing about background work.
     static func text(intervalHours: Int) -> String {
-        String(localized: "Nobuyomi checks rules when it opens or when you refresh the Library, at most every \(intervalHours) hours.", comment: "Automatic downloads: footer explaining when rules are checked. The placeholder is the number of hours of the update interval.")
+        String(localized: "Kura checks rules when it opens or when you refresh the Library, at most every \(intervalHours) hours.", comment: "Automatic downloads: footer explaining when rules are checked. The placeholder is the number of hours of the update interval.")
     }
 }

@@ -13,7 +13,7 @@ final class SimklTracker: WebTracker, TrackerProvider, TrackerFormAuthenticating
     let tracksAnime = true
     let tokenCreationURL = URL(string: "https://simkl.com/settings/developer/new/")!
     let signInLinkTitle = String(localized: "Register an App on Simkl")
-    let signInNote = String(localized: "Simkl answers only registered apps. Register one with the redirect URI nobu://simkl, then enter its ID and secret here. Nobuyomi keeps them and the sign-in in the Keychain on this device. Simkl tracks anime only.")
+    let signInNote = String(localized: "Simkl answers only registered apps. Register one with the redirect URI nobu://simkl, then enter its ID and secret here. Kura keeps them and the sign-in in the Keychain on this device. Simkl tracks anime only.")
     var signInFields: [TrackerSignInField] {
         [
             TrackerSignInField(key: "clientID", label: String(localized: "Client ID")),

@@ -118,7 +118,7 @@ enum BrowsePluginFileError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .unsupportedPluginFile:
-            return String(localized: "The selected file is not an Nobuyomi plugin.")
+            return String(localized: "The selected file is not an Kura plugin.")
         case .pluginsDirectoryUnavailable:
             return String(localized: "The plugins directory is unavailable.")
         }

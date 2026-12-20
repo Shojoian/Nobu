@@ -211,7 +211,7 @@ enum StremioAddons {
             case .notInstalled:
                 String(localized: "This Stremio addon isn't installed anymore.")
             case .needsTorrentService:
-                String(localized: "These streams are torrents, which need a torrent service. Nobuyomi doesn't support one yet.")
+                String(localized: "These streams are torrents, which need a torrent service. Kura doesn't support one yet.")
             case .noStreams:
                 String(localized: "None of your Stremio addons has a stream for this.")
             case .needsConfiguration(let name):

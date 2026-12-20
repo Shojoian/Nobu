@@ -74,7 +74,7 @@ final class AppearanceSettingsViewModel: ObservableObject {
     /// such as OSStatus -54 when the install can't change its own icon, as
     /// with LiveContainer, so the message says that plainly instead.
     static var appIconFailureMessage: String {
-        String(localized: "This copy of Nobuyomi can't change its icon. Installs through LiveContainer usually can't, while AltStore and SideStore installs can.", comment: "Appearance settings: shown when iOS refuses to change the app icon")
+        String(localized: "This copy of Kura can't change its icon. Installs through LiveContainer usually can't, while AltStore and SideStore installs can.", comment: "Appearance settings: shown when iOS refuses to change the app icon")
     }
 
     /// `nil` is the app's own icon.

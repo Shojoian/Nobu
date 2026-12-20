@@ -847,7 +847,7 @@ final class BackupSettingsViewModel: ObservableObject {
         case BackupPreflightError.rejected(let reason):
             return reason.userMessage
         case BackupExportError.incompleteMigration:
-            return String(localized: "Nobuyomi is still preparing your library. Try again in a moment.")
+            return String(localized: "Kura is still preparing your library. Try again in a moment.")
         case BackupMergeError.ambiguousLocalIdentity:
             return String(localized: "A series in the backup matches more than one series in your library, so nothing was merged.")
         case BackupMergeError.noFreeLibraryID:

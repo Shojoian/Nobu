@@ -14,7 +14,7 @@ final class ShikimoriTracker: WebTracker, TrackerProvider, TrackerFormAuthentica
     let tracksAnime = true
     let tokenCreationURL = URL(string: "https://shikimori.io/oauth/applications/new")!
     let signInLinkTitle = String(localized: "Register an App on Shikimori")
-    let signInNote = String(localized: "Shikimori lets only registered apps sign in. Register one with the redirect URI nobu://shikimori and the user_rates scope, then enter its ID and secret here. Nobuyomi keeps them and the sign-in in the Keychain on this device.")
+    let signInNote = String(localized: "Shikimori lets only registered apps sign in. Register one with the redirect URI nobu://shikimori and the user_rates scope, then enter its ID and secret here. Kura keeps them and the sign-in in the Keychain on this device.")
     var signInFields: [TrackerSignInField] {
         [
             TrackerSignInField(key: "clientID", label: String(localized: "Client ID")),

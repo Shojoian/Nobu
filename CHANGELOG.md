@@ -3,6 +3,28 @@
 Each version is a release on the [Releases](https://github.com/Shojoian/Nobu/releases) page, with
 these notes.
 
+## 0.10.0
+
+### Kura
+
+- Nobuyomi is now Kura, with a new app icon: 蔵 (kura, a storehouse) in the same two rings, in all
+  five icon styles. Your library, settings and downloads stay as they were.
+- Kura's logo plays a short animation when the app opens and on the welcome and What's New screens.
+  Home Screen icons can't move, so the animation plays inside the app. Logo Animation on Launch, in
+  Appearance, turns it off, and it doesn't play when Reduce Motion is on.
+
+### Extensions
+
+- Install from a File, in Extensions, installs an extension's `.apk` file from Files. No repository
+  vouches for it, so Kura asks before the first install, as for a repository without a signing key.
+  Its row says it came from a file.
+- A repository can be turned off without removing it: swipe its row or hold it. While it is off, its
+  extensions get no updates and other screens don't offer them.
+- Update Extensions by Themselves, in Extensions, updates every extension with a newer version when
+  Kura starts, with the same signature checks as updating by hand, and lists any it couldn't update.
+- Incognito for one extension: hold an installed extension's row. Its chapters and episodes then stay
+  out of History, as with Incognito Mode.
+
 ## 0.9.2
 
 ### New

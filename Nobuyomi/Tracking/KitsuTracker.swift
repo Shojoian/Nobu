@@ -15,7 +15,7 @@ final class KitsuTracker: WebTracker, TrackerProvider, TrackerFormAuthenticating
     let tracksAnime = true
     let tokenCreationURL = URL(string: "https://kitsu.app/password-reset")!
     let signInLinkTitle = String(localized: "Forgot Your Password?")
-    let signInNote = String(localized: "Nobuyomi sends these to Kitsu only, and keeps the sign-in Kitsu returns in the Keychain on this device.")
+    let signInNote = String(localized: "Kura sends these to Kitsu only, and keeps the sign-in Kitsu returns in the Keychain on this device.")
     var signInFields: [TrackerSignInField] {
         [
             TrackerSignInField(key: "username", label: String(localized: "Email")),

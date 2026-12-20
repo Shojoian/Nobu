@@ -647,9 +647,10 @@ final class ExtensionHistory {
         records = ExtensionDataFile.load([HistoryRecord].self, from: Self.file) ?? []
     }
 
-    /// Records an opened chapter or episode, unless Incognito Mode is on.
+    /// Records an opened chapter or episode, unless Incognito Mode is on, for everything or for its extension.
     func record(_ source: ExtensionSource, entry: ExtensionEntry, item: ExtensionItem) {
-        guard ExtensionServices.settings?.incognitoMode != true else { return }
+        let everywhere = ExtensionServices.settings?.incognitoMode == true
+        guard !ExtensionIncognito.shared.hides(source.packageName, everywhere: everywhere) else { return }
         insert(HistoryRecord(source: source, entry: entry, item: item, date: Date()))
     }
 
@@ -657,6 +658,7 @@ final class ExtensionHistory {
     func continued(sourceID: String, entryURL: String, itemURL: String) {
         guard ExtensionServices.settings?.incognitoMode != true,
               let current = records.first(where: { $0.source.id == sourceID && $0.entry.url == entryURL }),
+              !ExtensionIncognito.shared.contains(current.source.packageName),
               current.item.url != itemURL,
               let item = ExtensionItemCache.load(current.source, entryURL: entryURL)?.first(where: { $0.url == itemURL }) else { return }
         insert(HistoryRecord(source: current.source, entry: current.entry, item: item, date: Date()))

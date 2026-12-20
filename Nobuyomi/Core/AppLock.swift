@@ -105,7 +105,7 @@ final class AppLock {
         }
         do {
             let passed = try await context.evaluatePolicy(
-                .deviceOwnerAuthentication, localizedReason: String(localized: "Unlock Nobuyomi")
+                .deviceOwnerAuthentication, localizedReason: String(localized: "Unlock Kura")
             )
             failure = nil
             return passed
@@ -131,7 +131,7 @@ struct AppLockCover: View {
                         Image(systemName: "lock.fill")
                             .font(.system(size: 44))
                             .foregroundStyle(Color.nobuAccent)
-                        Text("Nobuyomi is locked")
+                        Text("Kura is locked")
                             .font(.headline)
                         Button("Unlock") { Task { await lock.unlock() } }
                             .buttonStyle(.borderedProminent)

@@ -63,7 +63,7 @@ private struct MainTabContentView: View {
                     }
                     Button("OK", role: .cancel) {}
                 } message: { release in
-                    Text("Nobuyomi \(release.version) is out. Update it from the source in the app you installed it with, such as LiveContainer, AltStore or SideStore. You can turn these notices off in More.")
+                    Text("Kura \(release.version) is out. Update it from the source in the app you installed it with, such as LiveContainer, AltStore or SideStore. You can turn these notices off in More.")
                 }
                 .sheet(isPresented: $showingGlobal) {
                     globalScreen

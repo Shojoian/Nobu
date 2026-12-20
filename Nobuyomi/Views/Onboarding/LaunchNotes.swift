@@ -55,6 +55,28 @@ nonisolated enum LaunchNotes {
     /// Every release with notes, newest first.
     static var all: [ReleaseNotes] {
         [
+            ReleaseNotes(version: "0.10.0", notes: [
+                ReleaseNote(
+                    symbol: "sparkles",
+                    title: String(localized: "Nobuyomi is now Kura", comment: "What's New: 0.10.0 change title"),
+                    detail: String(localized: "A new name and icon, and a logo that plays when the app opens. Your library and settings stay as they were.", comment: "What's New: 0.10.0 change")
+                ),
+                ReleaseNote(
+                    symbol: "doc.badge.plus",
+                    title: String(localized: "Install from a file", comment: "What's New: 0.10.0 change title"),
+                    detail: String(localized: "Install an extension's .apk file from Files, in Extensions.", comment: "What's New: 0.10.0 change")
+                ),
+                ReleaseNote(
+                    symbol: "arrow.triangle.2.circlepath",
+                    title: String(localized: "Extensions that update by themselves", comment: "What's New: 0.10.0 change title"),
+                    detail: String(localized: "Turn it on in Extensions, and new versions install when Kura starts.", comment: "What's New: 0.10.0 change")
+                ),
+                ReleaseNote(
+                    symbol: "pause.circle",
+                    title: String(localized: "Repositories you can turn off", comment: "What's New: 0.10.0 change title"),
+                    detail: String(localized: "Swipe a repository to turn it off without removing it, and incognito for one extension by holding its row.", comment: "What's New: 0.10.0 change")
+                )
+            ]),
             ReleaseNotes(version: "0.9.2", notes: [
                 ReleaseNote(
                     symbol: "sparkles",
@@ -86,7 +108,7 @@ nonisolated enum LaunchNotes {
                 ReleaseNote(
                     symbol: "paintbrush",
                     title: String(localized: "The classic look is back", comment: "What's New: 0.9.1 change title"),
-                    detail: String(localized: "Nobuyomi looks the way it did in 0.8.4 again, with its app icons.", comment: "What's New: 0.9.1 change")
+                    detail: String(localized: "Kura looks the way it did in 0.8.4 again, with its app icons.", comment: "What's New: 0.9.1 change")
                 ),
                 ReleaseNote(
                     symbol: "hand.tap",

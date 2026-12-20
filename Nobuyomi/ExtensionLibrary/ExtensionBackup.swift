@@ -92,8 +92,8 @@ enum ExtensionBackups {
 
         var errorDescription: String? {
             switch self {
-            case .unreadable: String(localized: "This isn't a Nobuyomi backup, or the file is damaged.")
-            case .newerVersion: String(localized: "This backup was made by a newer version of Nobuyomi.")
+            case .unreadable: String(localized: "This isn't a Kura backup, or the file is damaged.")
+            case .newerVersion: String(localized: "This backup was made by a newer version of Kura.")
             case .notReady: String(localized: "The app is still starting. Try again in a moment.")
             }
         }
@@ -159,7 +159,7 @@ enum ExtensionBackups {
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "en_US_POSIX")
         formatter.dateFormat = "yyyy-MM-dd-HHmm"
-        return "Nobuyomi-" + formatter.string(from: date) + ".json"
+        return "Kura-" + formatter.string(from: date) + ".json"
     }
 
     // MARK: - Restoring

@@ -12,7 +12,7 @@ final class MangaUpdatesTracker: WebTracker, TrackerProvider, TrackerFormAuthent
     let tracksAnime = false
     let tokenCreationURL = URL(string: "https://www.mangaupdates.com/register.html")!
     let signInLinkTitle = String(localized: "Create a MangaUpdates Account")
-    let signInNote = String(localized: "Nobuyomi sends these to MangaUpdates only, and keeps the session MangaUpdates returns in the Keychain on this device.")
+    let signInNote = String(localized: "Kura sends these to MangaUpdates only, and keeps the session MangaUpdates returns in the Keychain on this device.")
     var signInFields: [TrackerSignInField] {
         [
             TrackerSignInField(key: "username", label: String(localized: "User Name")),

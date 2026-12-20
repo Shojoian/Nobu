@@ -55,6 +55,8 @@ nonisolated struct InstalledExtension: Codable, Sendable, Identifiable, Hashable
     let libVersion: Double
     let repoBaseUrl: String?
     let nsfw: Bool
+    /// Installed from a file the person picked, not from a repository.
+    var fromFile: Bool? = nil
 }
 
 nonisolated struct ExtensionSource: Codable, Sendable, Identifiable, Hashable {

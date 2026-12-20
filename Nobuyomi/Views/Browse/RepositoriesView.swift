@@ -367,7 +367,7 @@ struct PackageRowView: View {
                 Button(action: onAction) {
                     Text(
                         "Update Source",
-                        comment: "Button that installs a compatible build of a source this version of Nobuyomi can't run, replacing the installed file."
+                        comment: "Button that installs a compatible build of a source this version of Kura can't run, replacing the installed file."
                     )
                 }
                 .nobuProminentButtonStyle()
@@ -418,8 +418,8 @@ struct PackageRowView: View {
             case .unavailableForThisApp:
                 // A status, not an action: the source cannot be installed here, so there is no button to press.
                 Text(
-                    "Built for an older Nobuyomi",
-                    comment: "Label under a source that is offered only in a build for an older version of Nobuyomi, which this version can't run. It is a status, not a button."
+                    "Built for an older Kura",
+                    comment: "Label under a source that is offered only in a build for an older version of Kura, which this version can't run. It is a status, not a button."
                 )
                 .font(.caption2)
                 .foregroundStyle(.secondary)
@@ -452,14 +452,14 @@ struct PackageRowView: View {
         if let minimumAppVersion {
             return String(localized: "Requires v\(minimumAppVersion)")
         }
-        return String(localized: "Requires a newer Nobuyomi")
+        return String(localized: "Requires a newer Kura")
     }
 
     /// Shown where a source was built for an older version of Nobuyomi and this repository lists no build this version runs.
     /// Other repositories are not consulted here, so the text names this repository only.
     private static let noCompatibleUpdateText = String(
         localized: "No compatible build in this repository yet.",
-        comment: "Shown on a source's row when this repository lists no build this version of Nobuyomi can run, though the installed file cannot run. Other repositories may list one, so the text names this repository only. Refreshing the sources may bring a build."
+        comment: "Shown on a source's row when this repository lists no build this version of Kura can run, though the installed file cannot run. Other repositories may list one, so the text names this repository only. Refreshing the sources may bring a build."
     )
 }
 

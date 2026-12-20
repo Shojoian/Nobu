@@ -120,7 +120,7 @@ struct AutomaticDownloadsView: View {
             }
             .accessibilityIdentifier("attentionNotificationsToggle")
         } footer: {
-            Text("Nobuyomi posts a notification only while it is closed, and only when a background Library update finds something that needs your decision. Turn on background updates in Settings under Library. It never notifies about finished downloads.", comment: "Automatic downloads screen: when notifications are posted")
+            Text("Kura posts a notification only while it is closed, and only when a background Library update finds something that needs your decision. Turn on background updates in Settings under Library. It never notifies about finished downloads.", comment: "Automatic downloads screen: when notifications are posted")
         }
     }
 }

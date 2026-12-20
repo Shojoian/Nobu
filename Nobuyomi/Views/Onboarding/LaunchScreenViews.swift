@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The first screen of a new install: what Nobuyomi does, and where to start.
+/// The first screen of a new install: what Kura does, and where to start.
 struct WelcomeView: View {
     /// Opens Browse, where repositories are added.
     let onAddRepository: () -> Void
@@ -8,7 +8,7 @@ struct WelcomeView: View {
 
     var body: some View {
         LaunchSheetLayout(
-            title: Text("Welcome to Nobuyomi"),
+            title: Text("Welcome to Kura"),
             subtitle: Text("Manga, anime and novels from the sources you choose.")
         ) {
             FeatureRow(
@@ -55,7 +55,7 @@ struct WhatsNewView: View {
     var body: some View {
         LaunchSheetLayout(
             title: Text("What's New"),
-            subtitle: Text("Nobuyomi \(AppVersion.marketing)")
+            subtitle: Text("Kura \(AppVersion.marketing)")
         ) {
             ForEach(releases) { release in
                 if releases.count > 1 {
@@ -93,7 +93,7 @@ private struct LaunchSheetLayout<Rows: View, Buttons: View>: View {
             ScrollView {
                 VStack(spacing: 28) {
                     VStack(spacing: 12) {
-                        AppIconImage()
+                        KuraLogo(size: 96)
                         title
                             .font(.largeTitle.weight(.bold))
                             .multilineTextAlignment(.center)
@@ -145,18 +145,5 @@ private struct FeatureRow: View {
             }
         }
         .accessibilityElement(children: .combine)
-    }
-}
-
-/// The app's own icon. Icon sets can't be loaded by name, so this reads the bundle's file.
-private struct AppIconImage: View {
-    var body: some View {
-        if let image = UIImage(named: "AppIcon60x60") ?? UIImage(named: "AppIcon") {
-            Image(uiImage: image)
-                .resizable()
-                .frame(width: 80, height: 80)
-                .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-                .accessibilityHidden(true)
-        }
     }
 }

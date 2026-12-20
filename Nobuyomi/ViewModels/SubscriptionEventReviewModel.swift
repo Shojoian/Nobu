@@ -137,21 +137,21 @@ nonisolated extension SubscriptionReviewReason {
     var localizedExplanation: String {
         switch self {
         case .noReliableOrder:
-            String(localized: "The source does not give a reliable reading order, so Nobuyomi can't tell where this chapter belongs.", comment: "Automatic downloads review: why new chapters need a decision")
+            String(localized: "The source does not give a reliable reading order, so Kura can't tell where this chapter belongs.", comment: "Automatic downloads review: why new chapters need a decision")
         case .noBaselineOrder:
-            String(localized: "The chapter list Nobuyomi saved first had no reliable reading order, so Nobuyomi can't tell whether this chapter is new.", comment: "Automatic downloads review: why new chapters need a decision")
+            String(localized: "The chapter list Kura saved first had no reliable reading order, so Kura can't tell whether this chapter is new.", comment: "Automatic downloads review: why new chapters need a decision")
         case .highWaterMissing:
-            String(localized: "Nobuyomi can't find the last chapter it saw in the source's list, so it can't tell whether this chapter is new.", comment: "Automatic downloads review: why new chapters need a decision")
+            String(localized: "Kura can't find the last chapter it saw in the source's list, so it can't tell whether this chapter is new.", comment: "Automatic downloads review: why new chapters need a decision")
         case .anchorsReordered:
-            String(localized: "The source reordered chapters it listed before, so Nobuyomi can't tell whether this chapter is new.", comment: "Automatic downloads review: why new chapters need a decision")
+            String(localized: "The source reordered chapters it listed before, so Kura can't tell whether this chapter is new.", comment: "Automatic downloads review: why new chapters need a decision")
         case .positionIdentityChanged:
-            String(localized: "The source changed how it identifies this chapter, so Nobuyomi can't tell whether it is new.", comment: "Automatic downloads review: why new chapters need a decision")
+            String(localized: "The source changed how it identifies this chapter, so Kura can't tell whether it is new.", comment: "Automatic downloads review: why new chapters need a decision")
         case .knownPositionAfterHighWater:
-            String(localized: "The source listed a chapter after the newest one Nobuyomi saw that Nobuyomi already knew about.", comment: "Automatic downloads review: why new chapters need a decision")
+            String(localized: "The source listed a chapter after the newest one Kura saw that Kura already knew about.", comment: "Automatic downloads review: why new chapters need a decision")
         case .insertedBeforeHighWater:
-            String(localized: "The source added a chapter in the middle of the list, among chapters Nobuyomi already saw.", comment: "Automatic downloads review: why new chapters need a decision")
+            String(localized: "The source added a chapter in the middle of the list, among chapters Kura already saw.", comment: "Automatic downloads review: why new chapters need a decision")
         case .olderThanBaseline:
-            String(localized: "The source added a chapter that looks older than the chapters Nobuyomi saw first.", comment: "Automatic downloads review: why new chapters need a decision")
+            String(localized: "The source added a chapter that looks older than the chapters Kura saw first.", comment: "Automatic downloads review: why new chapters need a decision")
         case .tooManyCandidates:
             String(localized: "Too many chapters showed up at once to decide automatically.", comment: "Automatic downloads review: why new chapters need a decision")
         case .bulkArrival:
@@ -163,9 +163,9 @@ nonisolated extension SubscriptionReviewReason {
         case .selectionUnresolved:
             String(localized: "The groups this rule follows don't match the chapters the source lists now.", comment: "Automatic downloads review: the rule's group choice does not fit the list")
         case .numberOnlyReadState:
-            String(localized: "Your read marks only record chapter numbers, so Nobuyomi can't tell which exact chapters you have read.", comment: "Automatic downloads review: why the next chapters cannot be chosen")
+            String(localized: "Your read marks only record chapter numbers, so Kura can't tell which exact chapters you have read.", comment: "Automatic downloads review: why the next chapters cannot be chosen")
         case .windowOrderAmbiguous:
-            String(localized: "The reading order of the chapter list is unclear, so Nobuyomi can't tell which chapters come next.", comment: "Automatic downloads review: why the next chapters cannot be chosen")
+            String(localized: "The reading order of the chapter list is unclear, so Kura can't tell which chapters come next.", comment: "Automatic downloads review: why the next chapters cannot be chosen")
         }
     }
 }
@@ -181,7 +181,7 @@ nonisolated extension SubscriptionEventKind {
         case .revisionChanged:
             String(localized: "A saved chapter changed at the source.", comment: "Automatic downloads review: the source changed a chapter that is saved")
         case .unplacedKey:
-            String(localized: "A chapter Nobuyomi can't place in the reading order.", comment: "Automatic downloads review: a chapter whose position is unclear")
+            String(localized: "A chapter Kura can't place in the reading order.", comment: "Automatic downloads review: a chapter whose position is unclear")
         case .catalogAnomaly:
             String(localized: "The chapter list looks different from before.", comment: "Automatic downloads review: the chapter list changed in an unusual way")
         case .backfill:

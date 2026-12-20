@@ -33,6 +33,7 @@ struct NobuyomiApp: App {
                 }
             }
             .onAppear { AppLock.shared.updateWindow() }
+            .launchLogo()
             // Nobuyomi's type: SF Rounded throughout.
             .fontDesign(.rounded)
         }
@@ -78,7 +79,7 @@ struct NobuyomiApp: App {
         } catch {
             if (error as? BGTaskScheduler.Error)?.code == .unavailable {
                 // Not a fault of the app's: iOS won't run it in the background.
-                AppLogger.general.notice("Background updates aren't scheduled: Background App Refresh is off, or this way of installing Nobuyomi has none.")
+                AppLogger.general.notice("Background updates aren't scheduled: Background App Refresh is off, or this way of installing Kura has none.")
             } else {
                 AppLogger.general.error("Failed to schedule app refresh: \(error)")
             }

@@ -186,7 +186,7 @@ nonisolated final class ModuleRuntime: @unchecked Sendable {
             AppLogger.plugin.error("The JavaScript extension runtime isn't in this build.")
             return nil
         }
-        context.name = "Nobuyomi modules"
+        context.name = "Kura modules"
         context.exceptionHandler = { _, exception in
             let text = exception?.toString() ?? "unknown"
             AppLogger.plugin.error("JavaScript extension error: \(text, privacy: .public)")

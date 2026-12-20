@@ -46,6 +46,7 @@ struct AppearanceSettingsView: View {
                 Text("Shows the title's cover, blurred, behind its whole page instead of only the top.")
             }
             AppIconSection(viewModel: viewModel)
+            LaunchLogoSection()
         }
         .navigationTitle("Appearance")
         .navigationBarTitleDisplayMode(.inline)
@@ -64,6 +65,19 @@ struct AppearanceSettingsView: View {
                     viewModel.dismissAlert()
                 }
             )
+        }
+    }
+}
+
+/// Whether Kura's logo plays for a moment when the app opens.
+private struct LaunchLogoSection: View {
+    @AppStorage(LaunchLogoOverlay.settingKey) private var plays = true
+
+    var body: some View {
+        Section {
+            Toggle("Logo Animation on Launch", isOn: $plays)
+        } footer: {
+            Text("Home Screen icons can't move, so the logo plays inside the app instead. It doesn't play when Reduce Motion is on.")
         }
     }
 }

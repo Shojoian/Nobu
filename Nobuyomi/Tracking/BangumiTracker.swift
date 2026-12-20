@@ -11,7 +11,7 @@ final class BangumiTracker: WebTracker, TrackerProvider, TrackerFormAuthenticati
     let tracksAnime = true
     let tokenCreationURL = URL(string: "https://next.bgm.tv/demo/access-token")!
     let signInLinkTitle = String(localized: "Create a Token on Bangumi")
-    let signInNote = String(localized: "Create an access token on Bangumi, then paste it here. Nobuyomi keeps it in the Keychain on this device.")
+    let signInNote = String(localized: "Create an access token on Bangumi, then paste it here. Kura keeps it in the Keychain on this device.")
     var signInFields: [TrackerSignInField] {
         [TrackerSignInField(key: "token", label: String(localized: "Access Token"), isSecret: true)]
     }

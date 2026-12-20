@@ -28,7 +28,7 @@
 Rule sheet: how much space stored downloads use. The placeholder is a size such as 1.2 GB. */
 "%@ of downloads stored" = "%@ of downloads stored";
 
-"%@ progress only moves forward from Nobuyomi. Choose Repeating to start over, or change it on %@." = "%1$@ progress only moves forward from Nobuyomi. Choose Repeating to start over, or change it on %2$@.";
+"%@ progress only moves forward from Kura. Choose Repeating to start over, or change it on %@." = "%1$@ progress only moves forward from Kura. Choose Repeating to start over, or change it on %2$@.";
 
 "%@ theme" = "%@ theme";
 
@@ -42,7 +42,7 @@ Rule sheet: how much space stored downloads use. The placeholder is a size such 
 "%lld Series in %lld Categories" = "%1$lld Series in %2$lld Categories";
 
 /* Automatic downloads review: a chapter whose position is unclear */
-"A chapter Nobuyomi can't place in the reading order." = "A chapter Nobuyomi can't place in the reading order.";
+"A chapter Kura can't place in the reading order." = "A chapter Kura can't place in the reading order.";
 
 /* Automatic downloads review: why new chapters need a decision */
 "A large number of chapters showed up at once, which looks more like a reorganized list than new releases." = "A large number of chapters showed up at once, which looks more like a reorganized list than new releases.";
@@ -137,7 +137,7 @@ History filter: every kind of media */
 "Allow Metered Networks" = "Allow Metered Networks";
 
 /* Automatic downloads: the alert when notifications are not allowed */
-"Allow notifications for Nobuyomi in your device Settings to hear when new chapters need your decision." = "Allow notifications for Nobuyomi in your device Settings to hear when new chapters need your decision.";
+"Allow notifications for Kura in your device Settings to hear when new chapters need your decision." = "Allow notifications for Kura in your device Settings to hear when new chapters need your decision.";
 
 /* Download preview section header for Download More: chapters already stored, which are not counted. */
 "Already Saved or Queued" = "Already Saved or Queued";
@@ -291,8 +291,8 @@ Title of the sheet that sets up automatic downloads for a series */
 /* Discord status: source name */
 "Browsing at %@" = "Browsing at %@";
 
-/* Label under a source that is offered only in a build for an older version of Nobuyomi, which this version can't run. It is a status, not a button. */
-"Built for an older Nobuyomi" = "Built for an older Nobuyomi";
+/* Label under a source that is offered only in a build for an older version of Kura, which this version can't run. It is a status, not a button. */
+"Built for an older Kura" = "Built for an older Kura";
 
 "Cache Limit" = "Cache Limit";
 
@@ -386,7 +386,7 @@ Download preset editor: the count field. */
 
 "Choose a valid score for your scoring format." = "Choose a valid score for your scoring format.";
 
-"Choose the Nobuyomi plugin that matches \"%@\". This mapping will be remembered for future imports." = "Choose the Nobuyomi plugin that matches \"%@\". This mapping will be remembered for future imports.";
+"Choose the Kura plugin that matches \"%@\". This mapping will be remembered for future imports." = "Choose the Kura plugin that matches \"%@\". This mapping will be remembered for future imports.";
 
 /* Button: clear all history entries */
 "Clear" = "Clear";
@@ -421,7 +421,7 @@ Rule sheet: close without changing anything */
 /* Status under a source that can't run here, when its repository listing does not state the ABI it was built for. The app cannot tell whether installing it helps, so it does not claim that it will. */
 "Compatibility unknown" = "Compatibility unknown";
 
-/* Subtitle of an update row for a compatible build of a source this version of Nobuyomi can't run. Installing it replaces the installed file. The version is substituted. */
+/* Subtitle of an update row for a compatible build of a source this version of Kura can't run. Installing it replaces the installed file. The version is substituted. */
 "Compatible build v%@ available" = "Compatible build v%@ available";
 
 "Completed" = "Completed";
@@ -985,7 +985,7 @@ Downloaded versions sheet: the source's identifier of a translation group. The p
 
 "Install a source in Browse to check your library for updates." = "Install a source in Browse to check your library for updates.";
 
-"Install missing extensions, remap them to an existing Nobuyomi plugin, or skip to handle later from your library." = "Install missing extensions, remap them to an existing Nobuyomi plugin, or skip to handle later from your library.";
+"Install missing extensions, remap them to an existing Kura plugin, or skip to handle later from your library." = "Install missing extensions, remap them to an existing Kura plugin, or skip to handle later from your library.";
 
 "Install plugins from the Browse tab to source content." = "Install plugins from the Browse tab to source content.";
 
@@ -1032,6 +1032,32 @@ Downloaded versions sheet: the source's identifier of a translation group. The p
 "Keychain credential data is invalid." = "Keychain credential data is invalid.";
 
 "Keychain protected data is unavailable (status %@)." = "Keychain protected data is unavailable (status %@).";
+
+/* Automatic downloads review: why new chapters need a decision */
+"Kura can't find the last chapter it saw in the source's list, so it can't tell whether this chapter is new." = "Kura can't find the last chapter it saw in the source's list, so it can't tell whether this chapter is new.";
+
+/* Automatic downloads: the alert when the device Settings app could not be opened */
+"Kura could not open the device Settings app. Open it yourself and allow notifications for Kura." = "Kura could not open the device Settings app. Open it yourself and allow notifications for Kura.";
+
+"Kura could not open the device Settings app. Please try again." = "Kura could not open the device Settings app. Please try again.";
+
+/* Error: the app could not read WebKit's user agent, so a site's verification cannot finish. Shown where the source's screen reports a failed load. */
+"Kura couldn't read the browser identity that site verification needs. Try again in a moment." = "Kura couldn't read the browser identity that site verification needs. Try again in a moment.";
+
+"Kura is still preparing your library. Try again in a moment." = "Kura is still preparing your library. Try again in a moment.";
+
+"Kura keeps the token in the Keychain on this device. Revoke it on %@ when you no longer need it." = "Kura keeps the token in the Keychain on this device. Revoke it on %@ when you no longer need it.";
+
+"Kura marks this entry %@ when you start chapter 1." = "Kura marks this entry %@ when you start chapter 1.";
+
+"Kura marks this entry %@ when you start episode 1." = "Kura marks this entry %@ when you start episode 1.";
+
+/* Automatic downloads screen: when notifications are posted */
+"Kura posts a notification only while it is closed, and only when a background Library update finds something that needs your decision. Turn on background updates in Settings under Library. It never notifies about finished downloads." = "Kura posts a notification only while it is closed, and only when a background Library update finds something that needs your decision. Turn on background updates in Settings under Library. It never notifies about finished downloads.";
+
+"Kura syncs progress for series you are watching or reading on MyAnimeList. Automatic sync only moves progress forward and leaves ratings unchanged; you can edit your rating in the tracker sheet. Kura never deletes entries or changes dates, tags or comments." = "Kura syncs progress for series you are watching or reading on MyAnimeList. Automatic sync only moves progress forward and leaves ratings unchanged; you can edit your rating in the tracker sheet. Kura never deletes entries or changes dates, tags or comments.";
+
+"Kura updates chapter progress for manga and novels you are reading on MangaBaka. Automatic sync leaves ratings unchanged; you can edit your rating in the tracker sheet. Dates and notes are left as they are. Series data from MangaBaka is licensed CC BY-NC-SA 4.0." = "Kura updates chapter progress for manga and novels you are reading on MangaBaka. Automatic sync leaves ratings unchanged; you can edit your rating in the tracker sheet. Dates and notes are left as they are. Series data from MangaBaka is licensed CC BY-NC-SA 4.0.";
 
 "Labels unavailable" = "Labels unavailable";
 
@@ -1185,7 +1211,7 @@ Manga format */
 
 "MangaBaka no longer accepts the saved token. Sign in again." = "MangaBaka no longer accepts the saved token. Sign in again.";
 
-"MangaBaka reports the library state %@, which Nobuyomi does not support yet." = "MangaBaka reports the library state %@, which Nobuyomi does not support yet.";
+"MangaBaka reports the library state %@, which Kura does not support yet." = "MangaBaka reports the library state %@, which Kura does not support yet.";
 
 "MangaBaka returned an incomplete or mismatched library entry. Try again." = "MangaBaka returned an incomplete or mismatched library entry. Try again.";
 
@@ -1252,7 +1278,7 @@ Manga format */
 
 "MyAnimeList did not confirm the saved changes. Reload the entry before trying again." = "MyAnimeList did not confirm the saved changes. Reload the entry before trying again.";
 
-"MyAnimeList reports the list status %@, which Nobuyomi does not support yet." = "MyAnimeList reports the list status %@, which Nobuyomi does not support yet.";
+"MyAnimeList reports the list status %@, which Kura does not support yet." = "MyAnimeList reports the list status %@, which Kura does not support yet.";
 
 "MyAnimeList returned an incomplete list entry. Reopen this entry before saving." = "MyAnimeList returned an incomplete list entry. Reopen this entry before saving.";
 
@@ -1364,10 +1390,10 @@ Manga format */
 /* Scanlator choice: a remembered scanlator that the source's current list has no chapters from. */
 "No chapters in the current list" = "No chapters in the current list";
 
-/* Shown on a source's row when this repository lists no build this version of Nobuyomi can run, though the installed file cannot run. Other repositories may list one, so the text names this repository only. Refreshing the sources may bring a build. */
+/* Shown on a source's row when this repository lists no build this version of Kura can run, though the installed file cannot run. Other repositories may list one, so the text names this repository only. Refreshing the sources may bring a build. */
 "No compatible build in this repository yet." = "No compatible build in this repository yet.";
 
-/* Shown where a source was built for an older version of Nobuyomi and no repository offers a compatible version: a source package's status label, and a saved series' failure message. The source's publisher must release an update. */
+/* Shown where a source was built for an older version of Kura and no repository offers a compatible version: a source package's status label, and a saved series' failure message. The source's publisher must release an update. */
 "No compatible source update is available yet." = "No compatible source update is available yet.";
 
 "No content found." = "No content found.";
@@ -1432,32 +1458,6 @@ Scanlator choice: the chapters whose source names no scanlator. */
 "No sources installed" = "No sources installed";
 
 "No tags matching \"%@\"" = "No tags matching \"%@\"";
-
-/* Automatic downloads review: why new chapters need a decision */
-"Nobuyomi can't find the last chapter it saw in the source's list, so it can't tell whether this chapter is new." = "Nobuyomi can't find the last chapter it saw in the source's list, so it can't tell whether this chapter is new.";
-
-/* Automatic downloads: the alert when the device Settings app could not be opened */
-"Nobuyomi could not open the device Settings app. Open it yourself and allow notifications for Nobuyomi." = "Nobuyomi could not open the device Settings app. Open it yourself and allow notifications for Nobuyomi.";
-
-"Nobuyomi could not open the device Settings app. Please try again." = "Nobuyomi could not open the device Settings app. Please try again.";
-
-/* Error: the app could not read WebKit's user agent, so a site's verification cannot finish. Shown where the source's screen reports a failed load. */
-"Nobuyomi couldn't read the browser identity that site verification needs. Try again in a moment." = "Nobuyomi couldn't read the browser identity that site verification needs. Try again in a moment.";
-
-"Nobuyomi is still preparing your library. Try again in a moment." = "Nobuyomi is still preparing your library. Try again in a moment.";
-
-"Nobuyomi keeps the token in the Keychain on this device. Revoke it on %@ when you no longer need it." = "Nobuyomi keeps the token in the Keychain on this device. Revoke it on %@ when you no longer need it.";
-
-"Nobuyomi marks this entry %@ when you start chapter 1." = "Nobuyomi marks this entry %@ when you start chapter 1.";
-
-"Nobuyomi marks this entry %@ when you start episode 1." = "Nobuyomi marks this entry %@ when you start episode 1.";
-
-/* Automatic downloads screen: when notifications are posted */
-"Nobuyomi posts a notification only while it is closed, and only when a background Library update finds something that needs your decision. Turn on background updates in Settings under Library. It never notifies about finished downloads." = "Nobuyomi posts a notification only while it is closed, and only when a background Library update finds something that needs your decision. Turn on background updates in Settings under Library. It never notifies about finished downloads.";
-
-"Nobuyomi syncs progress for series you are watching or reading on MyAnimeList. Automatic sync only moves progress forward and leaves ratings unchanged; you can edit your rating in the tracker sheet. Nobuyomi never deletes entries or changes dates, tags or comments." = "Nobuyomi syncs progress for series you are watching or reading on MyAnimeList. Automatic sync only moves progress forward and leaves ratings unchanged; you can edit your rating in the tracker sheet. Nobuyomi never deletes entries or changes dates, tags or comments.";
-
-"Nobuyomi updates chapter progress for manga and novels you are reading on MangaBaka. Automatic sync leaves ratings unchanged; you can edit your rating in the tracker sheet. Dates and notes are left as they are. Series data from MangaBaka is licensed CC BY-NC-SA 4.0." = "Nobuyomi updates chapter progress for manga and novels you are reading on MangaBaka. Automatic sync leaves ratings unchanged; you can edit your rating in the tracker sheet. Dates and notes are left as they are. Series data from MangaBaka is licensed CC BY-NC-SA 4.0.";
 
 "None" = "None";
 
@@ -1666,7 +1666,7 @@ History: the page a chapter was left on */
 
 "Please drop a valid .nobusrc plugin file." = "Please drop a valid .nobusrc plugin file.";
 
-"Please enable notifications for Nobuyomi in your device Settings to receive update alerts." = "Please enable notifications for Nobuyomi in your device Settings to receive update alerts.";
+"Please enable notifications for Kura in your device Settings to receive update alerts." = "Please enable notifications for Kura in your device Settings to receive update alerts.";
 
 /* Series details: detail when the remembered scanlators could not be read and nothing was changed. */
 "Please try again." = "Please try again.";
@@ -1904,7 +1904,7 @@ Manual replacement confirmation title */
 
 "Required runtime services were unavailable." = "Required runtime services were unavailable.";
 
-"Requires a newer Nobuyomi" = "Requires a newer Nobuyomi";
+"Requires a newer Kura" = "Requires a newer Kura";
 
 /* Metered download consent is batch-scoped */
 "Requires confirmation for each batch" = "Requires confirmation for each batch";
@@ -2172,7 +2172,7 @@ Downloads queue: retry a failed or paused job */
 
 "Set" = "Set";
 
-"Set the maximum amount of disk space Nobuyomi is allowed to use for caching images and network responses." = "Set the maximum amount of disk space Nobuyomi is allowed to use for caching images and network responses.";
+"Set the maximum amount of disk space Kura is allowed to use for caching images and network responses." = "Set the maximum amount of disk space Kura is allowed to use for caching images and network responses.";
 
 "Settings" = "Settings";
 
@@ -2314,12 +2314,12 @@ History: the source a series was read on was removed */
 
 "Stop Tracking" = "Stop Tracking";
 
-"Stop Tracking removes the link in Nobuyomi. Your %@ list entry is kept." = "Stop Tracking removes the link in Nobuyomi. Your %@ list entry is kept.";
+"Stop Tracking removes the link in Kura. Your %@ list entry is kept." = "Stop Tracking removes the link in Kura. Your %@ list entry is kept.";
 
 /* History: where an episode was left, such as 12:34 */
 "Stopped at %@" = "Stopped at %@";
 
-/* Scanlator sheet: listing ended because the results reached Nobuyomi's size cap. */
+/* Scanlator sheet: listing ended because the results reached Kura's size cap. */
 "Stopped at the size limit for one listing. More may exist." = "Stopped at the size limit for one listing. More may exist.";
 
 "Stopping tracking" = "Stopping tracking";
@@ -2405,7 +2405,7 @@ Reading font: the system font */
 "The change could not be saved. Try again." = "The change could not be saved. Try again.";
 
 /* Automatic downloads review: why new chapters need a decision */
-"The chapter list Nobuyomi saved first had no reliable reading order, so Nobuyomi can't tell whether this chapter is new." = "The chapter list Nobuyomi saved first had no reliable reading order, so Nobuyomi can't tell whether this chapter is new.";
+"The chapter list Kura saved first had no reliable reading order, so Kura can't tell whether this chapter is new." = "The chapter list Kura saved first had no reliable reading order, so Kura can't tell whether this chapter is new.";
 
 /* Download preview: the series' chapter list changed while the preview was open, so it was made again. */
 "The chapter list changed; review again." = "The chapter list changed; review again.";
@@ -2461,7 +2461,7 @@ Reading font: the system font */
 "The installed extension could not be loaded." = "The installed extension could not be loaded.";
 
 /* Automatic downloads: note on a rule whose last check failed, whatever the reason */
-"The last check failed. If the source needs you to sign in or has changed its settings, check them. Nobuyomi tries again later." = "The last check failed. If the source needs you to sign in or has changed its settings, check them. Nobuyomi tries again later.";
+"The last check failed. If the source needs you to sign in or has changed its settings, check them. Kura tries again later." = "The last check failed. If the source needs you to sign in or has changed its settings, check them. Kura tries again later.";
 
 "The library backup could not be exported. Please try again." = "The library backup could not be exported. Please try again.";
 
@@ -2497,10 +2497,10 @@ Reading font: the system font */
 
 "The plugin file no longer exists." = "The plugin file no longer exists.";
 
-/* Error shown when Nobuyomi cannot copy a plugin file to temporary storage in order to check it. */
+/* Error shown when Kura cannot copy a plugin file to temporary storage in order to check it. */
 "The plugin package could not be checked because temporary storage failed. Try again." = "The plugin package could not be checked because temporary storage failed. Try again.";
 
-/* Error shown when a downloaded or imported plugin file is damaged or is not an Nobuyomi plugin. */
+/* Error shown when a downloaded or imported plugin file is damaged or is not an Kura plugin. */
 "The plugin package could not be read, so it was not installed." = "The plugin package could not be read, so it was not installed.";
 
 "The plugin removal failed and the original file could not be restored." = "The plugin removal failed and the original file could not be restored.";
@@ -2514,7 +2514,7 @@ Reading font: the system font */
 "The queued read progress could not be read or updated." = "The queued read progress could not be read or updated.";
 
 /* Automatic downloads review: why the next chapters cannot be chosen */
-"The reading order of the chapter list is unclear, so Nobuyomi can't tell which chapters come next." = "The reading order of the chapter list is unclear, so Nobuyomi can't tell which chapters come next.";
+"The reading order of the chapter list is unclear, so Kura can't tell which chapters come next." = "The reading order of the chapter list is unclear, so Kura can't tell which chapters come next.";
 
 /* Download preview warning: the order of the chapters could not be worked out confidently. */
 "The reading order of this series isn't certain. Check the list before downloading." = "The reading order of this series isn't certain. Check the list before downloading.";
@@ -2548,7 +2548,7 @@ Reading font: the system font */
 
 "The saved source could not be opened. Please try again." = "The saved source could not be opened. Please try again.";
 
-"The selected file is not an Nobuyomi plugin." = "The selected file is not an Nobuyomi plugin.";
+"The selected file is not an Kura plugin." = "The selected file is not an Kura plugin.";
 
 "The server did not return a valid HTTP response." = "The server did not return a valid HTTP response.";
 
@@ -2561,13 +2561,13 @@ Reading font: the system font */
 "The sign-in couldn't be saved. Try again." = "The sign-in couldn't be saved. Try again.";
 
 /* Automatic downloads review: why new chapters need a decision */
-"The source added a chapter in the middle of the list, among chapters Nobuyomi already saw." = "The source added a chapter in the middle of the list, among chapters Nobuyomi already saw.";
+"The source added a chapter in the middle of the list, among chapters Kura already saw." = "The source added a chapter in the middle of the list, among chapters Kura already saw.";
 
 /* Automatic downloads review: why new chapters need a decision */
-"The source added a chapter that looks older than the chapters Nobuyomi saw first." = "The source added a chapter that looks older than the chapters Nobuyomi saw first.";
+"The source added a chapter that looks older than the chapters Kura saw first." = "The source added a chapter that looks older than the chapters Kura saw first.";
 
 /* Automatic downloads review: why new chapters need a decision */
-"The source changed how it identifies this chapter, so Nobuyomi can't tell whether it is new." = "The source changed how it identifies this chapter, so Nobuyomi can't tell whether it is new.";
+"The source changed how it identifies this chapter, so Kura can't tell whether it is new." = "The source changed how it identifies this chapter, so Kura can't tell whether it is new.";
 
 "The source could not be saved. Please try again." = "The source could not be saved. Please try again.";
 
@@ -2582,14 +2582,14 @@ Reading font: the system font */
 "The source didn't say which uploads this covers." = "The source didn't say which uploads this covers.";
 
 /* Automatic downloads review: why new chapters need a decision */
-"The source does not give a reliable reading order, so Nobuyomi can't tell where this chapter belongs." = "The source does not give a reliable reading order, so Nobuyomi can't tell where this chapter belongs.";
+"The source does not give a reliable reading order, so Kura can't tell where this chapter belongs." = "The source does not give a reliable reading order, so Kura can't tell where this chapter belongs.";
 
 "The source is not installed or is unavailable." = "The source is not installed or is unavailable.";
 
 "The source is not ready." = "The source is not ready.";
 
 /* Automatic downloads review: why new chapters need a decision */
-"The source listed a chapter after the newest one Nobuyomi saw that Nobuyomi already knew about." = "The source listed a chapter after the newest one Nobuyomi saw that Nobuyomi already knew about.";
+"The source listed a chapter after the newest one Kura saw that Kura already knew about." = "The source listed a chapter after the newest one Kura saw that Kura already knew about.";
 
 "The source no longer lists this chapter." = "The source no longer lists this chapter.";
 
@@ -2600,7 +2600,7 @@ Reading font: the system font */
 "The source rejection could not be saved. Please try again." = "The source rejection could not be saved. Please try again.";
 
 /* Automatic downloads review: why new chapters need a decision */
-"The source reordered chapters it listed before, so Nobuyomi can't tell whether this chapter is new." = "The source reordered chapters it listed before, so Nobuyomi can't tell whether this chapter is new.";
+"The source reordered chapters it listed before, so Kura can't tell whether this chapter is new." = "The source reordered chapters it listed before, so Kura can't tell whether this chapter is new.";
 
 "The source reported an error." = "The source reported an error.";
 
@@ -2610,7 +2610,7 @@ Reading font: the system font */
 /* Scanlator sheet: the list of uploads is complete within what the source offers this account. */
 "The source says this covers every upload it offers for your account and settings." = "The source says this covers every upload it offers for your account and settings.";
 
-"The source sent something this version of Nobuyomi can't read. Update the source or Nobuyomi." = "The source sent something this version of Nobuyomi can't read. Update the source or Nobuyomi.";
+"The source sent something this version of Kura can't read. Update the source or Kura." = "The source sent something this version of Kura can't read. Update the source or Kura.";
 
 "The source stopped unexpectedly. Try again." = "The source stopped unexpectedly. Try again.";
 
@@ -2708,13 +2708,13 @@ Shown when a chapter has no offline copy and no installed source can load it. Us
 
 "This episode is locked on the source." = "This episode is locked on the source.";
 
-"This extension requires Nobuyomi %@ or later." = "This extension requires Nobuyomi %@ or later.";
+"This extension requires Kura %@ or later." = "This extension requires Kura %@ or later.";
 
-"This extension requires a newer version of Nobuyomi." = "This extension requires a newer version of Nobuyomi.";
+"This extension requires a newer version of Kura." = "This extension requires a newer version of Kura.";
 
 "This extension was not found in your configured repositories." = "This extension was not found in your configured repositories.";
 
-"This filter requires a newer version of Nobuyomi." = "This filter requires a newer version of Nobuyomi.";
+"This filter requires a newer version of Kura." = "This filter requires a newer version of Kura.";
 
 /* Download preview warning: the chapters come from more than one scanlator. */
 "This includes chapters from several scanlators." = "This includes chapters from several scanlators.";
@@ -2792,8 +2792,8 @@ Automatic downloads: why unread chapters cannot be listed */
 /* Scanlator sheet: the source does not offer a list of every upload, so nothing was added to the chapter list. */
 "This source can't list more uploads. The chapter list is unchanged." = "This source can't list more uploads. The chapter list is unchanged.";
 
-/* Shown in source settings when read progress is paused because the source and this version of Nobuyomi don't match. The stored reason has no direction, so the text must not say which side to update. */
-"This source can't sync progress with this version of Nobuyomi." = "This source can't sync progress with this version of Nobuyomi.";
+/* Shown in source settings when read progress is paused because the source and this version of Kura don't match. The stored reason has no direction, so the text must not say which side to update. */
+"This source can't sync progress with this version of Kura." = "This source can't sync progress with this version of Kura.";
 
 "This source could not be searched." = "This source could not be searched.";
 
@@ -2801,15 +2801,15 @@ Automatic downloads: why unread chapters cannot be listed */
 
 "This source is no longer installed." = "This source is no longer installed.";
 
-"This source needs Nobuyomi %@ or later. Update Nobuyomi to use it." = "This source needs Nobuyomi %@ or later. Update Nobuyomi to use it.";
+"This source needs Kura %@ or later. Update Kura to use it." = "This source needs Kura %@ or later. Update Kura to use it.";
 
-"This source needs a newer version of Nobuyomi. Update Nobuyomi to use it." = "This source needs a newer version of Nobuyomi. Update Nobuyomi to use it.";
+"This source needs a newer version of Kura. Update Kura to use it." = "This source needs a newer version of Kura. Update Kura to use it.";
 
-/* Error shown when a source was built for an older Nobuyomi plugin interface than this version of Nobuyomi reads. The source's publisher must release an update; the user cannot fix it in Nobuyomi. */
-"This source was built for an older version of Nobuyomi. Update the source to use it." = "This source was built for an older version of Nobuyomi. Update the source to use it.";
+/* Error shown when a source was built for an older Kura plugin interface than this version of Kura reads. The source's publisher must release an update; the user cannot fix it in Kura. */
+"This source was built for an older version of Kura. Update the source to use it." = "This source was built for an older version of Kura. Update the source to use it.";
 
-/* Error shown on a source's screen when its installed file is damaged, or is built in a form this version of Nobuyomi can't run. The user cannot pick another file here, and the message names neither Nobuyomi nor the source as the side to update. */
-"This source's file is damaged or can't be run by this version of Nobuyomi." = "This source's file is damaged or can't be run by this version of Nobuyomi.";
+/* Error shown on a source's screen when its installed file is damaged, or is built in a form this version of Kura can't run. The user cannot pick another file here, and the message names neither Kura nor the source as the side to update. */
+"This source's file is damaged or can't be run by this version of Kura." = "This source's file is damaged or can't be run by this version of Kura.";
 
 /* Downloaded versions sheet: the source's configuration changed after the list was read */
 "This source's settings changed. Close this and choose again." = "This source's settings changed. Close this and choose again.";
@@ -2982,7 +2982,7 @@ Rule sheet: the space automatic downloads may fill. The placeholder is a size su
 
 "Update Frequency" = "Update Frequency";
 
-/* Button that installs a compatible build of a source this version of Nobuyomi can't run, replacing the installed file. */
+/* Button that installs a compatible build of a source this version of Kura can't run, replacing the installed file. */
 "Update Source" = "Update Source";
 
 "Update badges" = "Update badges";
@@ -3132,7 +3132,7 @@ Download state: an automatic download is queued, but the space for automatic dow
 
 "When Incognito Mode is enabled, items you read or watch will not be saved to your History. Your library and progress trackers will still be updated." = "When Incognito Mode is enabled, items you read or watch will not be saved to your History. Your library and progress trackers will still be updated.";
 
-"When on, Nobuyomi checks your library for new chapters while the app is closed. iOS decides the exact timing." = "When on, Nobuyomi checks your library for new chapters while the app is closed. iOS decides the exact timing.";
+"When on, Kura checks your library for new chapters while the app is closed. iOS decides the exact timing." = "When on, Kura checks your library for new chapters while the app is closed. iOS decides the exact timing.";
 
 "When on, saving a new series opens the list picker instead of saving to Uncategorized. Only applies when you have at least one list of your own." = "When on, saving a new series opens the list picker instead of saving to Uncategorized. Only applies when you have at least one list of your own.";
 
@@ -3199,10 +3199,10 @@ Download state: an automatic download is queued, but the space for automatic dow
 "Your network settings don't allow this episode to play right now." = "Your network settings don't allow this episode to play right now.";
 
 /* Automatic downloads review: why the next chapters cannot be chosen */
-"Your read marks only record chapter numbers, so Nobuyomi can't tell which exact chapters you have read." = "Your read marks only record chapter numbers, so Nobuyomi can't tell which exact chapters you have read.";
+"Your read marks only record chapter numbers, so Kura can't tell which exact chapters you have read." = "Your read marks only record chapter numbers, so Kura can't tell which exact chapters you have read.";
 
 /* Automatic downloads: why unread chapters cannot be listed */
-"Your read marks only record chapter numbers, so Nobuyomi can't tell which exact chapters you have read. Nothing can be listed safely." = "Your read marks only record chapter numbers, so Nobuyomi can't tell which exact chapters you have read. Nothing can be listed safely.";
+"Your read marks only record chapter numbers, so Kura can't tell which exact chapters you have read. Nothing can be listed safely." = "Your read marks only record chapter numbers, so Kura can't tell which exact chapters you have read. Nothing can be listed safely.";
 
 "Your restored data is saved. Refresh must finish before a report can be shown." = "Your restored data is saved. Refresh must finish before a report can be shown.";
 

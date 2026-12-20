@@ -30,8 +30,8 @@ extension PluginCompletionPauseReason {
         case .incompatible:
             // The stored pause keeps no direction: the source may need an update, or Nobuyomi may. The text names neither.
             return String(
-                localized: "This source can't sync progress with this version of Nobuyomi.",
-                comment: "Shown in source settings when read progress is paused because the source and this version of Nobuyomi don't match. The stored reason has no direction, so the text must not say which side to update."
+                localized: "This source can't sync progress with this version of Kura.",
+                comment: "Shown in source settings when read progress is paused because the source and this version of Kura don't match. The stored reason has no direction, so the text must not say which side to update."
             )
         case .sourceError:
             return String(localized: "The source reported an error.")

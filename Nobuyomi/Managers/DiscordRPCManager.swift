@@ -35,7 +35,7 @@ public class DiscordRPCManager: NSObject, ObservableObject, URLSessionWebSocketD
     private let libraryManager: LibraryManager
 
     // Current Activity Cache
-    private var currentActivityDetails: String = "Nobuyomi"
+    private var currentActivityDetails: String = "Kura"
     private var currentActivityState: String = String(localized: "Browsing Library", comment: "Discord status")
     private var currentActivityType: Int = 0
     private var currentActivityDetailsUrl: String?
@@ -299,7 +299,7 @@ public class DiscordRPCManager: NSObject, ObservableObject, URLSessionWebSocketD
         setActivity(
             details: details,
             state: state,
-            activityType: 3, // "Watching Nobuyomi"
+            activityType: 3, // "Watching Kura"
             largeImageText: String(localized: "Managing Library", comment: "Discord status"),
             imageUrl: nil // Falls back to nobuyomi_logo
         )
@@ -339,7 +339,7 @@ public class DiscordRPCManager: NSObject, ObservableObject, URLSessionWebSocketD
             assets["large_text"] = largeImageText ?? details
         } else {
             assets["large_image"] = "nobuyomi_logo"
-            assets["large_text"] = largeImageText ?? "Nobuyomi App"
+            assets["large_text"] = largeImageText ?? "Kura App"
         }
 
         dataPayload["assets"] = assets

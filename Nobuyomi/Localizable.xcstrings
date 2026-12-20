@@ -109,12 +109,12 @@
     },
     "%@ is not a library state MangaBaka supports." : {},
     "%@ is not a list status MyAnimeList supports." : {},
-    "%@ progress only moves forward from Nobuyomi. Choose Repeating to start over, or change it on %@." : {
+    "%@ progress only moves forward from Kura. Choose Repeating to start over, or change it on %@." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "%1$@ progress only moves forward from Nobuyomi. Choose Repeating to start over, or change it on %2$@."
+            "value" : "%1$@ progress only moves forward from Kura. Choose Repeating to start over, or change it on %2$@."
           }
         }
       }
@@ -1093,8 +1093,8 @@
     "Browsing at %@" : {
       "comment" : "Discord status: source name"
     },
-    "Built for an older Nobuyomi" : {
-      "comment" : "Label under a source that is offered only in a build for an older version of Nobuyomi, which this version can't run. It is a status, not a button."
+    "Built for an older Kura" : {
+      "comment" : "Label under a source that is offered only in a build for an older version of Kura, which this version can't run. It is a status, not a button."
     },
     "Cache Limit" : {},
     "Cached images and pages are removed and downloaded again when needed. Downloaded chapters are kept." : {
@@ -1190,7 +1190,7 @@
       }
     },
     "Choose a valid score for your scoring format." : {},
-    "Choose the Nobuyomi plugin that matches \"%@\". This mapping will be remembered for future imports." : {},
+    "Choose the Kura plugin that matches \"%@\". This mapping will be remembered for future imports." : {},
     "Clear" : {
       "comment" : "Button: clear all history entries"
     },
@@ -1214,7 +1214,7 @@
       "comment" : "Status under a source that can't run here, when its repository listing does not state the ABI it was built for. The app cannot tell whether installing it helps, so it does not claim that it will."
     },
     "Compatible build v%@ available" : {
-      "comment" : "Subtitle of an update row for a compatible build of a source this version of Nobuyomi can't run. Installing it replaces the installed file. The version is substituted."
+      "comment" : "Subtitle of an update row for a compatible build of a source this version of Kura can't run. Installing it replaces the installed file. The version is substituted."
     },
     "Completed" : {},
     "Completed and cancelled series are not checked for new chapters, in the background or when you refresh the library." : {},
@@ -1852,7 +1852,7 @@
       "comment" : "Button that installs a source package."
     },
     "Install a source in Browse to check your library for updates." : {},
-    "Install missing extensions, remap them to an existing Nobuyomi plugin, or skip to handle later from your library." : {},
+    "Install missing extensions, remap them to an existing Kura plugin, or skip to handle later from your library." : {},
     "Install plugins from the Browse tab to source content." : {},
     "Installation Failed" : {},
     "Installed" : {},
@@ -1862,16 +1862,16 @@
     "Invalid URL" : {},
     "Items only in this list move to %@. Nothing is removed from your library." : {},
     "Items you read or watch\nwill appear here." : {},
-    "Nobuyomi could not open the device Settings app. Please try again." : {},
-    "Nobuyomi couldn't read the browser identity that site verification needs. Try again in a moment." : {
+    "Kura could not open the device Settings app. Please try again." : {},
+    "Kura couldn't read the browser identity that site verification needs. Try again in a moment." : {
       "comment" : "Error: the app could not read WebKit's user agent, so a site's verification cannot finish. Shown where the source's screen reports a failed load."
     },
-    "Nobuyomi is still preparing your library. Try again in a moment." : {},
-    "Nobuyomi keeps the token in the Keychain on this device. Revoke it on %@ when you no longer need it." : {},
-    "Nobuyomi marks this entry %@ when you start chapter 1." : {},
-    "Nobuyomi marks this entry %@ when you start episode 1." : {},
-    "Nobuyomi syncs progress for series you are watching or reading on MyAnimeList. Automatic sync only moves progress forward and leaves ratings unchanged; you can edit your rating in the tracker sheet. Nobuyomi never deletes entries or changes dates, tags or comments." : {},
-    "Nobuyomi updates chapter progress for manga and novels you are reading on MangaBaka. Automatic sync leaves ratings unchanged; you can edit your rating in the tracker sheet. Dates and notes are left as they are. Series data from MangaBaka is licensed CC BY-NC-SA 4.0." : {},
+    "Kura is still preparing your library. Try again in a moment." : {},
+    "Kura keeps the token in the Keychain on this device. Revoke it on %@ when you no longer need it." : {},
+    "Kura marks this entry %@ when you start chapter 1." : {},
+    "Kura marks this entry %@ when you start episode 1." : {},
+    "Kura syncs progress for series you are watching or reading on MyAnimeList. Automatic sync only moves progress forward and leaves ratings unchanged; you can edit your rating in the tracker sheet. Kura never deletes entries or changes dates, tags or comments." : {},
+    "Kura updates chapter progress for manga and novels you are reading on MangaBaka. Automatic sync leaves ratings unchanged; you can edit your rating in the tracker sheet. Dates and notes are left as they are. Series data from MangaBaka is licensed CC BY-NC-SA 4.0." : {},
     "Japan" : {
       "comment" : "Country of origin"
     },
@@ -1998,7 +1998,7 @@
     "MangaBaka could not be reached." : {},
     "MangaBaka merged this series into series %@. Stop tracking it and link it again." : {},
     "MangaBaka no longer accepts the saved token. Sign in again." : {},
-    "MangaBaka reports the library state %@, which Nobuyomi does not support yet." : {},
+    "MangaBaka reports the library state %@, which Kura does not support yet." : {},
     "MangaBaka returned an incomplete or mismatched library entry. Try again." : {},
     "Maximum" : {},
     "Media details are unavailable." : {},
@@ -2047,7 +2047,7 @@
       "comment" : "Anime format: music video"
     },
     "MyAnimeList did not confirm the saved changes. Reload the entry before trying again." : {},
-    "MyAnimeList reports the list status %@, which Nobuyomi does not support yet." : {},
+    "MyAnimeList reports the list status %@, which Kura does not support yet." : {},
     "MyAnimeList returned an incomplete list entry. Reopen this entry before saving." : {},
     "Name" : {
       "comment" : "Download preset editor: section header for the optional name."
@@ -2151,10 +2151,10 @@
       "comment" : "Scanlator choice: a remembered scanlator that the source's current list has no chapters from."
     },
     "No compatible build in this repository yet." : {
-      "comment" : "Shown on a source's row when this repository lists no build this version of Nobuyomi can run, though the installed file cannot run. Other repositories may list one, so the text names this repository only. Refreshing the sources may bring a build."
+      "comment" : "Shown on a source's row when this repository lists no build this version of Kura can run, though the installed file cannot run. Other repositories may list one, so the text names this repository only. Refreshing the sources may bring a build."
     },
     "No compatible source update is available yet." : {
-      "comment" : "Shown where a source was built for an older version of Nobuyomi and no repository offers a compatible version: a source package's status label, and a saved series' failure message. The source's publisher must release an update."
+      "comment" : "Shown where a source was built for an older version of Kura and no repository offers a compatible version: a source package's status label, and a saved series' failure message. The source's publisher must release an update."
     },
     "No content found." : {},
     "No custom lists yet" : {},
@@ -2360,7 +2360,7 @@
       "comment" : "Video player error when settings changed while an episode was loading or playing."
     },
     "Please drop a valid .nobusrc plugin file." : {},
-    "Please enable notifications for Nobuyomi in your device Settings to receive update alerts." : {},
+    "Please enable notifications for Kura in your device Settings to receive update alerts." : {},
     "Please try again." : {
       "comment" : "Series details: detail when the remembered scanlators could not be read and nothing was changed."
     },
@@ -2595,7 +2595,7 @@
     "Repository added" : {},
     "Required runtime services are unavailable. Retry to prepare them again." : {},
     "Required runtime services were unavailable." : {},
-    "Requires a newer Nobuyomi" : {},
+    "Requires a newer Kura" : {},
     "Requires confirmation for each batch" : {
       "comment" : "Metered download consent is batch-scoped"
     },
@@ -2840,7 +2840,7 @@
     },
     "Server URL (e.g. ws://127.0.0.1:3000)" : {},
     "Set" : {},
-    "Set the maximum amount of disk space Nobuyomi is allowed to use for caching images and network responses." : {},
+    "Set the maximum amount of disk space Kura is allowed to use for caching images and network responses." : {},
     "Settings" : {},
     "Settings not saved" : {},
     "Settings reload failed" : {},
@@ -2933,9 +2933,9 @@
       "comment" : "Series details: a download was tapped while an earlier download request was still being queued, so nothing was queued for the new one."
     },
     "Stop Tracking" : {},
-    "Stop Tracking removes the link in Nobuyomi. Your %@ list entry is kept." : {},
+    "Stop Tracking removes the link in Kura. Your %@ list entry is kept." : {},
     "Stopped after %lld pages, the most listed at once. More may exist." : {
-      "comment" : "Scanlator sheet: listing ended at Nobuyomi's cap on pages of results. The placeholder is that cap, a number, which needs plural forms.",
+      "comment" : "Scanlator sheet: listing ended at Kura's cap on pages of results. The placeholder is that cap, a number, which needs plural forms.",
       "localizations" : {
         "en" : {
           "variations" : {
@@ -2961,10 +2961,10 @@
       "comment" : "History: where an episode was left, such as 12:34"
     },
     "Stopped at the size limit for one listing. More may exist." : {
-      "comment" : "Scanlator sheet: listing ended because the results reached Nobuyomi's size cap."
+      "comment" : "Scanlator sheet: listing ended because the results reached Kura's size cap."
     },
     "Stopped at the upload limit after %lld uploads. More may exist." : {
-      "comment" : "Scanlator sheet: listing ended at Nobuyomi's cap on uploads. The placeholder is how many uploads were listed, a number, which needs plural forms.",
+      "comment" : "Scanlator sheet: listing ended at Kura's cap on uploads. The placeholder is how many uploads were listed, a number, which needs plural forms.",
       "localizations" : {
         "en" : {
           "variations" : {
@@ -3088,10 +3088,10 @@
     "The plugin file is outside the configured plugins directory." : {},
     "The plugin file no longer exists." : {},
     "The plugin package could not be checked because temporary storage failed. Try again." : {
-      "comment" : "Error shown when Nobuyomi cannot copy a plugin file to temporary storage in order to check it."
+      "comment" : "Error shown when Kura cannot copy a plugin file to temporary storage in order to check it."
     },
     "The plugin package could not be read, so it was not installed." : {
-      "comment" : "Error shown when a downloaded or imported plugin file is damaged or is not an Nobuyomi plugin."
+      "comment" : "Error shown when a downloaded or imported plugin file is damaged or is not an Kura plugin."
     },
     "The plugin removal failed and the original file could not be restored." : {},
     "The plugin setting could not be saved." : {},
@@ -3117,7 +3117,7 @@
     "The saved item and extension types do not match." : {},
     "The saved media data is invalid or incompatible." : {},
     "The saved source could not be opened. Please try again." : {},
-    "The selected file is not an Nobuyomi plugin." : {},
+    "The selected file is not an Kura plugin." : {},
     "The server did not return a valid HTTP response." : {},
     "The server or account settings changed, or are incomplete." : {},
     "The server returned a non-success response." : {},
@@ -3142,7 +3142,7 @@
     "The source says this covers every upload it offers for your account and settings." : {
       "comment" : "Scanlator sheet: the list of uploads is complete within what the source offers this account."
     },
-    "The source sent something this version of Nobuyomi can't read. Update the source or Nobuyomi." : {},
+    "The source sent something this version of Kura can't read. Update the source or Kura." : {},
     "The source stopped unexpectedly. Try again." : {},
     "The source took too long to respond. Try again." : {
       "comment" : "Error: a network request the source made did not finish in time"
@@ -3195,10 +3195,10 @@
       "comment" : "Series details: a saved chapter cannot be replaced, because its source settings changed after it was saved or it was saved under another series."
     },
     "This episode is locked on the source." : {},
-    "This extension requires Nobuyomi %@ or later." : {},
-    "This extension requires a newer version of Nobuyomi." : {},
+    "This extension requires Kura %@ or later." : {},
+    "This extension requires a newer version of Kura." : {},
     "This extension was not found in your configured repositories." : {},
-    "This filter requires a newer version of Nobuyomi." : {},
+    "This filter requires a newer version of Kura." : {},
     "This includes chapters from several scanlators." : {
       "comment" : "Download preview warning: the chapters come from more than one scanlator."
     },
@@ -3238,19 +3238,19 @@
     "This source can't list more uploads. The chapter list is unchanged." : {
       "comment" : "Scanlator sheet: the source does not offer a list of every upload, so nothing was added to the chapter list."
     },
-    "This source can't sync progress with this version of Nobuyomi." : {
-      "comment" : "Shown in source settings when read progress is paused because the source and this version of Nobuyomi don't match. The stored reason has no direction, so the text must not say which side to update."
+    "This source can't sync progress with this version of Kura." : {
+      "comment" : "Shown in source settings when read progress is paused because the source and this version of Kura don't match. The stored reason has no direction, so the text must not say which side to update."
     },
     "This source could not be searched." : {},
     "This source does not offer settings." : {},
     "This source is no longer installed." : {},
-    "This source needs Nobuyomi %@ or later. Update Nobuyomi to use it." : {},
-    "This source needs a newer version of Nobuyomi. Update Nobuyomi to use it." : {},
-    "This source was built for an older version of Nobuyomi. Update the source to use it." : {
-      "comment" : "Error shown when a source was built for an older Nobuyomi plugin interface than this version of Nobuyomi reads. The source's publisher must release an update; the user cannot fix it in Nobuyomi."
+    "This source needs Kura %@ or later. Update Kura to use it." : {},
+    "This source needs a newer version of Kura. Update Kura to use it." : {},
+    "This source was built for an older version of Kura. Update the source to use it." : {
+      "comment" : "Error shown when a source was built for an older Kura plugin interface than this version of Kura reads. The source's publisher must release an update; the user cannot fix it in Kura."
     },
-    "This source's file is damaged or can't be run by this version of Nobuyomi." : {
-      "comment" : "Error shown on a source's screen when its installed file is damaged, or is built in a form this version of Nobuyomi can't run. The user cannot pick another file here, and the message names neither Nobuyomi nor the source as the side to update."
+    "This source's file is damaged or can't be run by this version of Kura." : {
+      "comment" : "Error shown on a source's screen when its installed file is damaged, or is built in a form this version of Kura can't run. The user cannot pick another file here, and the message names neither Kura nor the source as the side to update."
     },
     "This source's settings changed. Close this and choose again." : {
       "comment" : "Downloaded versions sheet: the source's configuration changed after the list was read"
@@ -3363,7 +3363,7 @@
     "Update Entry" : {},
     "Update Frequency" : {},
     "Update Source" : {
-      "comment" : "Button that installs a compatible build of a source this version of Nobuyomi can't run, replacing the installed file."
+      "comment" : "Button that installs a compatible build of a source this version of Kura can't run, replacing the installed file."
     },
     "Update badges" : {},
     "Update check failed" : {},
@@ -3518,7 +3518,7 @@
       "comment" : "Reading mode"
     },
     "When Incognito Mode is enabled, items you read or watch will not be saved to your History. Your library and progress trackers will still be updated." : {},
-    "When on, Nobuyomi checks your library for new chapters while the app is closed. iOS decides the exact timing." : {},
+    "When on, Kura checks your library for new chapters while the app is closed. iOS decides the exact timing." : {},
     "When on, saving a new series opens the list picker instead of saving to Uncategorized. Only applies when you have at least one list of your own." : {},
     "When unavailable" : {
       "comment" : "Fallback policy for a missing preferred edition.",
@@ -3854,7 +3854,7 @@
         }
       }
     },
-    "A chapter Nobuyomi can't place in the reading order." : {
+    "A chapter Kura can't place in the reading order." : {
       "comment" : "Automatic downloads review: a chapter whose position is unclear"
     },
     "A large number of chapters showed up at once, which looks more like a reorganized list than new releases." : {
@@ -3872,7 +3872,7 @@
     "Add to Library to download new chapters automatically" : {
       "comment" : "Series screen: automatic downloads need the series to be in the Library"
     },
-    "Allow notifications for Nobuyomi in your device Settings to hear when new chapters need your decision." : {
+    "Allow notifications for Kura in your device Settings to hear when new chapters need your decision." : {
       "comment" : "Automatic downloads: the alert when notifications are not allowed"
     },
     "Also lets you review the unread chapters already listed and choose which to download. Nothing is downloaded until you approve it." : {
@@ -3935,10 +3935,10 @@
     "Groups" : {
       "comment" : "Rule sheet: section for the scanlation groups the rule follows"
     },
-    "Nobuyomi can't find the last chapter it saw in the source's list, so it can't tell whether this chapter is new." : {
+    "Kura can't find the last chapter it saw in the source's list, so it can't tell whether this chapter is new." : {
       "comment" : "Automatic downloads review: why new chapters need a decision"
     },
-    "Nobuyomi checks rules when it opens or when you refresh the Library, at most every %lld hours." : {
+    "Kura checks rules when it opens or when you refresh the Library, at most every %lld hours." : {
       "comment" : "Automatic downloads: footer explaining when rules are checked. The placeholder is the number of hours of the update interval.",
       "localizations" : {
         "en" : {
@@ -3947,13 +3947,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Nobuyomi checks rules when it opens or when you refresh the Library, at most every %lld hour."
+                  "value" : "Kura checks rules when it opens or when you refresh the Library, at most every %lld hour."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Nobuyomi checks rules when it opens or when you refresh the Library, at most every %lld hours."
+                  "value" : "Kura checks rules when it opens or when you refresh the Library, at most every %lld hours."
                 }
               }
             }
@@ -3961,10 +3961,10 @@
         }
       }
     },
-    "Nobuyomi could not open the device Settings app. Open it yourself and allow notifications for Nobuyomi." : {
+    "Kura could not open the device Settings app. Open it yourself and allow notifications for Kura." : {
       "comment" : "Automatic downloads: the alert when the device Settings app could not be opened"
     },
-    "Nobuyomi posts a notification only while it is closed, and only when a background Library update finds something that needs your decision. Turn on background updates in Settings under Library. It never notifies about finished downloads." : {
+    "Kura posts a notification only while it is closed, and only when a background Library update finds something that needs your decision. Turn on background updates in Settings under Library. It never notifies about finished downloads." : {
       "comment" : "Automatic downloads screen: when notifications are posted"
     },
     "Keep next unread chapters" : {
@@ -4095,7 +4095,7 @@
     "The change could not be saved. Try again." : {
       "comment" : "Automatic downloads: saving a change to a rule failed"
     },
-    "The chapter list Nobuyomi saved first had no reliable reading order, so Nobuyomi can't tell whether this chapter is new." : {
+    "The chapter list Kura saved first had no reliable reading order, so Kura can't tell whether this chapter is new." : {
       "comment" : "Automatic downloads review: why new chapters need a decision"
     },
     "The chapter list looks different from before." : {
@@ -4116,10 +4116,10 @@
     "The groups this rule follows don't match the chapters the source lists now." : {
       "comment" : "Automatic downloads review: the rule's group choice does not fit the list"
     },
-    "The last check failed. If the source needs you to sign in or has changed its settings, check them. Nobuyomi tries again later." : {
+    "The last check failed. If the source needs you to sign in or has changed its settings, check them. Kura tries again later." : {
       "comment" : "Automatic downloads: note on a rule whose last check failed, whatever the reason"
     },
-    "The reading order of the chapter list is unclear, so Nobuyomi can't tell which chapters come next." : {
+    "The reading order of the chapter list is unclear, so Kura can't tell which chapters come next." : {
       "comment" : "Automatic downloads review: why the next chapters cannot be chosen"
     },
     "The saved chapter list can't be used, so nothing was queued. Wait for the next check." : {
@@ -4128,22 +4128,22 @@
     "The saved chapter list can't be used. Wait for the next check." : {
       "comment" : "Automatic downloads: why unread chapters cannot be listed"
     },
-    "The source added a chapter in the middle of the list, among chapters Nobuyomi already saw." : {
+    "The source added a chapter in the middle of the list, among chapters Kura already saw." : {
       "comment" : "Automatic downloads review: why new chapters need a decision"
     },
-    "The source added a chapter that looks older than the chapters Nobuyomi saw first." : {
+    "The source added a chapter that looks older than the chapters Kura saw first." : {
       "comment" : "Automatic downloads review: why new chapters need a decision"
     },
-    "The source changed how it identifies this chapter, so Nobuyomi can't tell whether it is new." : {
+    "The source changed how it identifies this chapter, so Kura can't tell whether it is new." : {
       "comment" : "Automatic downloads review: why new chapters need a decision"
     },
-    "The source does not give a reliable reading order, so Nobuyomi can't tell where this chapter belongs." : {
+    "The source does not give a reliable reading order, so Kura can't tell where this chapter belongs." : {
       "comment" : "Automatic downloads review: why new chapters need a decision"
     },
-    "The source listed a chapter after the newest one Nobuyomi saw that Nobuyomi already knew about." : {
+    "The source listed a chapter after the newest one Kura saw that Kura already knew about." : {
       "comment" : "Automatic downloads review: why new chapters need a decision"
     },
-    "The source reordered chapters it listed before, so Nobuyomi can't tell whether this chapter is new." : {
+    "The source reordered chapters it listed before, so Kura can't tell whether this chapter is new." : {
       "comment" : "Automatic downloads review: why new chapters need a decision"
     },
     "The source returned no chapters, though it listed some before. Nothing was changed." : {
@@ -4324,10 +4324,10 @@
     "Your change could not be saved. Try again." : {
       "comment" : "Automatic downloads: the alert when a limit or setting could not be saved"
     },
-    "Your read marks only record chapter numbers, so Nobuyomi can't tell which exact chapters you have read." : {
+    "Your read marks only record chapter numbers, so Kura can't tell which exact chapters you have read." : {
       "comment" : "Automatic downloads review: why the next chapters cannot be chosen"
     },
-    "Your read marks only record chapter numbers, so Nobuyomi can't tell which exact chapters you have read. Nothing can be listed safely." : {
+    "Your read marks only record chapter numbers, so Kura can't tell which exact chapters you have read. Nothing can be listed safely." : {
       "comment" : "Automatic downloads: why unread chapters cannot be listed"
     }
   },

@@ -60,7 +60,7 @@ nonisolated enum WebTrackerError: Error, Equatable, Sendable, LocalizedError, Tr
 /// syncs progress on its own (create the entry if needed, never lower progress).
 @MainActor
 class WebTracker: ObservableObject {
-    nonisolated static let userAgent = "Nobuyomi (https://github.com/Shojoian/Nobu)"
+    nonisolated static let userAgent = "Kura (https://github.com/Shojoian/Nobu)"
 
     let providerID: String
     private let store: any TrackerCredentialStoring

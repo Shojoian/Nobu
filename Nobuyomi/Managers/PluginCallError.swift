@@ -86,7 +86,7 @@ struct PluginCallError: LocalizedError, Equatable {
     }
 
     private static var incompatibleMessage: String {
-        String(localized: "The source sent something this version of Nobuyomi can't read. Update the source or Nobuyomi.")
+        String(localized: "The source sent something this version of Kura can't read. Update the source or Kura.")
     }
 
     /// The plugin couldn't read what Nobuyomi sent or encode its answer: the plugin and Nobuyomi disagree on

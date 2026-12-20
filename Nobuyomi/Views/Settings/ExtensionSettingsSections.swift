@@ -24,7 +24,7 @@ struct DownloadsSettingsView: View {
                     LabeledContent("Downloads at Once", value: "\(preferences.parallel)")
                 }
             } footer: {
-                Text("Videos go on downloading while Nobuyomi is closed. Manga pages need it open, or just closed.")
+                Text("Videos go on downloading while Kura is closed. Manga pages need it open, or just closed.")
             }
             Section {
                 Toggle("Delete After Reading", isOn: $preferences.deletesAfterReading)
@@ -73,7 +73,7 @@ struct TrackerClientIDsSection: View {
         } header: {
             Text("Client IDs")
         } footer: {
-            Text("Trackers only let registered apps sign in. Nobuyomi has none of its own: tap a name, register an app there with the redirect address shown, and paste its client ID here. Then close and reopen Nobuyomi.")
+            Text("Trackers only let registered apps sign in. Kura has none of its own: tap a name, register an app there with the redirect address shown, and paste its client ID here. Then close and reopen Kura.")
         }
     }
 }

@@ -183,7 +183,7 @@ struct MassMigrationView: View {
         } header: {
             Text("Look In")
         } footer: {
-            Text("The first one that has a title with the same name wins. Nobuyomi remembers this list, and lists matches from it first when you move one title.")
+            Text("The first one that has a title with the same name wins. Kura remembers this list, and lists matches from it first when you move one title.")
         }
         Section("Your Extensions") {
             ForEach(available) { source in

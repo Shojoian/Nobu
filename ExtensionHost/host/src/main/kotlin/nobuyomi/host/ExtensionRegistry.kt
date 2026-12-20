@@ -29,6 +29,8 @@ data class InstalledExtension(
     val repoBaseUrl: String?,
     val nsfw: Boolean,
     val binary: ExtensionBinary = ExtensionBinary.DEX2JAR,
+    /** Installed from a file the person picked, not from a repository. */
+    val fromFile: Boolean = false,
 )
 
 /** Where the installed JAR came from. */
@@ -129,53 +131,105 @@ object ExtensionRegistry {
         download(ext.apkUrl, apk)
         try {
             val info = ApkConverter.readInfo(apk)
-            val kind = info.kind ?: throw ExtensionInstallException("${apk.name} isn't a Tachiyomi or Aniyomi extension.")
-
             if (info.packageName != ext.packageName) {
                 throw ExtensionInstallException("Repo lists ${ext.packageName} but the APK is ${info.packageName}.")
             }
-            when {
-                repo.signingKey != null && info.signerSha256 != repo.signingKey ->
-                    throw ExtensionInstallException(
-                        "${ext.name} is signed by ${info.signerSha256 ?: "nobody"}, not the repo's key ${repo.signingKey}.",
-                    )
-                repo.signingKey == null && trustUnknownSigner ->
-                    info.signerSha256?.let { trust(ext.packageName, it) }
-                repo.signingKey == null && (info.signerSha256 == null || trustedSigner(ext.packageName) != info.signerSha256) ->
-                    throw UntrustedSignerException(
-                        "${repo.name} doesn't say who signs its extensions, so ${ext.name} can't be checked. " +
-                            "Its signer is ${info.signerSha256 ?: "unknown"}. Install it only if you trust this repository.",
-                    )
+            if (repo.signingKey != null && info.signerSha256 != repo.signingKey) {
+                throw ExtensionInstallException(
+                    "${ext.name} is signed by ${info.signerSha256 ?: "nobody"}, not the repo's key ${repo.signingKey}.",
+                )
             }
-            if (info.sourceClassNames.isEmpty()) throw ExtensionInstallException("${ext.name} declares no source class.")
-
-            uninstall(ext.packageName)
-            val binary = if (ext.jarUrl != null && !forceDex2jar) {
-                installPrebuiltJar(ext, info)
-                ExtensionBinary.PREBUILT_JAR
-            } else {
-                ApkConverter.convert(apk, jarFile(ext.packageName))
-                ExtensionBinary.DEX2JAR
+            if (repo.signingKey == null) {
+                checkSigner(info, ext.name, trustUnknownSigner) {
+                    "${repo.name} doesn't say who signs its extensions, so ${ext.name} can't be checked. " +
+                        "Its signer is ${info.signerSha256 ?: "unknown"}. Install it only if you trust this repository."
+                }
             }
-
-            val installed = InstalledExtension(
-                packageName = info.packageName,
-                name = ext.name,
-                kind = kind,
-                versionName = info.versionName,
-                versionCode = info.versionCode,
-                libVersion = info.libVersion,
-                sourceClassNames = info.sourceClassNames,
-                signerSha256 = info.signerSha256,
-                repoBaseUrl = repo.baseUrl,
-                nsfw = ext.nsfw,
-                binary = binary,
-            )
-            infoFile(ext.packageName).writeText(json.encodeToString(installed))
-            return installed
+            val useJar = ext.jarUrl != null && !forceDex2jar
+            return record(apk, info, ext.name, ext.nsfw, repo.baseUrl, fromFile = false) {
+                if (useJar) installPrebuiltJar(ext, info)
+                if (useJar) ExtensionBinary.PREBUILT_JAR else null
+            }
         } finally {
             apk.delete()
         }
+    }
+
+    /**
+     * Installs an extension APK the person picked from their files. No repository vouches for it,
+     * so its signer must be trusted the way one from a repository without a key is: [trustUnknownSigner]
+     * on the first install, after which updates signed the same way install without asking.
+     */
+    fun installFile(file: File, trustUnknownSigner: Boolean = false): InstalledExtension {
+        if (!file.isFile) throw ExtensionInstallException("${file.name} isn't there anymore.")
+        val apk = File(root, "picked-${System.nanoTime()}.apk")
+        file.copyTo(apk, overwrite = true)
+        try {
+            val info = runCatching { ApkConverter.readInfo(apk) }.getOrElse {
+                throw ExtensionInstallException("${file.name} isn't an extension APK (${it.message}).")
+            }
+            val name = info.displayName
+            checkSigner(info, name, trustUnknownSigner) {
+                if (info.signerSha256 == null) {
+                    "$name isn't signed, so who made it can't be checked. Install it only if you trust where you got it."
+                } else {
+                    "$name comes from a file, so no repository says who made it. Its signer is ${info.signerSha256}. " +
+                        "Install it only if you trust where you got it."
+                }
+            }
+            return record(apk, info, name, info.nsfw, repoBaseUrl = null, fromFile = true) { null }
+        } finally {
+            apk.delete()
+        }
+    }
+
+    /** Refuses an unknown signer unless the person trusts it now, and remembers one they trust. */
+    private fun checkSigner(info: ApkInfo, name: String, trustUnknownSigner: Boolean, refusal: () -> String) {
+        if (trustUnknownSigner) {
+            info.signerSha256?.let { trust(info.packageName, it) }
+            return
+        }
+        if (info.signerSha256 == null || trustedSigner(info.packageName) != info.signerSha256) {
+            throw UntrustedSignerException(refusal())
+        }
+    }
+
+    /**
+     * Replaces any installed version with [apk]: [binary] installs another form of it and says which,
+     * or returns null to have the APK converted with dex2jar. Then records what was installed.
+     */
+    private fun record(
+        apk: File,
+        info: ApkInfo,
+        name: String,
+        nsfw: Boolean,
+        repoBaseUrl: String?,
+        fromFile: Boolean,
+        binary: () -> ExtensionBinary?,
+    ): InstalledExtension {
+        val kind = info.kind ?: throw ExtensionInstallException("$name isn't a Tachiyomi or Aniyomi extension.")
+        if (info.sourceClassNames.isEmpty()) throw ExtensionInstallException("$name declares no source class.")
+        uninstall(info.packageName)
+        val made = binary() ?: run {
+            ApkConverter.convert(apk, jarFile(info.packageName))
+            ExtensionBinary.DEX2JAR
+        }
+        val installed = InstalledExtension(
+            packageName = info.packageName,
+            name = name,
+            kind = kind,
+            versionName = info.versionName,
+            versionCode = info.versionCode,
+            libVersion = info.libVersion,
+            sourceClassNames = info.sourceClassNames,
+            signerSha256 = info.signerSha256,
+            repoBaseUrl = repoBaseUrl,
+            nsfw = nsfw,
+            binary = made,
+            fromFile = fromFile,
+        )
+        infoFile(info.packageName).writeText(json.encodeToString(installed))
+        return installed
     }
 
     /**
