@@ -220,6 +220,10 @@ struct ExtensionEntryView: View {
                 about
                     .padding(.horizontal, 16)
                     .padding(.top, 16)
+                if !source.isLocal {
+                    SimilarTitlesSection(title: shown.title, isAnime: isAnime, readerFactory: readerFactory)
+                        .padding(.top, 18)
+                }
                 if hasSeasons {
                     SeasonsSection(source: source, seasons: seasons, isLoading: loading, readerFactory: readerFactory)
                         .padding(.top, 22)

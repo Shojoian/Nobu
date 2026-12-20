@@ -323,3 +323,20 @@ struct KuraSpotlightTests {
         #expect(spotlight.takePending(from: [title]) == nil)
     }
 }
+
+@Suite("Similar titles")
+struct KuraSimilarTitlesTests {
+    @Test func aResultMatchesByAnyOfItsNames() {
+        let media = DiscoverMedia(
+            id: 1, title: "Tsuki no Niwa", titleEnglish: "Moon Garden!", titleRomaji: "Tsuki no Niwa", titleNative: "月の庭",
+            synonyms: ["The Moon's Garden"], coverImage: nil, bannerImage: nil, format: nil, status: nil, description: nil,
+            cleanDescription: nil, genres: nil, averageScore: nil, episodes: nil, chapters: nil, season: nil, seasonYear: nil,
+            type: "MANGA", recommendations: nil
+        )
+        #expect(SimilarTitles.isSameTitle(media, "moon garden"))
+        #expect(SimilarTitles.isSameTitle(media, "月の庭"))
+        #expect(SimilarTitles.isSameTitle(media, "The Moon’s Garden"))
+        #expect(!SimilarTitles.isSameTitle(media, "Moon"))
+        #expect(!SimilarTitles.isSameTitle(media, "  "))
+    }
+}

@@ -92,6 +92,11 @@ nonisolated enum LaunchNotes {
                     detail: String(localized: "The newest titles from the sources and saved searches you choose, at the top of Browse.", comment: "What's New: 0.10.0 change")
                 ),
                 ReleaseNote(
+                    symbol: "sparkle.magnifyingglass",
+                    title: String(localized: "Similar titles", comment: "What's New: 0.10.0 change title"),
+                    detail: String(localized: "A title's page suggests others like it, and finds them in your extensions.", comment: "What's New: 0.10.0 change")
+                ),
+                ReleaseNote(
                     symbol: "bookmark",
                     title: String(localized: "Saved searches and hidden categories", comment: "What's New: 0.10.0 change title"),
                     detail: String(localized: "Save a source's search with its filters, and hide a category from the Library.", comment: "What's New: 0.10.0 change")

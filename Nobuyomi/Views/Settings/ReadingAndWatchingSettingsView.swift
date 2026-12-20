@@ -94,6 +94,8 @@ struct ReadingAndWatchingSettingsView: View {
                 Text("Some extensions say where the opening and ending are, and the button jumps exactly past them. Otherwise AniSkip, a list its users keep, is asked for the episode's times, which sends the title and episode number to aniskip.com and anilist.co. When neither knows, the button jumps by the skip length. Automatic skipping needs known times.")
             }
 
+            SimilarTitlesSettingSection()
+
             Section {
                 NavigationLink("Shaders and mpv Settings") { PlayerEngineSettingsView() }
             } footer: {
@@ -110,6 +112,19 @@ struct ReadingAndWatchingSettingsView: View {
         case .leftToRight: "Left to Right"
         case .vertical: "Vertical"
         case .webtoon: "Webtoon"
+        }
+    }
+}
+
+/// Whether title pages show similar titles from AniList.
+private struct SimilarTitlesSettingSection: View {
+    @AppStorage(SimilarTitles.settingKey) private var enabled = true
+
+    var body: some View {
+        Section {
+            Toggle("Similar Titles on Title Pages", isOn: $enabled)
+        } footer: {
+            Text("Shows titles AniList's users recommend with the one you open. It sends the title's name to anilist.co.")
         }
     }
 }
