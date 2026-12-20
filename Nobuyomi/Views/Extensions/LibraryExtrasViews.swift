@@ -33,6 +33,97 @@ struct TitleNotesSheet: View {
     }
 }
 
+// MARK: - Edit info
+
+/// Changes a saved title's details: title, author, artist, description, tags and status. Only the
+/// fields changed here are kept as edits; the rest follow the source.
+struct EditTitleInfoSheet: View {
+    let source: ExtensionSource
+    let entry: ExtensionEntry
+    @State private var title = ""
+    @State private var author = ""
+    @State private var artist = ""
+    @State private var summary = ""
+    @State private var tags = ""
+    @State private var status = 0
+    @Environment(\.dismiss) private var dismiss
+
+    private var hasEdits: Bool { ExtensionLibrary.shared.title(source, entry.url)?.edits != nil }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    TextField("Title", text: $title)
+                    TextField("Author", text: $author)
+                    TextField("Artist", text: $artist)
+                    Picker("Status", selection: $status) {
+                        Text("Unknown").tag(0)
+                        ForEach(1...6, id: \.self) { code in
+                            Text(ExtensionEntryView.statusLabel(code) ?? "").tag(code)
+                        }
+                    }
+                }
+                Section("Description") {
+                    TextEditor(text: $summary)
+                        .frame(minHeight: 120)
+                }
+                Section {
+                    TextField("Tags", text: $tags, axis: .vertical)
+                } header: {
+                    Text("Tags")
+                } footer: {
+                    Text("Separate tags with commas.")
+                }
+                if hasEdits {
+                    Section {
+                        Button("Use the Source's Details", role: .destructive) {
+                            ExtensionLibrary.shared.setEdits(nil, source, entryURL: entry.url)
+                            dismiss()
+                        }
+                    } footer: {
+                        Text("The source's details come back the next time this title's page loads.")
+                    }
+                }
+            }
+            .navigationTitle("Edit Info")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Save") {
+                        save()
+                        dismiss()
+                    }
+                    .disabled(title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                }
+            }
+        }
+        .onAppear {
+            title = entry.title
+            author = entry.author ?? ""
+            artist = entry.artist ?? ""
+            summary = entry.description ?? ""
+            tags = entry.genres.joined(separator: ", ")
+            status = entry.status
+        }
+    }
+
+    private func save() {
+        let edited = ExtensionEntry(
+            url: entry.url, title: title, thumbnailUrl: entry.thumbnailUrl, author: author, artist: artist,
+            description: summary, genres: tags == entry.genres.joined(separator: ", ") ? entry.genres : EntryEdits.genres(from: tags),
+            status: status,
+            initialized: entry.initialized, memo: entry.memo, hasSeasons: entry.hasSeasons, seasonNumber: entry.seasonNumber
+        )
+        let library = ExtensionLibrary.shared
+        let current = library.title(source, entry.url)?.edits ?? EntryEdits()
+        library.setEdits(current.saving(edited, over: entry), source, entryURL: entry.url)
+    }
+}
+
 // MARK: - Seasons
 
 /// The seasons of an anime, each a title of its own.

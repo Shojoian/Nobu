@@ -217,10 +217,11 @@ struct ExtensionLibraryView: View {
     }
 
     private var titles: [SavedTitle] {
+        let search = LibrarySearch(query)
         let shown = library.titles
             .filter { kind.admits($0.source) }
             .filter { category == nil || inCategory($0, category ?? "") }
-            .filter { query.isEmpty || matches($0, query) }
+            .filter { search.isEmpty || search.matches($0) }
             .filter { preferences.admits($0) }
             .sorted(by: preferences.sort.areInOrder)
         let ordered = preferences.ascending ? shown.reversed() : shown
@@ -244,13 +245,6 @@ struct ExtensionLibraryView: View {
     private func inCategory(_ title: SavedTitle, _ id: String) -> Bool {
         let ids = title.categories ?? []
         return id == Self.defaultCategory ? ids.isEmpty : ids.contains(id)
-    }
-
-    private func matches(_ title: SavedTitle, _ query: String) -> Bool {
-        title.entry.title.localizedCaseInsensitiveContains(query)
-            || title.entry.author?.localizedCaseInsensitiveContains(query) == true
-            || title.source.name.localizedCaseInsensitiveContains(query)
-            || title.entry.genres.contains { $0.localizedCaseInsensitiveContains(query) }
     }
 
     /// Library titles opened last, to pick up where reading or watching stopped.

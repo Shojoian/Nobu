@@ -52,6 +52,8 @@ nonisolated struct SavedTitle: Codable, Sendable, Identifiable, Hashable {
     var notes: String?
     /// Comes before the others.
     var pinned: Bool?
+    /// Details the person changed: title, author, description, tags or status.
+    var edits: EntryEdits?
 
     var isCompleted: Bool { [2, 4, 5].contains(entry.status) }
     var isStarted: Bool { (itemCount ?? 0) > 0 && (unreadCount ?? 0) < (itemCount ?? 0) }
@@ -148,6 +150,16 @@ final class ExtensionLibrary {
         save()
     }
 
+    /// Saves the person's changes to a title's details, or with nil goes back to the source's. Going
+    /// back shows the source's details the next time the title's page loads them.
+    func setEdits(_ edits: EntryEdits?, _ source: ExtensionSource, entryURL: String) {
+        guard let index = index(source.id, entryURL) else { return }
+        let kept = edits?.isEmpty == false ? edits : nil
+        titles[index].edits = kept
+        titles[index].entry = titles[index].entry.applying(kept)
+        save()
+    }
+
     func isPinned(_ source: ExtensionSource, _ entryURL: String) -> Bool {
         title(source, entryURL)?.pinned == true
     }
@@ -162,7 +174,7 @@ final class ExtensionLibrary {
     func restore(_ title: SavedTitle) {
         if let index = titles.firstIndex(where: { $0.id == title.id }) {
             var merged = title
-            merged.entry = title.entry.filled(with: titles[index].entry)
+            merged.entry = title.entry.filled(with: titles[index].entry).applying(merged.edits)
             titles[index] = merged
         } else {
             titles.append(title)
@@ -175,7 +187,7 @@ final class ExtensionLibrary {
     /// the source leaves out (often the cover) stays as it was.
     func update(_ source: ExtensionSource, entry: ExtensionEntry) {
         guard let index = index(source.id, entry.url) else { return }
-        titles[index].entry = titles[index].entry.filled(with: entry)
+        titles[index].entry = titles[index].entry.filled(with: entry).applying(titles[index].edits)
         titles[index].source = source
         if let cover = titles[index].entry.thumbnailUrl { ExtensionCovers.keep([(source.id, cover)]) }
         save()

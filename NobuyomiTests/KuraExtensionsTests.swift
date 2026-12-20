@@ -90,3 +90,67 @@ struct KuraExtensionsTests {
         #expect(!ExtensionIncognito(defaults: defaults).contains("a.b"))
     }
 }
+
+@Suite("Edit info and library search")
+struct KuraLibraryTests {
+    private let source = ExtensionSource(
+        id: "test.source", name: "Paper Shelf", lang: "en", kind: .manga, packageName: "test", supportsLatest: true, baseUrl: nil
+    )
+
+    private func entry(
+        title: String = "Moon Garden", author: String? = "Aki", genres: [String] = ["Drama", "Slice of Life"], status: Int = 1
+    ) -> ExtensionEntry {
+        ExtensionEntry(
+            url: "/moon", title: title, thumbnailUrl: nil, author: author, artist: nil, description: "Old text",
+            genres: genres, status: status, initialized: true, memo: nil
+        )
+    }
+
+    @Test func onlyChangedFieldsBecomeEdits() {
+        let start = entry()
+        var edited = entry(title: "Moon Garden (Remaster)")
+        edited = ExtensionEntry(
+            url: edited.url, title: edited.title, thumbnailUrl: nil, author: "Aki", artist: nil, description: "",
+            genres: edited.genres, status: 2, initialized: true, memo: nil
+        )
+        let edits = EntryEdits().saving(edited, over: start)
+        #expect(edits.title == "Moon Garden (Remaster)")
+        #expect(edits.author == nil)
+        #expect(edits.description == "")
+        #expect(edits.status == 2)
+        #expect(edits.genres == nil)
+    }
+
+    @Test func editsStayOnTopOfTheSourcesChanges() {
+        let edits = EntryEdits(title: "My Title", description: "", status: 6)
+        let fromSource = entry(author: "Aki Mori")
+        let shown = fromSource.applying(edits)
+        #expect(shown.title == "My Title")
+        #expect(shown.author == "Aki Mori")
+        #expect(shown.description == nil)
+        #expect(shown.status == 6)
+        #expect(entry().applying(nil) == entry())
+        #expect(EntryEdits().isEmpty)
+    }
+
+    @Test func tagsSplitAtCommasWithoutRepeats() {
+        #expect(EntryEdits.genres(from: " Drama, comedy ,, Drama ") == ["Drama", "comedy"])
+    }
+
+    @Test func librarySearchUnderstandsPrefixesQuotesAndExclusions() {
+        var title = SavedTitle(source: source, entry: entry(), dateAdded: Date())
+        title.notes = "reread in spring"
+        #expect(LibrarySearch("moon").matches(title))
+        #expect(LibrarySearch("author:aki").matches(title))
+        #expect(!LibrarySearch("author:moon").matches(title))
+        #expect(LibrarySearch("src:paper tag:drama").matches(title))
+        #expect(LibrarySearch("tag:\"slice of life\"").matches(title))
+        #expect(!LibrarySearch("-tag:drama").matches(title))
+        #expect(LibrarySearch("-tag:horror").matches(title))
+        #expect(LibrarySearch("status:ongoing").matches(title))
+        #expect(LibrarySearch("notes:spring").matches(title))
+        #expect(!LibrarySearch("moon horror").matches(title))
+        #expect(LibrarySearch("").isEmpty)
+        #expect(LibrarySearch.tokens("tag:\"slice of life\" -x") == ["tag:\"slice of life\"", "-x"])
+    }
+}

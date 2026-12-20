@@ -25,6 +25,15 @@ these notes.
 - Incognito for one extension: hold an installed extension's row. Its chapters and episodes then stay
   out of History, as with Incognito Mode.
 
+### Library
+
+- Edit Info, in a saved title's menu, changes its title, author, artist, description, tags and
+  status. Only what you change is kept; the rest still follows the source, and Use the Source's
+  Details goes back.
+- Library search understands `author:`, `artist:`, `src:` (with `src:local` for your own files),
+  `tag:`, `status:`, `title:` and `notes:`, a `-` in front to leave out what matches, and "quotes"
+  to keep words together, as in `tag:"slice of life" -tag:horror`.
+
 ## 0.9.2
 
 ### New

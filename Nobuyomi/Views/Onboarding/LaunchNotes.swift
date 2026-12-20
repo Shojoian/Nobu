@@ -75,6 +75,16 @@ nonisolated enum LaunchNotes {
                     symbol: "pause.circle",
                     title: String(localized: "Repositories you can turn off", comment: "What's New: 0.10.0 change title"),
                     detail: String(localized: "Swipe a repository to turn it off without removing it, and incognito for one extension by holding its row.", comment: "What's New: 0.10.0 change")
+                ),
+                ReleaseNote(
+                    symbol: "pencil",
+                    title: String(localized: "Edit a title's info", comment: "What's New: 0.10.0 change title"),
+                    detail: String(localized: "Change a saved title's name, author, description, tags or status from its menu.", comment: "What's New: 0.10.0 change")
+                ),
+                ReleaseNote(
+                    symbol: "magnifyingglass",
+                    title: String(localized: "Sharper library search", comment: "What's New: 0.10.0 change title"),
+                    detail: String(localized: "Search with author:, src:, tag: or status:, and put - in front of a word to leave it out.", comment: "What's New: 0.10.0 change")
                 )
             ]),
             ReleaseNotes(version: "0.9.2", notes: [

@@ -49,6 +49,7 @@ struct ExtensionEntryView: View {
     @State private var browserPage: BrowserPage?
     @State private var commentsTarget: CommentsTarget?
     @State private var showingNotes = false
+    @State private var showingEditInfo = false
     /// The cover, blurred, behind the whole page instead of only the header (Settings > Appearance).
     @AppStorage("nobu_title_cover_background") private var coverBackground = false
     @State private var duplicate: SavedTitle?
@@ -71,7 +72,9 @@ struct ExtensionEntryView: View {
     }
 
     /// The details over what the listing knew: sources often leave the cover or author out of them.
-    private var shown: ExtensionEntry { details.map { entry.filled(with: $0) } ?? entry }
+    private var shown: ExtensionEntry {
+        (details.map { entry.filled(with: $0) } ?? entry).applying(library.title(source, entry.url)?.edits)
+    }
     private var isAnime: Bool { source.kind == .anime }
     private var groups: [String] { ItemFilter.groups(in: items) }
     private var visibleItems: [ExtensionItem] { order.sorted(items.filter { shows($0) }) }
@@ -135,6 +138,9 @@ struct ExtensionEntryView: View {
             .sheet(item: $commentsTarget) { CommentsView(target: $0) }
             .sheet(isPresented: $showingNotes) {
                 TitleNotesSheet(source: source, entry: shown)
+            }
+            .sheet(isPresented: $showingEditInfo) {
+                EditTitleInfoSheet(source: source, entry: shown)
             }
             .alert("Already in Your Library", isPresented: Binding(
                 get: { duplicate != nil },
@@ -446,6 +452,11 @@ struct ExtensionEntryView: View {
                     showingNotes = true
                 } label: {
                     Label("Notes", systemImage: "note.text")
+                }
+                Button {
+                    showingEditInfo = true
+                } label: {
+                    Label("Edit Info", systemImage: "pencil")
                 }
                 Button {
                     library.setPinned(!library.isPinned(source, entry.url), source, entryURL: entry.url)
@@ -1029,7 +1040,7 @@ struct ExtensionEntryView: View {
     }
 
     /// Mihon's SManga status codes.
-    static func statusLabel(_ status: Int) -> String? {
+    nonisolated static func statusLabel(_ status: Int) -> String? {
         switch status {
         case 1: String(localized: "Ongoing")
         case 2: String(localized: "Completed")
