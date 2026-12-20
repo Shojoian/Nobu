@@ -1,0 +1,20 @@
+# Reports how other extension formats are packaged, from the source lists in .github/probe/lists.txt.
+# Lives only on the tools/extension-formats branch; nothing here is installed or run.
+name: Extension formats
+
+on:
+  push:
+    branches: [tools/extension-formats]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read the source lists
+        run: python3 -I .github/probe/probe.py .github/probe/lists.txt
