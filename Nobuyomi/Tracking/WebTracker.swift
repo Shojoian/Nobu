@@ -6,6 +6,8 @@ nonisolated struct TrackerSignInField: Equatable, Sendable, Identifiable {
     let key: String
     let label: String
     var isSecret = false
+    /// A field the form may leave empty, such as a password for servers that don't ask for one.
+    var isOptional = false
 
     var id: String { key }
 }

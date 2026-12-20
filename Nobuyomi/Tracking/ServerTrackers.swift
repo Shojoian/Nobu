@@ -254,3 +254,170 @@ final class KavitaTracker: WebTracker, TrackerProvider, TrackerFormAuthenticatin
         try await json("POST", url)
     }
 }
+
+/// Suwayomi, the Tachiyomi-style server people run themselves. Talks to the server's GraphQL API;
+/// a title links to a manga in the server's library, and reading marks its chapters read there.
+/// The user name and password are only for servers that ask for them (Basic sign-in).
+@MainActor
+final class SuwayomiTracker: WebTracker, TrackerProvider, TrackerFormAuthenticating {
+    nonisolated static let providerID = "suwayomi"
+
+    let identifier = SuwayomiTracker.providerID
+    let name = "Suwayomi"
+    let tracksAnime = false
+    let tokenCreationURL = URL(string: "https://github.com/Suwayomi/Suwayomi-Server")!
+    let signInLinkTitle = String(localized: "About Suwayomi")
+    let signInNote = String(localized: "Leave the user name and password empty if your server doesn't ask for them. Kura sends them to your Suwayomi server only and keeps them in the Keychain on this device.")
+    var signInFields: [TrackerSignInField] {
+        [
+            ServerTracker.serverField,
+            TrackerSignInField(key: "username", label: String(localized: "User Name"), isOptional: true),
+            TrackerSignInField(key: "password", label: String(localized: "Password"), isSecret: true, isOptional: true)
+        ]
+    }
+
+    init(store: any TrackerCredentialStoring, session: URLSession) {
+        super.init(providerID: Self.providerID, store: store, session: session)
+    }
+
+    func authenticate(using oauthManager: OAuthManager) async throws {
+        throw WebTrackerError.missingField(String(localized: "Server Address"))
+    }
+
+    func authenticate(token: String) async throws {
+        let values = Self.formValues(from: token)
+        let typed = try Self.required(values, "server", String(localized: "Server Address"))
+        guard let server = ServerTracker.normalizedServer(typed) else { throw WebTrackerError.missingField(String(localized: "Server Address")) }
+        let user = values["username"]?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        let password = values["password"] ?? ""
+        var signedIn = WebTrackerCredentials(accessToken: user.isEmpty ? "" : KomgaTracker.basic(user: user, password: password))
+        signedIn.server = server
+        signedIn.username = user.isEmpty ? nil : user
+        try await save(signedIn)
+        do {
+            let about = try await graphQL("query { aboutServer { name version } }")["aboutServer"] as? [String: Any]
+            guard about?["version"] != nil else { throw WebTrackerError.unexpectedResponse }
+        } catch {
+            try? await logout()
+            throw error
+        }
+    }
+
+    override func headers(for credentials: WebTrackerCredentials?) -> [String: String] {
+        guard let token = credentials?.accessToken, !token.isEmpty else { return [:] }
+        return ["Authorization": "Basic \(token)"]
+    }
+
+    /// The `data` of a GraphQL answer; an answer with errors in it is a failure.
+    private func graphQL(_ query: String, _ variables: [String: Any] = [:]) async throws -> [String: Any] {
+        guard let server = try signedIn().server else { throw WebTrackerError.notSignedIn }
+        let answer = try await json("POST", URL(string: "\(server)/api/graphql")!, body: ["query": query, "variables": variables])
+            as? [String: Any]
+        if let errors = answer?["errors"] as? [Any], !errors.isEmpty { throw WebTrackerError.unexpectedResponse }
+        guard let data = answer?["data"] as? [String: Any] else { throw WebTrackerError.unexpectedResponse }
+        return data
+    }
+
+    func searchMedia(title: String, isAnime: Bool) async throws -> [TrackerMedia] {
+        let query = """
+        query Search($title: String!) {
+          mangas(filter: { title: { includesInsensitive: $title } }, first: 20) {
+            nodes { id title inLibrary chapters { totalCount } }
+          }
+        }
+        """
+        let mangas = try await graphQL(query, ["title": title])["mangas"] as? [String: Any]
+        let nodes = (mangas?["nodes"] as? [[String: Any]]) ?? []
+        // Titles in the server's library first: those are the ones it keeps reading progress for.
+        let ordered = nodes.filter { $0["inLibrary"] as? Bool == true } + nodes.filter { $0["inLibrary"] as? Bool != true }
+        return ordered.compactMap { manga in
+            guard let id = Self.string(manga["id"]) else { return nil }
+            return TrackerMedia(
+                id: Self.mediaID(id, anime: false),
+                title: (manga["title"] as? String) ?? title,
+                titleRomaji: nil,
+                coverImage: nil,
+                format: "MANGA",
+                episodes: nil,
+                chapters: Self.int((manga["chapters"] as? [String: Any])?["totalCount"])
+            )
+        }
+    }
+
+    /// A manga's chapters on the server: id, whole chapter number and whether it is read.
+    nonisolated struct Chapter: Equatable {
+        let id: Int
+        let number: Int
+        let isRead: Bool
+    }
+
+    nonisolated static func chapters(from nodes: [[String: Any]]) -> [Chapter] {
+        nodes.compactMap { node in
+            guard let id = int(node["id"]), let number = (node["chapterNumber"] as? NSNumber)?.doubleValue, number >= 0 else { return nil }
+            return Chapter(id: id, number: Int(number), isRead: node["isRead"] as? Bool ?? false)
+        }
+    }
+
+    /// The last chapter read in order: the highest number among read chapters.
+    nonisolated static func progress(_ chapters: [Chapter]) -> Int {
+        chapters.filter(\.isRead).map(\.number).max() ?? 0
+    }
+
+    /// The unread chapters that reading up to `number` marks read (all of them for `nil`).
+    nonisolated static func toMark(_ chapters: [Chapter], upTo number: Int?) -> [Int] {
+        chapters.filter { chapter in
+            !chapter.isRead && (number.map { chapter.number <= $0 } ?? true)
+        }
+        .map(\.id)
+        .sorted()
+    }
+
+    private func chapters(_ id: String) async throws -> [Chapter] {
+        guard let mangaID = Int(id) else { throw WebTrackerError.invalidMediaID }
+        let query = """
+        query Chapters($id: Int!) {
+          chapters(condition: { mangaId: $id }) { nodes { id chapterNumber isRead } }
+        }
+        """
+        let list = try await graphQL(query, ["id": mangaID])["chapters"] as? [String: Any]
+        return Self.chapters(from: (list?["nodes"] as? [[String: Any]]) ?? [])
+    }
+
+    func getMediaListEntry(mediaId: String) async throws -> TrackerMediaEntry? {
+        let (_, id) = try Self.parse(mediaId)
+        let list = try await chapters(id)
+        let read = list.filter(\.isRead).count
+        return TrackerMediaEntry(
+            status: ServerTracker.status(read: read, total: list.count),
+            progress: Self.progress(list),
+            score: nil,
+            startDate: nil,
+            finishDate: nil
+        )
+    }
+
+    func updateProgress(mediaId: String, progress: Int?, status: String?) async throws {
+        let (_, id) = try Self.parse(mediaId)
+        let list = try await chapters(id)
+        let existing = TrackerMediaEntry(
+            status: ServerTracker.status(read: list.filter(\.isRead).count, total: list.count),
+            progress: Self.progress(list), score: nil, startDate: nil, finishDate: nil
+        )
+        guard let write = Self.plannedWrite(existing: existing, progress: progress, status: status) else { return }
+        // Suwayomi has no lists: Completed marks every chapter read, other statuses only move the progress.
+        let ids: [Int]
+        if write.status == "COMPLETED" {
+            ids = Self.toMark(list, upTo: nil)
+        } else {
+            guard let number = write.progress, number > (existing.progress ?? 0) else { return }
+            ids = Self.toMark(list, upTo: number)
+        }
+        guard !ids.isEmpty else { return }
+        let mutation = """
+        mutation Read($ids: [Int!]!) {
+          updateChapters(input: { ids: $ids, patch: { isRead: true } }) { chapters { id } }
+        }
+        """
+        _ = try await graphQL(mutation, ["ids": ids])
+    }
+}

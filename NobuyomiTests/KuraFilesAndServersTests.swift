@@ -3,7 +3,7 @@ import Testing
 import UIKit
 @testable import Nobuyomi
 
-@Suite("Komga and Kavita trackers")
+@Suite("Komga, Kavita and Suwayomi trackers")
 struct ServerTrackerTests {
     @Test func aServerAddressIsTidiedUp() {
         #expect(ServerTracker.normalizedServer(" komga.example.org/ ") == "https://komga.example.org")
@@ -27,6 +27,26 @@ struct ServerTrackerTests {
         #expect(KavitaTracker.chapterNumber(["number": "7"]) == 7)
         #expect(KavitaTracker.chapterNumber(["number": "-100000"]) == nil)
         #expect(KavitaTracker.chapterNumber(nil) == nil)
+    }
+
+    @Test func suwayomiProgressIsTheHighestReadChapter() {
+        let chapters = SuwayomiTracker.chapters(from: [
+            ["id": 11, "chapterNumber": NSNumber(value: 1.0), "isRead": true],
+            ["id": 12, "chapterNumber": NSNumber(value: 2.5), "isRead": true],
+            ["id": 13, "chapterNumber": NSNumber(value: 3.0), "isRead": false],
+            ["id": 14, "chapterNumber": NSNumber(value: -1.0), "isRead": false],
+            ["id": 15, "chapterNumber": NSNumber(value: 4.0)]
+        ])
+        #expect(chapters.map(\.id) == [11, 12, 13, 15])
+        #expect(SuwayomiTracker.progress(chapters) == 2)
+        #expect(SuwayomiTracker.toMark(chapters, upTo: 3) == [13])
+        #expect(SuwayomiTracker.toMark(chapters, upTo: nil) == [13, 15])
+        #expect(SuwayomiTracker.progress([]) == 0)
+    }
+
+    @MainActor @Test func suwayomiNeedsOnlyTheServerAddress() {
+        let fields = SuwayomiTracker(store: FakeTrackerCredentialStore(), session: .shared).signInFields
+        #expect(fields.filter { !$0.isOptional }.map(\.key) == ["server"])
     }
 }
 
@@ -94,5 +114,19 @@ struct QuickActionsTests {
         #expect(QuickActions.shared.handle(item))
         #expect(QuickActions.shared.pending == .browse)
         QuickActions.shared.pending = nil
+    }
+}
+
+@Suite("Long-strip detection")
+struct LongStripDetectionTests {
+    @Test func tallPagesAreALongStrip() {
+        #expect(MangaReaderViewModel.isLongStrip([4, 5.2, 3.1]))
+        #expect(MangaReaderViewModel.isLongStrip([4, 1.4, 3.1]))
+    }
+
+    @Test func ordinaryPagesAreNot() {
+        #expect(!MangaReaderViewModel.isLongStrip([1.4, 1.5, 0.7]))
+        #expect(!MangaReaderViewModel.isLongStrip([4, 1.4, 1.5, 3]))
+        #expect(!MangaReaderViewModel.isLongStrip([6, 6]))
     }
 }

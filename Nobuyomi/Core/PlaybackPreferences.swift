@@ -33,6 +33,10 @@ final class PlaybackPreferences {
     var opensLongStripsAsWebtoon: Bool {
         didSet { defaults.set(opensLongStripsAsWebtoon, forKey: Keys.longStrips) }
     }
+    /// A series with no mode of its own opens as a long strip when its first pages are much taller than wide.
+    var detectsLongStrips: Bool {
+        didSet { defaults.set(detectsLongStrips, forKey: Keys.detectsLongStrips) }
+    }
     /// Episodes play in landscape, and stay there however the phone is held.
     var forcesLandscape: Bool {
         didSet { defaults.set(forcesLandscape, forKey: Keys.landscape) }
@@ -145,6 +149,7 @@ final class PlaybackPreferences {
         static let subtitleColor = "nobu_subtitle_color"
         static let readingMode = "nobu_default_reading_mode"
         static let longStrips = "nobu_long_strips_as_webtoon"
+        static let detectsLongStrips = "kura.detectLongStrips"
         static let landscape = "nobu_player_forces_landscape"
         static let skipIntro = "nobu_player_shows_skip_intro"
         static let autoSkip = "nobu_player_skips_intro_automatically"
@@ -156,6 +161,7 @@ final class PlaybackPreferences {
         self.defaults = defaults
         readingMode = defaults.string(forKey: Keys.readingMode).flatMap(DefaultReadingMode.init(rawValue:)) ?? .rightToLeft
         opensLongStripsAsWebtoon = defaults.object(forKey: Keys.longStrips) as? Bool ?? true
+        detectsLongStrips = defaults.object(forKey: Keys.detectsLongStrips) as? Bool ?? true
         forcesLandscape = defaults.object(forKey: Keys.landscape) as? Bool ?? false
         showsSkipIntro = defaults.object(forKey: Keys.skipIntro) as? Bool ?? true
         skipsIntroAutomatically = defaults.object(forKey: Keys.autoSkip) as? Bool ?? false

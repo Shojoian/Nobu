@@ -16,10 +16,11 @@ struct ReadingAndWatchingSettingsView: View {
                     }
                 }
                 Toggle("Webtoon for Manhwa and Manhua", isOn: $preferences.opensLongStripsAsWebtoon)
+                Toggle("Webtoon for Long Pages", isOn: $preferences.detectsLongStrips)
             } header: {
                 Text("Reading")
             } footer: {
-                Text("A mode picked inside the reader is kept for that series and comes first.")
+                Text("A mode picked inside the reader is kept for that series and comes first. With Webtoon for Long Pages, a series whose first pages are much taller than wide switches to Webtoon while you're on its first pages.")
             }
 
             ReaderDisplaySections()

@@ -17,7 +17,7 @@ struct TrackerTokenSignInSheet: View {
 
     private var canSubmit: Bool {
         guard let fields = provider.signInFields else { return !trimmedToken.isEmpty }
-        return fields.allSatisfy { !(values[$0.key] ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+        return fields.allSatisfy { $0.isOptional || !(values[$0.key] ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
     }
 
     var body: some View {
