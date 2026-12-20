@@ -1,3 +1,4 @@
+import CoreSpotlight
 import Foundation
 import Testing
 import UniformTypeIdentifiers
@@ -295,5 +296,30 @@ struct KuraFeedTests {
         #expect(feed.items.count == SourceFeed.limit)
         #expect(feed.isFull)
         #expect(!feed.add(sourceID: "one-more"))
+    }
+}
+
+@Suite("Spotlight")
+@MainActor
+struct KuraSpotlightTests {
+    @Test func aLibraryTitleBecomesASpotlightItemAndOpensOnce() {
+        let source = ExtensionSource(
+            id: "test.source", name: "Paper Shelf", lang: "en", kind: .manga, packageName: "test", supportsLatest: true, baseUrl: nil
+        )
+        let entry = ExtensionEntry(
+            url: "/moon", title: "Moon Garden", thumbnailUrl: nil, author: "Aki", artist: nil, description: nil,
+            genres: ["Drama"], status: 1, initialized: true, memo: nil
+        )
+        let title = SavedTitle(source: source, entry: entry, dateAdded: Date())
+        let item = LibrarySpotlight.item(title)
+        #expect(item.uniqueIdentifier == title.id)
+        #expect(item.domainIdentifier == LibrarySpotlight.domain)
+        #expect(item.attributeSet.title == "Moon Garden")
+        #expect(item.attributeSet.contentDescription == "Aki · Paper Shelf")
+
+        let spotlight = LibrarySpotlight()
+        spotlight.pendingTitleID = title.id
+        #expect(spotlight.takePending(from: [title]) == title)
+        #expect(spotlight.takePending(from: [title]) == nil)
     }
 }

@@ -75,6 +75,10 @@ private struct MainTabContentView: View {
                 .onChange(of: globalHasTab) { _, _ in
                     route(to: router.selectedTab)
                 }
+                // A Library title picked in Spotlight opens in the Library.
+                .onChange(of: LibrarySpotlight.shared.pendingTitleID) { _, id in
+                    if id != nil { router.selectedTab = .library }
+                }
 
             VStack {
                 Spacer()

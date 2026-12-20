@@ -40,6 +40,7 @@ these notes.
 - Feed, at the top of Browse, shows the newest titles of the sources you choose and the results of
   your saved searches, one row each. Add a source from its More menu, a saved search by holding its
   chip, or choose them all in Edit Feed.
+- Library titles show in Spotlight: search on the Home Screen, and picking one opens it in Kura.
 - Local Manga reads the details other readers write: a `details.json` or `ComicInfo.xml` in a series'
   folder (or a ComicInfo.xml in its first chapter) gives its title, author, description, tags and
   status, and a chapter's ComicInfo.xml gives its name, number and translator.

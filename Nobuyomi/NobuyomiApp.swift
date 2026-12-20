@@ -1,4 +1,5 @@
 import BackgroundTasks
+import CoreSpotlight
 import OSLog
 import SwiftUI
 import UserNotifications
@@ -34,6 +35,7 @@ struct NobuyomiApp: App {
             }
             .onAppear { AppLock.shared.updateWindow() }
             .launchLogo()
+            .onContinueUserActivity(CSSearchableItemActionType) { LibrarySpotlight.shared.open($0) }
             // Nobuyomi's type: SF Rounded throughout.
             .fontDesign(.rounded)
         }

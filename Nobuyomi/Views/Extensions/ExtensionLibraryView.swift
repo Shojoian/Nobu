@@ -334,8 +334,19 @@ struct ExtensionLibraryView: View {
             .navigationDestination(item: $randomTitle) { title in
                 ExtensionEntryView(source: title.source, entry: title.entry, readerFactory: readerFactory)
             }
-            .task { await library.repairMissingCovers() }
+            .task {
+                openFromSpotlight()
+                LibrarySpotlight.shared.index(library.titles)
+                await library.repairMissingCovers()
+            }
+            .onChange(of: library.titles.count) { _, _ in LibrarySpotlight.shared.index(library.titles) }
+            .onChange(of: LibrarySpotlight.shared.pendingTitleID) { _, _ in openFromSpotlight() }
         }
+    }
+
+    /// Shows the title Spotlight opened Kura on.
+    private func openFromSpotlight() {
+        if let title = LibrarySpotlight.shared.takePending(from: library.titles) { randomTitle = title }
     }
 
     // MARK: - Parts
