@@ -44,6 +44,29 @@ struct ServerTrackerTests {
         #expect(SuwayomiTracker.progress([]) == 0)
     }
 
+    @Test func jellyfinEpisodesCountInOrderWithoutSpecials() {
+        let episodes = JellyfinTracker.episodes(from: [
+            ["Id": "s2e1", "ParentIndexNumber": 2, "IndexNumber": 1],
+            ["Id": "s1e2", "ParentIndexNumber": 1, "IndexNumber": 2, "UserData": ["Played": true]],
+            ["Id": "special", "ParentIndexNumber": 0, "IndexNumber": 1, "UserData": ["Played": true]],
+            ["Id": "s1e1", "ParentIndexNumber": 1, "IndexNumber": 1, "UserData": ["Played": true]],
+            ["Id": "s1e3", "ParentIndexNumber": 1, "IndexNumber": 3]
+        ])
+        #expect(episodes.map(\.id) == ["s1e1", "s1e2", "s1e3", "s2e1"])
+        #expect(JellyfinTracker.progress(episodes) == 2)
+        #expect(JellyfinTracker.toMark(episodes, upTo: 3) == ["s1e3"])
+        #expect(JellyfinTracker.toMark(episodes, upTo: nil) == ["s1e3", "s2e1"])
+        #expect(JellyfinTracker.progress([]) == 0)
+    }
+
+    @Test func jellyfinNamesKuraAndItsSession() {
+        let header = JellyfinTracker.authorization(device: "d1", token: "t1")
+        #expect(header.hasPrefix("MediaBrowser Client=\"Kura\""))
+        #expect(header.contains("DeviceId=\"d1\""))
+        #expect(header.hasSuffix("Token=\"t1\""))
+        #expect(!JellyfinTracker.authorization(device: "d1", token: nil).contains("Token"))
+    }
+
     @MainActor @Test func suwayomiNeedsOnlyTheServerAddress() {
         let fields = SuwayomiTracker(store: FakeTrackerCredentialStore(), session: .shared).signInFields
         #expect(fields.filter { !$0.isOptional }.map(\.key) == ["server"])

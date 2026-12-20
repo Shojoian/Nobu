@@ -421,3 +421,162 @@ final class SuwayomiTracker: WebTracker, TrackerProvider, TrackerFormAuthenticat
         _ = try await graphQL(mutation, ["ids": ids])
     }
 }
+
+/// Jellyfin, a media server people run themselves. Signs in with the server account's user name
+/// and password; a title links to a series in the server's library, and watching marks its
+/// episodes played there. Episodes count in order across seasons, leaving out specials.
+@MainActor
+final class JellyfinTracker: WebTracker, TrackerProvider, TrackerFormAuthenticating {
+    nonisolated static let providerID = "jellyfin"
+
+    let identifier = JellyfinTracker.providerID
+    let name = "Jellyfin"
+    let tracksAnime = true
+    let tokenCreationURL = URL(string: "https://jellyfin.org/docs/")!
+    let signInLinkTitle = String(localized: "About Jellyfin")
+    let signInNote = String(localized: "Kura sends these to your Jellyfin server only, and keeps the sign-in in the Keychain on this device. A title links to a series on the server, and watching marks its episodes played in order.")
+    var signInFields: [TrackerSignInField] {
+        [
+            ServerTracker.serverField,
+            TrackerSignInField(key: "username", label: String(localized: "User Name")),
+            TrackerSignInField(key: "password", label: String(localized: "Password"), isSecret: true, isOptional: true)
+        ]
+    }
+
+    /// The device id for the sign-in under way, before it is saved with the session.
+    private var signingInDevice: String?
+
+    init(store: any TrackerCredentialStoring, session: URLSession) {
+        super.init(providerID: Self.providerID, store: store, session: session)
+    }
+
+    func authenticate(using oauthManager: OAuthManager) async throws {
+        throw WebTrackerError.missingField(String(localized: "Server Address"))
+    }
+
+    /// The header Jellyfin wants on every request: who is asking, and the session once signed in.
+    nonisolated static func authorization(device: String, token: String?) -> String {
+        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0"
+        var value = "MediaBrowser Client=\"Kura\", Device=\"iOS\", DeviceId=\"\(device)\", Version=\"\(version)\""
+        if let token { value += ", Token=\"\(token)\"" }
+        return value
+    }
+
+    func authenticate(token: String) async throws {
+        let values = Self.formValues(from: token)
+        let typed = try Self.required(values, "server", String(localized: "Server Address"))
+        guard let server = ServerTracker.normalizedServer(typed) else { throw WebTrackerError.missingField(String(localized: "Server Address")) }
+        let user = try Self.required(values, "username", String(localized: "User Name"))
+        let device = UUID().uuidString
+        signingInDevice = device
+        let answer = try await json("POST", URL(string: "\(server)/Users/AuthenticateByName")!,
+                                    body: ["Username": user, "Pw": values["password"] ?? ""], signed: false) as? [String: Any]
+        guard let session = answer?["AccessToken"] as? String,
+              let account = answer?["User"] as? [String: Any], let userID = Self.string(account["Id"]) else {
+            throw WebTrackerError.unexpectedResponse
+        }
+        var signedIn = WebTrackerCredentials(accessToken: session)
+        signedIn.server = server
+        signedIn.clientID = device
+        signedIn.userID = userID
+        signedIn.username = account["Name"] as? String ?? user
+        try await save(signedIn)
+    }
+
+    override func headers(for credentials: WebTrackerCredentials?) -> [String: String] {
+        let device = credentials?.clientID ?? self.credentials?.clientID ?? signingInDevice ?? "kura"
+        let token = credentials?.accessToken
+        return ["Authorization": Self.authorization(device: device, token: token?.isEmpty == false ? token : nil)]
+    }
+
+    private func account() throws -> (server: String, user: String) {
+        let signedIn = try signedIn()
+        guard let server = signedIn.server, let user = signedIn.userID else { throw WebTrackerError.notSignedIn }
+        return (server, user)
+    }
+
+    func searchMedia(title: String, isAnime: Bool) async throws -> [TrackerMedia] {
+        let (server, user) = try account()
+        let answer = try await json("GET", Self.url("\(server)/Items", [
+            "searchTerm": title, "IncludeItemTypes": "Series", "Recursive": "true", "Limit": "20", "userId": user
+        ])) as? [String: Any]
+        let items = (answer?["Items"] as? [[String: Any]]) ?? []
+        return items.compactMap { item in
+            guard let id = Self.string(item["Id"]) else { return nil }
+            return TrackerMedia(
+                id: Self.mediaID(id, anime: true),
+                title: (item["Name"] as? String) ?? title,
+                titleRomaji: item["OriginalTitle"] as? String,
+                coverImage: nil,
+                format: "TV",
+                episodes: nil,
+                chapters: nil
+            )
+        }
+    }
+
+    /// A series' episodes on the server, in order: id and whether it is played.
+    nonisolated struct Episode: Equatable {
+        let id: String
+        let isPlayed: Bool
+    }
+
+    /// The episodes in watching order: by season, then number, leaving out specials (season 0).
+    nonisolated static func episodes(from items: [[String: Any]]) -> [Episode] {
+        let numbered = items.compactMap { item -> (season: Int, number: Int, episode: Episode)? in
+            guard let id = string(item["Id"]) else { return nil }
+            let season = int(item["ParentIndexNumber"]) ?? 1
+            guard season > 0 else { return nil }
+            let played = (item["UserData"] as? [String: Any])?["Played"] as? Bool ?? false
+            return (season, int(item["IndexNumber"]) ?? Int.max, Episode(id: id, isPlayed: played))
+        }
+        return numbered.sorted { ($0.season, $0.number) < ($1.season, $1.number) }.map(\.episode)
+    }
+
+    /// The last episode watched in order: the position of the last played one.
+    nonisolated static func progress(_ episodes: [Episode]) -> Int {
+        (episodes.lastIndex(where: \.isPlayed) ?? -1) + 1
+    }
+
+    /// The unplayed episodes that watching up to `number` marks played (all of them for `nil`).
+    nonisolated static func toMark(_ episodes: [Episode], upTo number: Int?) -> [String] {
+        episodes.prefix(number ?? episodes.count).filter { !$0.isPlayed }.map(\.id)
+    }
+
+    private func episodes(_ id: String) async throws -> [Episode] {
+        let (server, user) = try account()
+        let answer = try await json("GET", Self.url("\(server)/Shows/\(id)/Episodes", ["userId": user])) as? [String: Any]
+        return Self.episodes(from: (answer?["Items"] as? [[String: Any]]) ?? [])
+    }
+
+    private func entry(_ list: [Episode]) -> TrackerMediaEntry {
+        TrackerMediaEntry(
+            status: ServerTracker.status(read: list.filter(\.isPlayed).count, total: list.count),
+            progress: Self.progress(list), score: nil, startDate: nil, finishDate: nil
+        )
+    }
+
+    func getMediaListEntry(mediaId: String) async throws -> TrackerMediaEntry? {
+        let (_, id) = try Self.parse(mediaId)
+        return entry(try await episodes(id))
+    }
+
+    func updateProgress(mediaId: String, progress: Int?, status: String?) async throws {
+        let (_, id) = try Self.parse(mediaId)
+        let list = try await episodes(id)
+        let existing = entry(list)
+        guard let write = Self.plannedWrite(existing: existing, progress: progress, status: status) else { return }
+        // Jellyfin has no lists: Completed marks every episode played, other statuses only move the progress.
+        let ids: [String]
+        if write.status == "COMPLETED" {
+            ids = Self.toMark(list, upTo: nil)
+        } else {
+            guard let number = write.progress, number > (existing.progress ?? 0) else { return }
+            ids = Self.toMark(list, upTo: number)
+        }
+        let (server, user) = try account()
+        for episode in ids {
+            try await json("POST", URL(string: "\(server)/Users/\(user)/PlayedItems/\(episode)")!)
+        }
+    }
+}
