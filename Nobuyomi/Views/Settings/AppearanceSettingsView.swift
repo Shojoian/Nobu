@@ -69,19 +69,6 @@ struct AppearanceSettingsView: View {
     }
 }
 
-/// Whether Kura's logo plays for a moment when the app opens.
-private struct LaunchLogoSection: View {
-    @AppStorage(LaunchLogoOverlay.settingKey) private var plays = true
-
-    var body: some View {
-        Section {
-            Toggle("Logo Animation on Launch", isOn: $plays)
-        } footer: {
-            Text("Home Screen icons can't move, so the logo plays inside the app instead. It doesn't play when Reduce Motion is on.")
-        }
-    }
-}
-
 /// Other looks for the app's icon on the Home Screen.
 private struct AppIconSection: View {
     private struct Choice: Identifiable {
