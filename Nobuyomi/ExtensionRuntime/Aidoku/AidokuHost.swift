@@ -203,7 +203,7 @@ nonisolated final class AidokuHost: @unchecked Sendable {
     /// then the postcard bytes.
     func encodedValue(at pointer: Int32) -> [UInt8]? {
         guard let header = memory?.read(pointer, 8), header.count == 8 else { return nil }
-        let length = Int32(header[0]) | Int32(header[1]) << 8 | Int32(header[2]) << 16 | Int32(header[3]) << 24
+        let length = Self.int32(header, at: 0)
         guard length >= 8 else { return nil }
         return memory?.read(pointer &+ 8, length - 8)
     }
@@ -324,10 +324,7 @@ nonisolated final class AidokuHost: @unchecked Sendable {
     private func sendAll(at pointer: Int32, count: Int) -> Int64 {
         guard count > 0 else { return 0 }
         guard count <= 1024, let bytes = memory?.read(pointer, Int32(count * 4)), bytes.count == count * 4 else { return -1 }
-        let ids = (0..<count).map { index in
-            Int32(bitPattern: UInt32(bytes[index * 4]) | UInt32(bytes[index * 4 + 1]) << 8
-                | UInt32(bytes[index * 4 + 2]) << 16 | UInt32(bytes[index * 4 + 3]) << 24)
-        }
+        let ids = (0..<count).map { Self.int32(bytes, at: $0 * 4) }
         let requests = ids.map { self.request($0) }
         let prepared = requests.map { request in request.flatMap { self.urlRequest($0) } }
         for _ in prepared.compactMap({ $0 }) { waitForRateLimit() }
@@ -352,12 +349,21 @@ nonisolated final class AidokuHost: @unchecked Sendable {
             }
         }
         var out: [UInt8] = []
-        for code in codes {
-            let bits = UInt32(bitPattern: code)
-            out += [UInt8(bits & 0xFF), UInt8(bits >> 8 & 0xFF), UInt8(bits >> 16 & 0xFF), UInt8(bits >> 24 & 0xFF)]
-        }
+        for code in codes { out.append(contentsOf: Self.bytes(code)) }
         _ = memory?.write(out, at: pointer)
         return codes.allSatisfy { $0 == 0 } ? 0 : -10
+    }
+
+    /// A little-endian 32-bit integer, as WebAssembly keeps them.
+    static func int32(_ bytes: [UInt8], at offset: Int) -> Int32 {
+        var bits: UInt32 = 0
+        for index in 0..<4 { bits |= UInt32(bytes[offset + index]) << UInt32(8 * index) }
+        return Int32(bitPattern: bits)
+    }
+
+    static func bytes(_ value: Int32) -> [UInt8] {
+        let bits = UInt32(bitPattern: value)
+        return (0..<4).map { UInt8(truncatingIfNeeded: bits >> UInt32(8 * $0)) }
     }
 
     private func record(_ response: Response, for request: Request) {

@@ -139,18 +139,14 @@ nonisolated final class AidokuSource: AidokuMemory, @unchecked Sendable {
         guard pointer > 0 else { throw Failure.code(pointer) }
         defer { if exports.contains("free_result") { _ = try? invoke("free_result", [pointer]) } }
         guard let header = read(pointer, 12), header.count == 12 else { throw Failure.invalid }
-        let length = Self.int32(header, 0)
+        let length = AidokuHost.int32(header, at: 0)
         if length == -1 {
-            let total = Self.int32(header, 8)
+            let total = AidokuHost.int32(header, at: 8)
             let message = total > 12 ? read(pointer &+ 12, total - 12) : []
             throw Failure.message(message.flatMap { String(bytes: $0, encoding: .utf8) } ?? String(localized: "The source stopped with an error."))
         }
         guard length >= 8, let bytes = read(pointer &+ 8, length - 8) else { throw Failure.invalid }
         return bytes
-    }
-
-    private static func int32(_ bytes: [UInt8], _ offset: Int) -> Int32 {
-        Int32(bitPattern: UInt32(bytes[offset]) | UInt32(bytes[offset + 1]) << 8 | UInt32(bytes[offset + 2]) << 16 | UInt32(bytes[offset + 3]) << 24)
     }
 
     /// Runs one export, dropping the references it left behind afterwards.

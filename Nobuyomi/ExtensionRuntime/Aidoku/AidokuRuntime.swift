@@ -176,9 +176,7 @@ nonisolated final class AidokuRuntime: @unchecked Sendable {
         if url.pathExtension.lowercased() != "json" { url = url.appendingPathComponent("index.min.json") }
         guard let list = try? JSONDecoder().decode(AidokuSourceList.self, from: try await download(url)),
               !list.sources.isEmpty else { throw Failure.notASourceList }
-        lock.lock()
-        lists[address] = list.sources
-        lock.unlock()
+        lock.withLock { lists[address] = list.sources }
         let host = url.host() ?? address
         let extensions = list.sources.map { item -> RepoExtension in
             let languages = item.languages ?? []
@@ -209,14 +207,10 @@ nonisolated final class AidokuRuntime: @unchecked Sendable {
     // MARK: - Installing
 
     func install(repo address: String, package packageName: String) async throws -> InstalledExtension {
-        lock.lock()
-        var listed = lists[address]
-        lock.unlock()
+        var listed = lock.withLock { lists[address] }
         if listed == nil {
             _ = try await repo(address)
-            lock.lock()
-            listed = lists[address]
-            lock.unlock()
+            listed = lock.withLock { lists[address] }
         }
         guard let item = listed?.first(where: { Self.prefix + $0.id == packageName }) else {
             throw Failure.notListed(packageName)
@@ -274,9 +268,7 @@ nonisolated final class AidokuRuntime: @unchecked Sendable {
 
         let packageName = Self.prefix + manifest.info.id
         let destination = sourceFolder(manifest.info.id)
-        lock.lock()
-        let old = workers.removeValue(forKey: packageName)
-        lock.unlock()
+        let old = lock.withLock { workers.removeValue(forKey: packageName) }
         old?.stop()
         let keptDefaults = try? Data(contentsOf: destination.appendingPathComponent("defaults.json"))
         try? FileManager.default.removeItem(at: destination)
@@ -301,9 +293,7 @@ nonisolated final class AidokuRuntime: @unchecked Sendable {
             listings: (try? JSONDecoder().decode([AidokuListing].self, from: listings)) ?? [],
             fromFile: fromFile ? true : nil
         )
-        lock.lock()
-        records[packageName] = record
-        lock.unlock()
+        lock.withLock { records[packageName] = record }
         save()
         return installedExtension(record)
     }
