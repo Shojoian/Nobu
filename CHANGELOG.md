@@ -15,7 +15,11 @@ these notes.
 
 ### Extensions
 
-- Install from a File, in Extensions, installs an extension's `.apk` file from Files. No repository
+- Aidoku sources: add an Aidoku source list in Extensions, as you add a repository, and its manga
+  sources install, browse, search with their filters and read like any other source, with their own
+  settings. They are WebAssembly, run on the device by WasmKit, and read pages with SwiftSoup. Sources
+  that draw their pages themselves or run JavaScript don't work yet.
+- Install from a File, in Extensions, installs an extension's `.apk` file, or an Aidoku source's `.aix` file, from Files. No repository
   vouches for it, so Kura asks before the first install, as for a repository without a signing key.
   Its row says it came from a file.
 - A repository can be turned off without removing it: swipe its row or hold it. While it is off, its

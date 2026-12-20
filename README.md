@@ -13,13 +13,15 @@
 
 Kura is a native SwiftUI app for reading manga and novels and watching anime. It is a reader and
 player only: it comes with **no extensions, no repositories and no content**. You add the repositories
-you choose, with Kotlin extensions for manga and anime or JavaScript and TypeScript extensions in four
-formats, or put your own files on the device.
+you choose, with Kotlin extensions for manga and anime, JavaScript and TypeScript extensions in four
+formats or WebAssembly sources made for Aidoku, or put your own files on the device.
 
 Extensions run **on the device**, so no server is needed. Kura carries a small Java runtime
 (OpenJDK's iOS port, interpreter only) and an extension host that loads each Kotlin extension; see
 [ExtensionHost/README.md](ExtensionHost/README.md). JavaScript and TypeScript extensions run in
-JavaScriptCore; see [ModuleRuntime/README.md](ModuleRuntime/README.md).
+JavaScriptCore; see [ModuleRuntime/README.md](ModuleRuntime/README.md). Aidoku sources run in
+[WasmKit](https://github.com/swiftwasm/WasmKit), a WebAssembly interpreter, and read pages with
+[SwiftSoup](https://github.com/scinfu/SwiftSoup).
 
 Kura isn't affiliated with any other app, any extension or repository, or any site an extension
 reads, and it hosts no content.
@@ -47,11 +49,14 @@ reads, and it hosts no content.
   repository without a key asks before each install.
 * JavaScript and TypeScript extensions too, added the same way, in four formats for manga, anime and
   novels, with their own settings.
+* Aidoku source lists too: their manga sources install, browse, search with their filters and read
+  like any other, with their own settings. Sources that draw their pages or run JavaScript don't work
+  yet.
 * Popular, latest and search, with each source's own search filters, and searches you save as chips.
 * A Feed of the newest titles from the sources and saved searches you choose.
 * One search across every extension, and **Global**, which shows which of your extensions have a title.
 * Each extension's own settings, language filters, pinned sources, and updates one by one or all at once.
-* Install an extension from an `.apk` file in Files, turn a repository off without removing it, let
+* Install an extension from an `.apk` file, or an Aidoku source from an `.aix` file, in Files, turn a repository off without removing it, let
   extensions update by themselves, and keep one extension out of History with its own incognito.
 * Moving titles to other extensions, one or many, with read marks, bookmarks, categories and trackers.
 * Anime with seasons, and novel extensions in the text reader.

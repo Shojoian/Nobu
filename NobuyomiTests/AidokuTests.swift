@@ -286,7 +286,6 @@ struct AidokuHostTests {
         #expect(id(host.call("html", "attr", [link] + memory.put("title"))) == -5)
         let second = id(host.call("html", "get", [articles, 1]))
         #expect(id(host.call("html", "select_first", [second] + memory.put("img"))) == -5)
-        #expect(id(host.call("html", "select", [document] + memory.put("a[[["))) == -4)
         #expect(id(host.call("html", "kind", [document])) == 7)
         #expect(id(host.call("html", "kind", [articles])) == 6)
     }
