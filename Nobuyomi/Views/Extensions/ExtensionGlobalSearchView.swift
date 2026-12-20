@@ -89,14 +89,17 @@ struct ExtensionGlobalSearchView: View {
     }
 }
 
-private struct SourceResultsRow: View {
+/// One source's titles in a row: a search's results, or a Feed row.
+struct SourceResultsRow: View {
     let result: GlobalSearchModel.SourceResult
+    /// The row's heading; the source's name when nil.
+    var title: String?
     var readerFactory: MediaDetailReaderViewFactory?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 6) {
-                Text(result.source.name)
+                Text(title ?? result.source.name)
                     .font(.headline)
                 LanguageBadge(language: result.source.lang)
                 Spacer()

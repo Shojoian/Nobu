@@ -61,6 +61,17 @@ struct ExtensionsView: View {
                 .listRowInsets(EdgeInsets())
                 .listRowSeparator(.hidden)
                 statusSection
+                if query.isEmpty && !store.sources.isEmpty {
+                    Section {
+                        NavigationLink {
+                            FeedView(readerFactory: readerFactory)
+                        } label: {
+                            Label("Feed", systemImage: "newspaper")
+                        }
+                    } footer: {
+                        Text("The newest titles of the sources and saved searches you choose, together.")
+                    }
+                }
                 if query.isEmpty {
                     sourceList(String(localized: "Last Used"), sources: pins.lastUsed(among: shownSources))
                     sourceList(String(localized: "Pinned"), sources: pins.pinned(among: shownSources))

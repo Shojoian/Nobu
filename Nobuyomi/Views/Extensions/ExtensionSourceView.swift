@@ -28,6 +28,7 @@ struct ExtensionSourceView: View {
     @State private var browserPage: BrowserPage?
     @State private var customization = CustomizationPreferences.shared
     @State private var savedSearches = SavedSearches.shared
+    @State private var feed = SourceFeed.shared
     @State private var namingSearch = false
     @State private var searchName = ""
 
@@ -178,6 +179,22 @@ struct ExtensionSourceView: View {
                             Label("Save This Search", systemImage: "bookmark")
                         }
                     }
+                    if !source.isSearchOnly {
+                        Button {
+                            if feed.contains(sourceID: source.id) {
+                                feed.remove(sourceID: source.id)
+                            } else {
+                                feed.add(sourceID: source.id)
+                            }
+                        } label: {
+                            if feed.contains(sourceID: source.id) {
+                                Label("Remove from Feed", systemImage: "newspaper.fill")
+                            } else {
+                                Label("Add to Feed", systemImage: "newspaper")
+                            }
+                        }
+                        .disabled(!feed.contains(sourceID: source.id) && feed.isFull)
+                    }
                     Button {
                         pins.toggle(source)
                     } label: {
@@ -271,7 +288,16 @@ struct ExtensionSourceView: View {
                     .buttonStyle(.bordered)
                     .buttonBorderShape(.capsule)
                     .contextMenu {
+                        if !feed.contains(sourceID: source.id, savedSearchID: search.id) {
+                            Button {
+                                feed.add(sourceID: source.id, savedSearchID: search.id)
+                            } label: {
+                                Label("Add to Feed", systemImage: "newspaper")
+                            }
+                            .disabled(feed.isFull)
+                        }
                         Button(role: .destructive) {
+                            feed.remove(sourceID: source.id, savedSearchID: search.id)
                             savedSearches.remove(search, for: source)
                         } label: {
                             Label("Remove", systemImage: "trash")

@@ -268,3 +268,32 @@ struct KuraLocalMetadataTests {
         #expect(entry.url == "Moon")
     }
 }
+
+@Suite("Feed")
+@MainActor
+struct KuraFeedTests {
+    @Test func feedRowsAreAddedOnceKeptInOrderAndLimited() throws {
+        let suite = "KuraFeedTests"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defaults.removePersistentDomain(forName: suite)
+        defer { defaults.removePersistentDomain(forName: suite) }
+
+        let feed = SourceFeed(defaults: defaults)
+        #expect(feed.add(sourceID: "a"))
+        #expect(!feed.add(sourceID: "a"))
+        #expect(feed.add(sourceID: "a", savedSearchID: "s1"))
+        #expect(feed.add(sourceID: "b"))
+        feed.move(fromOffsets: [2], toOffset: 0)
+        #expect(feed.items.map(\.sourceID) == ["b", "a", "a"])
+        #expect(SourceFeed(defaults: defaults).items.map(\.savedSearchID) == [nil, nil, "s1"])
+
+        feed.remove(sourceID: "a", savedSearchID: "s1")
+        #expect(!feed.contains(sourceID: "a", savedSearchID: "s1"))
+        #expect(feed.contains(sourceID: "a"))
+
+        for index in 0..<SourceFeed.limit { feed.add(sourceID: "x\(index)") }
+        #expect(feed.items.count == SourceFeed.limit)
+        #expect(feed.isFull)
+        #expect(!feed.add(sourceID: "one-more"))
+    }
+}

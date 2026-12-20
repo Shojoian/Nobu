@@ -47,6 +47,7 @@ reads, and it hosts no content.
 * JavaScript and TypeScript extensions too, added the same way, in four formats for manga, anime and
   novels, with their own settings.
 * Popular, latest and search, with each source's own search filters, and searches you save as chips.
+* A Feed of the newest titles from the sources and saved searches you choose.
 * One search across every extension, and **Global**, which shows which of your extensions have a title.
 * Each extension's own settings, language filters, pinned sources, and updates one by one or all at once.
 * Install an extension from an `.apk` file in Files, turn a repository off without removing it, let

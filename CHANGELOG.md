@@ -37,6 +37,9 @@ these notes.
   categories, and titles only in hidden categories leave the list of all titles.
 - Save This Search, in a source's More menu after a search, keeps its words and filters as a chip
   under the source's search field. Tap the chip to run it again, or hold it to remove it.
+- Feed, at the top of Browse, shows the newest titles of the sources you choose and the results of
+  your saved searches, one row each. Add a source from its More menu, a saved search by holding its
+  chip, or choose them all in Edit Feed.
 - Local Manga reads the details other readers write: a `details.json` or `ComicInfo.xml` in a series'
   folder (or a ComicInfo.xml in its first chapter) gives its title, author, description, tags and
   status, and a chapter's ComicInfo.xml gives its name, number and translator.
