@@ -81,9 +81,12 @@ def wasm_interface(data):
     return imports, exports
 
 
+REPORT = []
+
+
 def note(title, body):
-    text = body.replace("%", "%25").replace("\r", "").replace("\n", "%0A")
-    print(f"::notice title={title}::{text[:60000]}")
+    REPORT.append(f"## {title}\n\n```\n{body}\n```\n")
+    print(f"== {title}\n{body}\n")
 
 
 def aidoku(address):
@@ -94,7 +97,7 @@ def aidoku(address):
               f"{len(entries)} entries; first entry: {json.dumps(entries[0])[:1500]}"]
     imports_seen = Counter()
     exports_seen = Counter()
-    for entry in entries[:4]:
+    for entry in entries[:12]:
         path = entry.get("downloadURL") or entry.get("file") or entry.get("download")
         if not path:
             report.append(f"no package path in {list(entry)}")
@@ -151,7 +154,7 @@ def paperback(address):
     note(f"paperback {address}", "\n".join(report))
 
 
-def main(path):
+def main(path, out):
     for line in open(path, encoding="utf-8"):
         line = line.strip()
         if not line or line.startswith("#"):
@@ -161,7 +164,9 @@ def main(path):
             (aidoku if kind == "aidoku" else paperback)(address)
         except Exception as error:  # noqa: BLE001
             note(f"{kind} {address} failed", repr(error))
+    with open(out, "w", encoding="utf-8") as handle:
+        handle.write("# Extension formats probe\n\n" + "\n".join(REPORT))
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    main(sys.argv[1], sys.argv[2])

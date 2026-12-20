@@ -3,3 +3,4 @@ aidoku https://aidoku-community.github.io/sources/index.min.json
 aidoku https://raw.githubusercontent.com/Skittyblock/aidoku-community-sources/gh-pages/index.min.json
 paperback https://paperback-ios.github.io/extensions-default/0.8/
 paperback https://thenetsky.github.io/extensions-generic-0.8/
+paperback https://thenetsky.github.io/extensions-generic-0.8/0.8/
