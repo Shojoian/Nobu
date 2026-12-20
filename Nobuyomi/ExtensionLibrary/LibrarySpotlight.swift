@@ -8,7 +8,7 @@ import UniformTypeIdentifiers
 @Observable
 final class LibrarySpotlight {
     static let shared = LibrarySpotlight()
-    static let domain = "kura.library"
+    nonisolated static let domain = "kura.library"
 
     /// A title Spotlight asked to open, waiting for the Library to show it.
     var pendingTitleID: String?

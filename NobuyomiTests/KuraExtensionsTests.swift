@@ -5,6 +5,7 @@ import UniformTypeIdentifiers
 @testable import Nobuyomi
 
 @Suite("Kura logo")
+@MainActor
 struct KuraLogoTests {
     @Test func theLogoMovesUnlessAskedNotToOrReduceMotionIsOn() {
         #expect(KuraLogo.plays(animated: true, reduceMotion: false))
@@ -93,6 +94,7 @@ struct KuraExtensionsTests {
 }
 
 @Suite("Edit info and library search")
+@MainActor
 struct KuraLibraryTests {
     private let source = ExtensionSource(
         id: "test.source", name: "Paper Shelf", lang: "en", kind: .manga, packageName: "test", supportsLatest: true, baseUrl: nil
@@ -199,6 +201,7 @@ struct KuraSearchAndCategoryTests {
 }
 
 @Suite("mpv settings and shaders")
+@MainActor
 struct KuraPlayerEngineTests {
     @Test func configLinesBecomeOptionsAndTheAppsOwnAreKept() {
         let text = """
@@ -227,6 +230,7 @@ struct KuraPlayerEngineTests {
 }
 
 @Suite("Details for your own files")
+@MainActor
 struct KuraLocalMetadataTests {
     @Test func comicInfoIsRead() throws {
         let xml = """
@@ -325,6 +329,7 @@ struct KuraSpotlightTests {
 }
 
 @Suite("Similar titles")
+@MainActor
 struct KuraSimilarTitlesTests {
     @Test func aResultMatchesByAnyOfItsNames() {
         let media = DiscoverMedia(
