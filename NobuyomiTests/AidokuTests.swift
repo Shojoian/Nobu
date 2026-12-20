@@ -46,7 +46,7 @@ struct AidokuPostcardTests {
     }
 
     @Test func aTitleWithChaptersRoundTrips() throws {
-        var manga = AidokuManga(key: "/series/1", title: "Title")
+        var manga = AidokuTitle(key: "/series/1", title: "Title")
         manga.cover = "https://example.org/c.jpg"
         manga.authors = ["A", "B"]
         manga.tags = ["Action"]
@@ -61,7 +61,7 @@ struct AidokuPostcardTests {
         var writer = PostcardWriter()
         manga.encode(into: &writer)
         var reader = PostcardReader(writer.bytes)
-        #expect(try AidokuManga.decode(&reader) == manga)
+        #expect(try AidokuTitle.decode(&reader) == manga)
         #expect(reader.isAtEnd)
     }
 
@@ -120,7 +120,7 @@ struct AidokuConvertTests {
         chapter.url = "https://example.org/c/9"
         chapter.language = "en"
         chapter.dateUploaded = 100
-        var manga = AidokuManga(key: "/m/1", title: "M")
+        var manga = AidokuTitle(key: "/m/1", title: "M")
         manga.url = "https://example.org/m/1"
         let item = AidokuConvert.item(chapter, of: manga)
         #expect(item.dateUpload == 100_000)
@@ -368,13 +368,13 @@ struct AidokuSourceTests {
     @Test func aSourcesErrorsReachTheApp() throws {
         let source = try makeSource()
         do {
-            _ = try source.update(AidokuManga(key: "k", title: "t"), details: true, chapters: false)
+            _ = try source.update(AidokuTitle(key: "k", title: "t"), details: true, chapters: false)
             Issue.record("The update should have failed.")
         } catch let AidokuSource.Failure.message(text) {
             #expect(text == "nope")
         }
         do {
-            _ = try source.pages(AidokuManga(key: "k", title: "t"), AidokuChapter(key: "c"))
+            _ = try source.pages(AidokuTitle(key: "k", title: "t"), AidokuChapter(key: "c"))
             Issue.record("The page list should have failed.")
         } catch let AidokuSource.Failure.code(code) {
             #expect(code == -2)

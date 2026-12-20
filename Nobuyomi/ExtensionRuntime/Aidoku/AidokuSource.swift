@@ -185,12 +185,12 @@ nonisolated final class AidokuSource: AidokuMemory, @unchecked Sendable {
         return try call("get_manga_list", [listingID, Int32(clamping: page)]) { try AidokuMangaPage.decode(&$0) }
     }
 
-    func update(_ manga: AidokuManga, details: Bool, chapters: Bool) throws -> AidokuManga {
+    func update(_ manga: AidokuTitle, details: Bool, chapters: Bool) throws -> AidokuTitle {
         let mangaID = encoded { manga.encode(into: &$0) }
-        return try call("get_manga_update", [mangaID, details ? 1 : 0, chapters ? 1 : 0]) { try AidokuManga.decode(&$0) }
+        return try call("get_manga_update", [mangaID, details ? 1 : 0, chapters ? 1 : 0]) { try AidokuTitle.decode(&$0) }
     }
 
-    func pages(_ manga: AidokuManga, _ chapter: AidokuChapter) throws -> [AidokuPage] {
+    func pages(_ manga: AidokuTitle, _ chapter: AidokuChapter) throws -> [AidokuPage] {
         let mangaID = encoded { manga.encode(into: &$0) }
         let chapterID = encoded { chapter.encode(into: &$0) }
         return try call("get_page_list", [mangaID, chapterID]) { try $0.list { try AidokuPage.decode(&$0) } }

@@ -33,7 +33,7 @@ nonisolated enum AidokuCalls {
             return (try encoder.encode([ExtensionEntry]()), false)
         case "pages":
             let memo = AidokuConvert.itemMemo(from: params)
-            var manga = AidokuManga(key: memo.manga, title: "")
+            var manga = AidokuTitle(key: memo.manga, title: "")
             manga.url = memo.mangaURL
             let pages = try source.pages(manga, memo.chapter)
             var converted: [ExtensionPage] = []

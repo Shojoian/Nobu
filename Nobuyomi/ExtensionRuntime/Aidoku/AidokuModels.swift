@@ -4,7 +4,7 @@ import Foundation
 // source package (`source.json`, `filters.json`, `settings.json`), and how both become the app's
 // extension models (ExtensionModels.swift).
 
-nonisolated struct AidokuManga: Sendable, Equatable {
+nonisolated struct AidokuTitle: Sendable, Equatable {
     var key: String
     var title: String
     var cover: String?
@@ -42,8 +42,8 @@ nonisolated struct AidokuManga: Sendable, Equatable {
         writer.optional(chapters) { writer, chapters in writer.list(chapters) { $1.encode(into: &$0) } }
     }
 
-    static func decode(_ reader: inout PostcardReader) throws -> AidokuManga {
-        var manga = AidokuManga(key: try reader.string(), title: try reader.string())
+    static func decode(_ reader: inout PostcardReader) throws -> AidokuTitle {
+        var manga = AidokuTitle(key: try reader.string(), title: try reader.string())
         manga.cover = try reader.optional { try $0.string() }
         manga.artists = try reader.optional { try $0.strings() }
         manga.authors = try reader.optional { try $0.strings() }
@@ -105,11 +105,11 @@ nonisolated struct AidokuChapter: Sendable, Equatable, Codable {
 }
 
 nonisolated struct AidokuMangaPage: Sendable {
-    let entries: [AidokuManga]
+    let entries: [AidokuTitle]
     let hasNextPage: Bool
 
     static func decode(_ reader: inout PostcardReader) throws -> AidokuMangaPage {
-        AidokuMangaPage(entries: try reader.list { try AidokuManga.decode(&$0) }, hasNextPage: try reader.bool())
+        AidokuMangaPage(entries: try reader.list { try AidokuTitle.decode(&$0) }, hasNextPage: try reader.bool())
     }
 }
 
@@ -321,7 +321,7 @@ nonisolated enum AidokuConvert {
         return text
     }
 
-    static func entry(_ manga: AidokuManga, initialized: Bool) -> ExtensionEntry {
+    static func entry(_ manga: AidokuTitle, initialized: Bool) -> ExtensionEntry {
         ExtensionEntry(
             url: manga.key,
             title: manga.title.trimmingCharacters(in: .whitespacesAndNewlines),
@@ -364,7 +364,7 @@ nonisolated enum AidokuConvert {
         var mangaURL: String?
     }
 
-    static func item(_ chapter: AidokuChapter, of manga: AidokuManga) -> ExtensionItem {
+    static func item(_ chapter: AidokuChapter, of manga: AidokuTitle) -> ExtensionItem {
         let memo = ItemMemo(chapter: chapter, manga: manga.key, mangaURL: manga.url)
         return ExtensionItem(
             url: chapter.key,
@@ -392,8 +392,8 @@ nonisolated enum AidokuConvert {
         return ItemMemo(chapter: chapter, manga: "")
     }
 
-    static func manga(from params: [String: String]) -> AidokuManga {
-        var manga = AidokuManga(key: params["url"] ?? "", title: params["title"] ?? "")
+    static func manga(from params: [String: String]) -> AidokuTitle {
+        var manga = AidokuTitle(key: params["url"] ?? "", title: params["title"] ?? "")
         if let memo = params["memo"], memo.hasPrefix("http") { manga.url = memo }
         return manga
     }
