@@ -77,6 +77,9 @@ struct SettingsView: View {
                     NavigationLink(destination: viewFactory.makeSettingsDestination(for: .backup)) {
                         NobuSettingsLabel(title: "Backup & Restore", systemImage: "clock.arrow.circlepath", color: .cyan)
                     }
+                    NavigationLink(destination: SyncSettingsView()) {
+                        NobuSettingsLabel(title: "Sync Between Devices", systemImage: "arrow.triangle.2.circlepath.icloud", color: .indigo)
+                    }
                 }
 
                 Section(header: Text("Developer")) {

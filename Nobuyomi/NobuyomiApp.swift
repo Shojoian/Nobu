@@ -292,6 +292,7 @@ private struct DurableApplicationView: View {
         ExtensionItemCache.prune(keeping: ExtensionLibrary.shared.titles)
         await AppUpdateCheck.shared.checkIfDue()
         await ExtensionLibrary.shared.refreshIfDue()
+        await LibrarySync.shared.syncIfWanted()
     }
 
     /// Opens the welcome or What's New, once per version.

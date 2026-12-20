@@ -53,6 +53,14 @@ these notes.
   folder (or a ComicInfo.xml in its first chapter) gives its title, author, description, tags and
   status, and a chapter's ComicInfo.xml gives its name, number and translator.
 
+### Sync
+
+- Sync Between Devices, in Settings, keeps the Library, categories, read marks, history and
+  bookmarks the same on your devices, through one file in a folder you pick in Files (such as one in
+  iCloud Drive) or on a WebDAV server. It syncs when Kura opens, or with Sync Now. A title changed on
+  two devices between syncs keeps each device's change, and a title removed on one device leaves the
+  others. Settings stay each device's own, and a WebDAV password is kept in the Keychain.
+
 ### Reading
 
 - The manga reader's background can be black, gray, white, or follow Light and Dark Mode: Background,

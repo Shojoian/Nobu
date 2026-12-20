@@ -185,6 +185,15 @@ enum ExtensionBackups {
         return try await restore(backup, replacing: replacing, notes: notes)
     }
 
+    /// Merges another device's state in, for sync: only the titles `takes` lets through, and no
+    /// settings, which stay each device's own.
+    static func mergeForSync(_ backup: ExtensionBackup, takes: (SavedTitle) -> Bool) async throws {
+        var filtered = backup
+        filtered.titles = backup.titles.filter(takes)
+        filtered.preferences = [:]
+        _ = try await restore(filtered, replacing: false, notes: [])
+    }
+
     private static func restore(_ backup: ExtensionBackup, replacing: Bool, notes: [String]) async throws -> BackupRestoreSummary {
         var summary = BackupRestoreSummary(notes: notes)
         // Read marks first: they are the only part that can fail.

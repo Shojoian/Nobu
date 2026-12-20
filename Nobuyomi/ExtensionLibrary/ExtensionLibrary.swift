@@ -132,6 +132,7 @@ final class ExtensionLibrary {
             title.unreadCount = Self.unread(items, source, entry.url)
         }
         titles.insert(title, at: 0)
+        LibrarySync.shared.noteAdded(title.id)
         if let cover = entry.thumbnailUrl { ExtensionCovers.keep([(source.id, cover)]) }
         save()
         if entry.thumbnailUrl?.isEmpty ?? true { Task { await repair(title) } }
@@ -221,6 +222,7 @@ final class ExtensionLibrary {
             recentlyRemoved = RemovedTitles(titles: earlier + [removed], date: Date())
         }
         let removedID = Self.key(source, entryURL)
+        if titles.contains(where: { $0.id == removedID }) { LibrarySync.shared.noteRemoved(removedID) }
         titles.removeAll { $0.id == removedID }
         // Titles merged into it get their own cards back.
         for index in titles.indices where titles[index].mergedInto == removedID { titles[index].mergedInto = nil }
@@ -264,6 +266,7 @@ final class ExtensionLibrary {
 
     /// Restores one title as it was (a backup, a migration).
     func restore(_ title: SavedTitle) {
+        LibrarySync.shared.noteAdded(title.id)
         if let index = titles.firstIndex(where: { $0.id == title.id }) {
             var merged = title
             merged.entry = title.entry.filled(with: titles[index].entry).applying(merged.edits)

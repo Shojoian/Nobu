@@ -100,6 +100,7 @@ reads, and it hosts no content.
 ### Your data
 
 * One backup file with everything, a copy every day, and restoring backups made by other apps (`.tachibk`).
+* Sync between your devices through a folder in Files, such as iCloud Drive, or a WebDAV server.
 * Progress tracking with the tracking services in Settings > Trackers.
 * App lock with Face ID, Touch ID or the passcode.
 

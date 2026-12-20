@@ -441,3 +441,76 @@ struct KuraMergeTests {
         #expect(MergedSources.extraCount(theirs, beyond: ours) == 3)
     }
 }
+
+@Suite("Sync between devices")
+@MainActor
+struct KuraSyncTests {
+    private func title(_ url: String, added: Date, notes: String? = nil) -> SavedTitle {
+        let source = ExtensionSource(
+            id: "sync.source", name: "Sync", lang: "en", kind: .manga, packageName: "sync", supportsLatest: true, baseUrl: nil
+        )
+        let entry = ExtensionEntry(
+            url: url, title: url, thumbnailUrl: nil, author: nil, artist: nil, description: nil,
+            genres: [], status: 0, initialized: true, memo: nil
+        )
+        var saved = SavedTitle(source: source, entry: entry, dateAdded: added)
+        saved.notes = notes
+        return saved
+    }
+
+    private func file(_ titles: [SavedTitle], removed: [String: Date] = [:]) -> SyncFile {
+        var backup = ExtensionBackup()
+        backup.titles = titles
+        return SyncFile(date: Date(), device: "Other", backup: backup, removed: removed)
+    }
+
+    @Test func newTitlesComeInAndUnchangedOnesTakeTheOtherDevicesCopy() {
+        let day = Date(timeIntervalSince1970: 1_000_000)
+        let unchanged = title("/a", added: day)
+        let changedHere = title("/b", added: day, notes: "mine")
+        let base = LibrarySync.fingerprints([unchanged, title("/b", added: day)])
+        let remote = file([title("/a", added: day, notes: "theirs"), title("/b", added: day, notes: "theirs"), title("/c", added: day)])
+        let plan = LibrarySync.plan(
+            remote: remote, local: [unchanged.id: unchanged, changedHere.id: changedHere], base: base, removedHere: [:]
+        )
+        #expect(plan.takes == [unchanged.id, title("/c", added: day).id])
+        #expect(plan.removals.isEmpty)
+    }
+
+    @Test func removalsTravelUnlessTheTitleChangedOrCameBack() {
+        let day = Date(timeIntervalSince1970: 1_000_000)
+        let later = day.addingTimeInterval(3600)
+        let kept = title("/a", added: day)
+        let edited = title("/b", added: day, notes: "mine")
+        let base = LibrarySync.fingerprints([kept, title("/b", added: day)])
+        let remote = file([], removed: [kept.id: later, edited.id: later])
+        let plan = LibrarySync.plan(remote: remote, local: [kept.id: kept, edited.id: edited], base: base, removedHere: [:])
+        #expect(plan.removals == [kept.id])
+
+        // Removed here after the other device added it: it stays out.
+        let readded = title("/r", added: day)
+        let out = LibrarySync.plan(remote: file([readded]), local: [:], base: [:], removedHere: [readded.id: later])
+        #expect(out.takes.isEmpty)
+        let back = LibrarySync.plan(remote: file([title("/r", added: later.addingTimeInterval(60))]), local: [:], base: [:],
+                                    removedHere: [readded.id: later])
+        #expect(back.takes == [readded.id])
+    }
+
+    @Test func fingerprintsIgnoreRefreshesAndTheFileRoundTrips() throws {
+        var saved = title("/a", added: Date(timeIntervalSince1970: 0))
+        let before = LibrarySync.fingerprint(saved)
+        saved.unreadCount = 9
+        saved.lastChecked = Date()
+        #expect(LibrarySync.fingerprint(saved) == before)
+        saved.categories = ["x"]
+        #expect(LibrarySync.fingerprint(saved) != before)
+
+        let now = Date()
+        let pruned = LibrarySync.pruned(["old": now.addingTimeInterval(-LibrarySync.removalMemory - 1), "new": now], now: now)
+        #expect(Array(pruned.keys) == ["new"])
+
+        let decoded = try LibrarySync.decode(try LibrarySync.encode(file([saved], removed: ["x": now])))
+        #expect(decoded.backup.titles.map(\.id) == [saved.id])
+        #expect(decoded.device == "Other")
+    }
+}

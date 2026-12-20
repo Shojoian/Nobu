@@ -87,6 +87,11 @@ nonisolated enum LaunchNotes {
                     detail: String(localized: "Search with author:, src:, tag: or status:, and put - in front of a word to leave it out.", comment: "What's New: 0.10.0 change")
                 ),
                 ReleaseNote(
+                    symbol: "arrow.triangle.2.circlepath.icloud",
+                    title: String(localized: "Sync between devices", comment: "What's New: 0.10.0 change title"),
+                    detail: String(localized: "Keep your Library and progress the same on each device, through iCloud Drive or WebDAV. Turn it on in Settings.", comment: "What's New: 0.10.0 change")
+                ),
+                ReleaseNote(
                     symbol: "rectangle.stack.badge.plus",
                     title: String(localized: "Merge titles across sources", comment: "What's New: 0.10.0 change title"),
                     detail: String(localized: "Select the same title from several sources and tap Merge: one Library card, every source a tap away.", comment: "What's New: 0.10.0 change")
