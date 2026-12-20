@@ -2,6 +2,7 @@ import XCTest
 @testable import Nobuyomi
 
 final class ReaderControlsTests: XCTestCase {
+    @MainActor
     func testPageSliderIsAnOptionThatIsOffByDefault() throws {
         let defaults = try XCTUnwrap(UserDefaults(suiteName: "ReaderControlsTests.slider"))
         defaults.removePersistentDomain(forName: "ReaderControlsTests.slider")

@@ -30,6 +30,7 @@ final class FeedPlayerTests: XCTestCase {
         XCTAssertTrue(FeedPlayback.episodesToPreload(after: "missing", count: 5, in: episodes).isEmpty)
     }
 
+    @MainActor
     func testFeedPreloadsFiveEpisodesByDefault() throws {
         let defaults = try XCTUnwrap(UserDefaults(suiteName: "FeedPlayerTests.preload"))
         defaults.removePersistentDomain(forName: "FeedPlayerTests.preload")
