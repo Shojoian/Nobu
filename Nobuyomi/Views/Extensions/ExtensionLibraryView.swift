@@ -185,6 +185,8 @@ struct ExtensionLibraryView: View {
     @State private var showingCategories = false
     @State private var showingSeries = false
     @State private var confirmingRemoval = false
+    /// Picking which of the selected titles the others merge into.
+    @State private var choosingMergeMain = false
     @State private var showingManager = false
     @State private var randomTitle: SavedTitle?
     @State private var showingMigration = false
@@ -219,7 +221,7 @@ struct ExtensionLibraryView: View {
     private var titles: [SavedTitle] {
         let search = LibrarySearch(query)
         let hiddenIDs = Set(library.categories.filter(\.isHidden).map(\.id))
-        let shown = library.titles
+        let shown = ExtensionLibrary.cards(library.titles)
             .filter { kind.admits($0.source) }
             .filter { category == nil ? !ExtensionLibrary.isHidden($0, hiddenIDs: hiddenIDs) : inCategory($0, category ?? "") }
             .filter { search.isEmpty || search.matches($0) }
@@ -317,6 +319,17 @@ struct ExtensionLibraryView: View {
             }
             .sheet(isPresented: $showingSeries, onDismiss: endSelecting) {
                 LibrarySeriesSheet(titleIDs: selection)
+            }
+            .confirmationDialog("Merge into Which Title?", isPresented: $choosingMergeMain, titleVisibility: .visible) {
+                ForEach(selectedTitles) { title in
+                    Button("\(title.entry.title) · \(title.source.name)") {
+                        library.merge(Array(selection), into: title.id)
+                        endSelecting()
+                    }
+                }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text("The Library shows the title you pick, with the others' unread chapters counted in. Its page lists the other sources, so you can read from any of them.")
             }
             .confirmationDialog(
                 "Remove \(selection.count) titles from the Library?",
@@ -650,6 +663,8 @@ struct ExtensionLibraryView: View {
                 endSelecting()
             }
             selectionButton("arrow.left.arrow.right", label: "Move to Other Extensions") { showingMigration = true }
+            selectionButton("rectangle.stack.badge.plus", label: "Merge") { choosingMergeMain = true }
+                .disabled(selection.count < 2)
             selectionButton("trash", label: "Remove") { confirmingRemoval = true }
         }
         .padding(.vertical, 10)

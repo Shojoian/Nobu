@@ -393,3 +393,51 @@ struct KuraUndoTests {
         #expect(library.recentlyRemoved == nil)
     }
 }
+
+@Suite("Merged titles")
+@MainActor
+struct KuraMergeTests {
+    private func title(_ id: String, source name: String, unread: Int, mergedInto: String? = nil) -> SavedTitle {
+        let source = ExtensionSource(
+            id: name, name: name, lang: "en", kind: .manga, packageName: name, supportsLatest: true, baseUrl: nil
+        )
+        let entry = ExtensionEntry(
+            url: id, title: "Moon Garden", thumbnailUrl: nil, author: nil, artist: nil, description: nil,
+            genres: [], status: 0, initialized: true, memo: nil
+        )
+        var saved = SavedTitle(source: source, entry: entry, dateAdded: Date())
+        saved.unreadCount = unread
+        saved.mergedInto = mergedInto
+        return saved
+    }
+
+    @Test func mergedTitlesShowAsTheirMainTitlesCardWithUnreadCountedIn() {
+        let main = title("/a", source: "A", unread: 2)
+        let other = title("/b", source: "B", unread: 3, mergedInto: main.id)
+        let alone = title("/c", source: "C", unread: 1)
+        let orphan = title("/d", source: "D", unread: 4, mergedInto: "gone|/x")
+        let cards = ExtensionLibrary.cards([main, other, alone, orphan])
+        #expect(cards.map(\.id) == [main.id, alone.id, orphan.id])
+        #expect(cards.first?.unreadCount == 5)
+    }
+
+    @Test func aMergeGroupListsTheMainTitleFirst() {
+        let main = title("/a", source: "A", unread: 0)
+        let second = title("/b", source: "B", unread: 0, mergedInto: main.id)
+        let third = title("/c", source: "C", unread: 0, mergedInto: main.id)
+        let all = [main, second, third]
+        #expect(ExtensionLibrary.group(of: third, in: all).map(\.id) == [main.id, second.id])
+        #expect(ExtensionLibrary.group(of: main, in: all).map(\.id) == [second.id, third.id])
+        #expect(ExtensionLibrary.group(of: title("/z", source: "Z", unread: 0), in: all).isEmpty)
+    }
+
+    @Test func chaptersAnotherSourceAddsAreCountedByNumber() {
+        func item(_ number: Float, _ name: String = "") -> ExtensionItem {
+            ExtensionItem(url: "\(number)\(name)", name: name.isEmpty ? "Chapter \(number)" : name, number: number,
+                          dateUpload: 0, scanlator: nil, summary: nil, previewUrl: nil, filler: false, memo: nil)
+        }
+        let ours = [item(1), item(2), item(-1, "Extra")]
+        let theirs = [item(1), item(2), item(3), item(4), item(-1, "extra"), item(-1, "Side Story")]
+        #expect(MergedSources.extraCount(theirs, beyond: ours) == 3)
+    }
+}

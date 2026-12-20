@@ -37,6 +37,7 @@ reads, and it hosts no content.
 * **Upcoming**, when the next chapters are likely, and **Statistics**.
 * History with resume, and an Incognito Mode that leaves none.
 * Your own covers, from Photos or a page in the reader, pins, notes, and a warning about doubles.
+* Merge one title from several sources into one Library card, with each source a tap away.
 * Edit a title's name, author, description, tags and status; hidden categories; and search with
   `author:`, `src:`, `tag:`, `status:` and `-` to leave words out.
 

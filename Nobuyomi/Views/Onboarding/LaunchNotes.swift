@@ -87,6 +87,11 @@ nonisolated enum LaunchNotes {
                     detail: String(localized: "Search with author:, src:, tag: or status:, and put - in front of a word to leave it out.", comment: "What's New: 0.10.0 change")
                 ),
                 ReleaseNote(
+                    symbol: "rectangle.stack.badge.plus",
+                    title: String(localized: "Merge titles across sources", comment: "What's New: 0.10.0 change title"),
+                    detail: String(localized: "Select the same title from several sources and tap Merge: one Library card, every source a tap away.", comment: "What's New: 0.10.0 change")
+                ),
+                ReleaseNote(
                     symbol: "newspaper",
                     title: String(localized: "Feed", comment: "What's New: 0.10.0 change title"),
                     detail: String(localized: "The newest titles from the sources and saved searches you choose, at the top of Browse.", comment: "What's New: 0.10.0 change")

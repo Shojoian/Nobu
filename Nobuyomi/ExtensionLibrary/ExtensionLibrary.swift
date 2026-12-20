@@ -54,6 +54,9 @@ nonisolated struct SavedTitle: Codable, Sendable, Identifiable, Hashable {
     var pinned: Bool?
     /// Details the person changed: title, author, description, tags or status.
     var edits: EntryEdits?
+    /// The id of the title this one is merged into: the same story from another source, shown in the
+    /// Library as that title's card.
+    var mergedInto: String?
 
     var isCompleted: Bool { [2, 4, 5].contains(entry.status) }
     var isStarted: Bool { (itemCount ?? 0) > 0 && (unreadCount ?? 0) < (itemCount ?? 0) }
@@ -153,13 +156,74 @@ final class ExtensionLibrary {
 
     func dismissUndo() { recentlyRemoved = nil }
 
+    // MARK: - Merging
+
+    /// Puts the titles with these ids together as one Library card, `mainID`'s. Titles already merged
+    /// into one of them follow it.
+    func merge(_ ids: [String], into mainID: String) {
+        let joining = Set(ids).subtracting([mainID])
+        guard index(id: mainID) != nil, !joining.isEmpty else { return }
+        for index in titles.indices {
+            let id = titles[index].id
+            if id == mainID {
+                titles[index].mergedInto = nil
+            } else if joining.contains(id) || titles[index].mergedInto.map(joining.contains) == true {
+                titles[index].mergedInto = mainID
+            }
+        }
+        save()
+    }
+
+    /// Takes a title out of its merge. Unmerging the main title takes the whole merge apart.
+    func unmerge(_ id: String) {
+        for index in titles.indices where titles[index].id == id || titles[index].mergedInto == id {
+            titles[index].mergedInto = nil
+        }
+        save()
+    }
+
+    /// The other titles in the same merge as `title`: its main title first, then the rest.
+    func mergeGroup(of title: SavedTitle) -> [SavedTitle] {
+        Self.group(of: title, in: titles)
+    }
+
+    nonisolated static func group(of title: SavedTitle, in titles: [SavedTitle]) -> [SavedTitle] {
+        let mainID = title.mergedInto.flatMap { id in titles.contains { $0.id == id } ? id : nil } ?? title.id
+        let main = titles.first { $0.id == mainID }
+        let members = titles.filter { $0.mergedInto == mainID && $0.id != title.id }
+        return ([main].compactMap { $0 } + members).filter { $0.id != title.id }
+    }
+
+    /// The Library's cards: merged titles leave theirs to their main title, which counts their
+    /// unread chapters with its own.
+    nonisolated static func cards(_ titles: [SavedTitle]) -> [SavedTitle] {
+        let ids = Set(titles.map(\.id))
+        var unread: [String: Int] = [:]
+        for title in titles {
+            guard let main = title.mergedInto, ids.contains(main) else { continue }
+            unread[main, default: 0] += title.unreadCount ?? 0
+        }
+        return titles.compactMap { title in
+            if let main = title.mergedInto, ids.contains(main) { return nil }
+            guard let extra = unread[title.id] else { return title }
+            var card = title
+            card.unreadCount = (title.unreadCount ?? 0) + extra
+            return card
+        }
+    }
+
+    private func index(id: String) -> Int? { titles.firstIndex { $0.id == id } }
+
     /// Removes a title. `offersUndo` is false where the title lives on elsewhere, as after a move.
     func remove(_ source: ExtensionSource, entryURL: String, offersUndo: Bool = true) {
         if offersUndo, let removed = title(source, entryURL) {
             let earlier = recentlyRemoved.flatMap { Date().timeIntervalSince($0.date) < 2 ? $0.titles : nil } ?? []
             recentlyRemoved = RemovedTitles(titles: earlier + [removed], date: Date())
         }
-        titles.removeAll { $0.id == Self.key(source, entryURL) }
+        let removedID = Self.key(source, entryURL)
+        titles.removeAll { $0.id == removedID }
+        // Titles merged into it get their own cards back.
+        for index in titles.indices where titles[index].mergedInto == removedID { titles[index].mergedInto = nil }
         ExtensionUpdates.shared.remove(source, entryURL: entryURL)
         save()
     }

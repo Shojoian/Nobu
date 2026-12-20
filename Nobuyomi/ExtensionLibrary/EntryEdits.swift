@@ -63,3 +63,18 @@ extension ExtensionEntry {
         )
     }
 }
+
+extension ExtensionEntryView {
+    /// Mihon's SManga status codes.
+    nonisolated static func statusLabel(_ status: Int) -> String? {
+        switch status {
+        case 1: String(localized: "Ongoing")
+        case 2: String(localized: "Completed")
+        case 3: String(localized: "Licensed")
+        case 4: String(localized: "Publishing finished")
+        case 5: String(localized: "Cancelled")
+        case 6: String(localized: "On hiatus")
+        default: nil
+        }
+    }
+}

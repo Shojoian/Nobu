@@ -43,6 +43,10 @@ these notes.
 - Library titles show in Spotlight: search on the Home Screen, and picking one opens it in Kura.
 - Removing titles from the Library shows Undo for a few seconds, which puts them back with their
   categories, notes and progress.
+- Merge one title from several sources: select them in the Library and tap Merge, or use Merge With
+  Another Title in a title's menu. The Library shows one card with all their unread chapters, and
+  the title's page lists the other sources with how many chapters each has that this one doesn't,
+  to read from any of them. Unmerge, in the menu, takes them apart again.
 - A title's page shows Similar Titles that AniList's users recommend with it. Tap one to look for it
   in your extensions. Similar Titles on Title Pages, in Settings > Reading and Watching, turns it off.
 - Local Manga reads the details other readers write: a `details.json` or `ComicInfo.xml` in a series'
