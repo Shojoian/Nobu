@@ -79,6 +79,9 @@ private struct MainTabContentView: View {
                 .onChange(of: LibrarySpotlight.shared.pendingTitleID) { _, id in
                     if id != nil { router.selectedTab = .library }
                 }
+                // A quick action from the Home Screen icon opens its tab.
+                .onChange(of: QuickActions.shared.pending) { _, tab in openQuickAction(tab) }
+                .onAppear { openQuickAction(QuickActions.shared.pending) }
 
             VStack {
                 Spacer()
@@ -105,6 +108,12 @@ private struct MainTabContentView: View {
             }
             #endif
         }
+    }
+
+    private func openQuickAction(_ tab: AppRootTab?) {
+        guard let tab else { return }
+        QuickActions.shared.pending = nil
+        router.selectedTab = tab
     }
 
     /// Opens Global over the tabs when something sends the person there and it has no tab.

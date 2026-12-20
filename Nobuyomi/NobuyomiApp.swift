@@ -33,7 +33,10 @@ struct NobuyomiApp: App {
                     DatabaseRecoveryView(gate: database)
                 }
             }
-            .onAppear { AppLock.shared.updateWindow() }
+            .onAppear {
+                AppLock.shared.updateWindow()
+                QuickActions.shared.install()
+            }
             .launchLogo()
             .onContinueUserActivity(CSSearchableItemActionType) { LibrarySpotlight.shared.open($0) }
             // Nobuyomi's type: SF Rounded throughout.

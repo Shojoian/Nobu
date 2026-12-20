@@ -81,6 +81,11 @@ nonisolated enum LocalMetadata {
         if type.isEmpty || (try? chapter.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true {
             return (try? Data(contentsOf: chapter.appendingPathComponent("ComicInfo.xml"))).flatMap(parseComicInfo)
         }
+        if SystemArchive.types.contains(type) {
+            guard let name = (try? SystemArchive.names(in: chapter))?
+                .first(where: { $0.caseInsensitiveCompare("ComicInfo.xml") == .orderedSame }) else { return nil }
+            return (try? SystemArchive.data(of: name, in: chapter)).flatMap(parseComicInfo)
+        }
         guard ["cbz", "zip"].contains(type), let archive = try? Archive(url: chapter, accessMode: .read),
               let entry = archive.first(where: { $0.path.caseInsensitiveCompare("ComicInfo.xml") == .orderedSame }) else { return nil }
         var data = Data()

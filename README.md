@@ -63,8 +63,8 @@ reads, and it hosts no content.
 * Bot checks passed in a hidden web view, with a visible one when a tap is needed.
 * An in-app browser that shares cookies with extensions, so signing in to a site signs the extension in.
 * DNS over HTTPS and a custom user agent for extensions.
-* Local Manga and Local Anime: folders, `.cbz`, `.zip`, `.epub`, `.pdf` and videos you put in the app's
-  folder in Files.
+* Local Manga and Local Anime: folders, `.cbz`, `.zip`, `.cbr`, `.rar`, `.cb7`, `.7z`, `.cbt`, `.epub`,
+  `.pdf` and videos you put in the app's folder in Files.
 
 ### Comments
 
@@ -106,7 +106,8 @@ reads, and it hosts no content.
 
 * One backup file with everything, a copy every day, and restoring backups made by other apps (`.tachibk`).
 * Sync between your devices through a folder in Files, such as iCloud Drive, or a WebDAV server.
-* Progress tracking with the tracking services in Settings > Trackers.
+* Progress tracking with the tracking services in Settings > Trackers, and with your own Komga or Kavita
+  server.
 * App lock with Face ID, Touch ID or the passcode.
 
 ## Install
@@ -141,7 +142,7 @@ App stores don't allow apps that download and run code, which is what extensions
 To use your own files, put them in Files under *On My iPhone > Kura*:
 
 ```
-Local Manga/<Series>/<Chapter folder, .cbz, .zip, .epub or .pdf>
+Local Manga/<Series>/<Chapter folder, .cbz, .zip, .cbr, .rar, .cb7, .7z, .cbt, .epub or .pdf>
 Local Anime/<Series>/<Episode>.mp4 (or .mkv, .webm, ...)
 ```
 
@@ -149,7 +150,8 @@ Local Anime/<Series>/<Episode>.mp4 (or .mkv, .webm, ...)
 
 Trackers only let registered apps sign in, and Kura has no registration of its own. **Settings >
 Trackers** lists where to register one (free), the redirect address to give, and a field for its client
-ID. Reopen the app after filling it in. Rich presence status works the same way.
+ID. Reopen the app after filling it in. Rich presence status works the same way. Komga and Kavita need no registration: they
+sign in to your own server with its address and your account there.
 
 ## What doesn't work
 

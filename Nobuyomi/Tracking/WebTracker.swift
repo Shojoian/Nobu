@@ -32,6 +32,8 @@ nonisolated struct WebTrackerCredentials: Codable, Sendable {
     /// The user's own app on the tracker, for trackers that need one.
     var clientID: String?
     var clientSecret: String?
+    /// The address of the user's own server, for trackers that run on one (Komga, Kavita).
+    var server: String?
 }
 
 nonisolated enum WebTrackerError: Error, Equatable, Sendable, LocalizedError, TrackerUserFacingError {

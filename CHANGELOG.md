@@ -12,6 +12,7 @@ these notes.
 - Kura's logo plays a short animation when the app opens and on the welcome and What's New screens.
   Home Screen icons can't move, so the animation plays inside the app. Logo Animation on Launch, in
   Appearance, turns it off, and it doesn't play when Reduce Motion is on.
+- Holding Kura's icon on the Home Screen offers Updates, Browse, Search All Extensions and History.
 
 ### Extensions
 
@@ -56,6 +57,12 @@ these notes.
 - Local Manga reads the details other readers write: a `details.json` or `ComicInfo.xml` in a series'
   folder (or a ComicInfo.xml in its first chapter) gives its title, author, description, tags and
   status, and a chapter's ComicInfo.xml gives its name, number and translator.
+- Local Manga opens `.cbr`, `.rar`, `.cb7`, `.7z` and `.cbt` chapters too, with the archive reader
+  that comes with iOS. The first page of one of these unpacks the whole chapter, so it can take a
+  moment, and the rest then open at once.
+- Komga and Kavita in Settings > Trackers: sign in to your own server (Komga with its email and
+  password, Kavita with the API key from its settings), link a title to a series there, and reading
+  marks its books or chapters read on the server.
 
 ### Sync
 

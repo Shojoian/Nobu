@@ -67,6 +67,16 @@ nonisolated enum LaunchNotes {
                     detail: String(localized: "Add an Aidoku source list in Extensions, and its manga sources work like any other.", comment: "What's New: 0.10.0 change")
                 ),
                 ReleaseNote(
+                    symbol: "server.rack",
+                    title: String(localized: "Komga and Kavita", comment: "What's New: 0.10.0 change title"),
+                    detail: String(localized: "Track your reading on your own server, in Settings > Trackers.", comment: "What's New: 0.10.0 change")
+                ),
+                ReleaseNote(
+                    symbol: "doc.zipper",
+                    title: String(localized: "CBR and CB7 files", comment: "What's New: 0.10.0 change title"),
+                    detail: String(localized: "Local Manga opens .cbr, .rar, .cb7 and .7z chapters too.", comment: "What's New: 0.10.0 change")
+                ),
+                ReleaseNote(
                     symbol: "doc.badge.plus",
                     title: String(localized: "Install from a file", comment: "What's New: 0.10.0 change title"),
                     detail: String(localized: "Install an extension's .apk file, or an Aidoku .aix file, from Files, in Extensions.", comment: "What's New: 0.10.0 change")
