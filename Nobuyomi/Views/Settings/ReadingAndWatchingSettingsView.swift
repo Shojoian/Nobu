@@ -28,13 +28,18 @@ struct ReadingAndWatchingSettingsView: View {
                 Toggle("Force Landscape", isOn: $preferences.forcesLandscape)
                 Toggle("Episodes and Comments Under the Video", isOn: $preferences.showsPanelUnderVideo)
                 Toggle("Vertical Videos in the Swipe Feed", isOn: $preferences.opensVerticalInFeed)
+                Picker("Swipe Feed Preloads", selection: $preferences.feedPreloadCount) {
+                    ForEach(PlaybackPreferences.feedPreloadChoices, id: \.self) { count in
+                        Text(count == 0 ? String(localized: "Off") : String(localized: "\(count) Episodes")).tag(count)
+                    }
+                }
                 Toggle("Subtitles in Picture in Picture", isOn: $preferences.subtitlesInPictureInPicture)
                 Toggle("Play Next Episode", isOn: $preferences.playsNext)
                 Toggle("Remember Server and Quality", isOn: $preferences.remembersQuality)
             } header: {
                 Text("Watching")
             } footer: {
-                Text("Force Landscape opens episodes in landscape and keeps them there however the phone is held; the player's rotate button still turns it. Held upright otherwise, the video sits at the top with its episodes and comments under it. A series with vertical videos, such as a short drama, moves to the swipe feed and opens there next time. The next episode starts five seconds after one ends. Subtitles in Picture in Picture draws subtitles from a separate file into the floating window with Apple's player; it starts more slowly and only from the button, not when you leave the app.")
+                Text("Force Landscape opens episodes in landscape and keeps them there however the phone is held; the player's rotate button still turns it. Held upright otherwise, the video sits at the top with its episodes and comments under it. A series with vertical videos, such as a short drama, moves to the swipe feed and opens there next time. The swipe feed gets the next episodes ready while you watch, so a swipe starts at once; more episodes use more data. The next episode starts five seconds after one ends. Subtitles in Picture in Picture draws subtitles from a separate file into the floating window with Apple's player; it starts more slowly and only from the button, not when you leave the app.")
             }
 
             Section {

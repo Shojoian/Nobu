@@ -11,6 +11,17 @@ these notes.
   Browse to add a repository.
 - After an update, a What's New screen shows once with the changes since the version you last
   opened.
+- The manga reader can turn pages with a slider instead of the arrows: Page Slider Instead of
+  Arrows, in Reader Settings.
+- The swipe feed gets the next 5 episodes ready while you watch, so a swipe starts at once.
+  Swipe Feed Preloads, in Settings > Reading and Watching, sets how many, or turns it off.
+- The swipe feed's progress bar moves through the episode when you drag it, and shows the time
+  while you do.
+
+### Fixes
+
+- The novel reader's chapter, settings and back buttons take taps again. Their glass took the
+  touches; the manga reader's buttons got the same fix.
 
 ## 0.9.1
 

@@ -548,44 +548,45 @@ private struct NovelReaderFooterView: View {
     var body: some View {
         HStack {
             if hasPrev {
-                Button(action: onPrevChapter) {
-                    Image(systemName: "backward.end.fill")
-                        .font(.body.weight(.semibold))
-                        .foregroundColor(.white)
-                }
-                .accessibilityLabel("Previous Chapter")
+                footerButton("backward.end.fill", font: .body.weight(.semibold), action: onPrevChapter)
+                    .accessibilityLabel("Previous Chapter")
             } else {
-                Color.clear.frame(width: 16, height: 16).accessibilityHidden(true)
+                Color.clear.frame(width: 44, height: 44).accessibilityHidden(true)
             }
 
             Spacer()
 
-            Button(action: onSettings) {
-                Image(systemName: "gearshape.fill")
-                    .font(.title3.weight(.semibold))
-                    .foregroundColor(.white)
-            }
-            .accessibilityLabel("Reader Settings")
+            footerButton("gearshape.fill", font: .title3.weight(.semibold), action: onSettings)
+                .accessibilityLabel("Reader Settings")
 
             Spacer()
 
             if hasNext {
-                Button(action: onNextChapter) {
-                    Image(systemName: "forward.end.fill")
-                        .font(.body.weight(.semibold))
-                        .foregroundColor(.white)
-                }
-                .accessibilityLabel("Next Chapter")
+                footerButton("forward.end.fill", font: .body.weight(.semibold), action: onNextChapter)
+                    .accessibilityLabel("Next Chapter")
             } else {
-                Color.clear.frame(width: 16, height: 16).accessibilityHidden(true)
+                Color.clear.frame(width: 44, height: 44).accessibilityHidden(true)
             }
         }
-        .padding(.horizontal, 24)
-        .padding(.vertical, 14)
-        .nobuGlass(in: Capsule())
+        .padding(.horizontal, 12)
+        .padding(.vertical, 4)
+        // Interactive glass on the bar would take the touches meant for its buttons.
+        .nobuGlass(in: Capsule(), interactive: false)
         .environment(\.colorScheme, .dark)
         .padding(.horizontal, 20)
         .padding(.bottom, safeAreaBottom)
+    }
+
+    /// A whole 44-point square takes the tap, not only the symbol's strokes.
+    private func footerButton(_ systemName: String, font: Font, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: systemName)
+                .font(font)
+                .foregroundColor(.white)
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 }
 

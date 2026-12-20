@@ -163,13 +163,11 @@ struct FeedPlayerView: View {
                 .padding(.horizontal, 16)
                 .padding(.bottom, 10)
                 if isCurrent {
-                    ProgressView(value: playback.progress)
-                        .tint(.white)
+                    FeedScrubber(playback: playback)
                         .padding(.horizontal, 16)
-                        .padding(.bottom, 24)
-                        .accessibilityLabel(Text("Progress"))
+                        .padding(.bottom, 16)
                 } else {
-                    Color.clear.frame(height: 28)
+                    Color.clear.frame(height: 36)
                 }
             }
         }
@@ -351,7 +349,7 @@ struct FeedPlayerView: View {
             withAnimation { self.current = episodes[index + 1].url }
         }
         ExtensionHistory.shared.record(source, entry: entry, item: item)
-        await playback.play(item, source: source, entry: entry, episodes: episodes)
+        await playback.play(item, source: source, entry: entry, episodes: episodes, preloading: preferences.feedPreloadCount)
     }
 
     /// Fills the screen or skips ahead, as Settings > Reading and Watching says.
@@ -392,6 +390,8 @@ final class FeedPlayback {
     private(set) var player: AVPlayer?
     private(set) var episodeURL: String?
     private(set) var progress: Double = 0
+    /// The episode's length in seconds, once known.
+    private(set) var duration: Double = 0
     var fills = false
     /// Picture in picture can start: the device has it and a video is on screen.
     private(set) var canPictureInPicture = false
@@ -407,6 +407,9 @@ final class FeedPlayback {
     @ObservationIgnored private var markedWatched = false
     /// Keeps the video playing in a floating window over other apps, or over the rest of Nobuyomi.
     @ObservationIgnored private var pictureInPicture: AVPictureInPictureController?
+    /// Episodes after the one on screen, with their stream found and a few seconds loaded.
+    @ObservationIgnored private var preloaded: [String: AVPlayer] = [:]
+    @ObservationIgnored private var preloadTask: Task<Void, Never>?
 
     private nonisolated enum Failure: LocalizedError {
         case noVideo
@@ -414,23 +417,24 @@ final class FeedPlayback {
         var errorDescription: String? { String(localized: "This episode has no video the feed can play.") }
     }
 
-    func play(_ item: ExtensionItem, source: ExtensionSource, entry: ExtensionEntry, episodes: [ExtensionItem]) async {
-        stop()
+    func play(
+        _ item: ExtensionItem, source: ExtensionSource, entry: ExtensionEntry, episodes: [ExtensionItem],
+        preloading count: Int = 0
+    ) async {
+        stopCurrent()
         episodeURL = item.url
         context = (source, entry, item)
         state = .loading
-        let loader = ExtensionVideoStreamLoader(source: source, episodes: episodes)
         do {
-            let videos = try await loader.videos(
-                for: entry.asAnime(episodes: episodes),
-                episode: item.asEpisode,
-                operation: PluginNetworkOperation(purpose: .foregroundReading, operationID: UUID())
-            )
-            guard !Task.isCancelled, episodeURL == item.url else { return }
-            guard let video = loader.initialVideo(among: videos), let url = URL(string: video.url) else { throw Failure.noVideo }
-            let options: [String: Any] = video.headers.map { ["AVURLAssetHTTPHeaderFieldsKey": $0] } ?? [:]
-            let playerItem = AVPlayerItem(asset: AVURLAsset(url: url, options: options))
-            let player = AVPlayer(playerItem: playerItem)
+            let player: AVPlayer
+            if let ready = preloaded.removeValue(forKey: item.url) {
+                player = ready
+            } else {
+                player = try await Self.makePlayer(for: item, source: source, entry: entry, episodes: episodes)
+            }
+            guard !Task.isCancelled, episodeURL == item.url, let playerItem = player.currentItem else { return }
+            // What a preloaded item buffered ahead is kept; from here it buffers as much as it likes.
+            playerItem.preferredForwardBufferDuration = 0
             observe(player, playerItem)
             if let saved = ExtensionReadState.position(source, entry.url, item), saved > 5 {
                 await player.seek(to: CMTime(seconds: Double(saved), preferredTimescale: 600))
@@ -442,10 +446,62 @@ final class FeedPlayback {
             self.player = player
             player.play()
             state = .playing
+            preload(after: item, count: count, source: source, entry: entry, episodes: episodes)
         } catch {
             guard !Task.isCancelled, episodeURL == item.url else { return }
             state = .failed(error.localizedDescription)
+            preload(after: item, count: count, source: source, entry: entry, episodes: episodes)
         }
+    }
+
+    /// A paused player for `item`, with its stream found and its item loading.
+    private static func makePlayer(
+        for item: ExtensionItem, source: ExtensionSource, entry: ExtensionEntry, episodes: [ExtensionItem]
+    ) async throws -> AVPlayer {
+        let loader = ExtensionVideoStreamLoader(source: source, episodes: episodes)
+        let videos = try await loader.videos(
+            for: entry.asAnime(episodes: episodes),
+            episode: item.asEpisode,
+            operation: PluginNetworkOperation(purpose: .foregroundReading, operationID: UUID())
+        )
+        guard let video = loader.initialVideo(among: videos), let url = URL(string: video.url) else { throw Failure.noVideo }
+        let options: [String: Any] = video.headers.map { ["AVURLAssetHTTPHeaderFieldsKey": $0] } ?? [:]
+        let playerItem = AVPlayerItem(asset: AVURLAsset(url: url, options: options))
+        // A few seconds are enough for a waiting episode to start at once.
+        playerItem.preferredForwardBufferDuration = 6
+        let player = AVPlayer(playerItem: playerItem)
+        player.pause()
+        return player
+    }
+
+    /// Gets the `count` episodes after `item` ready, one at a time so the extension isn't flooded, and
+    /// lets go of any others.
+    private func preload(
+        after item: ExtensionItem, count: Int, source: ExtensionSource, entry: ExtensionEntry, episodes: [ExtensionItem]
+    ) {
+        preloadTask?.cancel()
+        let wanted = Self.episodesToPreload(after: item.url, count: count, in: episodes)
+        let keys = Set(wanted.map(\.url))
+        for key in preloaded.keys where !keys.contains(key) {
+            preloaded.removeValue(forKey: key)?.replaceCurrentItem(with: nil)
+        }
+        let missing = wanted.filter { preloaded[$0.url] == nil }
+        guard !missing.isEmpty else { return }
+        preloadTask = Task { [weak self] in
+            for episode in missing {
+                guard !Task.isCancelled else { return }
+                // One that can't be got ready now loads when it scrolls into view.
+                guard let player = try? await Self.makePlayer(for: episode, source: source, entry: entry, episodes: episodes),
+                      !Task.isCancelled, let self else { continue }
+                preloaded[episode.url] = player
+            }
+        }
+    }
+
+    /// The episodes after `url`, in watching order, that the feed gets ready.
+    nonisolated static func episodesToPreload(after url: String, count: Int, in episodes: [ExtensionItem]) -> [ExtensionItem] {
+        guard count > 0, let index = episodes.firstIndex(where: { $0.url == url }) else { return [] }
+        return Array(episodes.dropFirst(index + 1).prefix(count))
     }
 
     func togglePause() {
@@ -483,13 +539,31 @@ final class FeedPlayback {
         }
     }
 
+    /// Moves to `fraction` of the episode, as the scrubber sets it.
+    func seek(toFraction fraction: Double) {
+        guard let player, duration > 0 else { return }
+        let target = min(max(fraction, 0), 1) * duration
+        progress = target / duration
+        player.seek(to: CMTime(seconds: target, preferredTimescale: 600), toleranceBefore: .zero, toleranceAfter: .zero)
+    }
+
     func skip(by seconds: Double) {
         guard let player else { return }
         let target = max(player.currentTime().seconds + seconds, 0)
         player.seek(to: CMTime(seconds: target, preferredTimescale: 600))
     }
 
+    /// Stops the episode on screen and lets go of the episodes waiting after it.
     func stop() {
+        stopCurrent()
+        preloadTask?.cancel()
+        preloadTask = nil
+        for player in preloaded.values { player.replaceCurrentItem(with: nil) }
+        preloaded = [:]
+    }
+
+    /// Stops the episode on screen. Episodes got ready after it stay ready.
+    private func stopCurrent() {
         save()
         if let timeObserver { player?.removeTimeObserver(timeObserver) }
         if let endObserver { NotificationCenter.default.removeObserver(endObserver) }
@@ -505,6 +579,7 @@ final class FeedPlayback {
         episodeURL = nil
         context = nil
         progress = 0
+        duration = 0
         lastSaved = 0
         markedWatched = false
         state = .idle
@@ -530,6 +605,7 @@ final class FeedPlayback {
 
     private func tick(_ seconds: Double) {
         guard seconds.isFinite, let duration = player?.currentItem?.duration.seconds, duration.isFinite, duration > 0 else { return }
+        self.duration = duration
         progress = min(max(seconds / duration, 0), 1)
         if abs(seconds - lastSaved) >= 5 { save() }
         if !markedWatched, seconds >= duration * 0.9 { markWatched() }
@@ -553,6 +629,54 @@ final class FeedPlayback {
         let media = ExtensionReadState.media(context.source, context.entry.url)
         let key = context.item.url
         Task { try? await ExtensionServices.progress?.savePosition(media: media, chapterKey: key, position: seconds) }
+    }
+}
+
+/// The feed's progress bar, which also moves through the episode: drag it and let go. The times
+/// show while dragging.
+private struct FeedScrubber: View {
+    let playback: FeedPlayback
+
+    @State private var dragged: Double?
+
+    var body: some View {
+        VStack(spacing: 2) {
+            if let dragged, playback.duration > 0 {
+                Text("\(Self.time(dragged * playback.duration)) / \(Self.time(playback.duration))")
+                    .font(.footnote.weight(.semibold).monospacedDigit())
+                    .foregroundStyle(.white)
+                    .shadow(color: .black.opacity(0.5), radius: 2)
+                    .transition(.opacity)
+            }
+            Slider(
+                value: Binding(get: { dragged ?? playback.progress }, set: { dragged = $0 }),
+                in: 0...1
+            ) { editing in
+                if !editing, let dragged {
+                    playback.seek(toFraction: dragged)
+                    self.dragged = nil
+                }
+            }
+            .tint(.white)
+            .disabled(playback.duration <= 0)
+            .accessibilityLabel(Text("Progress"))
+            .accessibilityValue(Text(Self.time(playback.progress * playback.duration)))
+        }
+        .animation(.easeOut(duration: 0.15), value: dragged == nil)
+    }
+
+    private static func time(_ seconds: Double) -> String { FeedScrubberTime.format(seconds) }
+}
+
+/// A time on the feed's scrubber, such as 1:15 or 1:02:05.
+nonisolated enum FeedScrubberTime {
+    static func format(_ seconds: Double) -> String {
+        guard seconds.isFinite, seconds > 0 else { return "0:00" }
+        let total = Int(seconds.rounded(.down))
+        let hours = total / 3600, minutes = total % 3600 / 60, secs = total % 60
+        return hours > 0
+            ? String(format: "%d:%02d:%02d", hours, minutes, secs)
+            : String(format: "%d:%02d", minutes, secs)
     }
 }
 

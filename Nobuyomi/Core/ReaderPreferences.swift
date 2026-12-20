@@ -43,6 +43,8 @@ final class ReaderPreferences {
     var skipsDuplicates: Bool { didSet { defaults.set(skipsDuplicates, forKey: Keys.skipsDuplicates) } }
     var keepsScreenOn: Bool { didSet { defaults.set(keepsScreenOn, forKey: Keys.awake) } }
     var showsPageNumber: Bool { didSet { defaults.set(showsPageNumber, forKey: Keys.pageNumber) } }
+    /// The reader's footer turns pages with a slider instead of the arrows.
+    var usesPageSlider: Bool { didSet { defaults.set(usesPageSlider, forKey: Keys.pageSlider) } }
     var colorFilter: ColorFilter { didSet { defaults.set(colorFilter.rawValue, forKey: Keys.filter) } }
     /// 0 is the screen's own brightness.
     var dimming: Double { didSet { defaults.set(dimming, forKey: Keys.dimming) } }
@@ -66,6 +68,7 @@ final class ReaderPreferences {
         static let skipsDuplicates = "nobu_reader_skips_duplicates"
         static let awake = "nobu_reader_keeps_screen_on"
         static let pageNumber = "nobu_reader_page_number"
+        static let pageSlider = "nobu_reader_page_slider"
         static let filter = "nobu_reader_color_filter"
         static let dimming = "nobu_reader_dimming"
         static let warmth = "nobu_reader_warmth"
@@ -86,6 +89,7 @@ final class ReaderPreferences {
         skipsDuplicates = defaults.bool(forKey: Keys.skipsDuplicates)
         keepsScreenOn = defaults.object(forKey: Keys.awake) as? Bool ?? true
         showsPageNumber = defaults.bool(forKey: Keys.pageNumber)
+        usesPageSlider = defaults.bool(forKey: Keys.pageSlider)
         colorFilter = defaults.string(forKey: Keys.filter).flatMap(ColorFilter.init(rawValue:)) ?? .none
         dimming = defaults.double(forKey: Keys.dimming)
         warmth = defaults.double(forKey: Keys.warmth)
@@ -270,6 +274,7 @@ struct ReaderDisplaySections: View {
             Toggle("Rotate Wide Pages", isOn: $preferences.rotatesWidePages)
             Toggle("Keep Screen On", isOn: $preferences.keepsScreenOn)
             Toggle("Always Show Page Number", isOn: $preferences.showsPageNumber)
+            Toggle("Page Slider Instead of Arrows", isOn: $preferences.usesPageSlider)
         } header: {
             Text("Pages")
         } footer: {

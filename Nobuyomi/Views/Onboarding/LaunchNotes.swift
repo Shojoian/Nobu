@@ -60,6 +60,21 @@ nonisolated enum LaunchNotes {
                     symbol: "sparkles",
                     title: String(localized: "Welcome and What's New", comment: "What's New: 0.9.2 change title"),
                     detail: String(localized: "A new install opens with a short welcome, and after an update this screen shows what changed.", comment: "What's New: 0.9.2 change")
+                ),
+                ReleaseNote(
+                    symbol: "slider.horizontal.below.rectangle",
+                    title: String(localized: "Page slider", comment: "What's New: 0.9.2 change title"),
+                    detail: String(localized: "The manga reader can turn pages with a slider instead of the arrows. Turn it on in Reader Settings.", comment: "What's New: 0.9.2 change")
+                ),
+                ReleaseNote(
+                    symbol: "play.square.stack",
+                    title: String(localized: "Smoother swipe feed", comment: "What's New: 0.9.2 change title"),
+                    detail: String(localized: "The feed gets the next 5 episodes ready while you watch, and its progress bar moves through the episode when you drag it. Change how many in Reading and Watching.", comment: "What's New: 0.9.2 change")
+                ),
+                ReleaseNote(
+                    symbol: "text.book.closed",
+                    title: String(localized: "Novel reader buttons", comment: "What's New: 0.9.2 change title"),
+                    detail: String(localized: "The novel reader's chapter and settings buttons take taps again.", comment: "What's New: 0.9.2 change")
                 )
             ]),
             ReleaseNotes(version: "0.9.1", notes: [

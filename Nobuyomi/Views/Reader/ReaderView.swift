@@ -205,6 +205,8 @@ struct ReaderView: View {
                         onNextChapter: { viewModel.goToNextChapter() },
                         onPrevPage: { turnPage(forward: false) },
                         onNextPage: { turnPage(forward: true) },
+                        usesPageSlider: preferences.usesPageSlider,
+                        onGoToPage: { viewModel.goToPage($0) },
                         onSettings: { showSettings.toggle() }
                     )
                 }
@@ -743,7 +745,7 @@ private struct ReaderHeaderView: View {
             }
             .foregroundColor(.white)
             .padding(.horizontal, 2)
-            .nobuGlass(in: Capsule())
+            .nobuGlass(in: Capsule(), interactive: false)
             .environment(\.colorScheme, .dark)
         }
         .padding(.horizontal)
@@ -767,9 +769,11 @@ struct ReaderBackButton: View {
                 .font(.body.weight(.bold))
                 .foregroundColor(.white)
                 .frame(width: 44, height: 44)
-                .nobuGlass(in: Circle())
+                .nobuGlass(in: Circle(), interactive: false)
+                .contentShape(Circle())
                 .environment(\.colorScheme, .dark)
         }
+        .buttonStyle(.plain)
         .accessibilityLabel("Close Reader")
     }
 }
@@ -793,6 +797,49 @@ struct ReaderHeaderTitles: View {
     }
 }
 
+/// The footer's page slider: drag to a page and let go to open it. Right to left reading puts the
+/// first page on the right.
+private struct ReaderPageSlider: View {
+    let index: Int
+    let total: Int
+    let isRightToLeft: Bool
+    let onChange: (Int) -> Void
+
+    /// The page under the thumb while dragging; `nil` follows the reader.
+    @State private var dragged: Double?
+
+    private var shown: Int { dragged.map { Int($0.rounded()) } ?? index }
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Slider(
+                value: Binding(
+                    get: { dragged ?? Double(index) },
+                    set: { dragged = $0 }
+                ),
+                in: 0...Double(max(total - 1, 1)),
+                step: 1
+            ) { editing in
+                if !editing, let dragged {
+                    onChange(Int(dragged.rounded()))
+                    self.dragged = nil
+                }
+            }
+            .tint(.white)
+            .environment(\.layoutDirection, isRightToLeft ? .rightToLeft : .leftToRight)
+            .accessibilityLabel(Text("Page"))
+            .accessibilityValue(Text("\(shown + 1) of \(total)"))
+
+            Text("\(shown + 1) / \(total)")
+                .font(.subheadline.weight(.bold).monospacedDigit())
+                .foregroundColor(.white)
+                .frame(minWidth: 64, alignment: .trailing)
+                .accessibilityHidden(true)
+        }
+        .padding(.horizontal, 4)
+    }
+}
+
 private struct ReaderFooterView: View {
     let displayIndex: Int
     let displayTotal: Int
@@ -806,6 +853,9 @@ private struct ReaderFooterView: View {
     let onNextChapter: () -> Void
     let onPrevPage: () -> Void
     let onNextPage: () -> Void
+    /// Pages turn with a slider instead of the arrows (Reader Settings).
+    let usesPageSlider: Bool
+    let onGoToPage: (Int) -> Void
     let onSettings: () -> Void
 
     private var canGoBack: Bool { displayIndex > 0 }
@@ -821,27 +871,36 @@ private struct ReaderFooterView: View {
                     isAvailable: isRightToLeft ? hasNext : hasPrev,
                     action: isRightToLeft ? onNextChapter : onPrevChapter
                 )
-                Spacer(minLength: 0)
-                pageButton(
-                    systemName: "chevron.left",
-                    label: isRightToLeft ? String(localized: "Next Page") : String(localized: "Previous Page"),
-                    isEnabled: isRightToLeft ? canGoForward : canGoBack,
-                    action: isRightToLeft ? onNextPage : onPrevPage
-                )
-                Text("\(displayTotal == 0 ? 0 : displayIndex + 1) / \(displayTotal)")
-                    .font(.subheadline.weight(.bold).monospacedDigit())
-                    .foregroundColor(.white)
-                    .frame(minWidth: 72, alignment: .center)
-                    .accessibilityLabel(
-                        "Page \(displayTotal == 0 ? 0 : displayIndex + 1) of \(displayTotal)"
+                if usesPageSlider, displayTotal > 1 {
+                    ReaderPageSlider(
+                        index: displayIndex,
+                        total: displayTotal,
+                        isRightToLeft: isRightToLeft,
+                        onChange: onGoToPage
                     )
-                pageButton(
-                    systemName: "chevron.right",
-                    label: isRightToLeft ? String(localized: "Previous Page") : String(localized: "Next Page"),
-                    isEnabled: isRightToLeft ? canGoBack : canGoForward,
-                    action: isRightToLeft ? onPrevPage : onNextPage
-                )
-                Spacer(minLength: 0)
+                } else {
+                    Spacer(minLength: 0)
+                    pageButton(
+                        systemName: "chevron.left",
+                        label: isRightToLeft ? String(localized: "Next Page") : String(localized: "Previous Page"),
+                        isEnabled: isRightToLeft ? canGoForward : canGoBack,
+                        action: isRightToLeft ? onNextPage : onPrevPage
+                    )
+                    Text("\(displayTotal == 0 ? 0 : displayIndex + 1) / \(displayTotal)")
+                        .font(.subheadline.weight(.bold).monospacedDigit())
+                        .foregroundColor(.white)
+                        .frame(minWidth: 72, alignment: .center)
+                        .accessibilityLabel(
+                            "Page \(displayTotal == 0 ? 0 : displayIndex + 1) of \(displayTotal)"
+                        )
+                    pageButton(
+                        systemName: "chevron.right",
+                        label: isRightToLeft ? String(localized: "Previous Page") : String(localized: "Next Page"),
+                        isEnabled: isRightToLeft ? canGoBack : canGoForward,
+                        action: isRightToLeft ? onPrevPage : onNextPage
+                    )
+                    Spacer(minLength: 0)
+                }
                 chapterButton(
                     systemName: "forward.end.fill",
                     label: isRightToLeft ? String(localized: "Previous Chapter") : String(localized: "Next Chapter"),
@@ -902,7 +961,8 @@ private struct ReaderFooterView: View {
                     .font(.system(size: 15, weight: .semibold))
                     .foregroundColor(.white)
                     .frame(width: 44, height: 44)
-                    .nobuGlass(in: Circle())
+                    .nobuGlass(in: Circle(), interactive: false)
+                    .contentShape(Circle())
             }
             .accessibilityLabel(label)
         } else {
