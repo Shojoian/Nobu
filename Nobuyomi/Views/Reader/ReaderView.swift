@@ -23,6 +23,7 @@ struct ReaderView: View {
     @Environment(\.readerComments) private var readerComments
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.colorScheme) private var colorScheme
 
     /// The route owns the reader; this view only draws it and reports what the route asked to be told.
     init(
@@ -123,7 +124,9 @@ struct ReaderView: View {
 
     private func readerBody(safeAreaBottom: CGFloat) -> some View {
         ZStack {
-            Color.black.ignoresSafeArea()
+            // Loading and errors keep black, which their white text is drawn for.
+            (viewModel.loadPhase == .content ? preferences.background.color(dark: colorScheme == .dark) : .black)
+                .ignoresSafeArea()
 
             switch viewModel.loadPhase {
             case .idle, .loading:

@@ -111,12 +111,13 @@ final class MangaContinuousCollectionViewController: UIViewController,
         self.onToggleUI = onToggleUI
         collectionView = UICollectionView(frame: .zero, collectionViewLayout: layout)
         super.init(nibName: nil, bundle: nil)
-        collectionView.backgroundColor = .black
+        let background = ReaderPreferences.shared.background.dynamicColor
+        collectionView.backgroundColor = background
         collectionView.showsVerticalScrollIndicator = false
         collectionView.showsHorizontalScrollIndicator = false
         collectionView.contentInsetAdjustmentBehavior = .never
         collectionView.isScrollEnabled = false
-        scrollView.backgroundColor = .black
+        scrollView.backgroundColor = background
         scrollView.showsVerticalScrollIndicator = false
         scrollView.showsHorizontalScrollIndicator = false
         scrollView.contentInsetAdjustmentBehavior = .never
@@ -985,7 +986,7 @@ private final class MangaContinuousHostingCell: UICollectionViewCell {
     override init(frame: CGRect) {
         super.init(frame: frame)
         contentView.clipsToBounds = true
-        contentView.backgroundColor = .black
+        contentView.backgroundColor = ReaderPreferences.shared.background.dynamicColor
     }
 
     @available(*, unavailable)

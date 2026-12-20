@@ -340,3 +340,22 @@ struct KuraSimilarTitlesTests {
         #expect(!SimilarTitles.isSameTitle(media, "  "))
     }
 }
+
+@Suite("Reader background")
+@MainActor
+struct KuraReaderBackgroundTests {
+    @Test func theBackgroundIsKeptAndFollowsAppearanceWhenAsked() throws {
+        let suite = "KuraReaderBackgroundTests"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defaults.removePersistentDomain(forName: suite)
+        defer { defaults.removePersistentDomain(forName: suite) }
+
+        let preferences = ReaderPreferences(defaults: defaults)
+        #expect(preferences.background == .black)
+        preferences.background = .system
+        #expect(ReaderPreferences(defaults: defaults).background == .system)
+        #expect(ReaderBackground.system.uiColor(dark: true) == .black)
+        #expect(ReaderBackground.system.uiColor(dark: false) == .white)
+        #expect(ReaderBackground.white.uiColor(dark: true) == .white)
+    }
+}

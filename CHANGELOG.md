@@ -47,6 +47,11 @@ these notes.
   folder (or a ComicInfo.xml in its first chapter) gives its title, author, description, tags and
   status, and a chapter's ComicInfo.xml gives its name, number and translator.
 
+### Reading
+
+- The manga reader's background can be black, gray, white, or follow Light and Dark Mode: Background,
+  in Reader Settings.
+
 ### Watching
 
 - Shaders and mpv Settings, in Settings > Reading and Watching, for the second video engine: copy
