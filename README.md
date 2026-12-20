@@ -37,6 +37,8 @@ reads, and it hosts no content.
 * **Upcoming**, when the next chapters are likely, and **Statistics**.
 * History with resume, and an Incognito Mode that leaves none.
 * Your own covers, from Photos or a page in the reader, pins, notes, and a warning about doubles.
+* Edit a title's name, author, description, tags and status; hidden categories; and search with
+  `author:`, `src:`, `tag:`, `status:` and `-` to leave words out.
 
 ### Extensions
 
@@ -44,7 +46,7 @@ reads, and it hosts no content.
   repository without a key asks before each install.
 * JavaScript and TypeScript extensions too, added the same way, in four formats for manga, anime and
   novels, with their own settings.
-* Popular, latest and search, with each source's own search filters.
+* Popular, latest and search, with each source's own search filters, and searches you save as chips.
 * One search across every extension, and **Global**, which shows which of your extensions have a title.
 * Each extension's own settings, language filters, pinned sources, and updates one by one or all at once.
 * Install an extension from an `.apk` file in Files, turn a repository off without removing it, let

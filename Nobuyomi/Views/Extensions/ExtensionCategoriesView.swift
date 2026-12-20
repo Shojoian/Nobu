@@ -97,12 +97,29 @@ struct ExtensionCategoryManagerView: View {
                     } label: {
                         HStack {
                             Text(category.name)
-                                .foregroundStyle(.primary)
+                                .foregroundStyle(category.isHidden ? .secondary : .primary)
+                            if category.isHidden {
+                                Image(systemName: "eye.slash")
+                                    .foregroundStyle(.secondary)
+                                    .accessibilityLabel(Text("Hidden"))
+                            }
                             Spacer()
                             Text("\(library.titles.filter { $0.categories?.contains(category.id) == true }.count)")
                                 .foregroundStyle(.secondary)
                                 .monospacedDigit()
                         }
+                    }
+                    .swipeActions(edge: .leading) {
+                        Button {
+                            library.setCategory(category.id, hidden: !category.isHidden)
+                        } label: {
+                            if category.isHidden {
+                                Label("Show", systemImage: "eye")
+                            } else {
+                                Label("Hide", systemImage: "eye.slash")
+                            }
+                        }
+                        .tint(.indigo)
                     }
                 }
                 .onMove { library.moveCategories($0, to: $1) }
@@ -110,7 +127,7 @@ struct ExtensionCategoryManagerView: View {
                     for id in offsets.map({ library.categories[$0].id }) { library.deleteCategory(id) }
                 }
             } footer: {
-                Text("Deleting a category keeps its titles in the Library. Tap one to rename it.")
+                Text("Deleting a category keeps its titles in the Library. Tap one to rename it, or swipe right to hide it: a hidden category leaves the Library's row, and titles only in hidden categories leave the list of all titles.")
             }
             Section {
                 HStack {

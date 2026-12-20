@@ -27,6 +27,9 @@ struct ExtensionSourceView: View {
     @State private var pins = SourcePins.shared
     @State private var browserPage: BrowserPage?
     @State private var customization = CustomizationPreferences.shared
+    @State private var savedSearches = SavedSearches.shared
+    @State private var namingSearch = false
+    @State private var searchName = ""
 
     /// How this source's titles show: picked in its More menu, or the default from Settings.
     private var layout: SourceLayout { customization.layout(for: source) }
@@ -55,6 +58,9 @@ struct ExtensionSourceView: View {
                 Task { await reload() }
             }
             .padding(.top, 8)
+            if !savedSearches.searches(for: source).isEmpty {
+                savedSearchChips
+            }
             if mode == .search, !filters.isEmpty {
                 Button {
                     filters = []
@@ -164,6 +170,14 @@ struct ExtensionSourceView: View {
                         Label("Layout", systemImage: layout.systemImage)
                     }
                     .pickerStyle(.menu)
+                    if mode == .search, !query.trimmingCharacters(in: .whitespaces).isEmpty || !filters.isEmpty {
+                        Button {
+                            searchName = query.trimmingCharacters(in: .whitespaces)
+                            namingSearch = true
+                        } label: {
+                            Label("Save This Search", systemImage: "bookmark")
+                        }
+                    }
                     Button {
                         pins.toggle(source)
                     } label: {
@@ -183,6 +197,15 @@ struct ExtensionSourceView: View {
                     Label("More", systemImage: "ellipsis.circle")
                 }
             }
+        }
+        .alert("Save This Search", isPresented: $namingSearch) {
+            TextField("Name", text: $searchName)
+            Button("Save") {
+                savedSearches.save(name: searchName, query: query, filters: filters, for: source)
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("It shows under the search field, with its filters.")
         }
         .sheet(isPresented: $showingFilters) {
             ExtensionFilterView(source: source, applied: $filters) {
@@ -225,6 +248,39 @@ struct ExtensionSourceView: View {
             }
         }
         .refreshable { await reload() }
+    }
+
+    /// The searches saved for this source: a tap runs one again, holding one removes it.
+    private var savedSearchChips: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                ForEach(savedSearches.searches(for: source)) { search in
+                    Button {
+                        query = search.query
+                        filters = search.filters
+                        if mode == .search {
+                            Task { await reload() }
+                        } else {
+                            // Changing the mode loads the list.
+                            mode = .search
+                        }
+                    } label: {
+                        Label(search.name, systemImage: "bookmark")
+                            .font(.subheadline)
+                    }
+                    .buttonStyle(.bordered)
+                    .buttonBorderShape(.capsule)
+                    .contextMenu {
+                        Button(role: .destructive) {
+                            savedSearches.remove(search, for: source)
+                        } label: {
+                            Label("Remove", systemImage: "trash")
+                        }
+                    }
+                }
+            }
+            .padding(.horizontal)
+        }
     }
 
     /// Shows the list as it was earlier in this launch, if it was loaded. Searches always ask again.

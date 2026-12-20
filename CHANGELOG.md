@@ -33,6 +33,10 @@ these notes.
 - Library search understands `author:`, `artist:`, `src:` (with `src:local` for your own files),
   `tag:`, `status:`, `title:` and `notes:`, a `-` in front to leave out what matches, and "quotes"
   to keep words together, as in `tag:"slice of life" -tag:horror`.
+- A category can be hidden: swipe it to the right in Categories. It leaves the Library's row of
+  categories, and titles only in hidden categories leave the list of all titles.
+- Save This Search, in a source's More menu after a search, keeps its words and filters as a chip
+  under the source's search field. Tap the chip to run it again, or hold it to remove it.
 
 ## 0.9.2
 

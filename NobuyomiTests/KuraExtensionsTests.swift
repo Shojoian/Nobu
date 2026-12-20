@@ -154,3 +154,45 @@ struct KuraLibraryTests {
         #expect(LibrarySearch.tokens("tag:\"slice of life\" -x") == ["tag:\"slice of life\"", "-x"])
     }
 }
+
+@Suite("Saved searches and hidden categories")
+@MainActor
+struct KuraSearchAndCategoryTests {
+    private let source = ExtensionSource(
+        id: "test.source", name: "Paper Shelf", lang: "en", kind: .manga, packageName: "test", supportsLatest: true, baseUrl: nil
+    )
+
+    @Test func searchesAreSavedPerSourceAndReplacedByName() throws {
+        let suite = "KuraSearchAndCategoryTests.saved"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defaults.removePersistentDomain(forName: suite)
+        defer { defaults.removePersistentDomain(forName: suite) }
+
+        let saved = SavedSearches(defaults: defaults)
+        let filter = ExtensionFilter(type: "checkbox", name: "Completed", values: [], checked: true, children: [])
+        #expect(saved.save(name: "  ", query: "moon", filters: [], for: source) == nil)
+        #expect(saved.save(name: "Moon", query: "", filters: [], for: source) == nil)
+        saved.save(name: "Moon", query: "moon", filters: [], for: source)
+        saved.save(name: "moon", query: "moon garden", filters: [filter], for: source)
+        let again = SavedSearches(defaults: defaults).searches(for: source)
+        #expect(again.count == 1)
+        #expect(again.first?.query == "moon garden")
+        #expect(again.first?.filters == [filter])
+        saved.remove(try #require(again.first), for: source)
+        #expect(SavedSearches(defaults: defaults).searches(for: source).isEmpty)
+    }
+
+    @Test func aTitleOnlyInHiddenCategoriesIsHidden() {
+        let entry = ExtensionEntry(
+            url: "/a", title: "A", thumbnailUrl: nil, author: nil, artist: nil, description: nil,
+            genres: [], status: 0, initialized: true, memo: nil
+        )
+        var title = SavedTitle(source: source, entry: entry, dateAdded: Date())
+        #expect(!ExtensionLibrary.isHidden(title, hiddenIDs: ["h"]))
+        title.categories = ["h"]
+        #expect(ExtensionLibrary.isHidden(title, hiddenIDs: ["h"]))
+        title.categories = ["h", "shown"]
+        #expect(!ExtensionLibrary.isHidden(title, hiddenIDs: ["h"]))
+        #expect(!ExtensionLibrary.isHidden(title, hiddenIDs: []))
+    }
+}

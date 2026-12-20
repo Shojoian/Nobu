@@ -218,9 +218,10 @@ struct ExtensionLibraryView: View {
 
     private var titles: [SavedTitle] {
         let search = LibrarySearch(query)
+        let hiddenIDs = Set(library.categories.filter(\.isHidden).map(\.id))
         let shown = library.titles
             .filter { kind.admits($0.source) }
-            .filter { category == nil || inCategory($0, category ?? "") }
+            .filter { category == nil ? !ExtensionLibrary.isHidden($0, hiddenIDs: hiddenIDs) : inCategory($0, category ?? "") }
             .filter { search.isEmpty || search.matches($0) }
             .filter { preferences.admits($0) }
             .sorted(by: preferences.sort.areInOrder)
@@ -394,7 +395,7 @@ struct ExtensionLibraryView: View {
                 if !library.categories.isEmpty, library.titles.contains(where: { $0.categories?.isEmpty ?? true }) {
                     categoryChip(String(localized: "Default"), id: Self.defaultCategory)
                 }
-                ForEach(library.categories) { category in
+                ForEach(library.categories.filter { !$0.isHidden }) { category in
                     categoryChip(category.name, id: category.id)
                 }
             }

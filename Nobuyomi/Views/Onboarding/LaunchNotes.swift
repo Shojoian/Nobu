@@ -85,6 +85,11 @@ nonisolated enum LaunchNotes {
                     symbol: "magnifyingglass",
                     title: String(localized: "Sharper library search", comment: "What's New: 0.10.0 change title"),
                     detail: String(localized: "Search with author:, src:, tag: or status:, and put - in front of a word to leave it out.", comment: "What's New: 0.10.0 change")
+                ),
+                ReleaseNote(
+                    symbol: "bookmark",
+                    title: String(localized: "Saved searches and hidden categories", comment: "What's New: 0.10.0 change title"),
+                    detail: String(localized: "Save a source's search with its filters, and hide a category from the Library.", comment: "What's New: 0.10.0 change")
                 )
             ]),
             ReleaseNotes(version: "0.9.2", notes: [

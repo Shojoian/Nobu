@@ -63,6 +63,10 @@ nonisolated struct SavedTitle: Codable, Sendable, Identifiable, Hashable {
 nonisolated struct ExtensionCategory: Codable, Sendable, Identifiable, Hashable {
     let id: String
     var name: String
+    /// Kept out of the Library's category row, and its titles out of the list of all titles.
+    var hidden: Bool?
+
+    var isHidden: Bool { hidden == true }
 }
 
 /// The Library: titles saved with the heart on their page.
@@ -397,6 +401,22 @@ final class ExtensionLibrary {
         guard !trimmed.isEmpty, let index = categories.firstIndex(where: { $0.id == id }) else { return }
         categories[index].name = trimmed
         saveCategories()
+    }
+
+    func setCategory(_ id: String, hidden: Bool) {
+        guard let index = categories.firstIndex(where: { $0.id == id }) else { return }
+        categories[index].hidden = hidden ? true : nil
+        saveCategories()
+    }
+
+    /// Whether a title is only in hidden categories, so the Library leaves it out of all titles.
+    func isHidden(_ title: SavedTitle) -> Bool {
+        Self.isHidden(title, hiddenIDs: Set(categories.filter(\.isHidden).map(\.id)))
+    }
+
+    nonisolated static func isHidden(_ title: SavedTitle, hiddenIDs: Set<String>) -> Bool {
+        guard let ids = title.categories, !ids.isEmpty, !hiddenIDs.isEmpty else { return false }
+        return ids.allSatisfy { hiddenIDs.contains($0) }
     }
 
     func deleteCategory(_ id: String) {
