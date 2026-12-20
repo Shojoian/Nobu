@@ -19,7 +19,8 @@ these notes.
 - Aidoku sources: add an Aidoku source list in Extensions, as you add a repository, and its manga
   sources install, browse, search with their filters and read like any other source, with their own
   settings. They are WebAssembly, run on the device by WasmKit, and read pages with SwiftSoup. Sources
-  that draw their pages themselves or run JavaScript don't work yet.
+  that run JavaScript get JavaScriptCore and a hidden web view. Sources that draw their pages
+  themselves don't work yet.
 - Install from a File, in Extensions, installs an extension's `.apk` file, or an Aidoku source's `.aix` file, from Files. No repository
   vouches for it, so Kura asks before the first install, as for a repository without a signing key.
   Its row says it came from a file.
@@ -60,9 +61,10 @@ these notes.
 - Local Manga opens `.cbr`, `.rar`, `.cb7`, `.7z` and `.cbt` chapters too, with the archive reader
   that comes with iOS. The first page of one of these unpacks the whole chapter, so it can take a
   moment, and the rest then open at once.
-- Komga and Kavita in Settings > Trackers: sign in to your own server (Komga with its email and
-  password, Kavita with the API key from its settings), link a title to a series there, and reading
-  marks its books or chapters read on the server.
+- Komga, Kavita and Suwayomi in Settings > Trackers: sign in to your own server (Komga with its
+  email and password, Kavita with the API key from its settings, Suwayomi with only its address, or
+  a user name and password if it asks), link a title to a series there, and reading marks its books
+  or chapters read on the server.
 
 ### Sync
 
@@ -74,6 +76,9 @@ these notes.
 
 ### Reading
 
+- Webtoon for Long Pages, in Settings > Reading and Watching: a series with no mode of its own,
+  whose first pages are much taller than wide, switches to Webtoon while you're on its first pages.
+  It isn't kept for the series, so a mode you pick still comes first.
 - The manga reader's background can be black, gray, white, or follow Light and Dark Mode: Background,
   in Reader Settings.
 

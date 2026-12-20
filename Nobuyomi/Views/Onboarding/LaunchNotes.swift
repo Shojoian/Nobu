@@ -68,8 +68,13 @@ nonisolated enum LaunchNotes {
                 ),
                 ReleaseNote(
                     symbol: "server.rack",
-                    title: String(localized: "Komga and Kavita", comment: "What's New: 0.10.0 change title"),
+                    title: String(localized: "Komga, Kavita and Suwayomi", comment: "What's New: 0.10.0 change title"),
                     detail: String(localized: "Track your reading on your own server, in Settings > Trackers.", comment: "What's New: 0.10.0 change")
+                ),
+                ReleaseNote(
+                    symbol: "scroll",
+                    title: String(localized: "Webtoon for long pages", comment: "What's New: 0.10.0 change title"),
+                    detail: String(localized: "A series whose first pages are much taller than wide switches to Webtoon by itself.", comment: "What's New: 0.10.0 change")
                 ),
                 ReleaseNote(
                     symbol: "doc.zipper",

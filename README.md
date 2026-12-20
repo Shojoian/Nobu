@@ -50,8 +50,8 @@ reads, and it hosts no content.
 * JavaScript and TypeScript extensions too, added the same way, in four formats for manga, anime and
   novels, with their own settings.
 * Aidoku source lists too: their manga sources install, browse, search with their filters and read
-  like any other, with their own settings. Sources that draw their pages or run JavaScript don't work
-  yet.
+  like any other, with their own settings, JavaScript included. Sources that draw their pages don't
+  work yet.
 * Popular, latest and search, with each source's own search filters, and searches you save as chips.
 * A Feed of the newest titles from the sources and saved searches you choose.
 * One search across every extension, and **Global**, which shows which of your extensions have a title.
@@ -106,8 +106,8 @@ reads, and it hosts no content.
 
 * One backup file with everything, a copy every day, and restoring backups made by other apps (`.tachibk`).
 * Sync between your devices through a folder in Files, such as iCloud Drive, or a WebDAV server.
-* Progress tracking with the tracking services in Settings > Trackers, and with your own Komga or Kavita
-  server.
+* Progress tracking with the tracking services in Settings > Trackers, and with your own Komga, Kavita or
+  Suwayomi server.
 * App lock with Face ID, Touch ID or the passcode.
 
 ## Install
@@ -150,7 +150,7 @@ Local Anime/<Series>/<Episode>.mp4 (or .mkv, .webm, ...)
 
 Trackers only let registered apps sign in, and Kura has no registration of its own. **Settings >
 Trackers** lists where to register one (free), the redirect address to give, and a field for its client
-ID. Reopen the app after filling it in. Rich presence status works the same way. Komga and Kavita need no registration: they
+ID. Reopen the app after filling it in. Rich presence status works the same way. Komga, Kavita and Suwayomi need no registration: they
 sign in to your own server with its address and your account there.
 
 ## What doesn't work
