@@ -1,0 +1,88 @@
+# Builds the feature branch and runs its Aidoku tests, the live one with the list and source in
+# .github/probe/live.txt, then keeps what they printed in .github/probe/live-report.md.
+# Lives only on the tools/extension-formats branch.
+name: Aidoku live test
+
+on:
+  push:
+    branches: [tools/extension-formats]
+    paths: ['.github/probe/live.txt', '.github/workflows/aidoku-live.yml']
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Branch to test
+        default: feature/kura-extensions
+
+permissions:
+  contents: write
+
+jobs:
+  live:
+    runs-on: macos-26
+    timeout-minutes: 90
+    env:
+      PROJECT: Nobuyomi.xcodeproj
+      SCHEME: Nobuyomi
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: tools
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || 'feature/kura-extensions' }}
+          path: Nobuyomi
+          persist-credentials: false
+      - name: Resolve Swift packages
+        working-directory: Nobuyomi
+        run: |
+          set -o pipefail
+          xcodebuild -resolvePackageDependencies -project "$PROJECT" -scheme "$SCHEME" \
+            -clonedSourcePackagesDirPath "$GITHUB_WORKSPACE/SourcePackages" -skipPackagePluginValidation | tail -20
+      - name: Select a simulator
+        id: simulator
+        working-directory: Nobuyomi
+        run: echo "id=$(python3 .github/scripts/select_simulator.py)" >> "$GITHUB_OUTPUT"
+      - name: Build for testing
+        working-directory: Nobuyomi
+        env:
+          SIMULATOR_ID: ${{ steps.simulator.outputs.id }}
+        run: |
+          set -o pipefail
+          xcodebuild build-for-testing -project "$PROJECT" -scheme "$SCHEME" -configuration Debug \
+            -destination "platform=iOS Simulator,id=$SIMULATOR_ID" -derivedDataPath DerivedData \
+            -enableCodeCoverage NO -clonedSourcePackagesDirPath "$GITHUB_WORKSPACE/SourcePackages" \
+            -skipPackagePluginValidation DEVELOPMENT_TEAM= COMPILER_INDEX_STORE_ENABLE=NO > build.log 2>&1 || {
+              grep -E ': error: ' build.log | sort -u | head -60 > ../build-errors.txt; exit 1; }
+      - name: Run the Aidoku tests
+        working-directory: Nobuyomi
+        env:
+          SIMULATOR_ID: ${{ steps.simulator.outputs.id }}
+        run: |
+          set -o pipefail
+          export TEST_RUNNER_KURA_AIDOKU_LIST="$(sed -n 's/^list=//p' ../tools/.github/probe/live.txt)"
+          export TEST_RUNNER_KURA_AIDOKU_SOURCE="$(sed -n 's/^source=//p' ../tools/.github/probe/live.txt)"
+          xcodebuild test-without-building -project "$PROJECT" -scheme "$SCHEME" -configuration Debug \
+            -destination "platform=iOS Simulator,id=$SIMULATOR_ID" -derivedDataPath DerivedData \
+            -only-testing:NobuyomiTests/AidokuPostcardTests -only-testing:NobuyomiTests/AidokuConvertTests \
+            -only-testing:NobuyomiTests/AidokuHostTests -only-testing:NobuyomiTests/AidokuSourceTests \
+            -only-testing:NobuyomiTests/AidokuLiveTests \
+            -parallel-testing-enabled NO -enableCodeCoverage NO \
+            -clonedSourcePackagesDirPath "$GITHUB_WORKSPACE/SourcePackages" -skipPackagePluginValidation > test.log 2>&1
+      - name: Keep the report on this branch
+        if: always()
+        run: |
+          cd tools
+          {
+            echo "# Aidoku live test"
+            echo
+            echo "Branch: ${{ inputs.ref || 'feature/kura-extensions' }} at $(git -C ../Nobuyomi rev-parse --short HEAD), $(date -u)"
+            echo
+            echo '```'
+            cat ../build-errors.txt 2>/dev/null || true
+            grep -hE 'AIDOKU-LIVE|✘|✔|error:|Expectation failed|recorded an issue|Test run with|\*\* TEST' ../Nobuyomi/test.log 2>/dev/null | cut -c1-400 | head -150 || true
+            echo '```'
+          } > .github/probe/live-report.md
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .github/probe/live-report.md
+          git commit -m "Aidoku live report [skip ci]" && git push || echo "No change"

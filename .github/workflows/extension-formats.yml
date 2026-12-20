@@ -5,7 +5,7 @@ name: Extension formats
 on:
   push:
     branches: [tools/extension-formats]
-    paths-ignore: ['.github/probe/report.md']
+    paths-ignore: ['.github/probe/report.md', '.github/probe/live*', '.github/workflows/aidoku-live.yml']
   workflow_dispatch:
 
 permissions:

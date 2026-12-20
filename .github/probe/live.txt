@@ -1,0 +1,3 @@
+# The Aidoku source list and the source the live test installs (AidokuLiveTests on the feature branch).
+list=https://aidoku-community.github.io/sources/index.min.json
+source=en.weebcentral
