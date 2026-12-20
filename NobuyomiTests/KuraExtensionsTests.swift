@@ -364,3 +364,31 @@ struct KuraReaderBackgroundTests {
         #expect(ReaderBackground.white.uiColor(dark: true) == .white)
     }
 }
+
+@Suite("Undo removing from the Library")
+@MainActor
+struct KuraUndoTests {
+    @Test func aRemovedTitleComesBackWithItsDetails() {
+        let library = ExtensionLibrary.shared
+        let source = ExtensionSource(
+            id: "kura.undo.test", name: "Undo Test", lang: "en", kind: .manga, packageName: "kura.undo", supportsLatest: false, baseUrl: nil
+        )
+        let entry = ExtensionEntry(
+            url: "/undo-\(UUID().uuidString)", title: "Undo Me", thumbnailUrl: "https://example.invalid/c.png", author: nil,
+            artist: nil, description: nil, genres: [], status: 0, initialized: true, memo: nil
+        )
+        library.add(source, entry)
+        library.setNotes("keep this", source, entryURL: entry.url)
+        defer { library.remove(source, entryURL: entry.url, offersUndo: false) }
+
+        library.remove(source, entryURL: entry.url)
+        #expect(library.title(source, entry.url) == nil)
+        #expect(library.recentlyRemoved?.titles.map(\.entry.url) == [entry.url])
+        library.undoRemoval()
+        #expect(library.title(source, entry.url)?.notes == "keep this")
+        #expect(library.recentlyRemoved == nil)
+
+        library.remove(source, entryURL: entry.url, offersUndo: false)
+        #expect(library.recentlyRemoved == nil)
+    }
+}

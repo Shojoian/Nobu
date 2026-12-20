@@ -82,6 +82,8 @@ private struct MainTabContentView: View {
 
             VStack {
                 Spacer()
+                LibraryUndoBanner()
+                    .animation(.default, value: ExtensionLibrary.shared.recentlyRemoved?.id)
                 SnackBarOverlay(
                     messageCenter: messageCenter,
                     categoryHistoryViewFactory: appScope.viewFactory.categoryHistoryViewFactory

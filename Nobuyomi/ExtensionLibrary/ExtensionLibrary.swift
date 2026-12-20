@@ -134,7 +134,31 @@ final class ExtensionLibrary {
         if entry.thumbnailUrl?.isEmpty ?? true { Task { await repair(title) } }
     }
 
-    func remove(_ source: ExtensionSource, entryURL: String) {
+    /// Titles just removed from the Library, which Undo puts back. Removals close together (as when
+    /// several are selected) go together.
+    private(set) var recentlyRemoved: RemovedTitles?
+
+    nonisolated struct RemovedTitles: Identifiable, Sendable {
+        let id = UUID()
+        let titles: [SavedTitle]
+        let date: Date
+    }
+
+    /// Puts the titles removed last back, with their categories, notes and progress.
+    func undoRemoval() {
+        guard let removed = recentlyRemoved else { return }
+        recentlyRemoved = nil
+        for title in removed.titles { restore(title) }
+    }
+
+    func dismissUndo() { recentlyRemoved = nil }
+
+    /// Removes a title. `offersUndo` is false where the title lives on elsewhere, as after a move.
+    func remove(_ source: ExtensionSource, entryURL: String, offersUndo: Bool = true) {
+        if offersUndo, let removed = title(source, entryURL) {
+            let earlier = recentlyRemoved.flatMap { Date().timeIntervalSince($0.date) < 2 ? $0.titles : nil } ?? []
+            recentlyRemoved = RemovedTitles(titles: earlier + [removed], date: Date())
+        }
         titles.removeAll { $0.id == Self.key(source, entryURL) }
         ExtensionUpdates.shared.remove(source, entryURL: entryURL)
         save()

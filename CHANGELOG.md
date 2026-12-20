@@ -41,6 +41,8 @@ these notes.
   your saved searches, one row each. Add a source from its More menu, a saved search by holding its
   chip, or choose them all in Edit Feed.
 - Library titles show in Spotlight: search on the Home Screen, and picking one opens it in Kura.
+- Removing titles from the Library shows Undo for a few seconds, which puts them back with their
+  categories, notes and progress.
 - A title's page shows Similar Titles that AniList's users recommend with it. Tap one to look for it
   in your extensions. Similar Titles on Title Pages, in Settings > Reading and Watching, turns it off.
 - Local Manga reads the details other readers write: a `details.json` or `ComicInfo.xml` in a series'
