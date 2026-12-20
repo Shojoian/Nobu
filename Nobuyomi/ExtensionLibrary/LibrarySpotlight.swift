@@ -19,10 +19,10 @@ final class LibrarySpotlight {
         let ids = Set(titles.map(\.id))
         guard ids != indexedIDs else { return }
         indexedIDs = ids
-        let items = titles.map(Self.item)
-        let index = CSSearchableIndex.default()
-        index.deleteSearchableItems(withDomainIdentifiers: [Self.domain]) { _ in
-            index.indexSearchableItems(items) { _ in }
+        Task {
+            let index = CSSearchableIndex.default()
+            try? await index.deleteSearchableItems(withDomainIdentifiers: [Self.domain])
+            try? await index.indexSearchableItems(titles.map(Self.item))
         }
     }
 
