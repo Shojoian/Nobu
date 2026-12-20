@@ -676,13 +676,60 @@ struct ExtensionReposView: View {
     @ViewBuilder
     private var repositorySections: some View {
         Section {
-            TextField("Repository URL", text: $newRepoURL)
-                .textInputAutocapitalization(.never)
-                .autocorrectionDisabled()
-                .keyboardType(.URL)
-                .onSubmit(addRepo)
-            Button("Add Repository", action: addRepo)
+            // The field looks like a field and the button like a button, so it's clear where the
+            // address goes: they used to be two plain rows that looked alike.
+            VStack(spacing: 12) {
+                HStack(spacing: 8) {
+                    Image(systemName: "link")
+                        .foregroundStyle(.secondary)
+                        .accessibilityHidden(true)
+                    TextField("Paste the repository's address", text: $newRepoURL)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                        .keyboardType(.URL)
+                        .submitLabel(.go)
+                        .onSubmit(addRepo)
+                        .accessibilityLabel(Text("Repository URL"))
+                    if newRepoURL.isEmpty {
+                        PasteButton(payloadType: String.self) { strings in
+                            if let text = strings.first {
+                                newRepoURL = text.trimmingCharacters(in: .whitespacesAndNewlines)
+                            }
+                        }
+                        .buttonBorderShape(.capsule)
+                        .labelStyle(.titleOnly)
+                        .controlSize(.small)
+                    } else {
+                        Button {
+                            newRepoURL = ""
+                        } label: {
+                            Image(systemName: "xmark.circle.fill")
+                                .foregroundStyle(.tertiary)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(Text("Clear"))
+                    }
+                }
+                .padding(.horizontal, 12)
+                .padding(.vertical, 10)
+                .background(Color(.tertiarySystemFill), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                        .stroke(Color.nobuAccent.opacity(newRepoURL.isEmpty ? 0.25 : 0.7), lineWidth: 1)
+                )
+
+                Button(action: addRepo) {
+                    Label("Add Repository", systemImage: "plus")
+                        .font(.body.weight(.semibold))
+                        .frame(maxWidth: .infinity)
+                }
+                .nobuProminentButtonStyle()
+                .controlSize(.large)
                 .disabled(newRepoURL.trimmingCharacters(in: .whitespaces).isEmpty)
+            }
+            .padding(.vertical, 6)
+        } header: {
+            Text("Add a Repository")
         } footer: {
             Text("Nobuyomi comes without extensions or repositories. Add the address of one you trust: an extension index, the JSON file of a JavaScript or TypeScript module, or a Stremio addon's manifest.json. Installing an extension runs its code on this device.")
         }
@@ -718,7 +765,9 @@ struct ExtensionReposView: View {
     }
 
     private func addRepo() {
-        store.addRepo(newRepoURL)
+        let address = newRepoURL.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !address.isEmpty else { return }
+        store.addRepo(address)
         newRepoURL = ""
     }
 }

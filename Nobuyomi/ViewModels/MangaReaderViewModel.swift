@@ -502,6 +502,26 @@ final class MangaReaderViewModel: ObservableObject {
         }
     }
 
+    /// Opens page `index` of the current chapter, as the footer's page slider sets it.
+    func goToPage(_ index: Int) {
+        guard isActive else { return }
+        if isPaged {
+            guard !pagedPages.isEmpty else { return }
+            let target = min(max(index, 0), pagedPages.count - 1)
+            guard target != pagedIndex else { return }
+            setPagedIndex(target)
+        } else {
+            let chapterPage = continuousChapterPage
+            guard chapterPage.count > 0 else { return }
+            let target = min(max(index, 0), chapterPage.count - 1)
+            guard target != chapterPage.index else { return }
+            let flatIndex = continuousPageIndex - chapterPage.index + target
+            guard flatPages.indices.contains(flatIndex) else { return }
+            continuousPageIndex = flatIndex
+            scrollTarget = MangaScrollRequest(pageID: flatPages[flatIndex].id, animated: false)
+        }
+    }
+
     func goToNextChapter() {
         guard isActive, presentationMode.isLive else { return }
         let boundary = boundaryAfter(currentChapter)

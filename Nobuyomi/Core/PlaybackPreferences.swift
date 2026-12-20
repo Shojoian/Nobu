@@ -87,6 +87,11 @@ final class PlaybackPreferences {
     var opensVerticalInFeed: Bool {
         didSet { defaults.set(opensVerticalInFeed, forKey: Keys.verticalInFeed) }
     }
+    /// How many episodes after the one on screen the swipe feed gets ready, so a swipe starts at once.
+    var feedPreloadCount: Int {
+        didSet { defaults.set(feedPreloadCount, forKey: Keys.feedPreload) }
+    }
+    static let feedPreloadChoices = [0, 1, 3, 5, 10]
     /// With Apple's player, picture in picture draws the subtitles from a separate file over the video.
     /// Off by default: it draws each frame itself, which is slower to start and can't open by itself.
     var subtitlesInPictureInPicture: Bool {
@@ -129,6 +134,7 @@ final class PlaybackPreferences {
         static let swipesEpisodes = "nobu_player_swipes_between_episodes"
         static let panelUnderVideo = "nobu_player_panel_under_video"
         static let verticalInFeed = "nobu_player_vertical_in_feed"
+        static let feedPreload = "nobu_feed_preload_count"
         static let subtitlesInPictureInPicture = "nobu_player_subtitles_in_pip"
         static let holdRate = "nobu_player_hold_rate"
         static let doubleTap = "nobu_player_double_tap_length"
@@ -164,6 +170,7 @@ final class PlaybackPreferences {
         swipesBetweenEpisodes = defaults.object(forKey: Keys.swipesEpisodes) as? Bool ?? true
         showsPanelUnderVideo = defaults.object(forKey: Keys.panelUnderVideo) as? Bool ?? true
         opensVerticalInFeed = defaults.object(forKey: Keys.verticalInFeed) as? Bool ?? true
+        feedPreloadCount = defaults.object(forKey: Keys.feedPreload) as? Int ?? 5
         subtitlesInPictureInPicture = defaults.bool(forKey: Keys.subtitlesInPictureInPicture)
         holdRate = defaults.object(forKey: Keys.holdRate) as? Double ?? 2
         doubleTapLength = defaults.object(forKey: Keys.doubleTap) as? Int ?? 10
