@@ -1,6 +1,7 @@
 import CoreSpotlight
 import Foundation
 import Testing
+import UIKit
 import UniformTypeIdentifiers
 @testable import Nobuyomi
 
