@@ -1,4 +1,5 @@
 import Foundation
+import JavaScriptCore
 import SwiftSoup
 
 /// Reads and writes a source's memory (AidokuSource gives the host its WebAssembly memory).
@@ -11,8 +12,9 @@ nonisolated protocol AidokuMemory: AnyObject {
 /// settings, web requests and HTML. Every value a source holds is a positive reference into
 /// `items`; a negative answer is an error code from aidoku-rs's error enums.
 ///
-/// Only used on its source's thread. Pages drawn by the source (canvas) and JavaScript aren't
-/// available here: those calls answer with an error, which sources treat as a failed step.
+/// Only used on its source's thread. Pages drawn by the source (canvas) aren't available here:
+/// those calls answer with an error, which sources treat as a failed step. JavaScript and hidden
+/// web views are in AidokuJavaScript.swift.
 nonisolated final class AidokuHost: @unchecked Sendable {
     nonisolated enum Item {
         case bytes([UInt8])
@@ -21,6 +23,8 @@ nonisolated final class AidokuHost: @unchecked Sendable {
         case elements(Elements)
         case node(Node)
         case nodes([Node])
+        case javascript(JSContext)
+        case webView(AidokuWebView)
     }
 
     nonisolated final class Request {
@@ -97,7 +101,7 @@ nonisolated final class AidokuHost: @unchecked Sendable {
         return nil
     }
 
-    private func string(_ pointer: Int32, _ count: Int32) -> String? {
+    func string(_ pointer: Int32, _ count: Int32) -> String? {
         memory?.read(pointer, count).flatMap { String(bytes: $0, encoding: .utf8) }
     }
 
@@ -115,8 +119,9 @@ nonisolated final class AidokuHost: @unchecked Sendable {
         case "defaults": return defaultsCall(name, int)
         case "net": return net(name, int, args)
         case "html": return html(name, int)
+        case "js": return javascript(name, int)
         default:
-            // Canvas and JavaScript: not available here.
+            // Canvas: not available here.
             return .int(-1)
         }
     }
@@ -285,7 +290,7 @@ nonisolated final class AidokuHost: @unchecked Sendable {
         }
     }
 
-    private func urlRequest(_ request: Request) -> URLRequest? {
+    func urlRequest(_ request: Request) -> URLRequest? {
         guard let url = request.url else { return nil }
         var urlRequest = URLRequest(url: url)
         urlRequest.httpMethod = request.method

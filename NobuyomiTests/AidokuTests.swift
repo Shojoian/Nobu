@@ -266,6 +266,19 @@ struct AidokuHostTests {
         return String(bytes: bytes, encoding: .utf8)
     }
 
+    @Test func aSourceRunsJavaScript() {
+        let memory = TestMemory()
+        let host = makeHost(memory)
+        let context = id(host.call("js", "context_create", []))
+        #expect(context > 0)
+        #expect(text(host, host.call("js", "context_eval", [context] + memory.put("var key = [1, 2, 3].map(n => n * 2).join('-'); key"))) == "2-4-6")
+        #expect(text(host, host.call("js", "context_get", [context] + memory.put("key"))) == "2-4-6")
+        #expect(text(host, host.call("js", "context_eval_async", [context] + memory.put("return await Promise.resolve(40 + 2)"))) == "42")
+        #expect(id(host.call("js", "context_eval", [context] + memory.put("throw new Error('no')"))) == -1)
+        #expect(id(host.call("js", "context_get", [context] + memory.put("missing"))) == -1)
+        #expect(id(host.call("js", "context_eval", [9999] + memory.put("1"))) == -2)
+    }
+
     @Test func aSourceSelectsAndReadsHTML() throws {
         let memory = TestMemory()
         let host = makeHost(memory)
