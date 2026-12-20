@@ -26,6 +26,14 @@ final class ReaderControlsTests: XCTestCase {
         XCTAssertTrue(reader.contains(".nobuGlass(in: Circle(), interactive: false)"))
     }
 
+    /// The add repository field and its button used to look alike.
+    func testAddRepositoryFieldStandsOutFromItsButton() throws {
+        let browse = try source("Nobuyomi/Views/Extensions/ExtensionsView.swift")
+        XCTAssertTrue(browse.contains("Paste the repository's address"))
+        XCTAssertTrue(browse.contains("PasteButton(payloadType: String.self)"))
+        XCTAssertTrue(browse.contains("Label(\"Add Repository\", systemImage: \"plus\")"))
+    }
+
     private func source(_ path: String) throws -> String {
         let root = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent()

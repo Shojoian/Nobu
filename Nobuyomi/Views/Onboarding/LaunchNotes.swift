@@ -72,6 +72,11 @@ nonisolated enum LaunchNotes {
                     detail: String(localized: "The feed gets the next 5 episodes ready while you watch, and its progress bar moves through the episode when you drag it. Change how many in Reading and Watching.", comment: "What's New: 0.9.2 change")
                 ),
                 ReleaseNote(
+                    symbol: "link.badge.plus",
+                    title: String(localized: "Easier to add a repository", comment: "What's New: 0.9.2 change title"),
+                    detail: String(localized: "In Browse, the address field stands out from the Add button, and a Paste button fills it in.", comment: "What's New: 0.9.2 change")
+                ),
+                ReleaseNote(
                     symbol: "text.book.closed",
                     title: String(localized: "Novel reader buttons", comment: "What's New: 0.9.2 change title"),
                     detail: String(localized: "The novel reader's chapter and settings buttons take taps again.", comment: "What's New: 0.9.2 change")

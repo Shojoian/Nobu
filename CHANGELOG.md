@@ -18,6 +18,9 @@ these notes.
 - The swipe feed's progress bar moves through the episode when you drag it, and shows the time
   while you do.
 
+- Adding a repository in Browse is clearer: the address field has its own box with a Paste
+  button, and Add Repository is a filled button under it.
+
 ### Fixes
 
 - The novel reader's chapter, settings and back buttons take taps again. Their glass took the
