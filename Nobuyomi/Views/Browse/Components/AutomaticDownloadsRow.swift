@@ -15,7 +15,7 @@ struct SubscriptionRuleStatusView: View {
                 Text(title).font(.headline).lineLimit(2)
             }
             HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Image(sumi: status.systemImage)
+                Image(systemName: status.systemImage)
                     .foregroundColor(.secondary)
                     .accessibilityHidden(true)
                 Text(status.title)
@@ -67,7 +67,7 @@ struct AutomaticDownloadsRow: View {
                     .foregroundColor(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             } icon: {
-                Image(sumi: "arrow.down.circle").foregroundColor(.secondary)
+                Image(systemName: "arrow.down.circle").foregroundColor(.secondary)
             }
             .padding(.horizontal, 16)
             .accessibilityIdentifier("automaticDownloadsUnavailableRow")
@@ -85,7 +85,7 @@ struct AutomaticDownloadsRow: View {
                         }
                     }
                     Spacer(minLength: 8)
-                    Image(sumi: "chevron.right")
+                    Image(systemName: "chevron.right")
                         .font(.footnote.weight(.semibold))
                         .foregroundColor(.secondary)
                         .accessibilityHidden(true)

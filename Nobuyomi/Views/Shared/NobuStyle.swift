@@ -19,9 +19,7 @@ struct NobuTabHeader<Buttons: View>: View {
     var body: some View {
         HStack(spacing: 12) {
             title
-                .font(SumiFont.screenTitle)
-                .tracking(-0.8)
-                .foregroundStyle(Color.sumiInk)
+                .font(.largeTitle.weight(.bold))
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
                 .accessibilityAddTraits(.isHeader)
@@ -60,8 +58,7 @@ struct NobuButtonPill<Content: View>: View {
             .buttonStyle(.borderless)
             .padding(.horizontal, 2)
             .frame(minHeight: 44)
-            .background(Color.sumiSurface, in: Capsule())
-            .overlay(Capsule().stroke(Color.sumiLine, lineWidth: 1))
+            .nobuGlass(in: Capsule())
     }
 }
 
@@ -70,8 +67,9 @@ struct NobuPillIcon: View {
     let systemImage: String
 
     var body: some View {
-        NobuSymbol(systemName: systemImage, size: 20)
-            .foregroundStyle(Color.sumiInk)
+        Image(systemName: systemImage)
+            .font(.body.weight(.semibold))
+            .foregroundStyle(Color.primary)
             // 44 points, the smallest target the system asks for.
             .frame(minWidth: 44, minHeight: 44)
             .contentShape(Rectangle())
@@ -84,8 +82,7 @@ struct NobuPillText: View {
 
     var body: some View {
         Text(title)
-            .font(SumiFont.button)
-            .foregroundStyle(Color.sumiInk)
+            .font(.body.weight(.semibold))
             .lineLimit(1)
             .padding(.horizontal, 12)
             .frame(minHeight: 44)
@@ -111,19 +108,20 @@ struct NobuSearchField<Accessory: View>: View {
 
     var body: some View {
         HStack(spacing: 8) {
-            NobuSymbol(systemName: "magnifyingglass", size: 18)
-                .foregroundStyle(Color.sumiInkSoft)
+            Image(systemName: "magnifyingglass")
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(.secondary)
+                .accessibilityHidden(true)
             TextField(text: $text, prompt: prompt) { prompt }
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
                 .submitLabel(.search)
                 .onSubmit(onSubmit)
-                .font(SumiFont.text(16))
             if !text.isEmpty {
                 Button {
                     text = ""
                 } label: {
-                    Image(sumi: "xmark.circle.fill")
+                    Image(systemName: "xmark.circle.fill")
                         .foregroundStyle(.secondary)
                         .frame(minWidth: 32, minHeight: 44)
                         .contentShape(Rectangle())
@@ -135,11 +133,10 @@ struct NobuSearchField<Accessory: View>: View {
                 accessory
             }
         }
-        .padding(.leading, 16)
-        .padding(.trailing, hasAccessory ? 4 : 8)
-        .frame(minHeight: 48)
-        .background(Color.sumiSurface, in: Capsule())
-        .overlay(Capsule().stroke(Color.sumiLine, lineWidth: 1))
+        .padding(.leading, 12)
+        .padding(.trailing, hasAccessory ? 0 : 6)
+        .frame(minHeight: 44)
+        .background(Color(.tertiarySystemFill), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
         .padding(.horizontal, 16)
     }
 }
@@ -163,12 +160,12 @@ struct NobuSearchFieldButton: View {
     var body: some View {
         HStack(spacing: 0) {
             Rectangle()
-                .fill(Color.sumiLine)
+                .fill(Color(.separator))
                 .frame(width: 1, height: 20)
                 .accessibilityHidden(true)
             Button(action: action) {
-                NobuSymbol(systemName: systemImage, size: 20)
-                    .foregroundStyle(Color.sumiInk)
+                Image(systemName: systemImage)
+                    .font(.body.weight(.semibold))
                     .frame(minWidth: 44, minHeight: 44)
                     .contentShape(Rectangle())
             }
@@ -210,22 +207,21 @@ struct NobuChip: View {
     var body: some View {
         HStack(spacing: 5) {
             if let systemImage {
-                NobuSymbol(systemName: systemImage, size: 16)
+                Image(systemName: systemImage)
+                    .imageScale(.small)
             }
             Text(title)
             if opensMenu {
-                Image(sumi: "chevron.down")
+                Image(systemName: "chevron.down")
                     .font(.caption2.weight(.bold))
             }
         }
-        .font(SumiFont.text(14, weight: .medium, relativeTo: .subheadline))
+        .font(.subheadline.weight(.semibold))
         .lineLimit(1)
         .padding(.horizontal, 14)
-        .frame(minHeight: 36)
-        // On: ink, as Sumi keeps the seal red for the main action.
-        .background(isOn ? Color.sumiInk : Color.sumiSurface, in: Capsule())
-        .overlay(Capsule().stroke(isOn ? Color.sumiInk : Color.sumiLine, lineWidth: 1))
-        .foregroundStyle(isOn ? Color.sumiPaper : Color.sumiInk)
+        .frame(minHeight: 34)
+        .background(isOn ? Color.nobuAccent : Color(.secondarySystemFill), in: Capsule())
+        .foregroundStyle(isOn ? Color.nobuOnAccent : Color.primary)
         .contentShape(Capsule())
     }
 }
@@ -243,13 +239,12 @@ struct NobuSectionTitle<Trailing: View>: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline) {
             title
-                .font(SumiFont.section)
-                .foregroundStyle(Color.sumiInk)
+                .font(.title3.weight(.bold))
                 .accessibilityAddTraits(.isHeader)
             Spacer(minLength: 8)
             trailing
-                .font(SumiFont.caption)
-                .foregroundStyle(Color.sumiInkSoft)
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
         }
         .padding(.horizontal, 20)
     }
@@ -270,19 +265,24 @@ struct NobuActionTile: View {
 
     var body: some View {
         Button(action: action) {
-            VStack(spacing: 6) {
-                NobuSymbol(systemName: systemImage, size: 22)
+            VStack(spacing: 5) {
+                Image(systemName: systemImage)
+                    .font(.title3.weight(.semibold))
                     .frame(height: 24)
+                    .contentTransition(.symbolEffect(.replace))
                 Text(title)
-                    .font(SumiFont.text(12, weight: .semibold, relativeTo: .caption))
+                    .font(.caption.weight(.semibold))
                     .lineLimit(1)
                     .minimumScaleFactor(0.75)
             }
-            .foregroundStyle(tint == .primary ? Color.sumiInk : tint)
-            .frame(maxWidth: .infinity, minHeight: 66)
+            .foregroundStyle(tint)
+            .frame(maxWidth: .infinity, minHeight: 62)
             .padding(.horizontal, 4)
-            .sumiCard(cornerRadius: 18)
-            .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .background(
+                Color(.secondarySystemBackground),
+                in: RoundedRectangle(cornerRadius: NobuyomiCornerRadius.large, style: .continuous)
+            )
+            .contentShape(RoundedRectangle(cornerRadius: NobuyomiCornerRadius.large, style: .continuous))
         }
         .buttonStyle(.plain)
     }
@@ -296,7 +296,7 @@ struct NobuCountBadge: View {
 
     var body: some View {
         Text(verbatim: "\(count)")
-            .font(SumiFont.text(12, weight: .bold, relativeTo: .caption))
+            .font(.caption.weight(.bold))
             .monospacedDigit()
             .foregroundStyle(foreground)
             .padding(.horizontal, 7)
@@ -312,12 +312,11 @@ struct NobuIconTile: View {
     var size: CGFloat = 29
 
     var body: some View {
-        // Sumi draws every tile in ink on the raised paper, so rows read as one list; `color` is
-        // kept for call sites and older looks.
-        NobuSymbol(systemName: systemImage, size: size * 0.56)
-            .foregroundStyle(Color.sumiInk)
+        Image(systemName: systemImage)
+            .font(.system(size: size * 0.52, weight: .semibold))
+            .foregroundStyle(.white)
             .frame(width: size, height: size)
-            .background(Color.sumiRaised, in: RoundedRectangle(cornerRadius: size * 0.3, style: .continuous))
+            .background(color.gradient, in: RoundedRectangle(cornerRadius: size * 0.24, style: .continuous))
             .accessibilityHidden(true)
     }
 }
@@ -342,11 +341,7 @@ struct NobuSourceTile: View {
     let name: String
     var size: CGFloat = 40
 
-    private static let colors: [Color] = [
-        Color(red: 0.78, green: 0.22, blue: 0.12), Color(red: 0.23, green: 0.30, blue: 0.75), Color(red: 0.12, green: 0.48, blue: 0.36),
-        Color(red: 0.48, green: 0.23, blue: 0.55), Color(red: 0.54, green: 0.37, blue: 0.06), Color(red: 0.12, green: 0.37, blue: 0.42),
-        Color(red: 0.70, green: 0.23, blue: 0.28), Color(red: 0.23, green: 0.23, blue: 0.27)
-    ]
+    private static let colors: [Color] = [.blue, .indigo, .purple, .pink, .orange, .teal, .green, .brown]
 
     private var color: Color {
         let sum = name.unicodeScalars.reduce(0) { ($0 &* 31 &+ Int($1.value)) & 0xFFFF }
@@ -355,10 +350,10 @@ struct NobuSourceTile: View {
 
     var body: some View {
         Text(verbatim: name.first.map { String($0).uppercased() } ?? "?")
-            .font(SumiFont.display(size * 0.42, relativeTo: .headline))
+            .font(.system(size: size * 0.42, weight: .bold, design: .rounded))
             .foregroundStyle(.white)
             .frame(width: size, height: size)
-            .background(color, in: RoundedRectangle(cornerRadius: size * 0.3, style: .continuous))
+            .background(color.gradient, in: RoundedRectangle(cornerRadius: size * 0.25, style: .continuous))
             .accessibilityHidden(true)
     }
 }

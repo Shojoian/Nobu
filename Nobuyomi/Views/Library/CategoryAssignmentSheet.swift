@@ -16,7 +16,7 @@ struct CategoryAssignmentSheet: View {
                     if viewModel.userCategories.isEmpty {
                         Section {
                             VStack(spacing: 12) {
-                                Image(sumi: "folder.badge.plus")
+                                Image(systemName: "folder.badge.plus")
                                     .font(.system(size: 32, weight: .thin))
                                     .foregroundStyle(.secondary)
                                 Text("No custom lists yet")
@@ -47,13 +47,12 @@ struct CategoryAssignmentSheet: View {
                         Button {
                             viewModel.presentAddCategory()
                         } label: {
-                            Label("New List", sumi: "plus")
+                            Label("New List", systemImage: "plus")
                                 .font(.body.weight(.medium))
                         }
                         .disabled(viewModel.isCreatingAndAssigning)
                     }
                 }
-                .sumiList()
                 .navigationTitle("Add to List")
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
@@ -122,7 +121,6 @@ struct CategoryAssignmentSheet: View {
                     Text("Enter a name for your new list.")
                 }
             }
-            .sumiList()
             .navigationTitle("New List")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -187,13 +185,13 @@ struct CategoryAssignmentSheet: View {
                     ProgressView()
                         .accessibilityLabel("Saving")
                 } else if isLinked {
-                    Image(sumi: "checkmark.circle.fill")
+                    Image(systemName: "checkmark.circle.fill")
                         .font(.title3)
                         .foregroundColor(.nobuAccent)
                         .transition(reduceMotion ? .identity : .scale.combined(with: .opacity))
                         .accessibilityHidden(true)
                 } else {
-                    Image(sumi: "circle")
+                    Image(systemName: "circle")
                         .font(.title3)
                         .foregroundColor(Color(.tertiaryLabel))
                         .transition(reduceMotion ? .identity : .scale.combined(with: .opacity))

@@ -70,6 +70,13 @@ final class AppearanceSettingsViewModel: ObservableObject {
         showsCoverBehindTitlePages = value
     }
 
+    /// Shown when iOS refuses the icon change. iOS gives only a code here,
+    /// such as OSStatus -54 when the install can't change its own icon, as
+    /// with LiveContainer, so the message says that plainly instead.
+    static var appIconFailureMessage: String {
+        String(localized: "This copy of Nobuyomi can't change its icon. Installs through LiveContainer usually can't, while AltStore and SideStore installs can.", comment: "Appearance settings: shown when iOS refuses to change the app icon")
+    }
+
     /// `nil` is the app's own icon.
     func selectAppIcon(_ name: String?) async {
         guard name != appIconName else { return }
@@ -78,7 +85,7 @@ final class AppearanceSettingsViewModel: ObservableObject {
             appIconFailure = nil
             appIconName = name
         } catch {
-            appIconFailure = error.localizedDescription
+            appIconFailure = Self.appIconFailureMessage
         }
     }
 

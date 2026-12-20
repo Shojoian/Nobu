@@ -73,7 +73,6 @@ struct DownloadedAlternativeSheet: View {
     var body: some View {
         NavigationView {
             List { content }
-            .sumiList()
                 .navigationTitle(Text("Downloaded Versions", comment: "Title of the sheet that lists the saved copies of a chapter's reading position"))
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
@@ -150,7 +149,7 @@ struct DownloadedAlternativeSheet: View {
             }
             Spacer(minLength: 8)
             if isSelected {
-                Image(sumi: "checkmark.circle.fill").foregroundStyle(.tint).accessibilityHidden(true)
+                Image(systemName: "checkmark.circle.fill").foregroundStyle(.tint).accessibilityHidden(true)
             }
         }
         .contentShape(Rectangle())

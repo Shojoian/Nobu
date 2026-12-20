@@ -28,7 +28,7 @@ struct ExtensionAvailabilitySection: View {
                     Button {
                         Task { await model.search(titles: titles, kind: kind, force: true) }
                     } label: {
-                        Image(sumi: "arrow.clockwise")
+                        Image(systemName: "arrow.clockwise")
                     }
                     .accessibilityLabel(Text("Search Again"))
                 }
@@ -156,7 +156,7 @@ private struct AvailabilityRow: View {
                 }
             }
             Spacer(minLength: 0)
-            Image(sumi: "chevron.right")
+            Image(systemName: "chevron.right")
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(.tertiary)
         }

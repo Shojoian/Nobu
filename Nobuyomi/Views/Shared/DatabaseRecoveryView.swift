@@ -44,7 +44,7 @@ struct DatabaseRecoveryView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 20) {
-                Image(sumi: "externaldrive.badge.exclamationmark")
+                Image(systemName: "externaldrive.badge.exclamationmark")
                     .font(.largeTitle)
                     .imageScale(.large)
                     .foregroundStyle(.orange)

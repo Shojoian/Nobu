@@ -52,7 +52,6 @@ struct BackupRestoreReportView: View {
                     }
                 }
             }
-            .sumiList()
             .navigationTitle("Restore Report")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

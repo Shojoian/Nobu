@@ -88,7 +88,7 @@ struct NovelReaderView: View {
                     .foregroundColor(viewModel.theme.textColor)
             case .failure(let error, let needsSignIn):
                 VStack(spacing: 12) {
-                    Image(sumi: "exclamationmark.triangle")
+                    Image(systemName: "exclamationmark.triangle")
                         .font(.largeTitle)
                         .foregroundColor(viewModel.theme.textColor.opacity(0.7))
                     Text("Couldn't load this chapter")
@@ -288,7 +288,7 @@ struct NovelReaderView: View {
             let boundary = viewModel.boundaryAfter(last.chapter)
             if let notice = ReaderBoundaryNotice.text(for: boundary, isNext: true) {
                 VStack(spacing: 8) {
-                    Image(sumi: notice.systemImage)
+                    Image(systemName: notice.systemImage)
                         .font(.title2)
                         .accessibilityHidden(true)
                     Text(notice.text)
@@ -549,7 +549,7 @@ private struct NovelReaderFooterView: View {
         HStack {
             if hasPrev {
                 Button(action: onPrevChapter) {
-                    Image(sumi: "backward.end.fill")
+                    Image(systemName: "backward.end.fill")
                         .font(.body.weight(.semibold))
                         .foregroundColor(.white)
                 }
@@ -561,7 +561,7 @@ private struct NovelReaderFooterView: View {
             Spacer()
 
             Button(action: onSettings) {
-                Image(sumi: "gearshape.fill")
+                Image(systemName: "gearshape.fill")
                     .font(.title3.weight(.semibold))
                     .foregroundColor(.white)
             }
@@ -571,7 +571,7 @@ private struct NovelReaderFooterView: View {
 
             if hasNext {
                 Button(action: onNextChapter) {
-                    Image(sumi: "forward.end.fill")
+                    Image(systemName: "forward.end.fill")
                         .font(.body.weight(.semibold))
                         .foregroundColor(.white)
                 }
@@ -827,7 +827,7 @@ struct NovelReaderSettingsView: View {
 
     private func tabButton(_ tab: SettingsTab, systemName: String, label: String) -> some View {
         Button(action: { activeTab = tab }) {
-            Image(sumi: systemName)
+            Image(systemName: systemName)
                 .font(.title2)
                 .frame(width: 60, height: 44)
                 .foregroundColor(activeTab == tab ? .primary : Color(UIColor.tertiaryLabel))
@@ -871,7 +871,7 @@ struct NovelReaderSettingsView: View {
                     }
                 } label: {
                     HStack {
-                        Image(sumi: "textformat")
+                        Image(systemName: "textformat")
                             .font(.title3)
                             .foregroundColor(.primary)
 
@@ -886,7 +886,7 @@ struct NovelReaderSettingsView: View {
 
                         Spacer()
 
-                        Image(sumi: "chevron.right")
+                        Image(systemName: "chevron.right")
                             .foregroundColor(.secondary)
                     }
                     .padding()
@@ -899,7 +899,7 @@ struct NovelReaderSettingsView: View {
                 HStack(spacing: 4) {
                     Button(action: { isPaging = false }) {
                         VStack(spacing: 4) {
-                            Image(sumi: "arrow.up.and.down")
+                            Image(systemName: "arrow.up.and.down")
                             Text("Scrolling")
                                 .font(.caption.weight(.medium))
                         }
@@ -912,7 +912,7 @@ struct NovelReaderSettingsView: View {
 
                     Button(action: { isPaging = true }) {
                         VStack(spacing: 4) {
-                            Image(sumi: "arrow.left.and.right")
+                            Image(systemName: "arrow.left.and.right")
                             Text("Paging")
                                 .font(.caption.weight(.medium))
                         }
@@ -957,7 +957,7 @@ struct NovelReaderSettingsView: View {
                             }
 
                             if t == .dark {
-                                Image(sumi: "moon.stars.fill")
+                                Image(systemName: "moon.stars.fill")
                                     .foregroundColor(.gray)
                             }
 
@@ -966,7 +966,7 @@ struct NovelReaderSettingsView: View {
                                     .stroke(Color.primary, lineWidth: 2)
                                     .frame(width: 50, height: 50)
 
-                                Image(sumi: "checkmark")
+                                Image(systemName: "checkmark")
                                     .font(.system(size: 16, weight: .bold))
                                     .foregroundColor((t == .dark || t == .system) ? .gray : .black)
                             }
@@ -994,13 +994,13 @@ struct NovelReaderSettingsView: View {
                         .frame(width: max(60, geo.size.width * brightness), height: 60)
 
                     HStack {
-                        Image(sumi: "sun.min.fill")
+                        Image(systemName: "sun.min.fill")
                             .font(.title3)
                             .foregroundColor(Color(UIColor.tertiaryLabel))
 
                         Spacer()
 
-                        Image(sumi: "sun.max.fill")
+                        Image(systemName: "sun.max.fill")
                             .font(.title3)
                             .foregroundColor(.primary)
                     }
@@ -1072,7 +1072,7 @@ struct NovelReaderSettingsView: View {
                 Spacer()
 
                 Button(action: { lineSpacing -= 2 }) {
-                    Image(sumi: "minus")
+                    Image(systemName: "minus")
                         .frame(width: 44, height: 44)
                 }
                 .disabled(lineSpacing <= NovelReaderViewModel.lineSpacingRange.lowerBound)
@@ -1084,7 +1084,7 @@ struct NovelReaderSettingsView: View {
                     .accessibilityLabel("Line spacing \(Int(lineSpacing))")
 
                 Button(action: { lineSpacing += 2 }) {
-                    Image(sumi: "plus")
+                    Image(systemName: "plus")
                         .frame(width: 44, height: 44)
                 }
                 .disabled(lineSpacing >= NovelReaderViewModel.lineSpacingRange.upperBound)

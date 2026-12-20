@@ -128,7 +128,7 @@ struct AppLockCover: View {
                     .ignoresSafeArea()
                 if lock.isLocked {
                     VStack(spacing: 18) {
-                        Image(sumi: "lock.fill")
+                        Image(systemName: "lock.fill")
                             .font(.system(size: 44))
                             .foregroundStyle(Color.nobuAccent)
                         Text("Nobuyomi is locked")

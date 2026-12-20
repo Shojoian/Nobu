@@ -371,7 +371,7 @@ struct VideoPlayerView: View {
                     if offer.isFixedJump { usedFixedSkip = true }
                     chrome.seek(to: offer.target)
                 } label: {
-                    Label(offer.label, sumi: "forward.fill")
+                    Label(offer.label, systemImage: "forward.fill")
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(.black)
                         .padding(.horizontal, 16)
@@ -538,7 +538,7 @@ struct VideoPlayerView: View {
     private var messages: some View {
         VStack(spacing: 8) {
             if let rate = chrome.heldRate {
-                Label(String(format: "%gx", rate), sumi: "forward.fill")
+                Label(String(format: "%gx", rate), systemImage: "forward.fill")
                     .playerMessage()
             }
             if let server = viewModel.loadingServer {
@@ -714,11 +714,11 @@ struct VideoPlayerView: View {
             audioItems(video)
             subtitleItems(video)
             playbackItems
-            Button { present($showingSubtitleSearch) } label: { Label("Search Subtitles", sumi: "text.magnifyingglass") }
-            Button { present($showingPicture) } label: { Label("Picture", sumi: "camera.filters") }
+            Button { present($showingSubtitleSearch) } label: { Label("Search Subtitles", systemImage: "text.magnifyingglass") }
+            Button { present($showingPicture) } label: { Label("Picture", systemImage: "camera.filters") }
             ExternalPlayerMenu(video: video, pause: chrome.pause) { missingPlayer = $0 }
         } label: {
-            Image(sumi: "gearshape.fill")
+            Image(systemName: "gearshape.fill")
                 .font(.system(size: 17, weight: .semibold))
                 .foregroundStyle(.white)
                 .frame(width: 44, height: 44)
@@ -740,7 +740,7 @@ struct VideoPlayerView: View {
                     Text(item.quality).tag(index)
                 }
             } label: {
-                Label("Quality", sumi: "sparkles.tv")
+                Label("Quality", systemImage: "sparkles.tv")
                 Text(video.quality)
             }
             .pickerStyle(.menu)
@@ -752,7 +752,7 @@ struct VideoPlayerView: View {
                     Button(server.name) { viewModel.load(server) }
                 }
             } label: {
-                Label("More Servers", sumi: "server.rack")
+                Label("More Servers", systemImage: "server.rack")
             }
         }
     }
@@ -772,7 +772,7 @@ struct VideoPlayerView: View {
                     Text(track.language).tag(index)
                 }
             } label: {
-                Label("Audio", sumi: "speaker.wave.2")
+                Label("Audio", systemImage: "speaker.wave.2")
                 Text(viewModel.selectedAudioTrack?.language ?? "")
             }
             .pickerStyle(.menu)
@@ -796,7 +796,7 @@ struct VideoPlayerView: View {
                         .tag(index)
                 }
             } label: {
-                Label("Subtitles", sumi: "captions.bubble")
+                Label("Subtitles", systemImage: "captions.bubble")
                 Text(viewModel.selectedSubtitle?.language ?? String(localized: "Off"))
             }
             .pickerStyle(.menu)
@@ -807,7 +807,7 @@ struct VideoPlayerView: View {
         Button {
             showingSubtitleStyle = true
         } label: {
-            Label("Subtitle Look and Delay", sumi: "textformat.size")
+            Label("Subtitle Look and Delay", systemImage: "textformat.size")
         }
     }
 
@@ -818,7 +818,7 @@ struct VideoPlayerView: View {
                 Text(PlayerChromeModel.rateLabel(rate)).tag(rate)
             }
         } label: {
-            Label("Speed", sumi: "gauge.with.dots.needle.67percent")
+            Label("Speed", systemImage: "gauge.with.dots.needle.67percent")
             Text(PlayerChromeModel.rateLabel(chrome.rate))
         }
         .pickerStyle(.menu)
@@ -828,16 +828,16 @@ struct VideoPlayerView: View {
             ForEach(SleepTimer.minutes, id: \.self) { Text("\($0) minutes").tag(SleepTimer.Choice.minutes($0)) }
             Text("End of Episode").tag(SleepTimer.Choice.endOfEpisode)
         } label: {
-            Label("Sleep Timer", sumi: "moon.zzz")
+            Label("Sleep Timer", systemImage: "moon.zzz")
         }
         .pickerStyle(.menu)
 
         Toggle(isOn: $preferences.playsNext) {
-            Label("Play Next Episode", sumi: "forward.end")
+            Label("Play Next Episode", systemImage: "forward.end")
         }
 
         Button(action: takeScreenshot) {
-            Label("Screenshot", sumi: "camera")
+            Label("Screenshot", systemImage: "camera")
         }
 
         Button {
@@ -845,7 +845,7 @@ struct VideoPlayerView: View {
         } label: {
             Label(
                 viewModel.playbackSurface is AVPlayerVideoPlaybackSurface ? "Play with mpv" : "Play with Apple's Player",
-                sumi: "arrow.triangle.swap"
+                systemImage: "arrow.triangle.swap"
             )
         }
     }
@@ -868,7 +868,7 @@ struct VideoPlayerView: View {
                 if kind == .subtitles { Text("Off").tag("") }
                 ForEach(tracks) { Text($0.name).tag($0.id) }
             } label: {
-                Label(label, sumi: systemImage)
+                Label(label, systemImage: systemImage)
                 Text(tracks.first(where: \.isSelected)?.name ?? String(localized: "Off"))
             }
             .pickerStyle(.menu)
@@ -882,7 +882,7 @@ struct VideoPlayerView: View {
                 locked = false
                 scheduleHide()
             } label: {
-                Label("Unlock", sumi: "lock.open.fill")
+                Label("Unlock", systemImage: "lock.open.fill")
                     .font(.subheadline.weight(.semibold))
                     .padding(.horizontal, 16)
                     .padding(.vertical, 10)
@@ -899,7 +899,7 @@ struct VideoPlayerView: View {
 
     private func roundButton(_ systemImage: String, label: LocalizedStringKey, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Image(sumi: systemImage)
+            Image(systemName: systemImage)
                 .font(.system(size: 17, weight: .bold))
                 .foregroundStyle(.white)
                 .frame(width: 44, height: 44)
