@@ -1,3 +1,4 @@
+import CoreGraphics
 import Foundation
 import JavaScriptCore
 import SwiftSoup
@@ -12,9 +13,8 @@ nonisolated protocol AidokuMemory: AnyObject {
 /// settings, web requests and HTML. Every value a source holds is a positive reference into
 /// `items`; a negative answer is an error code from aidoku-rs's error enums.
 ///
-/// Only used on its source's thread. Pages drawn by the source (canvas) aren't available here:
-/// those calls answer with an error, which sources treat as a failed step. JavaScript and hidden
-/// web views are in AidokuJavaScript.swift.
+/// Only used on its source's thread. JavaScript and hidden web views are in AidokuJavaScript.swift,
+/// and the canvas a source draws pages on (to put cut-up pages back together) in AidokuCanvas.swift.
 nonisolated final class AidokuHost: @unchecked Sendable {
     nonisolated enum Item {
         case bytes([UInt8])
@@ -25,6 +25,9 @@ nonisolated final class AidokuHost: @unchecked Sendable {
         case nodes([Node])
         case javascript(JSContext)
         case webView(AidokuWebView)
+        case image(CGImage)
+        case canvas(AidokuCanvas)
+        case font(CGFloat)
     }
 
     nonisolated final class Request {
@@ -120,8 +123,8 @@ nonisolated final class AidokuHost: @unchecked Sendable {
         case "net": return net(name, int, args)
         case "html": return html(name, int)
         case "js": return javascript(name, int)
+        case "canvas": return canvas(name, int, args)
         default:
-            // Canvas: not available here.
             return .int(-1)
         }
     }

@@ -218,4 +218,24 @@ nonisolated final class AidokuSource: AidokuMemory, @unchecked Sendable {
         }
         return urlRequest
     }
+
+    /// The page image as the source puts it back together (`process_page_image`), as PNG data; nil
+    /// when the source doesn't process its pages or the image isn't one it can read.
+    func processedPage(_ data: Data, status: Int, headers: [String: String], request: URLRequest, context: [String: String]?) throws -> Data? {
+        guard exports.contains("process_page_image") else { return nil }
+        defer { host.reset() }
+        guard let image = AidokuCanvas.image(from: Array(data)) else { return nil }
+        let imageID = host.store(.image(image))
+        let responseID = encoded { writer in
+            writer.varint(UInt64(max(0, min(status, Int(UInt16.max)))))
+            writer.map(headers)
+            writer.optional(request.url?.absoluteString) { $0.string($1) }
+            writer.map(request.allHTTPHeaderFields ?? [:])
+            writer.int(imageID)
+        }
+        let contextID = context.map { context in encoded { $0.map(context) } } ?? -1
+        var reader = PostcardReader(try result(try invoke("process_page_image", [responseID, contextID])))
+        guard case let .image(processed)? = host.item(try reader.int()) else { return nil }
+        return AidokuCanvas.png(processed)
+    }
 }

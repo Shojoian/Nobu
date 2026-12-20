@@ -412,9 +412,28 @@ nonisolated final class AidokuRuntime: @unchecked Sendable {
         guard (200..<300).contains(status) else {
             throw ExtensionRuntime.RuntimeError.host(message: String(localized: "The image didn't load (HTTP \(status))."), type: "IOException")
         }
+        var image = data
+        var contentType = response.mimeType
+        if !cover {
+            // Sources for sites that cut their pages up put them back together here.
+            let sent = urlRequest
+            var headers: [String: String] = [:]
+            for (name, value) in (response as? HTTPURLResponse)?.allHeaderFields ?? [:] {
+                if let name = name as? String, let value = value as? String { headers[name.lowercased()] = value }
+            }
+            let received = headers
+            let context = page.context
+            let processed = try await worker(for: record).run { source in
+                try source.processedPage(data, status: status, headers: received, request: sent, context: context)
+            }
+            if let processed {
+                image = processed
+                contentType = "image/png"
+            }
+        }
         let file = FileManager.default.temporaryDirectory.appendingPathComponent("aidoku-image-\(UUID().uuidString)")
-        try data.write(to: file)
-        return ExtensionImage(path: file.path, contentType: response.mimeType, size: Int64(data.count))
+        try image.write(to: file)
+        return ExtensionImage(path: file.path, contentType: contentType, size: Int64(image.count))
     }
 }
 

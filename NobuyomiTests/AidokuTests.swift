@@ -1,3 +1,4 @@
+import CoreGraphics
 import Foundation
 import Testing
 @testable import Nobuyomi
@@ -247,6 +248,13 @@ private final class TestMemory: AidokuMemory {
     }
 }
 
+private extension AidokuHost.Answer {
+    func isFloat(_ expected: Double) -> Bool {
+        if case let .float(value) = self { return value == expected }
+        return false
+    }
+}
+
 @Suite("Aidoku host functions")
 struct AidokuHostTests {
     private func makeHost(_ memory: TestMemory) -> AidokuHost {
@@ -277,6 +285,56 @@ struct AidokuHostTests {
         #expect(id(host.call("js", "context_eval", [context] + memory.put("throw new Error('no')"))) == -1)
         #expect(id(host.call("js", "context_get", [context] + memory.put("missing"))) == -1)
         #expect(id(host.call("js", "context_eval", [9999] + memory.put("1"))) == -2)
+    }
+
+    /// An image from rows of RGBA pixels, top row first.
+    private func picture(_ rows: [[UInt32]]) -> CGImage? {
+        let width = rows.first?.count ?? 0
+        var bytes: [UInt8] = []
+        for row in rows {
+            for pixel in row { bytes += [UInt8(pixel >> 24), UInt8((pixel >> 16) & 0xff), UInt8((pixel >> 8) & 0xff), UInt8(pixel & 0xff)] }
+        }
+        guard let provider = CGDataProvider(data: Data(bytes) as CFData) else { return nil }
+        return CGImage(
+            width: width, height: rows.count, bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: width * 4,
+            space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.premultipliedLast.rawValue),
+            provider: provider, decode: nil, shouldInterpolate: false, intent: .defaultIntent
+        )
+    }
+
+    /// The red channel of each pixel, top row first.
+    private func reds(_ image: CGImage) -> [[UInt8]] {
+        guard let data = image.dataProvider?.data as Data? else { return [] }
+        return (0..<image.height).map { row in
+            (0..<image.width).map { column in data[row * image.bytesPerRow + column * 4] }
+        }
+    }
+
+    @Test func aSourcePutsACutUpPageBackTogether() throws {
+        let memory = TestMemory()
+        let host = makeHost(memory)
+        // Red on top, then dark below; the source swaps the two halves.
+        let page = try #require(picture([[0xff0000ff, 0xff0000ff], [0x100000ff, 0x100000ff]]))
+        let png = Array(try #require(AidokuCanvas.png(page)))
+        let pointer = memory.next
+        #expect(memory.write(png, at: pointer))
+        let image = id(host.call("canvas", "new_image", [Double(pointer), Double(png.count)]))
+        #expect(image > 0)
+        #expect(host.call("canvas", "get_image_width", [image]).isFloat(2))
+        let canvas = id(host.call("canvas", "new_context", [2, 2]))
+        #expect(id(host.call("canvas", "copy_image", [canvas, image, 0, 0, 2, 1, 0, 1, 2, 1])) == 0)
+        #expect(id(host.call("canvas", "copy_image", [canvas, image, 0, 1, 2, 1, 0, 0, 2, 1])) == 0)
+        let result = id(host.call("canvas", "get_image", [canvas]))
+        guard case let .image(made)? = host.item(Int32(result)) else {
+            Issue.record("No image came back")
+            return
+        }
+        let rows = reds(made)
+        #expect(rows.count == 2)
+        #expect(rows.first?.allSatisfy { $0 < 0x40 } == true)
+        #expect(rows.last?.allSatisfy { $0 > 0xf0 } == true)
+        #expect(id(host.call("canvas", "copy_image", [9999, image, 0, 0, 1, 1, 0, 0, 1, 1])) == -1)
+        #expect(id(host.call("canvas", "copy_image", [canvas, 9999, 0, 0, 1, 1, 0, 0, 1, 1])) == -2)
     }
 
     @Test func aSourceSelectsAndReadsHTML() throws {
