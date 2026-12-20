@@ -153,3 +153,16 @@ struct LongStripDetectionTests {
         #expect(!MangaReaderViewModel.isLongStrip([6, 6]))
     }
 }
+
+@Suite("Page previews")
+struct PagePreviewTests {
+    private func chapter(_ url: String, _ number: Float) -> ExtensionItem {
+        ExtensionItem(url: url, name: url, number: number, dateUpload: 0, scanlator: nil, summary: nil, previewUrl: nil, filler: false, memo: nil)
+    }
+
+    @MainActor @Test func previewsComeFromTheFirstChapter() {
+        #expect(PagePreviews.chapter(in: [chapter("c3", 3), chapter("c1", 1), chapter("c2", 2)])?.url == "c1")
+        #expect(PagePreviews.chapter(in: [chapter("new", -1), chapter("old", -1)])?.url == "old")
+        #expect(PagePreviews.chapter(in: []) == nil)
+    }
+}

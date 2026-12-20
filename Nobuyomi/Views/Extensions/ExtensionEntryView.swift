@@ -223,6 +223,8 @@ struct ExtensionEntryView: View {
                     .padding(.horizontal, 16)
                     .padding(.top, 16)
                 if !source.isLocal {
+                    PagePreviewsSection(source: source, items: items)
+                        .padding(.top, 18)
                     SimilarTitlesSection(title: shown.title, isAnime: isAnime, readerFactory: readerFactory)
                         .padding(.top, 18)
                 }

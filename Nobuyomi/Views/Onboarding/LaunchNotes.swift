@@ -68,8 +68,8 @@ nonisolated enum LaunchNotes {
                 ),
                 ReleaseNote(
                     symbol: "server.rack",
-                    title: String(localized: "Komga, Kavita and Suwayomi", comment: "What's New: 0.10.0 change title"),
-                    detail: String(localized: "Track your reading on your own server, in Settings > Trackers.", comment: "What's New: 0.10.0 change")
+                    title: String(localized: "Your own servers", comment: "What's New: 0.10.0 change title"),
+                    detail: String(localized: "Track reading on Komga, Kavita or Suwayomi, and watching on Jellyfin, in Settings > Trackers.", comment: "What's New: 0.10.0 change")
                 ),
                 ReleaseNote(
                     symbol: "scroll",

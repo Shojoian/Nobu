@@ -120,12 +120,14 @@ struct ReadingAndWatchingSettingsView: View {
 /// Whether title pages show similar titles from AniList.
 private struct SimilarTitlesSettingSection: View {
     @AppStorage(SimilarTitles.settingKey) private var enabled = true
+    @AppStorage(PagePreviews.settingKey) private var previews = false
 
     var body: some View {
         Section {
             Toggle("Similar Titles on Title Pages", isOn: $enabled)
+            Toggle("Page Previews on Title Pages", isOn: $previews)
         } footer: {
-            Text("Shows titles AniList's users recommend with the one you open. It sends the title's name to anilist.co.")
+            Text("Similar Titles shows titles AniList's users recommend with the one you open, and sends the title's name to anilist.co. Page Previews shows the first pages of a manga's first chapter, which it loads from the source each time you open the title.")
         }
     }
 }
