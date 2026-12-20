@@ -90,6 +90,8 @@ nonisolated final class ExtensionRuntime: @unchecked Sendable {
     ) async throws -> Result {
         // JavaScript extensions run in their own runtime.
         if ModuleRuntime.handles(params) { return try await ModuleRuntime.shared.call(method, params, as: type) }
+        // So do Aidoku sources (WebAssembly).
+        if AidokuRuntime.handles(params) { return try await AidokuRuntime.shared.call(method, params, as: type) }
         do {
             try await start()
             let paramsJSON = String(bytes: try JSONEncoder().encode(params), encoding: .utf8) ?? "{}"

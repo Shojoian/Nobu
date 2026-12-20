@@ -21,6 +21,9 @@
 		3C0A71F02FF1000000000001 /* NobuyomiAVIF in Frameworks */ = {isa = PBXBuildFile; productRef = 3C0A71F02FF1000000000002 /* NobuyomiAVIF */; };
 		3E5B60012FF3000000000001 /* MPV in Frameworks */ = {isa = PBXBuildFile; productRef = 3E5B60012FF3000000000002 /* MPV */; };
 		4E1A0C0D2F80000000000003 /* ZIPFoundation in Frameworks */ = {isa = PBXBuildFile; productRef = 4E1A0C0D2F80000000000002 /* ZIPFoundation */; };
+		4F2B0A0D2F90000000000003 /* WasmKit in Frameworks */ = {isa = PBXBuildFile; productRef = 4F2B0A0D2F90000000000002 /* WasmKit */; };
+		4F2B0A0D2F90000000000005 /* WasmParser in Frameworks */ = {isa = PBXBuildFile; productRef = 4F2B0A0D2F90000000000004 /* WasmParser */; };
+		4F2B0A0D2F90000000000013 /* SwiftSoup in Frameworks */ = {isa = PBXBuildFile; productRef = 4F2B0A0D2F90000000000012 /* SwiftSoup */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -93,6 +96,9 @@
 				3C0A71F02FF1000000000001 /* NobuyomiAVIF in Frameworks */,
 				3E5B60012FF3000000000001 /* MPV in Frameworks */,
 				4E1A0C0D2F80000000000003 /* ZIPFoundation in Frameworks */,
+				4F2B0A0D2F90000000000003 /* WasmKit in Frameworks */,
+				4F2B0A0D2F90000000000005 /* WasmParser in Frameworks */,
+				4F2B0A0D2F90000000000013 /* SwiftSoup in Frameworks */,
 				3D0A11E02FF2000000000001 /* anilist in Frameworks */,
 				3D0A11E02FF2000000000004 /* mal in Frameworks */,
 				3D0A11E02FF2000000000007 /* MangaBakaSDK in Frameworks */,
@@ -178,6 +184,9 @@
 				3C0A71F02FF1000000000002 /* NobuyomiAVIF */,
 				3E5B60012FF3000000000002 /* MPV */,
 				4E1A0C0D2F80000000000002 /* ZIPFoundation */,
+				4F2B0A0D2F90000000000002 /* WasmKit */,
+				4F2B0A0D2F90000000000004 /* WasmParser */,
+				4F2B0A0D2F90000000000012 /* SwiftSoup */,
 				3D0A11E02FF2000000000002 /* anilist */,
 				3D0A11E02FF2000000000005 /* mal */,
 				3D0A11E02FF2000000000008 /* MangaBakaSDK */,
@@ -276,6 +285,8 @@
 				3C0A71F02FF1000000000003 /* XCLocalSwiftPackageReference "Packages/NobuyomiAVIF" */,
 				3E5B60012FF3000000000003 /* XCLocalSwiftPackageReference "Packages/MPV" */,
 				4E1A0C0D2F80000000000001 /* XCRemoteSwiftPackageReference "ZIPFoundation" */,
+				4F2B0A0D2F90000000000001 /* XCRemoteSwiftPackageReference "WasmKit" */,
+				4F2B0A0D2F90000000000011 /* XCRemoteSwiftPackageReference "SwiftSoup" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 3A43D8802F57E4BD008E061E /* Products */;
@@ -753,6 +764,22 @@
 				minimumVersion = 0.9.20;
 			};
 		};
+		4F2B0A0D2F90000000000001 /* XCRemoteSwiftPackageReference "WasmKit" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/swiftwasm/WasmKit";
+			requirement = {
+				kind = exactVersion;
+				version = 0.2.2;
+			};
+		};
+		4F2B0A0D2F90000000000011 /* XCRemoteSwiftPackageReference "SwiftSoup" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/scinfu/SwiftSoup";
+			requirement = {
+				kind = upToNextMinorVersion;
+				minimumVersion = 2.9.6;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -824,6 +851,21 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 4E1A0C0D2F80000000000001 /* XCRemoteSwiftPackageReference "ZIPFoundation" */;
 			productName = ZIPFoundation;
+		};
+		4F2B0A0D2F90000000000002 /* WasmKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 4F2B0A0D2F90000000000001 /* XCRemoteSwiftPackageReference "WasmKit" */;
+			productName = WasmKit;
+		};
+		4F2B0A0D2F90000000000004 /* WasmParser */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 4F2B0A0D2F90000000000001 /* XCRemoteSwiftPackageReference "WasmKit" */;
+			productName = WasmParser;
+		};
+		4F2B0A0D2F90000000000012 /* SwiftSoup */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 4F2B0A0D2F90000000000011 /* XCRemoteSwiftPackageReference "SwiftSoup" */;
+			productName = SwiftSoup;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

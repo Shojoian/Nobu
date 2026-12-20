@@ -98,8 +98,9 @@ final class ExtensionStore {
             let modules = ModuleRuntime.shared
             let installedModules: [InstalledExtension] = (try? await modules.call("installed")) ?? []
             let moduleSources: [ExtensionSource] = (try? await modules.call("sources")) ?? []
-            installed = try await runtime.call("installed") + installedModules + StremioAddons.installed
-            let loaded: [ExtensionSource] = try await runtime.call("sources") + moduleSources + StremioAddons.sources
+            let aidoku = AidokuRuntime.shared
+            installed = try await runtime.call("installed") + installedModules + aidoku.installed() + StremioAddons.installed
+            let loaded: [ExtensionSource] = try await runtime.call("sources") + moduleSources + aidoku.sources() + StremioAddons.sources
             ExtensionCovers.setHeaders(Dictionary(loaded.map { ($0.id, $0.headers ?? [:]) }, uniquingKeysWith: { first, _ in first }))
             sources = loaded + LocalLibrary.sources
         } catch {
@@ -117,6 +118,7 @@ final class ExtensionStore {
         let own = custom.isEmpty ? try? await probe.evaluateJavaScript("navigator.userAgent") as? String : custom
         guard let agent = own, !agent.isEmpty else { return }
         await ModuleRuntime.shared.setUserAgent(agent)
+        AidokuRuntime.shared.setUserAgent(agent)
         do {
             let _: String = try await runtime.call("setUserAgent", ["userAgent": agent])
             userAgent = agent
@@ -260,8 +262,13 @@ final class ExtensionStore {
             do {
                 repo = try await runtime.call("repo", ["url": url])
             } catch {
-                guard let modules: ExtensionRepo = try? await ModuleRuntime.shared.call("repo", ["url": url]) else { throw error }
-                repo = modules
+                // An Aidoku source list, or a module list at an address that doesn't end in .json.
+                if let sources = try? await AidokuRuntime.shared.repo(url) {
+                    repo = sources
+                } else {
+                    guard let modules: ExtensionRepo = try? await ModuleRuntime.shared.call("repo", ["url": url]) else { throw error }
+                    repo = modules
+                }
             }
         }
         repos[url] = repo
@@ -348,6 +355,12 @@ final class ExtensionStore {
     func installFile(at url: URL, trust: Bool = false) async throws -> InstalledExtension {
         let copy = try Self.readableCopy(of: url)
         defer { try? FileManager.default.removeItem(at: copy.deletingLastPathComponent()) }
+        // An Aidoku source runs sandboxed in WebAssembly, so it needs no signer to trust.
+        if copy.pathExtension.lowercased() == "aix" {
+            let installed = try await AidokuRuntime.shared.installFile(at: copy)
+            await refreshInstalled()
+            return installed
+        }
         var params = ["path": copy.path]
         if trust { params["trust"] = "true" }
         let installed: InstalledExtension = try await runtime.call("installFile", params)
