@@ -3,6 +3,15 @@
 Each version is a release on the [Releases](https://github.com/Shojoian/Nobu/releases) page, with
 these notes.
 
+## 0.9.2
+
+### New
+
+- A new install opens with a short welcome: what Nobuyomi does, and a button that takes you to
+  Browse to add a repository.
+- After an update, a What's New screen shows once with the changes since the version you last
+  opened.
+
 ## 0.9.1
 
 ### Look

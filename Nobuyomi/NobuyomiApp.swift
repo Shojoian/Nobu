@@ -264,6 +264,8 @@ private struct DurableApplicationView: View {
     #if DEBUG
     @State private var didPrepareUITestFixtures = false
     #endif
+    /// The welcome on a new install, or What's New once after an update.
+    @State private var launchScreen: LaunchScreen?
 
     init(
         settingsStore: AppSettingsStore,
@@ -289,6 +291,44 @@ private struct DurableApplicationView: View {
         await ExtensionLibrary.shared.refreshIfDue()
     }
 
+    /// Opens the welcome or What's New, once per version.
+    private func chooseLaunchScreen() {
+        #if DEBUG
+        if UITestLaunchConfiguration.current.isEnabled { return }
+        #endif
+        let current = AppVersion.marketing
+        let lastSeen = LaunchNotes.lastSeenVersion()
+        let hasData = !ExtensionLibrary.shared.titles.isEmpty || !ExtensionStore.shared.repoURLs.isEmpty
+        if let screen = LaunchNotes.screen(lastSeen: lastSeen, current: current, hasData: hasData) {
+            launchScreen = screen
+        } else if lastSeen.map({ AppUpdateCheck.isNewer(current, than: $0) }) ?? true {
+            LaunchNotes.markSeen(current)
+        }
+    }
+
+    @ViewBuilder
+    private func launchSheet(_ screen: LaunchScreen) -> some View {
+        switch screen {
+        case .welcome:
+            WelcomeView {
+                appScope.router.selectedTab = .browse
+                launchScreen = nil
+            } onDone: {
+                launchScreen = nil
+            }
+            .interactiveDismissDisabled()
+        case .whatsNew:
+            WhatsNewView(
+                releases: LaunchNotes.releases(
+                    after: LaunchNotes.lastSeenVersion() ?? LaunchNotes.firstUntrackedVersion,
+                    upTo: AppVersion.marketing
+                )
+            ) {
+                launchScreen = nil
+            }
+        }
+    }
+
     var body: some View {
         MainTabView(appScope: appScope)
             // A minimized episode plays on in a window over every tab.
@@ -299,7 +339,11 @@ private struct DurableApplicationView: View {
             .onOpenURL { url in
                 appScope.router.handleRepositoryDeepLink(url)
             }
+            .sheet(item: $launchScreen, onDismiss: { LaunchNotes.markSeen(AppVersion.marketing) }) { screen in
+                launchSheet(screen)
+            }
             .task {
+                chooseLaunchScreen()
                 LocalLibrary.prepare()
                 ExtensionDownloads.shared.deleteFinished()
                 Task { await Self.extensionUpkeep() }

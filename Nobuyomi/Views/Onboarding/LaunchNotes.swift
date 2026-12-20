@@ -1,0 +1,98 @@
+import Foundation
+
+/// The screen that opens over the app when it starts: a welcome on a fresh install, or what's new
+/// once after an update.
+nonisolated enum LaunchScreen: String, Identifiable, Sendable {
+    case welcome
+    case whatsNew
+
+    var id: String { rawValue }
+}
+
+/// One change in a release, as the What's New screen lists it.
+nonisolated struct ReleaseNote: Identifiable, Sendable {
+    let symbol: String
+    let title: String
+    let detail: String
+
+    var id: String { title }
+}
+
+/// A release with the changes the What's New screen shows for it.
+nonisolated struct ReleaseNotes: Identifiable, Sendable {
+    let version: String
+    let notes: [ReleaseNote]
+
+    var id: String { version }
+}
+
+/// Decides which launch screen opens, and remembers the version the person last saw.
+nonisolated enum LaunchNotes {
+    static let lastSeenVersionKey = "nobu_last_seen_version"
+
+    /// The last version without these screens. An install that already has titles or repositories
+    /// but no version on record was updated from it or from an earlier version.
+    static let firstUntrackedVersion = "0.9.1"
+
+    /// The screen to open, or `nil` for none.
+    /// - Parameters:
+    ///   - lastSeen: The version the person last opened, if one is on record.
+    ///   - current: The running version.
+    ///   - hasData: Whether the install already has titles or repositories, as after an update
+    ///     from a version that didn't record what was seen.
+    static func screen(lastSeen: String?, current: String, hasData: Bool) -> LaunchScreen? {
+        guard let since = lastSeen ?? (hasData ? firstUntrackedVersion : nil) else { return .welcome }
+        return releases(after: since, upTo: current).isEmpty ? nil : .whatsNew
+    }
+
+    /// The releases later than `version`, up to and including `current`, newest first.
+    static func releases(after version: String, upTo current: String) -> [ReleaseNotes] {
+        all.filter {
+            AppUpdateCheck.isNewer($0.version, than: version) && !AppUpdateCheck.isNewer($0.version, than: current)
+        }
+    }
+
+    /// Every release with notes, newest first.
+    static var all: [ReleaseNotes] {
+        [
+            ReleaseNotes(version: "0.9.2", notes: [
+                ReleaseNote(
+                    symbol: "sparkles",
+                    title: String(localized: "Welcome and What's New", comment: "What's New: 0.9.2 change title"),
+                    detail: String(localized: "A new install opens with a short welcome, and after an update this screen shows what changed.", comment: "What's New: 0.9.2 change")
+                )
+            ]),
+            ReleaseNotes(version: "0.9.1", notes: [
+                ReleaseNote(
+                    symbol: "paintbrush",
+                    title: String(localized: "The classic look is back", comment: "What's New: 0.9.1 change title"),
+                    detail: String(localized: "Nobuyomi looks the way it did in 0.8.4 again, with its app icons.", comment: "What's New: 0.9.1 change")
+                ),
+                ReleaseNote(
+                    symbol: "hand.tap",
+                    title: String(localized: "Feed buttons that take taps", comment: "What's New: 0.9.1 change title"),
+                    detail: String(localized: "The swipe feed's buttons float over the feed, so a tap reaches them.", comment: "What's New: 0.9.1 change")
+                ),
+                ReleaseNote(
+                    symbol: "puzzlepiece.extension",
+                    title: String(localized: "Missing extensions", comment: "What's New: 0.9.1 change title"),
+                    detail: String(localized: "A saved title whose extension isn't installed says which one it needs and offers to install it.", comment: "What's New: 0.9.1 change")
+                ),
+                ReleaseNote(
+                    symbol: "app.badge",
+                    title: String(localized: "Clearer app icon message", comment: "What's New: 0.9.1 change title"),
+                    detail: String(localized: "When iOS won't change the app icon, Appearance says so in plain words.", comment: "What's New: 0.9.1 change")
+                )
+            ])
+        ]
+    }
+
+    static func lastSeenVersion(in defaults: UserDefaults = .standard) -> String? {
+        defaults.string(forKey: lastSeenVersionKey)
+    }
+
+    /// Records that the person has seen `version`, so its screen doesn't open again.
+    static func markSeen(_ version: String, in defaults: UserDefaults = .standard) {
+        defaults.set(version, forKey: lastSeenVersionKey)
+    }
+}
