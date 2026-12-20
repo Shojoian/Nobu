@@ -86,6 +86,7 @@ reads, and it hosts no content.
 * Swipes for brightness, volume and seeking, double taps, holding to speed up, pinching to fill.
 * Skip intro, exact when the extension gives times and otherwise from a shared list of skip times, and forced landscape.
 * Open in another video player app, or copy the stream's address.
+* Shaders such as Anime4K, and your own mpv.conf, for the second engine.
 
 ### Downloads
 

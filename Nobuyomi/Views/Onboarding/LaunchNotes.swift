@@ -90,6 +90,11 @@ nonisolated enum LaunchNotes {
                     symbol: "bookmark",
                     title: String(localized: "Saved searches and hidden categories", comment: "What's New: 0.10.0 change title"),
                     detail: String(localized: "Save a source's search with its filters, and hide a category from the Library.", comment: "What's New: 0.10.0 change")
+                ),
+                ReleaseNote(
+                    symbol: "wand.and.stars",
+                    title: String(localized: "Shaders and mpv settings", comment: "What's New: 0.10.0 change title"),
+                    detail: String(localized: "Add shaders such as Anime4K and your own mpv.conf in Reading and Watching.", comment: "What's New: 0.10.0 change")
                 )
             ]),
             ReleaseNotes(version: "0.9.2", notes: [

@@ -196,3 +196,31 @@ struct KuraSearchAndCategoryTests {
         #expect(!ExtensionLibrary.isHidden(title, hiddenIDs: []))
     }
 }
+
+@Suite("mpv settings and shaders")
+struct KuraPlayerEngineTests {
+    @Test func configLinesBecomeOptionsAndTheAppsOwnAreKept() {
+        let text = """
+        # my settings
+        deband=yes
+        --sub-scale = 1.2
+        vo=gpu
+        [profile]
+        sub-font="Noto Sans"   # a note
+        no-border
+        """
+        let options = MPVUserConfig.options(fromConfig: text)
+        #expect(options.map(\.0) == ["deband", "sub-scale", "sub-font", "no-border"])
+        #expect(options.map(\.1) == ["yes", "1.2", "Noto Sans", "yes"])
+    }
+
+    @Test func onlyChosenShadersStillInTheFolderAreUsedInOrder() throws {
+        let folder = URL(fileURLWithPath: "/shaders")
+        let option = try #require(MPVUserConfig.shaderOption(
+            selected: ["b.glsl", "gone.glsl", "a.glsl"], available: ["a.glsl", "b.glsl"], folder: folder
+        ))
+        #expect(option.0 == "glsl-shaders")
+        #expect(option.1 == "/shaders/b.glsl:/shaders/a.glsl")
+        #expect(MPVUserConfig.shaderOption(selected: [], available: ["a.glsl"], folder: folder) == nil)
+    }
+}

@@ -93,7 +93,8 @@ final class MPVPlaybackSurface: PlaybackControlling {
     private(set) var pictureInPicture: MPVPictureInPicture?
 
     init?(certificates: String?) {
-        var options = Self.options
+        // The person's own mpv.conf and shaders come after the app's options, so theirs win.
+        var options = Self.options + MPVUserConfig.currentOptions()
         if let certificates {
             options += [("tls-ca-file", certificates), ("tls-verify", "yes")]
         }

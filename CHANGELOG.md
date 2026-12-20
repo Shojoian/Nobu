@@ -38,6 +38,13 @@ these notes.
 - Save This Search, in a source's More menu after a search, keeps its words and filters as a chip
   under the source's search field. Tap the chip to run it again, or hold it to remove it.
 
+### Watching
+
+- Shaders and mpv Settings, in Settings > Reading and Watching, for the second video engine: copy
+  .glsl shaders, such as Anime4K, into Files under Kura > Player > Shaders and turn them on in the
+  order they should run, and write your own mpv.conf. Options Kura needs to show the video are left
+  as they are.
+
 ## 0.9.2
 
 ### New

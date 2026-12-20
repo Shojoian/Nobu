@@ -93,6 +93,12 @@ struct ReadingAndWatchingSettingsView: View {
             } footer: {
                 Text("Some extensions say where the opening and ending are, and the button jumps exactly past them. Otherwise AniSkip, a list its users keep, is asked for the episode's times, which sends the title and episode number to aniskip.com and anilist.co. When neither knows, the button jumps by the skip length. Automatic skipping needs known times.")
             }
+
+            Section {
+                NavigationLink("Shaders and mpv Settings") { PlayerEngineSettingsView() }
+            } footer: {
+                Text("For the second video engine: shaders such as Anime4K, and your own mpv.conf.")
+            }
         }
         .navigationTitle("Reading and Watching")
         .navigationBarTitleDisplayMode(.inline)
