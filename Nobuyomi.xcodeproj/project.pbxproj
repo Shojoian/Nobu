@@ -287,6 +287,7 @@
 				4E1A0C0D2F80000000000001 /* XCRemoteSwiftPackageReference "ZIPFoundation" */,
 				4F2B0A0D2F90000000000001 /* XCRemoteSwiftPackageReference "WasmKit" */,
 				4F2B0A0D2F90000000000011 /* XCRemoteSwiftPackageReference "SwiftSoup" */,
+				4F2B0A0D2F90000000000021 /* XCRemoteSwiftPackageReference "swift-system" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 3A43D8802F57E4BD008E061E /* Products */;
@@ -778,6 +779,14 @@
 			requirement = {
 				kind = upToNextMinorVersion;
 				minimumVersion = 2.9.6;
+			};
+		};
+		4F2B0A0D2F90000000000021 /* XCRemoteSwiftPackageReference "swift-system" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/apple/swift-system";
+			requirement = {
+				kind = exactVersion;
+				version = 1.6.6;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */
