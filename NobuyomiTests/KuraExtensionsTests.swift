@@ -224,3 +224,47 @@ struct KuraPlayerEngineTests {
         #expect(MPVUserConfig.shaderOption(selected: [], available: ["a.glsl"], folder: folder) == nil)
     }
 }
+
+@Suite("Details for your own files")
+struct KuraLocalMetadataTests {
+    @Test func comicInfoIsRead() throws {
+        let xml = """
+        <?xml version="1.0"?>
+        <ComicInfo xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+          <Title>The Gate</Title>
+          <Series>Moon Garden</Series>
+          <Number>12.5</Number>
+          <Writer>Aki</Writer>
+          <Summary>A quiet story.</Summary>
+          <Genre>Drama, Slice of Life</Genre>
+          <Translator>Team Lantern</Translator>
+          <PublishingStatusTachiyomi>Completed</PublishingStatusTachiyomi>
+        </ComicInfo>
+        """
+        let info = try #require(LocalMetadata.parseComicInfo(Data(xml.utf8)))
+        #expect(info["Title"] == "The Gate")
+        #expect(info["Number"] == "12.5")
+        #expect(info.genres == ["Drama", "Slice of Life"])
+        #expect(info.status == 2)
+        #expect(info["Penciller"] == nil)
+        #expect(LocalMetadata.parseComicInfo(Data("<Other><Title>x</Title></Other>".utf8)) == nil)
+    }
+
+    @Test func aSeriesFolderUsesDetailsJSONFirst() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("kura-local-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let json = #"{"title":"Moon Garden","author":"Aki","description":"Quiet","genre":["Drama"],"status":"1"}"#
+        try Data(json.utf8).write(to: folder.appendingPathComponent("details.json"))
+        let plain = ExtensionEntry(
+            url: "Moon", title: "Moon", thumbnailUrl: nil, author: nil, artist: nil, description: nil,
+            genres: [], status: 0, initialized: true, memo: nil
+        )
+        let entry = LocalMetadata.series(plain, folder: folder, firstChapter: nil)
+        #expect(entry.title == "Moon Garden")
+        #expect(entry.author == "Aki")
+        #expect(entry.genres == ["Drama"])
+        #expect(entry.status == 1)
+        #expect(entry.url == "Moon")
+    }
+}

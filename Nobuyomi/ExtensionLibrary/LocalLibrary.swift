@@ -46,8 +46,14 @@ nonisolated enum LocalLibrary {
         return ExtensionEntriesPage(entries: entries, hasNextPage: false)
     }
 
+    /// The series' details, with what a details.json or ComicInfo.xml in its folder (or in its first
+    /// chapter) says about it.
     static func details(_ source: ExtensionSource, entry: ExtensionEntry) -> ExtensionEntry {
-        self.entry(source, folder: root(source.kind).appendingPathComponent(entry.url, isDirectory: true))
+        let folder = root(source.kind).appendingPathComponent(entry.url, isDirectory: true)
+        let plain = self.entry(source, folder: folder)
+        guard source.kind == .manga else { return plain }
+        let first = contents(of: folder).first { isDirectory($0) || archiveTypes.contains($0.pathExtension.lowercased()) }
+        return LocalMetadata.series(plain, folder: folder, firstChapter: first)
     }
 
     private static func entry(_ source: ExtensionSource, folder: URL) -> ExtensionEntry {
@@ -103,12 +109,14 @@ nonisolated enum LocalLibrary {
         return files.reversed().map { file in
             let name = isDirectory(file) ? file.lastPathComponent : file.deletingPathExtension().lastPathComponent
             let modified = (try? file.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? Date()
+            // A chapter's ComicInfo.xml can name it, number it and say who translated it.
+            let info = source.kind == .manga ? LocalMetadata.comicInfo(of: file) : nil
             return ExtensionItem(
                 url: entry.url + "/" + file.lastPathComponent,
-                name: name,
-                number: number(in: name),
+                name: info?["Title"] ?? name,
+                number: info?["Number"].flatMap { Float($0) } ?? number(in: name),
                 dateUpload: Int64(modified.timeIntervalSince1970 * 1000),
-                scanlator: nil, summary: nil, previewUrl: nil, filler: false, memo: nil
+                scanlator: info?["Translator"] ?? info?["ScanInformation"], summary: nil, previewUrl: nil, filler: false, memo: nil
             )
         }
     }
