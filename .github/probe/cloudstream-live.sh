@@ -3,13 +3,14 @@
 # JVM build and, with dex2jar, from the .cs3), then browses, searches, opens a title and asks for an
 # episode's videos with each source. Prints a Markdown report.
 set -u
-HOST="$1"; REPO="$2"; shift 2
+HOST="$1"; shift
 DATA="$(mktemp -d)"
 run() { timeout 240 "$HOST" --data "$DATA" "$@" 2>>"$DATA/stderr.log"; }
 section() { echo; echo "## $*"; echo; }
 show() { echo '```'; head -c "${2:-2500}" <<<"$1"; echo; echo '```'; }
 
-section "repo"
+for REPO in "$@"; do
+section "repo $REPO"
 out="$(run repo url="$REPO")"; show "$out" 1500
 pkgs="$(jq -r '.extensions[]?.packageName' <<<"$out" 2>/dev/null)"
 echo "Packages: $(echo $pkgs)"
@@ -36,6 +37,7 @@ for pkg in $pkgs; do
     [ "$mode" = jar ] && run uninstall package="$pkg" >/dev/null
   done
 done
+done
 
 section "stderr (last lines)"
-echo '```'; grep -v "^\s*at \|^DEBUG\|^INFO" "$DATA/stderr.log" | tail -60; echo '```'
+echo '```'; grep -v "^\s*at \|^DEBUG\|^INFO\|kotlin-logging" "$DATA/stderr.log" | tail -80; echo '```'

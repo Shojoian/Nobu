@@ -23,7 +23,7 @@ jobs:
       - name: Read the settings
         id: cfg
         run: |
-          echo "repo=$(sed -n 's/^repo=//p' tools/.github/probe/cloudstream.txt)" >> "$GITHUB_OUTPUT"
+          echo "repos=$(sed -n 's/^repo=//p' tools/.github/probe/cloudstream.txt | tr '\n' ' ')" >> "$GITHUB_OUTPUT"
           echo "ref=$(sed -n 's/^ref=//p' tools/.github/probe/cloudstream.txt)" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v4
         with:
@@ -44,7 +44,7 @@ jobs:
       - name: Run the plugins
         run: |
           tools/.github/probe/cloudstream-live.sh "$PWD/Nobuyomi/ExtensionHost/host/build/install/nobuyomi-host/bin/nobuyomi-host" \
-            "${{ steps.cfg.outputs.repo }}" > live.md 2>&1 || true
+            ${{ steps.cfg.outputs.repos }} > live.md 2>&1 || true
       - name: Keep the report on this branch
         if: always()
         run: |
