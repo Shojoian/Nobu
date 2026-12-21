@@ -22,18 +22,18 @@ nonisolated enum PluginIncompatibility: LocalizedError, Equatable {
         switch self {
         case .requiresNewerApp(let minimumAppVersion):
             guard let minimumAppVersion else {
-                return String(localized: "This source needs a newer version of Nobuyomi. Update Nobuyomi to use it.")
+                return String(localized: "This source needs a newer version of Kura. Update Kura to use it.")
             }
-            return String(localized: "This source needs Nobuyomi \(minimumAppVersion) or later. Update Nobuyomi to use it.")
+            return String(localized: "This source needs Kura \(minimumAppVersion) or later. Update Kura to use it.")
         case .requiresSourceUpdate:
             return String(
-                localized: "This source was built for an older version of Nobuyomi. Update the source to use it.",
-                comment: "Error shown when a source was built for an older Nobuyomi plugin interface than this version of Nobuyomi reads. The source's publisher must release an update; the user cannot fix it in Nobuyomi."
+                localized: "This source was built for an older version of Kura. Update the source to use it.",
+                comment: "Error shown when a source was built for an older Kura plugin interface than this version of Kura reads. The source's publisher must release an update; the user cannot fix it in Kura."
             )
         case .unsupportedFile:
             return String(
-                localized: "This source's file is damaged or can't be run by this version of Nobuyomi.",
-                comment: "Error shown on a source's screen when its installed file is damaged, or is built in a form this version of Nobuyomi can't run. The user cannot pick another file here, and the message names neither Nobuyomi nor the source as the side to update."
+                localized: "This source's file is damaged or can't be run by this version of Kura.",
+                comment: "Error shown on a source's screen when its installed file is damaged, or is built in a form this version of Kura can't run. The user cannot pick another file here, and the message names neither Kura nor the source as the side to update."
             )
         }
     }

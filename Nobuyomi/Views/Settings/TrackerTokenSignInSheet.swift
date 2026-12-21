@@ -17,7 +17,7 @@ struct TrackerTokenSignInSheet: View {
 
     private var canSubmit: Bool {
         guard let fields = provider.signInFields else { return !trimmedToken.isEmpty }
-        return fields.allSatisfy { !(values[$0.key] ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+        return fields.allSatisfy { $0.isOptional || !(values[$0.key] ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
     }
 
     var body: some View {
@@ -103,7 +103,7 @@ struct TrackerTokenSignInSheet: View {
     private var tokenSignIn: some View {
         Form {
             Section(
-                footer: Text("Nobuyomi keeps the token in the Keychain on this device. Revoke it on \(provider.name) when you no longer need it.")
+                footer: Text("Kura keeps the token in the Keychain on this device. Revoke it on \(provider.name) when you no longer need it.")
             ) {
                 SecureField("Personal Access Token", text: $token)
                     .textInputAutocapitalization(.never)

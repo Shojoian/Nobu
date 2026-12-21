@@ -2,8 +2,8 @@ import Foundation
 import SourceKit
 import ZIPFoundation
 
-/// Files the person put on the device, as sources: `Local Manga/<Series>/<chapter folder, .cbz, .zip, .epub
-/// or .pdf>` and `Local Anime/<Series>/<episode>.mp4` in the app's folder in Files. A series' `cover` image, or
+/// Files the person put on the device, as sources: `Local Manga/<Series>/<chapter folder, .cbz, .zip, .cbr,
+/// .rar, .cb7, .7z, .cbt, .epub or .pdf>` and `Local Anime/<Series>/<episode>.mp4` in the app's folder in Files. A series' `cover` image, or
 /// its first one, is its cover. Addresses are paths below the folder, so they survive reinstalls.
 nonisolated enum LocalLibrary {
     static let manga = ExtensionSource(
@@ -18,7 +18,8 @@ nonisolated enum LocalLibrary {
     static var sources: [ExtensionSource] { [anime, manga] }
 
     private static let imageTypes: Set<String> = ["jpg", "jpeg", "png", "webp", "gif", "avif", "heic"]
-    private static let archiveTypes: Set<String> = ["cbz", "zip"]
+    private static let zipTypes: Set<String> = ["cbz", "zip"]
+    private static let archiveTypes = zipTypes.union(SystemArchive.types)
     private static let bookTypes: Set<String> = [LocalBooks.epubType, LocalBooks.pdfType]
     private static let videoTypes: Set<String> = ["mp4", "m4v", "mov", "mkv", "webm", "avi", "ts", "flv", "wmv"]
     private static let subtitleTypes = ["vtt", "srt", "ass", "ssa"]
@@ -46,8 +47,14 @@ nonisolated enum LocalLibrary {
         return ExtensionEntriesPage(entries: entries, hasNextPage: false)
     }
 
+    /// The series' details, with what a details.json or ComicInfo.xml in its folder (or in its first
+    /// chapter) says about it.
     static func details(_ source: ExtensionSource, entry: ExtensionEntry) -> ExtensionEntry {
-        self.entry(source, folder: root(source.kind).appendingPathComponent(entry.url, isDirectory: true))
+        let folder = root(source.kind).appendingPathComponent(entry.url, isDirectory: true)
+        let plain = self.entry(source, folder: folder)
+        guard source.kind == .manga else { return plain }
+        let first = contents(of: folder).first { isDirectory($0) || archiveTypes.contains($0.pathExtension.lowercased()) }
+        return LocalMetadata.series(plain, folder: folder, firstChapter: first)
     }
 
     private static func entry(_ source: ExtensionSource, folder: URL) -> ExtensionEntry {
@@ -103,12 +110,14 @@ nonisolated enum LocalLibrary {
         return files.reversed().map { file in
             let name = isDirectory(file) ? file.lastPathComponent : file.deletingPathExtension().lastPathComponent
             let modified = (try? file.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? Date()
+            // A chapter's ComicInfo.xml can name it, number it and say who translated it.
+            let info = source.kind == .manga ? LocalMetadata.comicInfo(of: file) : nil
             return ExtensionItem(
                 url: entry.url + "/" + file.lastPathComponent,
-                name: name,
-                number: number(in: name),
+                name: info?["Title"] ?? name,
+                number: info?["Number"].flatMap { Float($0) } ?? number(in: name),
                 dateUpload: Int64(modified.timeIntervalSince1970 * 1000),
-                scanlator: nil, summary: nil, previewUrl: nil, filler: false, memo: nil
+                scanlator: info?["Translator"] ?? info?["ScanInformation"], summary: nil, previewUrl: nil, filler: false, memo: nil
             )
         }
     }
@@ -209,18 +218,21 @@ nonisolated enum LocalLibrary {
     }
 
     private static func imageNames(in archive: URL) throws -> [String] {
-        let archive = try Archive(url: archive, accessMode: .read)
-        return archive
-            .filter { entry in
-                entry.type == .file
-                    && imageTypes.contains(URL(fileURLWithPath: entry.path).pathExtension.lowercased())
-                    && !entry.path.hasPrefix("__MACOSX")
-            }
-            .map(\.path)
+        let paths: [String]
+        if SystemArchive.types.contains(archive.pathExtension.lowercased()) {
+            paths = try SystemArchive.names(in: archive)
+        } else {
+            paths = try Archive(url: archive, accessMode: .read).filter { $0.type == .file }.map(\.path)
+        }
+        return paths
+            .filter { imageTypes.contains(URL(fileURLWithPath: $0).pathExtension.lowercased()) && !$0.hasPrefix("__MACOSX") }
             .sorted { $0.localizedStandardCompare($1) == .orderedAscending }
     }
 
     private static func data(of name: String, in archive: URL) throws -> Data {
+        if SystemArchive.types.contains(archive.pathExtension.lowercased()) {
+            return try SystemArchive.data(of: name, in: archive)
+        }
         let archive = try Archive(url: archive, accessMode: .read)
         guard let entry = archive[name] else { throw CocoaError(.fileNoSuchFile) }
         var data = Data()

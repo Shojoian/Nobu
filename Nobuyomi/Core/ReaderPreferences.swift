@@ -42,6 +42,8 @@ final class ReaderPreferences {
     /// Other uploads of the same chapter are passed over.
     var skipsDuplicates: Bool { didSet { defaults.set(skipsDuplicates, forKey: Keys.skipsDuplicates) } }
     var keepsScreenOn: Bool { didSet { defaults.set(keepsScreenOn, forKey: Keys.awake) } }
+    /// The volume buttons turn pages while the reader is open: down forward, up back.
+    var turnsWithVolumeButtons: Bool { didSet { defaults.set(turnsWithVolumeButtons, forKey: Keys.volumeButtons) } }
     var showsPageNumber: Bool { didSet { defaults.set(showsPageNumber, forKey: Keys.pageNumber) } }
     /// The reader's footer turns pages with a slider instead of the arrows.
     var usesPageSlider: Bool { didSet { defaults.set(usesPageSlider, forKey: Keys.pageSlider) } }
@@ -50,6 +52,8 @@ final class ReaderPreferences {
     var dimming: Double { didSet { defaults.set(dimming, forKey: Keys.dimming) } }
     /// 0 is no warm tint.
     var warmth: Double { didSet { defaults.set(warmth, forKey: Keys.warmth) } }
+    /// The color around and between pages.
+    var background: ReaderBackground { didSet { defaults.set(background.rawValue, forKey: Keys.background) } }
 
     /// Keeps the screen from going dark while a reader is open, if the person wants that.
     func holdScreen(_ isReading: Bool) {
@@ -72,6 +76,8 @@ final class ReaderPreferences {
         static let filter = "nobu_reader_color_filter"
         static let dimming = "nobu_reader_dimming"
         static let warmth = "nobu_reader_warmth"
+        static let background = "kura_reader_background"
+        static let volumeButtons = "kura.reader.volumeButtons"
     }
 
     init(defaults: UserDefaults = .standard) {
@@ -88,11 +94,47 @@ final class ReaderPreferences {
         skipsRead = defaults.bool(forKey: Keys.skipsRead)
         skipsDuplicates = defaults.bool(forKey: Keys.skipsDuplicates)
         keepsScreenOn = defaults.object(forKey: Keys.awake) as? Bool ?? true
+        turnsWithVolumeButtons = defaults.bool(forKey: Keys.volumeButtons)
         showsPageNumber = defaults.bool(forKey: Keys.pageNumber)
         usesPageSlider = defaults.bool(forKey: Keys.pageSlider)
         colorFilter = defaults.string(forKey: Keys.filter).flatMap(ColorFilter.init(rawValue:)) ?? .none
         dimming = defaults.double(forKey: Keys.dimming)
         warmth = defaults.double(forKey: Keys.warmth)
+        background = defaults.string(forKey: Keys.background).flatMap(ReaderBackground.init(rawValue:)) ?? .black
+    }
+}
+
+/// The color around and between a reader's pages.
+nonisolated enum ReaderBackground: String, CaseIterable, Sendable {
+    case black
+    case gray
+    case white
+    /// Black in Dark Mode, white in Light Mode.
+    case system
+
+    var title: LocalizedStringKey {
+        switch self {
+        case .black: "Black"
+        case .gray: "Gray"
+        case .white: "White"
+        case .system: "Follow Appearance"
+        }
+    }
+
+    func color(dark: Bool) -> Color { Color(uiColor(dark: dark)) }
+
+    func uiColor(dark: Bool) -> UIColor {
+        switch self {
+        case .black: .black
+        case .gray: UIColor(white: 0.2, alpha: 1)
+        case .white: .white
+        case .system: dark ? .black : .white
+        }
+    }
+
+    /// A color that follows Light and Dark Mode where the background does.
+    var dynamicColor: UIColor {
+        UIColor { traits in uiColor(dark: traits.userInterfaceStyle == .dark) }
     }
 }
 
@@ -268,17 +310,21 @@ struct ReaderDisplaySections: View {
         Section {
             Toggle("Crop Borders", isOn: $preferences.cropsBorders)
             Toggle("Two Pages in Landscape", isOn: $preferences.doublePages)
+            Picker("Background", selection: $preferences.background) {
+                ForEach(ReaderBackground.allCases, id: \.self) { Text($0.title).tag($0) }
+            }
             Picker("Tap to Turn Pages", selection: $preferences.tapLayout) {
                 ForEach(ReaderTapLayout.allCases, id: \.self) { Text($0.title).tag($0) }
             }
             Toggle("Rotate Wide Pages", isOn: $preferences.rotatesWidePages)
             Toggle("Keep Screen On", isOn: $preferences.keepsScreenOn)
+            Toggle("Volume Buttons Turn Pages", isOn: $preferences.turnsWithVolumeButtons)
             Toggle("Always Show Page Number", isOn: $preferences.showsPageNumber)
             Toggle("Page Slider Instead of Arrows", isOn: $preferences.usesPageSlider)
         } header: {
             Text("Pages")
         } footer: {
-            Text("Two pages and rotating work in the right to left and left to right modes; in webtoons taps scroll. Cropping and rotating apply to pages loaded after you change them.")
+            Text("Two pages and rotating work in the right to left and left to right modes; in webtoons taps scroll. Cropping and rotating apply to pages loaded after you change them. With Volume Buttons Turn Pages, volume down goes forward and volume up goes back, and the volume stays where it was.")
         }
         Section {
             Toggle("Split Wide Pages", isOn: $preferences.splitsWidePages)

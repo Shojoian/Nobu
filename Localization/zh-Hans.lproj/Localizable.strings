@@ -8,7 +8,7 @@
 "%@ is also removed from your lists. Reading history and progress are kept." = "%@ 也会从列表中移除，阅读历史和进度将保留。";
 "%@ is not a library state MangaBaka supports." = "MangaBaka 不支持 %@ 这一书库状态。";
 "%@ is not a list status MyAnimeList supports." = "MyAnimeList 不支持 %@ 这一列表状态。";
-"%@ progress only moves forward from Nobuyomi. Choose Repeating to start over, or change it on %@." = "Nobuyomi 只会向前同步 %1$@ 的进度。请选择“重温中”以重新开始，或在 %2$@ 中修改。";
+"%@ progress only moves forward from Kura. Choose Repeating to start over, or change it on %@." = "Kura 只会向前同步 %1$@ 的进度。请选择“重温中”以重新开始，或在 %2$@ 中修改。";
 "%@ theme" = "%@ 主题";
 "%@, maximum" = "%@，最大值";
 "%@, minimum" = "%@，最小值";
@@ -103,7 +103,7 @@
 "Choose a library status before adding this series to MangaBaka." = "请先选择书库状态，再将这部作品添加到 MangaBaka。";
 "Choose a list status before adding this entry to MyAnimeList." = "请先选择列表状态，再将此条目添加到 MyAnimeList。";
 "Choose a valid score for your scoring format." = "请选择符合当前评分格式的分数。";
-"Choose the Nobuyomi plugin that matches \"%@\". This mapping will be remembered for future imports." = "选择与“%@”对应的 Nobuyomi 插件。此映射将用于之后的导入。";
+"Choose the Kura plugin that matches \"%@\". This mapping will be remembered for future imports." = "选择与“%@”对应的 Kura 插件。此映射将用于之后的导入。";
 "Clear" = "清除";
 "Clear All History?" = "清除所有历史记录？";
 "Clear Cache" = "清除缓存";
@@ -266,7 +266,7 @@
 "Inserted" = "已插入";
 "Install" = "安装";
 "Install a source in Browse to check your library for updates." = "在“浏览”中安装来源，以便检查书库更新。";
-"Install missing extensions, remap them to an existing Nobuyomi plugin, or skip to handle later from your library." = "安装缺失的扩展、将其映射至已有 Nobuyomi 插件，或跳过并稍后从书库处理。";
+"Install missing extensions, remap them to an existing Kura plugin, or skip to handle later from your library." = "安装缺失的扩展、将其映射至已有 Kura 插件，或跳过并稍后从书库处理。";
 "Install plugins from the Browse tab to source content." = "从“浏览”标签安装插件以获取内容。";
 "Installation Failed" = "安装失败";
 "Installed" = "已安装";
@@ -276,13 +276,13 @@
 "Invalid URL" = "URL 无效";
 "Items only in this list move to %@. Nothing is removed from your library." = "仅在此列表中的项目将移动到 %@，书库中的内容不会被删除。";
 "Items you read or watch\nwill appear here." = "你阅读或观看的内容\n会显示在这里。";
-"Nobuyomi could not open the device Settings app. Please try again." = "Nobuyomi 无法打开设备的“设置”应用，请重试。";
-"Nobuyomi is still preparing your library. Try again in a moment." = "Nobuyomi 正在准备书库，请稍后再试。";
-"Nobuyomi keeps the token in the Keychain on this device. Revoke it on %@ when you no longer need it." = "Nobuyomi 会将令牌保存在此设备的钥匙串中。不再需要时，可在 %@ 中撤销。";
-"Nobuyomi marks this entry %@ when you start chapter 1." = "当你开始阅读第 1 章时，Nobuyomi 会将此条目标记为 %@。";
-"Nobuyomi marks this entry %@ when you start episode 1." = "当你开始观看第 1 集时，Nobuyomi 会将此条目标记为 %@。";
-"Nobuyomi syncs progress for series you are watching or reading on MyAnimeList. Automatic sync only moves progress forward and leaves ratings unchanged; you can edit your rating in the tracker sheet. Nobuyomi never deletes entries or changes dates, tags or comments." = "Nobuyomi 会同步你在 MyAnimeList 上正在观看或阅读的作品进度。自动同步只会推进进度，不会修改评分；你可以在追踪详情中修改评分。Nobuyomi 不会删除条目或修改日期、标签和评论。";
-"Nobuyomi updates chapter progress for manga and novels you are reading on MangaBaka. Automatic sync leaves ratings unchanged; you can edit your rating in the tracker sheet. Dates and notes are left as they are. Series data from MangaBaka is licensed CC BY-NC-SA 4.0." = "Nobuyomi 会更新你在 MangaBaka 上阅读的漫画和小说章节进度。自动同步不会修改评分；你可以在追踪详情中修改评分。日期和备注将保留。MangaBaka 的作品数据采用 CC BY-NC-SA 4.0 许可协议。";
+"Kura could not open the device Settings app. Please try again." = "Kura 无法打开设备的“设置”应用，请重试。";
+"Kura is still preparing your library. Try again in a moment." = "Kura 正在准备书库，请稍后再试。";
+"Kura keeps the token in the Keychain on this device. Revoke it on %@ when you no longer need it." = "Kura 会将令牌保存在此设备的钥匙串中。不再需要时，可在 %@ 中撤销。";
+"Kura marks this entry %@ when you start chapter 1." = "当你开始阅读第 1 章时，Kura 会将此条目标记为 %@。";
+"Kura marks this entry %@ when you start episode 1." = "当你开始观看第 1 集时，Kura 会将此条目标记为 %@。";
+"Kura syncs progress for series you are watching or reading on MyAnimeList. Automatic sync only moves progress forward and leaves ratings unchanged; you can edit your rating in the tracker sheet. Kura never deletes entries or changes dates, tags or comments." = "Kura 会同步你在 MyAnimeList 上正在观看或阅读的作品进度。自动同步只会推进进度，不会修改评分；你可以在追踪详情中修改评分。Kura 不会删除条目或修改日期、标签和评论。";
+"Kura updates chapter progress for manga and novels you are reading on MangaBaka. Automatic sync leaves ratings unchanged; you can edit your rating in the tracker sheet. Dates and notes are left as they are. Series data from MangaBaka is licensed CC BY-NC-SA 4.0." = "Kura 会更新你在 MangaBaka 上阅读的漫画和小说章节进度。自动同步不会修改评分；你可以在追踪详情中修改评分。日期和备注将保留。MangaBaka 的作品数据采用 CC BY-NC-SA 4.0 许可协议。";
 "Japan" = "日本";
 "Keep All Backup" = "全部保留备份数据";
 "Keep All Local" = "全部保留本地数据";
@@ -353,7 +353,7 @@
 "MangaBaka could not be reached." = "无法连接 MangaBaka。";
 "MangaBaka merged this series into series %@. Stop tracking it and link it again." = "MangaBaka 已将这部作品合并至 %@。请停止追踪后重新关联。";
 "MangaBaka no longer accepts the saved token. Sign in again." = "MangaBaka 不再接受保存的令牌，请重新登录。";
-"MangaBaka reports the library state %@, which Nobuyomi does not support yet." = "MangaBaka 返回书库状态 %@，目前 Nobuyomi 尚不支持。";
+"MangaBaka reports the library state %@, which Kura does not support yet." = "MangaBaka 返回书库状态 %@，目前 Kura 尚不支持。";
 "MangaBaka returned an incomplete or mismatched library entry. Try again." = "MangaBaka 返回的书库条目不完整或不匹配，请重试。";
 "Maximum" = "最大值";
 "Media details are unavailable." = "作品详情不可用。";
@@ -377,7 +377,7 @@
 "Multiple imported items would map to \"%@\"." = "多个导入项目将映射至“%@”。";
 "Music" = "音乐";
 "MyAnimeList did not confirm the saved changes. Reload the entry before trying again." = "MyAnimeList 未确认保存的修改。请重新加载条目后重试。";
-"MyAnimeList reports the list status %@, which Nobuyomi does not support yet." = "MyAnimeList 返回列表状态 %@，目前 Nobuyomi 尚不支持。";
+"MyAnimeList reports the list status %@, which Kura does not support yet." = "MyAnimeList 返回列表状态 %@，目前 Kura 尚不支持。";
 "MyAnimeList returned an incomplete list entry. Reopen this entry before saving." = "MyAnimeList 返回的列表条目不完整。请重新打开条目后保存。";
 "Network" = "网络";
 "New List" = "新建列表";
@@ -459,7 +459,7 @@
 "Personal Access Token" = "个人访问令牌";
 "Planning" = "想看";
 "Please drop a valid .nobusrc plugin file." = "请拖入有效的 .nobusrc 插件文件。";
-"Please enable notifications for Nobuyomi in your device Settings to receive update alerts." = "请在设备“设置”中允许 Nobuyomi 发送通知，以接收更新提醒。";
+"Please enable notifications for Kura in your device Settings to receive update alerts." = "请在设备“设置”中允许 Kura 发送通知，以接收更新提醒。";
 "Please try again." = "请重试。";
 "Plugin identities" = "插件标识映射";
 "Plugin missing" = "插件缺失";
@@ -531,7 +531,7 @@
 "Repository added" = "已添加仓库";
 "Required runtime services are unavailable. Retry to prepare them again." = "必要的运行服务不可用，请重试以重新准备。";
 "Required runtime services were unavailable." = "必要的运行服务不可用。";
-"Requires a newer Nobuyomi" = "需要更新 Nobuyomi";
+"Requires a newer Kura" = "需要更新 Kura";
 "Requires v%@" = "需要 v%@";
 "Reset" = "重置";
 "Reset Filters" = "重置筛选条件";
@@ -615,7 +615,7 @@
 "Serif" = "衬线字体";
 "Server URL (e.g. ws://127.0.0.1:3000)" = "服务器 URL（例如 ws://127.0.0.1:3000）";
 "Set" = "设置";
-"Set the maximum amount of disk space Nobuyomi is allowed to use for caching images and network responses." = "设置 Nobuyomi 允许用于缓存图片和网络响应的最大磁盘空间。";
+"Set the maximum amount of disk space Kura is allowed to use for caching images and network responses." = "设置 Kura 允许用于缓存图片和网络响应的最大磁盘空间。";
 "Settings not saved" = "设置未保存";
 "Settings reload failed" = "重新加载设置失败";
 "Settings unavailable" = "设置不可用";
@@ -664,7 +664,7 @@
 "Status" = "状态";
 "Still in library" = "仍在书库中";
 "Stop Tracking" = "停止追踪";
-"Stop Tracking removes the link in Nobuyomi. Your %@ list entry is kept." = "停止追踪只会解除 Nobuyomi 中的关联，你在 %@ 上的列表条目仍会保留。";
+"Stop Tracking removes the link in Kura. Your %@ list entry is kept." = "停止追踪只会解除 Kura 中的关联，你在 %@ 上的列表条目仍会保留。";
 "Stopped at %@" = "停在 %@";
 "Stopping tracking" = "正在停止追踪";
 "Storage" = "储存空间";
@@ -736,7 +736,7 @@
 "The saved item and extension types do not match." = "已保存的项目和扩展类型不匹配。";
 "The saved media data is invalid or incompatible." = "保存的媒体数据无效或不兼容。";
 "The saved source could not be opened. Please try again." = "无法打开保存的来源，请重试。";
-"The selected file is not an Nobuyomi plugin." = "所选文件不是 Nobuyomi 插件。";
+"The selected file is not an Kura plugin." = "所选文件不是 Kura 插件。";
 "The server did not return a valid HTTP response." = "服务器未返回有效的 HTTP 响应。";
 "The server or account settings changed, or are incomplete." = "服务器或账户设置已变更，或配置不完整。";
 "The server returned a non-success response." = "服务器返回失败响应。";
@@ -752,7 +752,7 @@
 "The source rejected the saved credentials." = "来源拒绝了保存的登录凭据。";
 "The source rejection could not be saved. Please try again." = "无法保存拒绝来源的操作，请重试。";
 "The source reported an error." = "来源返回错误。";
-"The source sent something this version of Nobuyomi can't read. Update the source or Nobuyomi." = "来源返回了当前 Nobuyomi 版本无法读取的数据，请更新来源或 Nobuyomi。";
+"The source sent something this version of Kura can't read. Update the source or Kura." = "来源返回了当前 Kura 版本无法读取的数据，请更新来源或 Kura。";
 "The source stopped unexpectedly. Try again." = "来源意外停止，请重试。";
 "The source was saved, but could not be opened. Try Open again." = "来源已保存，但无法打开。请重试“打开”。";
 "The source's web page failed: %@" = "来源网页加载失败：%@";
@@ -769,10 +769,10 @@
 "This control type (%u) is not supported." = "不支持此控件类型（%u）。";
 "This control type is not supported." = "不支持此控件类型。";
 "This episode is locked on the source." = "此剧集在来源中已锁定。";
-"This extension requires Nobuyomi %@ or later." = "此扩展需要 Nobuyomi %@ 或更高版本。";
-"This extension requires a newer version of Nobuyomi." = "此扩展需要更新版本的 Nobuyomi。";
+"This extension requires Kura %@ or later." = "此扩展需要 Kura %@ 或更高版本。";
+"This extension requires a newer version of Kura." = "此扩展需要更新版本的 Kura。";
 "This extension was not found in your configured repositories." = "在已配置仓库中找不到此扩展。";
-"This filter requires a newer version of Nobuyomi." = "此筛选条件需要更新版本的 Nobuyomi。";
+"This filter requires a newer version of Kura." = "此筛选条件需要更新版本的 Kura。";
 "This is an ambiguous match. Are you sure you want to link it?" = "这个匹配结果不够明确，确定要关联吗？";
 "This item may have been imported with an incompatible content key. Search this source to link it to the correct entry." = "此项目可能使用不兼容的内容标识导入。请在该来源中搜索并关联正确的条目。";
 "This page has no valid image address" = "此页面没有有效的图片地址";
@@ -788,8 +788,8 @@
 "This source could not be searched." = "无法搜索此来源。";
 "This source does not offer settings." = "此来源不提供设置。";
 "This source is no longer installed." = "此来源已卸载。";
-"This source needs Nobuyomi %@ or later. Update Nobuyomi to use it." = "此来源需要 Nobuyomi %@ 或更高版本，请更新后使用。";
-"This source needs a newer version of Nobuyomi. Update Nobuyomi to use it." = "此来源需要更新版本的 Nobuyomi，请更新后使用。";
+"This source needs Kura %@ or later. Update Kura to use it." = "此来源需要 Kura %@ 或更高版本，请更新后使用。";
+"This source needs a newer version of Kura. Update Kura to use it." = "此来源需要更新版本的 Kura，请更新后使用。";
 "This tracker does not support manual scoring." = "此追踪服务不支持手动评分。";
 "To read this content, you must install the '%@' extension." = "要阅读此内容，必须先安装“%@”扩展。";
 "Today" = "今天";
@@ -872,7 +872,7 @@
 "We found local reading/watching history up to chapter/episode %lld. Do you want to update your %@ progress to match?" = "发现本地阅读或观看历史已达到第 %1$lld 章／集。要将你在 %2$@ 上的进度同步到这里吗？";
 "Webtoon" = "条漫";
 "When Incognito Mode is enabled, items you read or watch will not be saved to your History. Your library and progress trackers will still be updated." = "启用无痕模式后，阅读或观看的项目不会保存到历史记录，但书库和进度追踪服务仍会更新。";
-"When on, Nobuyomi checks your library for new chapters while the app is closed. iOS decides the exact timing." = "启用后，Nobuyomi 会在应用关闭时检查书库中的新章节，具体执行时间由 iOS 决定。";
+"When on, Kura checks your library for new chapters while the app is closed. iOS decides the exact timing." = "启用后，Kura 会在应用关闭时检查书库中的新章节，具体执行时间由 iOS 决定。";
 "When on, saving a new series opens the list picker instead of saving to Uncategorized. Only applies when you have at least one list of your own." = "启用后，保存新作品时会打开列表选择器，而不是直接存入“未分类”。仅在已有自定义列表时生效。";
 "When updating or tracking a series, automatically mark all previous chapters or episodes as read/watched in your local library." = "更新或追踪作品时，自动将之前的所有章节或剧集标记为已读／已看。";
 "White" = "白色";

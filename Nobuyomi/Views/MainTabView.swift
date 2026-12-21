@@ -63,7 +63,7 @@ private struct MainTabContentView: View {
                     }
                     Button("OK", role: .cancel) {}
                 } message: { release in
-                    Text("Nobuyomi \(release.version) is out. Update it from the source in the app you installed it with, such as LiveContainer, AltStore or SideStore. You can turn these notices off in More.")
+                    Text("Kura \(release.version) is out. Update it from the source in the app you installed it with, such as LiveContainer, AltStore or SideStore. You can turn these notices off in More.")
                 }
                 .sheet(isPresented: $showingGlobal) {
                     globalScreen
@@ -75,9 +75,18 @@ private struct MainTabContentView: View {
                 .onChange(of: globalHasTab) { _, _ in
                     route(to: router.selectedTab)
                 }
+                // A Library title picked in Spotlight opens in the Library.
+                .onChange(of: LibrarySpotlight.shared.pendingTitleID) { _, id in
+                    if id != nil { router.selectedTab = .library }
+                }
+                // A quick action from the Home Screen icon opens its tab.
+                .onChange(of: QuickActions.shared.pending) { _, tab in openQuickAction(tab) }
+                .onAppear { openQuickAction(QuickActions.shared.pending) }
 
             VStack {
                 Spacer()
+                LibraryUndoBanner()
+                    .animation(.default, value: ExtensionLibrary.shared.recentlyRemoved?.id)
                 SnackBarOverlay(
                     messageCenter: messageCenter,
                     categoryHistoryViewFactory: appScope.viewFactory.categoryHistoryViewFactory
@@ -99,6 +108,12 @@ private struct MainTabContentView: View {
             }
             #endif
         }
+    }
+
+    private func openQuickAction(_ tab: AppRootTab?) {
+        guard let tab else { return }
+        QuickActions.shared.pending = nil
+        router.selectedTab = tab
     }
 
     /// Opens Global over the tabs when something sends the person there and it has no tab.

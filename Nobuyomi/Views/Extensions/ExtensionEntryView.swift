@@ -49,6 +49,8 @@ struct ExtensionEntryView: View {
     @State private var browserPage: BrowserPage?
     @State private var commentsTarget: CommentsTarget?
     @State private var showingNotes = false
+    @State private var showingEditInfo = false
+    @State private var showingMergePicker = false
     /// The cover, blurred, behind the whole page instead of only the header (Settings > Appearance).
     @AppStorage("nobu_title_cover_background") private var coverBackground = false
     @State private var duplicate: SavedTitle?
@@ -71,7 +73,9 @@ struct ExtensionEntryView: View {
     }
 
     /// The details over what the listing knew: sources often leave the cover or author out of them.
-    private var shown: ExtensionEntry { details.map { entry.filled(with: $0) } ?? entry }
+    private var shown: ExtensionEntry {
+        (details.map { entry.filled(with: $0) } ?? entry).applying(library.title(source, entry.url)?.edits)
+    }
     private var isAnime: Bool { source.kind == .anime }
     private var groups: [String] { ItemFilter.groups(in: items) }
     private var visibleItems: [ExtensionItem] { order.sorted(items.filter { shows($0) }) }
@@ -136,6 +140,7 @@ struct ExtensionEntryView: View {
             .sheet(isPresented: $showingNotes) {
                 TitleNotesSheet(source: source, entry: shown)
             }
+            .titleEditSheets(source: source, entry: shown, editingInfo: $showingEditInfo, merging: $showingMergePicker)
             .alert("Already in Your Library", isPresented: Binding(
                 get: { duplicate != nil },
                 set: { if !$0 { duplicate = nil } }
@@ -214,6 +219,15 @@ struct ExtensionEntryView: View {
                 about
                     .padding(.horizontal, 16)
                     .padding(.top, 16)
+                MergedSourcesSection(source: source, entryURL: entry.url, items: items, readerFactory: readerFactory)
+                    .padding(.horizontal, 16)
+                    .padding(.top, 16)
+                if !source.isLocal {
+                    PagePreviewsSection(source: source, items: items)
+                        .padding(.top, 18)
+                    SimilarTitlesSection(title: shown.title, isAnime: isAnime, readerFactory: readerFactory)
+                        .padding(.top, 18)
+                }
                 if hasSeasons {
                     SeasonsSection(source: source, seasons: seasons, isLoading: loading, readerFactory: readerFactory)
                         .padding(.top, 22)
@@ -447,6 +461,7 @@ struct ExtensionEntryView: View {
                 } label: {
                     Label("Notes", systemImage: "note.text")
                 }
+                MergeMenuItems(source: source, entryURL: entry.url, showingEditInfo: $showingEditInfo, showingPicker: $showingMergePicker)
                 Button {
                     library.setPinned(!library.isPinned(source, entry.url), source, entryURL: entry.url)
                 } label: {
@@ -1026,18 +1041,5 @@ struct ExtensionEntryView: View {
     private var missingExtension: String? {
         guard store.status == .ready, store.source(source.id) == nil else { return nil }
         return String(localized: "This title needs the \(source.name) extension, which isn't installed.")
-    }
-
-    /// Mihon's SManga status codes.
-    static func statusLabel(_ status: Int) -> String? {
-        switch status {
-        case 1: String(localized: "Ongoing")
-        case 2: String(localized: "Completed")
-        case 3: String(localized: "Licensed")
-        case 4: String(localized: "Publishing finished")
-        case 5: String(localized: "Cancelled")
-        case 6: String(localized: "On hiatus")
-        default: nil
-        }
     }
 }

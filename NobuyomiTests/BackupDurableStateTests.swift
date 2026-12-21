@@ -322,7 +322,7 @@ struct BackupDurableStateTests {
                 at: FileManager.default.temporaryDirectory,
                 includingPropertiesForKeys: nil
             ).filter {
-                $0.lastPathComponent.hasPrefix("Nobuyomi_Backup_")
+                $0.lastPathComponent.hasPrefix("Kura_Backup_")
                     && $0.pathExtension == "nobubackup"
             }
         )

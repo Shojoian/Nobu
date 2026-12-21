@@ -615,7 +615,7 @@ public class RepoManager: ObservableObject {
         case nil:
             break
         case .incompatible(let incompatibility)?:
-            AppLogger.database.error("Package install refused; the package can't run in this version of Nobuyomi")
+            AppLogger.database.error("Package install refused; the package can't run in this version of Kura")
             throw incompatibility
         case .unreadable?:
             AppLogger.database.error("Package install refused; downloaded module is damaged or unsupported")

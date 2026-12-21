@@ -26,6 +26,9 @@ final class MangaReaderViewModel: ObservableObject {
     @Published private(set) var currentChapter: Manga.Chapter
     @Published private(set) var loadPhase: MangaReaderLoadPhase = .idle
     @Published private(set) var overrideViewer: Manga.Viewer = .Default
+    /// Height-to-width ratios of the pages loaded so far, until long-strip detection has decided.
+    var pageShapes: [CGFloat] = []
+    var pageShapeDecided = false
     @Published private(set) var preloadImageCount: Int
     @Published private(set) var groupSwitchConsent: ReaderGroupSwitchConsent<Manga.Chapter>?
     var askBeforeSwitchingGroups: Bool { dependencies.settings.askBeforeSwitchingGroups }
@@ -156,6 +159,7 @@ final class MangaReaderViewModel: ObservableObject {
         networkSubscription = dependencies.settings.mangaReaderNetworkChanges.sink { @Sendable [weak self] in
             Task { @MainActor in self?.networkPolicyDidChange() }
         }
+        imageSession.onPageSize = { [weak self] size in self?.notePageShape(size) }
     }
 
     /// Stops the running adjacent prefetch; its task ends as stale at its next check.
@@ -347,14 +351,16 @@ final class MangaReaderViewModel: ObservableObject {
 
     // MARK: - Viewer and settings
 
-    func setViewerOverride(_ viewer: Manga.Viewer) {
+    /// `saves` is false for a mode the reader picked itself, such as a detected long strip.
+    func setViewerOverride(_ viewer: Manga.Viewer, saves: Bool = true) {
         guard isActive, overrideViewer != viewer else { return }
+        pageShapeDecided = true
         // Spacing changes between Vertical and Webtoon too, so the renderer gets one snapshot.
         beginContinuousMutation()
         defer { endContinuousMutation() }
         let wasPaged = isPaged
         overrideViewer = viewer
-        saveViewer(viewer)
+        if saves { saveViewer(viewer) }
         let isNowPaged = isPaged
         guard wasPaged != isNowPaged else { return }
 

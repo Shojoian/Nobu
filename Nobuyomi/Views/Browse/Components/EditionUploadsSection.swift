@@ -142,19 +142,19 @@ struct EditionUploadsSection: View {
         case .stoppedAtUploadLimit(let count):
             Text(
                 "Stopped at the upload limit after \(count) uploads. More may exist.",
-                comment: "Scanlator sheet: listing ended at Nobuyomi's cap on uploads. The placeholder is how many uploads were listed, a number, which needs plural forms."
+                comment: "Scanlator sheet: listing ended at Kura's cap on uploads. The placeholder is how many uploads were listed, a number, which needs plural forms."
             )
             .foregroundStyle(.orange)
         case .stoppedAtPageLimit(let limit):
             Text(
                 "Stopped after \(limit) pages, the most listed at once. More may exist.",
-                comment: "Scanlator sheet: listing ended at Nobuyomi's cap on pages of results. The placeholder is that cap, a number, which needs plural forms."
+                comment: "Scanlator sheet: listing ended at Kura's cap on pages of results. The placeholder is that cap, a number, which needs plural forms."
             )
             .foregroundStyle(.orange)
         case .stoppedAtSizeLimit:
             Text(
                 "Stopped at the size limit for one listing. More may exist.",
-                comment: "Scanlator sheet: listing ended because the results reached Nobuyomi's size cap."
+                comment: "Scanlator sheet: listing ended because the results reached Kura's size cap."
             )
             .foregroundStyle(.orange)
         }

@@ -68,7 +68,7 @@ struct LibrarySettingsView: View {
             } header: {
                 Text("Background Updates")
             } footer: {
-                Text("When on, Nobuyomi checks your library for new chapters when you open it and one is due, and while it is closed. iOS decides the exact timing and gives each closed check about 20 seconds, so a large library takes several.")
+                Text("When on, Kura checks your library for new chapters when you open it and one is due, and while it is closed. iOS decides the exact timing and gives each closed check about 20 seconds, so a large library takes several.")
             }
 
             Section {

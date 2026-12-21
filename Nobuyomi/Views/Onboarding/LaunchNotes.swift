@@ -55,6 +55,93 @@ nonisolated enum LaunchNotes {
     /// Every release with notes, newest first.
     static var all: [ReleaseNotes] {
         [
+            ReleaseNotes(version: "0.10.0", notes: [
+                ReleaseNote(
+                    symbol: "sparkles",
+                    title: String(localized: "Nobuyomi is now Kura", comment: "What's New: 0.10.0 change title"),
+                    detail: String(localized: "A new name and icon, and a logo that plays when the app opens. Your library and settings stay as they were.", comment: "What's New: 0.10.0 change")
+                ),
+                ReleaseNote(
+                    symbol: "shippingbox",
+                    title: String(localized: "Aidoku sources", comment: "What's New: 0.10.0 change title"),
+                    detail: String(localized: "Add an Aidoku source list in Extensions, and its manga sources work like any other.", comment: "What's New: 0.10.0 change")
+                ),
+                ReleaseNote(
+                    symbol: "server.rack",
+                    title: String(localized: "Your own servers", comment: "What's New: 0.10.0 change title"),
+                    detail: String(localized: "Track reading on Komga, Kavita or Suwayomi, and watching on Jellyfin, in Settings > Trackers.", comment: "What's New: 0.10.0 change")
+                ),
+                ReleaseNote(
+                    symbol: "link",
+                    title: String(localized: "Open a link from Search", comment: "What's New: 0.10.0 change title"),
+                    detail: String(localized: "Paste a link to a title on a source's site into Search to open it. The volume buttons can turn pages too.", comment: "What's New: 0.10.0 change")
+                ),
+                ReleaseNote(
+                    symbol: "scroll",
+                    title: String(localized: "Webtoon for long pages", comment: "What's New: 0.10.0 change title"),
+                    detail: String(localized: "A series whose first pages are much taller than wide switches to Webtoon by itself.", comment: "What's New: 0.10.0 change")
+                ),
+                ReleaseNote(
+                    symbol: "doc.zipper",
+                    title: String(localized: "CBR and CB7 files", comment: "What's New: 0.10.0 change title"),
+                    detail: String(localized: "Local Manga opens .cbr, .rar, .cb7 and .7z chapters too.", comment: "What's New: 0.10.0 change")
+                ),
+                ReleaseNote(
+                    symbol: "doc.badge.plus",
+                    title: String(localized: "Install from a file", comment: "What's New: 0.10.0 change title"),
+                    detail: String(localized: "Install an extension's .apk file, or an Aidoku .aix file, from Files, in Extensions.", comment: "What's New: 0.10.0 change")
+                ),
+                ReleaseNote(
+                    symbol: "arrow.triangle.2.circlepath",
+                    title: String(localized: "Extensions that update by themselves", comment: "What's New: 0.10.0 change title"),
+                    detail: String(localized: "Turn it on in Extensions, and new versions install when Kura starts.", comment: "What's New: 0.10.0 change")
+                ),
+                ReleaseNote(
+                    symbol: "pause.circle",
+                    title: String(localized: "Repositories you can turn off", comment: "What's New: 0.10.0 change title"),
+                    detail: String(localized: "Swipe a repository to turn it off without removing it, and incognito for one extension by holding its row.", comment: "What's New: 0.10.0 change")
+                ),
+                ReleaseNote(
+                    symbol: "pencil",
+                    title: String(localized: "Edit a title's info", comment: "What's New: 0.10.0 change title"),
+                    detail: String(localized: "Change a saved title's name, author, description, tags or status from its menu.", comment: "What's New: 0.10.0 change")
+                ),
+                ReleaseNote(
+                    symbol: "magnifyingglass",
+                    title: String(localized: "Sharper library search", comment: "What's New: 0.10.0 change title"),
+                    detail: String(localized: "Search with author:, src:, tag: or status:, and put - in front of a word to leave it out.", comment: "What's New: 0.10.0 change")
+                ),
+                ReleaseNote(
+                    symbol: "arrow.triangle.2.circlepath.icloud",
+                    title: String(localized: "Sync between devices", comment: "What's New: 0.10.0 change title"),
+                    detail: String(localized: "Keep your Library and progress the same on each device, through iCloud Drive or WebDAV. Turn it on in Settings.", comment: "What's New: 0.10.0 change")
+                ),
+                ReleaseNote(
+                    symbol: "rectangle.stack.badge.plus",
+                    title: String(localized: "Merge titles across sources", comment: "What's New: 0.10.0 change title"),
+                    detail: String(localized: "Select the same title from several sources and tap Merge: one Library card, every source a tap away.", comment: "What's New: 0.10.0 change")
+                ),
+                ReleaseNote(
+                    symbol: "newspaper",
+                    title: String(localized: "Feed", comment: "What's New: 0.10.0 change title"),
+                    detail: String(localized: "The newest titles from the sources and saved searches you choose, at the top of Browse.", comment: "What's New: 0.10.0 change")
+                ),
+                ReleaseNote(
+                    symbol: "sparkle.magnifyingglass",
+                    title: String(localized: "Similar titles", comment: "What's New: 0.10.0 change title"),
+                    detail: String(localized: "A title's page suggests others like it, and finds them in your extensions.", comment: "What's New: 0.10.0 change")
+                ),
+                ReleaseNote(
+                    symbol: "bookmark",
+                    title: String(localized: "Saved searches and hidden categories", comment: "What's New: 0.10.0 change title"),
+                    detail: String(localized: "Save a source's search with its filters, and hide a category from the Library.", comment: "What's New: 0.10.0 change")
+                ),
+                ReleaseNote(
+                    symbol: "wand.and.stars",
+                    title: String(localized: "Shaders and mpv settings", comment: "What's New: 0.10.0 change title"),
+                    detail: String(localized: "Add shaders such as Anime4K and your own mpv.conf in Reading and Watching.", comment: "What's New: 0.10.0 change")
+                )
+            ]),
             ReleaseNotes(version: "0.9.2", notes: [
                 ReleaseNote(
                     symbol: "sparkles",
@@ -86,7 +173,7 @@ nonisolated enum LaunchNotes {
                 ReleaseNote(
                     symbol: "paintbrush",
                     title: String(localized: "The classic look is back", comment: "What's New: 0.9.1 change title"),
-                    detail: String(localized: "Nobuyomi looks the way it did in 0.8.4 again, with its app icons.", comment: "What's New: 0.9.1 change")
+                    detail: String(localized: "Kura looks the way it did in 0.8.4 again, with its app icons.", comment: "What's New: 0.9.1 change")
                 ),
                 ReleaseNote(
                     symbol: "hand.tap",

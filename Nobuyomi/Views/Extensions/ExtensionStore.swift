@@ -27,7 +27,7 @@ final class ExtensionStore {
     var availableUpdates: [(update: RepoExtension, repoURL: String)] {
         installed.compactMap { ext in
             var best: (update: RepoExtension, repoURL: String)?
-            for (url, repo) in repos {
+            for (url, repo) in repos where isRepoEnabled(url) {
                 if let candidate = repo.extensions.first(where: { $0.packageName == ext.packageName }),
                    candidate.versionCode > (best?.update.versionCode ?? ext.versionCode) {
                     best = (candidate, url)
@@ -41,9 +41,17 @@ final class ExtensionStore {
     private let runtime = ExtensionRuntime.shared
     private var bootTask: Task<Void, Never>?
     private static let repoURLsKey = "extensionRepoURLs"
+    private static let disabledRepoURLsKey = "kura.disabledRepoURLs"
+    static let autoUpdateKey = "kura.updateExtensionsAutomatically"
+
+    /// Repositories that are kept but turned off: they offer no installs or updates until turned on.
+    private(set) var disabledRepoURLs: Set<String>
+    /// The extensions the last automatic update brought up to date, and the ones it couldn't.
+    private(set) var lastAutomaticUpdate: (updated: [String], failed: [String])?
 
     private init() {
         repoURLs = UserDefaults.standard.stringArray(forKey: Self.repoURLsKey) ?? []
+        disabledRepoURLs = Set(UserDefaults.standard.stringArray(forKey: Self.disabledRepoURLsKey) ?? [])
     }
 
     // MARK: - Runtime
@@ -75,7 +83,10 @@ final class ExtensionStore {
             await syncUserAgent()
             await refreshInstalled()
             // The indexes give Browse its extension icons and the language filter its languages.
-            Task { await loadAllRepos() }
+            Task {
+                await loadAllRepos()
+                await updateAutomaticallyIfWanted()
+            }
         } catch {
             status = .failed(error.localizedDescription)
         }
@@ -87,8 +98,9 @@ final class ExtensionStore {
             let modules = ModuleRuntime.shared
             let installedModules: [InstalledExtension] = (try? await modules.call("installed")) ?? []
             let moduleSources: [ExtensionSource] = (try? await modules.call("sources")) ?? []
-            installed = try await runtime.call("installed") + installedModules + StremioAddons.installed
-            let loaded: [ExtensionSource] = try await runtime.call("sources") + moduleSources + StremioAddons.sources
+            let aidoku = AidokuRuntime.shared
+            installed = try await runtime.call("installed") + installedModules + aidoku.installed() + StremioAddons.installed
+            let loaded: [ExtensionSource] = try await runtime.call("sources") + moduleSources + aidoku.sources() + StremioAddons.sources
             ExtensionCovers.setHeaders(Dictionary(loaded.map { ($0.id, $0.headers ?? [:]) }, uniquingKeysWith: { first, _ in first }))
             sources = loaded + LocalLibrary.sources
         } catch {
@@ -106,6 +118,7 @@ final class ExtensionStore {
         let own = custom.isEmpty ? try? await probe.evaluateJavaScript("navigator.userAgent") as? String : custom
         guard let agent = own, !agent.isEmpty else { return }
         await ModuleRuntime.shared.setUserAgent(agent)
+        AidokuRuntime.shared.setUserAgent(agent)
         do {
             let _: String = try await runtime.call("setUserAgent", ["userAgent": agent])
             userAgent = agent
@@ -215,6 +228,19 @@ final class ExtensionStore {
         repoURLs.removeAll { $0 == url }
         repos[url] = nil
         UserDefaults.standard.set(repoURLs, forKey: Self.repoURLsKey)
+        setRepo(url, enabled: true)
+    }
+
+    func isRepoEnabled(_ url: String) -> Bool { !disabledRepoURLs.contains(url) }
+
+    /// Turns a repository off without removing it, or on again. An installed extension from a
+    /// repository that is off keeps working; it just gets no updates from it.
+    func setRepo(_ url: String, enabled: Bool) {
+        if enabled { disabledRepoURLs.remove(url) } else { disabledRepoURLs.insert(url) }
+        UserDefaults.standard.set(disabledRepoURLs.sorted(), forKey: Self.disabledRepoURLsKey)
+        if enabled, repos[url] == nil, repoURLs.contains(url) {
+            Task { _ = try? await loadRepo(url) }
+        }
     }
 
     /// Loads a repository's index: a Mihon or Aniyomi repository, or a list of JavaScript extensions
@@ -236,8 +262,13 @@ final class ExtensionStore {
             do {
                 repo = try await runtime.call("repo", ["url": url])
             } catch {
-                guard let modules: ExtensionRepo = try? await ModuleRuntime.shared.call("repo", ["url": url]) else { throw error }
-                repo = modules
+                // An Aidoku source list, or a module list at an address that doesn't end in .json.
+                if let sources = try? await AidokuRuntime.shared.repo(url) {
+                    repo = sources
+                } else {
+                    guard let modules: ExtensionRepo = try? await ModuleRuntime.shared.call("repo", ["url": url]) else { throw error }
+                    repo = modules
+                }
             }
         }
         repos[url] = repo
@@ -246,7 +277,7 @@ final class ExtensionStore {
 
     /// Loads every added repository's index, skipping ones that fail.
     func loadAllRepos() async {
-        for url in repoURLs where repos[url] == nil {
+        for url in repoURLs where repos[url] == nil && isRepoEnabled(url) {
             _ = try? await loadRepo(url)
         }
     }
@@ -278,7 +309,7 @@ final class ExtensionStore {
     /// isn't installed. Repository indexes that haven't loaded yet are loaded first.
     func repoExtension(providing source: ExtensionSource) async -> RepoMatch? {
         func find() -> RepoMatch? {
-            for url in repoURLs {
+            for url in repoURLs where isRepoEnabled(url) {
                 guard let extensions = repos[url]?.extensions else { continue }
                 if let ext = extensions.first(where: { $0.packageName == source.packageName })
                     ?? extensions.first(where: { $0.sources.contains { $0.id == source.id } }) {
@@ -316,6 +347,53 @@ final class ExtensionStore {
         if trust { params["trust"] = "true" }
         let _: InstalledExtension = try await runtime.call("install", params)
         await refreshInstalled()
+    }
+
+    /// Installs an extension APK the person picked in Files. No repository vouches for it, so the
+    /// first install fails with `needsTrust` until they accept its signer, as for a repository
+    /// without a key; later versions signed the same way install without asking.
+    func installFile(at url: URL, trust: Bool = false) async throws -> InstalledExtension {
+        let copy = try Self.readableCopy(of: url)
+        defer { try? FileManager.default.removeItem(at: copy.deletingLastPathComponent()) }
+        // An Aidoku source runs sandboxed in WebAssembly, so it needs no signer to trust.
+        if copy.pathExtension.lowercased() == "aix" {
+            let installed = try await AidokuRuntime.shared.installFile(at: copy)
+            await refreshInstalled()
+            return installed
+        }
+        var params = ["path": copy.path]
+        if trust { params["trust"] = "true" }
+        let installed: InstalledExtension = try await runtime.call("installFile", params)
+        await refreshInstalled()
+        return installed
+    }
+
+    /// A copy of a picked file in the app's own temporary folder, where the runtime can read it.
+    nonisolated static func readableCopy(of url: URL) throws -> URL {
+        let scoped = url.startAccessingSecurityScopedResource()
+        defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("picked-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let copy = folder.appendingPathComponent(url.lastPathComponent.isEmpty ? "extension.apk" : url.lastPathComponent)
+        try FileManager.default.copyItem(at: url, to: copy)
+        return copy
+    }
+
+    /// Whether extensions update by themselves when Kura starts (off unless turned on).
+    var updatesAutomatically: Bool {
+        get { UserDefaults.standard.bool(forKey: Self.autoUpdateKey) }
+        set { UserDefaults.standard.set(newValue, forKey: Self.autoUpdateKey) }
+    }
+
+    /// Brings every extension with a newer version up to date, when the person turned that on.
+    /// Each update goes through the same signature checks as one by hand: an extension whose signer
+    /// changed doesn't update, and is listed as failed.
+    func updateAutomaticallyIfWanted() async {
+        guard updatesAutomatically else { return }
+        let names = availableUpdates.map(\.update.name)
+        guard !names.isEmpty else { return }
+        let failed = await updateAll()
+        lastAutomaticUpdate = (names.filter { !failed.contains($0) }, failed)
     }
 
     /// Whether `error` means the extension's signer has to be trusted before it installs.
@@ -421,6 +499,25 @@ final class ExtensionStore {
         if source.isLocal { return LocalLibrary.details(source, entry: entry) }
         if source.isStremio { return try await StremioAddons.details(source, entry: entry) }
         return try await sourceCall("details", entryParams(source, entry))
+    }
+
+    /// The title a link on a source's site opens: through the source itself where it reads links
+    /// (Aidoku sources), otherwise by asking the source for the details at the link's path, as
+    /// sources keep a title's address relative to their site. Nil when the link isn't a title there.
+    func linked(_ source: ExtensionSource, link: URL) async throws -> ExtensionEntry? {
+        guard !source.isLocal, !source.isStremio, SourceLinks.matches(link, base: source.baseUrl) else { return nil }
+        if AidokuRuntime.handles(["source": source.id]) {
+            let found: ExtensionEntry? = try await sourceCall("deepLink", ["source": source.id, "link": link.absoluteString])
+            return found
+        }
+        guard let path = SourceLinks.path(link) else { return nil }
+        let asked = ExtensionEntry(
+            url: path, title: "", thumbnailUrl: nil, author: nil, artist: nil, description: nil,
+            genres: [], status: 0, initialized: false, memo: nil
+        )
+        let found = try await details(source, entry: asked)
+        guard !found.title.isEmpty else { return nil }
+        return found.url.isEmpty ? SourceLinks.entry(found, url: path) : found
     }
 
     func items(_ source: ExtensionSource, entry: ExtensionEntry) async throws -> [ExtensionItem] {

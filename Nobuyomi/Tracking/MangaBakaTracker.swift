@@ -22,7 +22,7 @@ nonisolated enum MangaBakaTrackerError: Error, Equatable, Sendable, LocalizedErr
         case .invalidStatus(let status):
             String(localized: "\(status) is not a library state MangaBaka supports.")
         case .unsupportedRemoteStatus(let status):
-            String(localized: "MangaBaka reports the library state \(status), which Nobuyomi does not support yet.")
+            String(localized: "MangaBaka reports the library state \(status), which Kura does not support yet.")
         case .seriesMerged(let id):
             String(localized: "MangaBaka merged this series into series \(String(id)). Stop tracking it and link it again.")
         case .seriesUnavailable:
@@ -181,7 +181,7 @@ public final class MangaBakaTracker: TrackerProvider, TrackerTokenAuthenticating
         isSignedIn
     }
 
-    private static let userAgent = "Nobuyomi/\(AppVersion.marketing) (https://github.com/Shojoian/Nobu)"
+    private static let userAgent = "Kura/\(AppVersion.marketing) (https://github.com/Shojoian/Nobu)"
     /// Tracker screens wait for a retry at most this long instead of the SDK's 30 seconds.
     private static let retryPolicy = MangaBakaRetryPolicy(maximumRetries: 2, initialDelay: 1, maximumDelay: 10)
 

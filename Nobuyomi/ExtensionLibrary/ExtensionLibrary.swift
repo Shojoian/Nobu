@@ -52,6 +52,11 @@ nonisolated struct SavedTitle: Codable, Sendable, Identifiable, Hashable {
     var notes: String?
     /// Comes before the others.
     var pinned: Bool?
+    /// Details the person changed: title, author, description, tags or status.
+    var edits: EntryEdits?
+    /// The id of the title this one is merged into: the same story from another source, shown in the
+    /// Library as that title's card.
+    var mergedInto: String?
 
     var isCompleted: Bool { [2, 4, 5].contains(entry.status) }
     var isStarted: Bool { (itemCount ?? 0) > 0 && (unreadCount ?? 0) < (itemCount ?? 0) }
@@ -61,6 +66,10 @@ nonisolated struct SavedTitle: Codable, Sendable, Identifiable, Hashable {
 nonisolated struct ExtensionCategory: Codable, Sendable, Identifiable, Hashable {
     let id: String
     var name: String
+    /// Kept out of the Library's category row, and its titles out of the list of all titles.
+    var hidden: Bool?
+
+    var isHidden: Bool { hidden == true }
 }
 
 /// The Library: titles saved with the heart on their page.
@@ -123,13 +132,100 @@ final class ExtensionLibrary {
             title.unreadCount = Self.unread(items, source, entry.url)
         }
         titles.insert(title, at: 0)
+        LibrarySync.shared.noteAdded(title.id)
         if let cover = entry.thumbnailUrl { ExtensionCovers.keep([(source.id, cover)]) }
         save()
         if entry.thumbnailUrl?.isEmpty ?? true { Task { await repair(title) } }
     }
 
-    func remove(_ source: ExtensionSource, entryURL: String) {
-        titles.removeAll { $0.id == Self.key(source, entryURL) }
+    /// Titles just removed from the Library, which Undo puts back. Removals close together (as when
+    /// several are selected) go together.
+    private(set) var recentlyRemoved: RemovedTitles?
+
+    nonisolated struct RemovedTitles: Identifiable, Sendable {
+        let id = UUID()
+        let titles: [SavedTitle]
+        let date: Date
+    }
+
+    /// Puts the titles removed last back, with their categories, notes and progress.
+    func undoRemoval() {
+        guard let removed = recentlyRemoved else { return }
+        recentlyRemoved = nil
+        for title in removed.titles { restore(title) }
+    }
+
+    func dismissUndo() { recentlyRemoved = nil }
+
+    // MARK: - Merging
+
+    /// Puts the titles with these ids together as one Library card, `mainID`'s. Titles already merged
+    /// into one of them follow it.
+    func merge(_ ids: [String], into mainID: String) {
+        let joining = Set(ids).subtracting([mainID])
+        guard index(id: mainID) != nil, !joining.isEmpty else { return }
+        for index in titles.indices {
+            let id = titles[index].id
+            if id == mainID {
+                titles[index].mergedInto = nil
+            } else if joining.contains(id) || titles[index].mergedInto.map(joining.contains) == true {
+                titles[index].mergedInto = mainID
+            }
+        }
+        save()
+    }
+
+    /// Takes a title out of its merge. Unmerging the main title takes the whole merge apart.
+    func unmerge(_ id: String) {
+        for index in titles.indices where titles[index].id == id || titles[index].mergedInto == id {
+            titles[index].mergedInto = nil
+        }
+        save()
+    }
+
+    /// The other titles in the same merge as `title`: its main title first, then the rest.
+    func mergeGroup(of title: SavedTitle) -> [SavedTitle] {
+        Self.group(of: title, in: titles)
+    }
+
+    nonisolated static func group(of title: SavedTitle, in titles: [SavedTitle]) -> [SavedTitle] {
+        let mainID = title.mergedInto.flatMap { id in titles.contains { $0.id == id } ? id : nil } ?? title.id
+        let main = titles.first { $0.id == mainID }
+        let members = titles.filter { $0.mergedInto == mainID && $0.id != title.id }
+        return ([main].compactMap { $0 } + members).filter { $0.id != title.id }
+    }
+
+    /// The Library's cards: merged titles leave theirs to their main title, which counts their
+    /// unread chapters with its own.
+    nonisolated static func cards(_ titles: [SavedTitle]) -> [SavedTitle] {
+        let ids = Set(titles.map(\.id))
+        var unread: [String: Int] = [:]
+        for title in titles {
+            guard let main = title.mergedInto, ids.contains(main) else { continue }
+            unread[main, default: 0] += title.unreadCount ?? 0
+        }
+        return titles.compactMap { title in
+            if let main = title.mergedInto, ids.contains(main) { return nil }
+            guard let extra = unread[title.id] else { return title }
+            var card = title
+            card.unreadCount = (title.unreadCount ?? 0) + extra
+            return card
+        }
+    }
+
+    private func index(id: String) -> Int? { titles.firstIndex { $0.id == id } }
+
+    /// Removes a title. `offersUndo` is false where the title lives on elsewhere, as after a move.
+    func remove(_ source: ExtensionSource, entryURL: String, offersUndo: Bool = true) {
+        if offersUndo, let removed = title(source, entryURL) {
+            let earlier = recentlyRemoved.flatMap { Date().timeIntervalSince($0.date) < 2 ? $0.titles : nil } ?? []
+            recentlyRemoved = RemovedTitles(titles: earlier + [removed], date: Date())
+        }
+        let removedID = Self.key(source, entryURL)
+        if titles.contains(where: { $0.id == removedID }) { LibrarySync.shared.noteRemoved(removedID) }
+        titles.removeAll { $0.id == removedID }
+        // Titles merged into it get their own cards back.
+        for index in titles.indices where titles[index].mergedInto == removedID { titles[index].mergedInto = nil }
         ExtensionUpdates.shared.remove(source, entryURL: entryURL)
         save()
     }
@@ -148,6 +244,16 @@ final class ExtensionLibrary {
         save()
     }
 
+    /// Saves the person's changes to a title's details, or with nil goes back to the source's. Going
+    /// back shows the source's details the next time the title's page loads them.
+    func setEdits(_ edits: EntryEdits?, _ source: ExtensionSource, entryURL: String) {
+        guard let index = index(source.id, entryURL) else { return }
+        let kept = edits?.isEmpty == false ? edits : nil
+        titles[index].edits = kept
+        titles[index].entry = titles[index].entry.applying(kept)
+        save()
+    }
+
     func isPinned(_ source: ExtensionSource, _ entryURL: String) -> Bool {
         title(source, entryURL)?.pinned == true
     }
@@ -160,9 +266,10 @@ final class ExtensionLibrary {
 
     /// Restores one title as it was (a backup, a migration).
     func restore(_ title: SavedTitle) {
+        LibrarySync.shared.noteAdded(title.id)
         if let index = titles.firstIndex(where: { $0.id == title.id }) {
             var merged = title
-            merged.entry = title.entry.filled(with: titles[index].entry)
+            merged.entry = title.entry.filled(with: titles[index].entry).applying(merged.edits)
             titles[index] = merged
         } else {
             titles.append(title)
@@ -175,7 +282,7 @@ final class ExtensionLibrary {
     /// the source leaves out (often the cover) stays as it was.
     func update(_ source: ExtensionSource, entry: ExtensionEntry) {
         guard let index = index(source.id, entry.url) else { return }
-        titles[index].entry = titles[index].entry.filled(with: entry)
+        titles[index].entry = titles[index].entry.filled(with: entry).applying(titles[index].edits)
         titles[index].source = source
         if let cover = titles[index].entry.thumbnailUrl { ExtensionCovers.keep([(source.id, cover)]) }
         save()
@@ -385,6 +492,22 @@ final class ExtensionLibrary {
         guard !trimmed.isEmpty, let index = categories.firstIndex(where: { $0.id == id }) else { return }
         categories[index].name = trimmed
         saveCategories()
+    }
+
+    func setCategory(_ id: String, hidden: Bool) {
+        guard let index = categories.firstIndex(where: { $0.id == id }) else { return }
+        categories[index].hidden = hidden ? true : nil
+        saveCategories()
+    }
+
+    /// Whether a title is only in hidden categories, so the Library leaves it out of all titles.
+    func isHidden(_ title: SavedTitle) -> Bool {
+        Self.isHidden(title, hiddenIDs: Set(categories.filter(\.isHidden).map(\.id)))
+    }
+
+    nonisolated static func isHidden(_ title: SavedTitle, hiddenIDs: Set<String>) -> Bool {
+        guard let ids = title.categories, !ids.isEmpty, !hiddenIDs.isEmpty else { return false }
+        return ids.allSatisfy { hiddenIDs.contains($0) }
     }
 
     func deleteCategory(_ id: String) {
@@ -647,9 +770,10 @@ final class ExtensionHistory {
         records = ExtensionDataFile.load([HistoryRecord].self, from: Self.file) ?? []
     }
 
-    /// Records an opened chapter or episode, unless Incognito Mode is on.
+    /// Records an opened chapter or episode, unless Incognito Mode is on, for everything or for its extension.
     func record(_ source: ExtensionSource, entry: ExtensionEntry, item: ExtensionItem) {
-        guard ExtensionServices.settings?.incognitoMode != true else { return }
+        let everywhere = ExtensionServices.settings?.incognitoMode == true
+        guard !ExtensionIncognito.shared.hides(source.packageName, everywhere: everywhere) else { return }
         insert(HistoryRecord(source: source, entry: entry, item: item, date: Date()))
     }
 
@@ -657,6 +781,7 @@ final class ExtensionHistory {
     func continued(sourceID: String, entryURL: String, itemURL: String) {
         guard ExtensionServices.settings?.incognitoMode != true,
               let current = records.first(where: { $0.source.id == sourceID && $0.entry.url == entryURL }),
+              !ExtensionIncognito.shared.contains(current.source.packageName),
               current.item.url != itemURL,
               let item = ExtensionItemCache.load(current.source, entryURL: entryURL)?.first(where: { $0.url == itemURL }) else { return }
         insert(HistoryRecord(source: current.source, entry: current.entry, item: item, date: Date()))

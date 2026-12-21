@@ -159,6 +159,10 @@ object HostApi {
                     ),
                 )
             }
+            // An APK the person picked from their files; the app copies it somewhere the host can read.
+            "installFile" -> encode(
+                ExtensionRegistry.installFile(java.io.File(p.string("path")), trustUnknownSigner = p.boolean("trust")),
+            )
             "uninstall" -> {
                 ExtensionRegistry.uninstall(p.string("package"))
                 encode(true)

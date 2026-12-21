@@ -54,7 +54,7 @@ nonisolated enum MALTrackerError: Error, Equatable, Sendable, LocalizedError {
         case .invalidStatus(let status):
             String(localized: "\(status) is not a list status MyAnimeList supports.")
         case .unsupportedRemoteStatus(let status):
-            String(localized: "MyAnimeList reports the list status \(status), which Nobuyomi does not support yet.")
+            String(localized: "MyAnimeList reports the list status \(status), which Kura does not support yet.")
         case .incompleteRemoteEntry:
             String(localized: "MyAnimeList returned an incomplete list entry. Reopen this entry before saving.")
         case .missingLibraryState:

@@ -132,7 +132,7 @@ struct SubscriptionRuleStatusTests {
 
     @Test func theFooterNamesTheIntervalAndPromisesNothingAboutTheBackground() {
         let text = SubscriptionRuleFooter.text(intervalHours: 4)
-        #expect(text == "Nobuyomi checks rules when it opens or when you refresh the Library, at most every 4 hours.")
+        #expect(text == "Kura checks rules when it opens or when you refresh the Library, at most every 4 hours.")
         #expect(!text.lowercased().contains("background"))
     }
 

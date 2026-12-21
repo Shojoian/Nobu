@@ -3,6 +3,102 @@
 Each version is a release on the [Releases](https://github.com/Shojoian/Nobu/releases) page, with
 these notes.
 
+## 0.10.0
+
+### Kura
+
+- Nobuyomi is now Kura, with a new app icon: 蔵 (kura, a storehouse) in the same two rings, in all
+  five icon styles. Your library, settings and downloads stay as they were.
+- Kura's logo plays a short animation when the app opens and on the welcome and What's New screens.
+  Home Screen icons can't move, so the animation plays inside the app. Logo Animation on Launch, in
+  Appearance, turns it off, and it doesn't play when Reduce Motion is on.
+- Holding Kura's icon on the Home Screen offers Updates, Browse, Search All Extensions and History.
+
+### Extensions
+
+- Aidoku sources: add an Aidoku source list in Extensions, as you add a repository, and its manga
+  sources install, browse, search with their filters and read like any other source, with their own
+  settings. They are WebAssembly, run on the device by WasmKit, and read pages with SwiftSoup. Sources
+  that run JavaScript get JavaScriptCore and a hidden web view, and sources for sites that cut their
+  pages into pieces put them back together before they show. A source with a home page and no
+  popular or latest list fills Popular and Latest from its home page's sections of those names.
+- Paste a link to a title on a source's site into Search, and Kura opens that title from the
+  installed sources for that site.
+- Install from a File, in Extensions, installs an extension's `.apk` file, or an Aidoku source's `.aix` file, from Files. No repository
+  vouches for it, so Kura asks before the first install, as for a repository without a signing key.
+  Its row says it came from a file.
+- A repository can be turned off without removing it: swipe its row or hold it. While it is off, its
+  extensions get no updates and other screens don't offer them.
+- Update Extensions by Themselves, in Extensions, updates every extension with a newer version when
+  Kura starts, with the same signature checks as updating by hand, and lists any it couldn't update.
+- Incognito for one extension: hold an installed extension's row. Its chapters and episodes then stay
+  out of History, as with Incognito Mode.
+
+### Library
+
+- Edit Info, in a saved title's menu, changes its title, author, artist, description, tags and
+  status. Only what you change is kept; the rest still follows the source, and Use the Source's
+  Details goes back.
+- Library search understands `author:`, `artist:`, `src:` (with `src:local` for your own files),
+  `tag:`, `status:`, `title:` and `notes:`, a `-` in front to leave out what matches, and "quotes"
+  to keep words together, as in `tag:"slice of life" -tag:horror`.
+- A category can be hidden: swipe it to the right in Categories. It leaves the Library's row of
+  categories, and titles only in hidden categories leave the list of all titles.
+- Save This Search, in a source's More menu after a search, keeps its words and filters as a chip
+  under the source's search field. Tap the chip to run it again, or hold it to remove it.
+- Feed, at the top of Browse, shows the newest titles of the sources you choose and the results of
+  your saved searches, one row each. Add a source from its More menu, a saved search by holding its
+  chip, or choose them all in Edit Feed.
+- Library titles show in Spotlight: search on the Home Screen, and picking one opens it in Kura.
+- Removing titles from the Library shows Undo for a few seconds, which puts them back with their
+  categories, notes and progress.
+- Merge one title from several sources: select them in the Library and tap Merge, or use Merge With
+  Another Title in a title's menu. The Library shows one card with all their unread chapters, and
+  the title's page lists the other sources with how many chapters each has that this one doesn't,
+  to read from any of them. Unmerge, in the menu, takes them apart again.
+- A title's page shows Similar Titles that AniList's users recommend with it. Tap one to look for it
+  in your extensions. Similar Titles on Title Pages, in Settings > Reading and Watching, turns it off.
+- Local Manga reads the details other readers write: a `details.json` or `ComicInfo.xml` in a series'
+  folder (or a ComicInfo.xml in its first chapter) gives its title, author, description, tags and
+  status, and a chapter's ComicInfo.xml gives its name, number and translator.
+- Local Manga opens `.cbr`, `.rar`, `.cb7`, `.7z` and `.cbt` chapters too, with the archive reader
+  that comes with iOS. The first page of one of these unpacks the whole chapter, so it can take a
+  moment, and the rest then open at once.
+- Jellyfin in Settings > Trackers, for anime on your own Jellyfin server: sign in with your user
+  name and password, link a title to a series there, and watching marks its episodes played in
+  order (specials left out).
+- Komga, Kavita and Suwayomi in Settings > Trackers: sign in to your own server (Komga with its
+  email and password, Kavita with the API key from its settings, Suwayomi with only its address, or
+  a user name and password if it asks), link a title to a series there, and reading marks its books
+  or chapters read on the server.
+
+### Sync
+
+- Sync Between Devices, in Settings, keeps the Library, categories, read marks, history and
+  bookmarks the same on your devices, through one file in a folder you pick in Files (such as one in
+  iCloud Drive) or on a WebDAV server. It syncs when Kura opens, or with Sync Now. A title changed on
+  two devices between syncs keeps each device's change, and a title removed on one device leaves the
+  others. Settings stay each device's own, and a WebDAV password is kept in the Keychain.
+
+### Reading
+
+- Volume Buttons Turn Pages, in Reader Settings: volume down goes forward and volume up goes back,
+  and the volume stays where it was.
+- Page Previews on Title Pages, in Settings > Reading and Watching, shows the first pages of a
+  manga's first chapter on its page. It's off at first, since it loads those pages each time.
+- Webtoon for Long Pages, in Settings > Reading and Watching: a series with no mode of its own,
+  whose first pages are much taller than wide, switches to Webtoon while you're on its first pages.
+  It isn't kept for the series, so a mode you pick still comes first.
+- The manga reader's background can be black, gray, white, or follow Light and Dark Mode: Background,
+  in Reader Settings.
+
+### Watching
+
+- Shaders and mpv Settings, in Settings > Reading and Watching, for the second video engine: copy
+  .glsl shaders, such as Anime4K, into Files under Kura > Player > Shaders and turn them on in the
+  order they should run, and write your own mpv.conf. Options Kura needs to show the video are left
+  as they are.
+
 ## 0.9.2
 
 ### New

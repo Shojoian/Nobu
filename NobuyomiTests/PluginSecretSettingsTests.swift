@@ -373,7 +373,7 @@ struct FirstRunSetupTests {
         #expect(try await repositoryURLs(database) == FirstRunSetupTests.expectedDefaultRepositories)
     }
 
-    @Test(.disabled("Nobuyomi configures no default plugin repository"))
+    @Test(.disabled("Kura configures no default plugin repository"))
     func addingTheDefaultRepositoryByHandFindsItAlreadyPresent() async throws {
         let database = try TestDatabase()
         defer { database.cleanup() }

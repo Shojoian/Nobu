@@ -543,7 +543,7 @@ struct TrackerDetailsSheet: View {
 
             Section(
                 footer: Text(viewModel.canStopTracking
-                    ? "Stop Tracking removes the link in Nobuyomi. Your \(viewModel.providerName) list entry is kept."
+                    ? "Stop Tracking removes the link in Kura. Your \(viewModel.providerName) list entry is kept."
                     : "")
             ) {
                 Button(action: viewModel.prepareLocalProgressSync) {

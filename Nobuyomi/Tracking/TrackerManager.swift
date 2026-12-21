@@ -111,8 +111,12 @@ public final class TrackerManager: ObservableObject {
         let shikimori = ShikimoriTracker(store: webStore, session: gatedSession)
         let simkl = SimklTracker(store: webStore, session: gatedSession)
         let bangumi = BangumiTracker(store: webStore, session: gatedSession)
-        webTrackers = [kitsu, mangaUpdates, shikimori, simkl, bangumi]
-        providers = [tracker, malTracker, mangaBakaTracker, kitsu, mangaUpdates, shikimori, simkl, bangumi]
+        let komga = KomgaTracker(store: webStore, session: gatedSession)
+        let kavita = KavitaTracker(store: webStore, session: gatedSession)
+        let suwayomi = SuwayomiTracker(store: webStore, session: gatedSession)
+        let jellyfin = JellyfinTracker(store: webStore, session: gatedSession)
+        webTrackers = [kitsu, mangaUpdates, shikimori, simkl, bangumi, komga, kavita, suwayomi, jellyfin]
+        providers = [tracker, malTracker, mangaBakaTracker, kitsu, mangaUpdates, shikimori, simkl, bangumi, komga, kavita, suwayomi, jellyfin]
     }
 
     func reload() async throws {

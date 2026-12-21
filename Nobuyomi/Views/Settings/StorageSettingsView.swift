@@ -50,7 +50,7 @@ struct StorageSettingsView: View {
             }
             Section(
                 header: Text("Image & Network Cache"),
-                footer: Text("Set the maximum amount of disk space Nobuyomi is allowed to use for caching images and network responses.")
+                footer: Text("Set the maximum amount of disk space Kura is allowed to use for caching images and network responses.")
             ) {
                 Picker("Cache Limit", selection: Binding(
                     get: { viewModel.diskCacheLimitGB },

@@ -502,7 +502,7 @@ public class BackupManager: ObservableObject {
 
         let fileManager = FileManager.default
         let tempDir = fileManager.temporaryDirectory
-        let backupFileName = "Nobuyomi_Backup_\(Int(Date().timeIntervalSince1970)).nobubackup"
+        let backupFileName = "Kura_Backup_\(Int(Date().timeIntervalSince1970)).nobubackup"
         let backupFileURL = tempDir.appendingPathComponent(backupFileName)
 
         if fileManager.fileExists(atPath: backupFileURL.path) {

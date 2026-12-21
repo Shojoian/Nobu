@@ -37,11 +37,11 @@ enum SettingsAlert: Identifiable, Equatable {
         case .invalidDiscordURL:
             return String(localized: "Enter a ws:// or wss:// address, such as ws://127.0.0.1:3000.")
         case .notificationsDisabled:
-            return String(localized: "Please enable notifications for Nobuyomi in your device Settings to receive update alerts.")
+            return String(localized: "Please enable notifications for Kura in your device Settings to receive update alerts.")
         case .notificationRollbackFailed:
             return String(localized: "Notification permission was denied, but the preference could not be disabled. Please try again.")
         case .applicationSettingsOpenFailed:
-            return String(localized: "Nobuyomi could not open the device Settings app. Please try again.")
+            return String(localized: "Kura could not open the device Settings app. Please try again.")
         case .siteDataCleared:
             return String(localized: "Cookies, website data and Cloudflare clearance were removed.")
         case .siteDataClearFailed:

@@ -39,7 +39,7 @@ nonisolated enum OpenSubtitles {
         }
         var request = URLRequest(url: components.url!)
         request.setValue(key, forHTTPHeaderField: "Api-Key")
-        request.setValue("Nobuyomi v1.0", forHTTPHeaderField: "User-Agent")
+        request.setValue("Kura v1.0", forHTTPHeaderField: "User-Agent")
         request.setValue("application/json", forHTTPHeaderField: "Accept")
         if let body {
             request.httpMethod = "POST"

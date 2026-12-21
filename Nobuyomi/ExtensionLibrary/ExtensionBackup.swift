@@ -92,8 +92,8 @@ enum ExtensionBackups {
 
         var errorDescription: String? {
             switch self {
-            case .unreadable: String(localized: "This isn't a Nobuyomi backup, or the file is damaged.")
-            case .newerVersion: String(localized: "This backup was made by a newer version of Nobuyomi.")
+            case .unreadable: String(localized: "This isn't a Kura backup, or the file is damaged.")
+            case .newerVersion: String(localized: "This backup was made by a newer version of Kura.")
             case .notReady: String(localized: "The app is still starting. Try again in a moment.")
             }
         }
@@ -159,7 +159,7 @@ enum ExtensionBackups {
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "en_US_POSIX")
         formatter.dateFormat = "yyyy-MM-dd-HHmm"
-        return "Nobuyomi-" + formatter.string(from: date) + ".json"
+        return "Kura-" + formatter.string(from: date) + ".json"
     }
 
     // MARK: - Restoring
@@ -183,6 +183,15 @@ enum ExtensionBackups {
             backup = decoded
         }
         return try await restore(backup, replacing: replacing, notes: notes)
+    }
+
+    /// Merges another device's state in, for sync: only the titles `takes` lets through, and no
+    /// settings, which stay each device's own.
+    static func mergeForSync(_ backup: ExtensionBackup, takes: (SavedTitle) -> Bool) async throws {
+        var filtered = backup
+        filtered.titles = backup.titles.filter(takes)
+        filtered.preferences = [:]
+        _ = try await restore(filtered, replacing: false, notes: [])
     }
 
     private static func restore(_ backup: ExtensionBackup, replacing: Bool, notes: [String]) async throws -> BackupRestoreSummary {

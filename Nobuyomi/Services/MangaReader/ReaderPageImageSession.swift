@@ -123,6 +123,8 @@ final class ReaderPageImageSession {
     /// Every started task gets a new number, unique for the session's lifetime, so a late result
     /// of a cancelled task never matches a request that was forgotten and added again.
     private var lastTaskGeneration: UInt64 = 0
+    /// Told the size of each page image the session loads, for the reader's long-strip detection.
+    var onPageSize: (@MainActor (CGSize) -> Void)?
 
     init(pipeline: ImagePipeline? = nil, offlinePipeline: ImagePipeline? = nil, sourceAuthority: NetworkRequestAuthority? = nil) {
         pipelineOverride = pipeline
@@ -352,6 +354,7 @@ final class ReaderPageImageSession {
             entry.phase = entry.leases.values.contains(.visible) ? .ready(image) : .idle
             entry.pixelSize = CGSize(width: image.size.width * image.scale, height: image.size.height * image.scale)
             entries[key] = entry
+            if let size = entry.pixelSize { onPageSize?(size) }
             publish(key)
             return
         }
@@ -384,6 +387,7 @@ final class ReaderPageImageSession {
         let size = CGSize(width: image.size.width * image.scale, height: image.size.height * image.scale)
         if size.width.isFinite, size.height.isFinite, size.width > 0, size.height > 0 {
             entry.pixelSize = size
+            onPageSize?(size)
             entry.phase = entry.leases.values.contains(where: { $0 == .visible }) ? .ready(image) : .idle
         } else {
             entry.phase = .failed

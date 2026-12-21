@@ -203,6 +203,6 @@ enum ExtensionMigration {
                 try await trackers.link(media: to, providerId: provider, remoteMediaId: remoteID)
             }
         }
-        if !keepsOld { library.remove(source, entryURL: entry.url) }
+        if !keepsOld { library.remove(source, entryURL: entry.url, offersUndo: false) }
     }
 }

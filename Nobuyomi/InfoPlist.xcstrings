@@ -1,8 +1,8 @@
 {
   "sourceLanguage": "en",
   "strings": {
-    "Nobuyomi Backup Database": {
-      "comment": "File type name for Nobuyomi's backup files."
+    "Kura Backup Database": {
+      "comment": "File type name for Kura's backup files."
     },
     "Plugin archive": {
       "comment": "File type name for a packaged source plugin."

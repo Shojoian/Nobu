@@ -25,6 +25,8 @@ data class ApkInfo(
     val metaData: Map<String, String>,
     /** SHA-256 of the signing certificate, lowercase hex. Compared with the repo's signing key. */
     val signerSha256: String?,
+    /** The app label, such as "Tachiyomi: Example"; empty for a prebuilt JAR. */
+    val label: String = "",
 ) {
     val kind: ExtensionKind?
         get() = when {
@@ -45,6 +47,14 @@ data class ApkInfo(
                 if (it.startsWith('.')) packageName + it else it
             }
         }
+
+    /** The extension's name without the app prefix its label carries ("Tachiyomi: ", "Aniyomi: "). */
+    val displayName: String
+        get() = label.substringAfter(": ", label).trim().ifEmpty { packageName.substringAfterLast('.') }
+
+    /** Whether the extension says it has adult content (the `.nsfw` meta-data set to 1). */
+    val nsfw: Boolean
+        get() = metaData["tachiyomi.extension.nsfw"] == "1" || metaData["tachiyomi.animeextension.nsfw"] == "1"
 
     /** Extension-lib version: "1.4" for manga, "14" for anime (the part of versionName before the last dot). */
     val libVersion: Double
@@ -86,6 +96,7 @@ object ApkConverter {
                 features = features,
                 metaData = metaData,
                 signerSha256 = verifiedSignerSha256(apk),
+                label = meta.label.orEmpty(),
             )
         }
 

@@ -185,6 +185,8 @@ struct ExtensionLibraryView: View {
     @State private var showingCategories = false
     @State private var showingSeries = false
     @State private var confirmingRemoval = false
+    /// Picking which of the selected titles the others merge into.
+    @State private var choosingMergeMain = false
     @State private var showingManager = false
     @State private var randomTitle: SavedTitle?
     @State private var showingMigration = false
@@ -217,10 +219,12 @@ struct ExtensionLibraryView: View {
     }
 
     private var titles: [SavedTitle] {
-        let shown = library.titles
+        let search = LibrarySearch(query)
+        let hiddenIDs = Set(library.categories.filter(\.isHidden).map(\.id))
+        let shown = ExtensionLibrary.cards(library.titles)
             .filter { kind.admits($0.source) }
-            .filter { category == nil || inCategory($0, category ?? "") }
-            .filter { query.isEmpty || matches($0, query) }
+            .filter { category == nil ? !ExtensionLibrary.isHidden($0, hiddenIDs: hiddenIDs) : inCategory($0, category ?? "") }
+            .filter { search.isEmpty || search.matches($0) }
             .filter { preferences.admits($0) }
             .sorted(by: preferences.sort.areInOrder)
         let ordered = preferences.ascending ? shown.reversed() : shown
@@ -244,13 +248,6 @@ struct ExtensionLibraryView: View {
     private func inCategory(_ title: SavedTitle, _ id: String) -> Bool {
         let ids = title.categories ?? []
         return id == Self.defaultCategory ? ids.isEmpty : ids.contains(id)
-    }
-
-    private func matches(_ title: SavedTitle, _ query: String) -> Bool {
-        title.entry.title.localizedCaseInsensitiveContains(query)
-            || title.entry.author?.localizedCaseInsensitiveContains(query) == true
-            || title.source.name.localizedCaseInsensitiveContains(query)
-            || title.entry.genres.contains { $0.localizedCaseInsensitiveContains(query) }
     }
 
     /// Library titles opened last, to pick up where reading or watching stopped.
@@ -323,6 +320,17 @@ struct ExtensionLibraryView: View {
             .sheet(isPresented: $showingSeries, onDismiss: endSelecting) {
                 LibrarySeriesSheet(titleIDs: selection)
             }
+            .confirmationDialog("Merge into Which Title?", isPresented: $choosingMergeMain, titleVisibility: .visible) {
+                ForEach(selectedTitles) { title in
+                    Button("\(title.entry.title) · \(title.source.name)") {
+                        library.merge(Array(selection), into: title.id)
+                        endSelecting()
+                    }
+                }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text("The Library shows the title you pick, with the others' unread chapters counted in. Its page lists the other sources, so you can read from any of them.")
+            }
             .confirmationDialog(
                 "Remove \(selection.count) titles from the Library?",
                 isPresented: $confirmingRemoval,
@@ -339,8 +347,19 @@ struct ExtensionLibraryView: View {
             .navigationDestination(item: $randomTitle) { title in
                 ExtensionEntryView(source: title.source, entry: title.entry, readerFactory: readerFactory)
             }
-            .task { await library.repairMissingCovers() }
+            .task {
+                openFromSpotlight()
+                LibrarySpotlight.shared.index(library.titles)
+                await library.repairMissingCovers()
+            }
+            .onChange(of: library.titles.count) { _, _ in LibrarySpotlight.shared.index(library.titles) }
+            .onChange(of: LibrarySpotlight.shared.pendingTitleID) { _, _ in openFromSpotlight() }
         }
+    }
+
+    /// Shows the title Spotlight opened Kura on.
+    private func openFromSpotlight() {
+        if let title = LibrarySpotlight.shared.takePending(from: library.titles) { randomTitle = title }
     }
 
     // MARK: - Parts
@@ -400,7 +419,7 @@ struct ExtensionLibraryView: View {
                 if !library.categories.isEmpty, library.titles.contains(where: { $0.categories?.isEmpty ?? true }) {
                     categoryChip(String(localized: "Default"), id: Self.defaultCategory)
                 }
-                ForEach(library.categories) { category in
+                ForEach(library.categories.filter { !$0.isHidden }) { category in
                     categoryChip(category.name, id: category.id)
                 }
             }
@@ -644,6 +663,8 @@ struct ExtensionLibraryView: View {
                 endSelecting()
             }
             selectionButton("arrow.left.arrow.right", label: "Move to Other Extensions") { showingMigration = true }
+            selectionButton("rectangle.stack.badge.plus", label: "Merge") { choosingMergeMain = true }
+                .disabled(selection.count < 2)
             selectionButton("trash", label: "Remove") { confirmingRemoval = true }
         }
         .padding(.vertical, 10)

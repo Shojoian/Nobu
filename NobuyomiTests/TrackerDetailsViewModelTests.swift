@@ -525,7 +525,7 @@ final class TrackerDetailsViewModelTests: XCTestCase {
             "Automatic progress updates are off while this entry is Completed. Set it to Watching to resume them."
         )
         let planned = await automaticSyncNote(providerID: "myanimelist", status: "PLANNING")
-        XCTAssertEqual(planned, "Nobuyomi marks this entry Watching when you start episode 1.")
+        XCTAssertEqual(planned, "Kura marks this entry Watching when you start episode 1.")
         let watching = await automaticSyncNote(providerID: "myanimelist", status: "CURRENT")
         XCTAssertNil(watching)
         let anilist = await automaticSyncNote(providerID: "anilist", status: "COMPLETED")

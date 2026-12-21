@@ -6,6 +6,8 @@ nonisolated struct TrackerSignInField: Equatable, Sendable, Identifiable {
     let key: String
     let label: String
     var isSecret = false
+    /// A field the form may leave empty, such as a password for servers that don't ask for one.
+    var isOptional = false
 
     var id: String { key }
 }
@@ -32,6 +34,8 @@ nonisolated struct WebTrackerCredentials: Codable, Sendable {
     /// The user's own app on the tracker, for trackers that need one.
     var clientID: String?
     var clientSecret: String?
+    /// The address of the user's own server, for trackers that run on one (Komga, Kavita).
+    var server: String?
 }
 
 nonisolated enum WebTrackerError: Error, Equatable, Sendable, LocalizedError, TrackerUserFacingError {
@@ -60,7 +64,7 @@ nonisolated enum WebTrackerError: Error, Equatable, Sendable, LocalizedError, Tr
 /// syncs progress on its own (create the entry if needed, never lower progress).
 @MainActor
 class WebTracker: ObservableObject {
-    nonisolated static let userAgent = "Nobuyomi (https://github.com/Shojoian/Nobu)"
+    nonisolated static let userAgent = "Kura (https://github.com/Shojoian/Nobu)"
 
     let providerID: String
     private let store: any TrackerCredentialStoring

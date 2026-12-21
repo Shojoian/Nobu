@@ -28,11 +28,11 @@ enum AutomaticDownloadsAlert: Identifiable, Equatable {
         case .saveFailed:
             String(localized: "Your change could not be saved. Try again.", comment: "Automatic downloads: the alert when a limit or setting could not be saved")
         case .notificationsDenied:
-            String(localized: "Allow notifications for Nobuyomi in your device Settings to hear when new chapters need your decision.", comment: "Automatic downloads: the alert when notifications are not allowed")
+            String(localized: "Allow notifications for Kura in your device Settings to hear when new chapters need your decision.", comment: "Automatic downloads: the alert when notifications are not allowed")
         case .notificationRollbackFailed:
             String(localized: "Notifications were refused, but the setting could not be turned off. Try again.", comment: "Automatic downloads: the alert when the alert setting stays on after notifications were refused")
         case .applicationSettingsOpenFailed:
-            String(localized: "Nobuyomi could not open the device Settings app. Open it yourself and allow notifications for Nobuyomi.", comment: "Automatic downloads: the alert when the device Settings app could not be opened")
+            String(localized: "Kura could not open the device Settings app. Open it yourself and allow notifications for Kura.", comment: "Automatic downloads: the alert when the device Settings app could not be opened")
         }
     }
 }

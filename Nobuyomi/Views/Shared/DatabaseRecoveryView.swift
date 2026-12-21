@@ -51,7 +51,7 @@ struct DatabaseRecoveryView: View {
                     .accessibilityHidden(true)
                     .padding(.top, 48)
 
-                Text("Nobuyomi Couldn’t Open Its Database")
+                Text("Kura Couldn’t Open Its Database")
                     .font(.title2.weight(.bold))
                     .multilineTextAlignment(.center)
                     .accessibilityAddTraits(.isHeader)
@@ -102,7 +102,7 @@ struct DatabaseRecoveryView: View {
             }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("Settings and everything else kept in the database start over. The old file is moved to Files, in On My iPhone > Nobuyomi > Damaged Database. Your saved titles, history and backups stay, and you can restore a backup in Settings > Backup.")
+            Text("Settings and everything else kept in the database start over. The old file is moved to Files, in On My iPhone > Kura > Damaged Database. Your saved titles, history and backups stay, and you can restore a backup in Settings > Backup.")
         }
     }
 }

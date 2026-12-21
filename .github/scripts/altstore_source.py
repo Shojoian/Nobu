@@ -19,10 +19,10 @@ import re
 import sys
 import zipfile
 
-ASSET = re.compile(r"^Nobuyomi-(?P<version>\d+\.\d+\.\d+)-(?P<build>\d+)-unsigned\.ipa$")
+ASSET = re.compile(r"^(?:Kura|Nobuyomi)-(?P<version>\d+\.\d+\.\d+)-(?P<build>\d+)-unsigned\.ipa$")
 TAG = re.compile(r"^v(\d+\.\d+\.\d+)$")
 DESCRIPTION = (
-    "Anime, manga and novels in one native iOS app, with the extensions you add. Nobuyomi comes with "
+    "Anime, manga and novels in one native iOS app, with the extensions you add. Kura comes with "
     "no extensions, no repositories and no content: you add the repositories you choose, in the formats "
     "Mihon and Aniyomi use or in JavaScript and TypeScript formats, or put your own files on the device."
 )
@@ -91,7 +91,7 @@ def source(releases, info, repository):
         if key.startswith("NS") and key.endswith("UsageDescription") and isinstance(value, str)
     }
     return {
-        "name": "Nobuyomi",
+        "name": "Kura",
         "identifier": info["CFBundleIdentifier"] + ".source",
         "subtitle": "Anime, manga and novels in one app.",
         "description": DESCRIPTION,
@@ -100,7 +100,7 @@ def source(releases, info, repository):
         "sourceURL": f"{site}/releases/latest/download/apps.json",
         "tintColor": "#0E6EBD",
         "apps": [{
-            "name": "Nobuyomi",
+            "name": "Kura",
             "bundleIdentifier": info["CFBundleIdentifier"],
             "developerName": owner,
             "subtitle": "Anime, manga and novels in one app.",

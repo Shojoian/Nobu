@@ -126,7 +126,7 @@ struct MigrationReportView: View {
             Text("Sources")
         } footer: {
             if viewModel.isRemediationAllowed {
-                Text("Install missing extensions, remap them to an existing Nobuyomi plugin, or skip to handle later from your library.")
+                Text("Install missing extensions, remap them to an existing Kura plugin, or skip to handle later from your library.")
             } else {
                 Text("Series from these sources stay in your library. Install their sources from Browse to read them again.")
             }
@@ -311,7 +311,7 @@ struct RemapPickerView: View {
                 } header: {
                     Text("Available Plugins")
                 } footer: {
-                    Text("Choose the Nobuyomi plugin that matches \"\(foreignId)\". This mapping will be remembered for future imports.")
+                    Text("Choose the Kura plugin that matches \"\(foreignId)\". This mapping will be remembered for future imports.")
                 }
             }
             .listStyle(.insetGrouped)

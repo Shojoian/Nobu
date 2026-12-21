@@ -124,7 +124,7 @@ struct PluginIncompatibilityTests {
         let message = PluginIncompatibility.unsupportedFile.message
 
         #expect(!message.localizedCaseInsensitiveContains("selected file"))
-        #expect(!message.localizedCaseInsensitiveContains("Update Nobuyomi"))
+        #expect(!message.localizedCaseInsensitiveContains("Update Kura"))
     }
 
     @Test func aCandidateListedOnlyByRefusedRepositoriesFallsBackToTheFirstOne() {
@@ -150,8 +150,8 @@ struct PluginIncompatibilityTests {
     @Test func aSourceBuiltForAnOlderABIIsNeverToldToUpdateApp() {
         let text = PluginIncompatibility.requiresSourceUpdate.message
 
-        #expect(text == "This source was built for an older version of Nobuyomi. Update the source to use it.")
-        #expect(!text.contains("Update Nobuyomi"))
+        #expect(text == "This source was built for an older version of Kura. Update the source to use it.")
+        #expect(!text.contains("Update Kura"))
         #expect(PluginCallError(SourceError.unsupportedABI(version: 2, supported: injectedHost)).message == text)
         #expect(
             PluginCallError(SourceError.unsupportedABI(version: 4, supported: injectedHost)).message

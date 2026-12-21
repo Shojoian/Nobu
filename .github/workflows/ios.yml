@@ -410,7 +410,7 @@ jobs:
 
       - uses: actions/upload-artifact@v7
         with:
-          name: Nobuyomi-${{ steps.ipa.outputs.version }}-unsigned
+          name: Kura-${{ steps.ipa.outputs.version }}-unsigned
           path: |
             build/ipa/*.ipa
             build/ipa/*.tipa
@@ -429,7 +429,7 @@ jobs:
         run: |
           set -euo pipefail
           tag="v$VERSION"
-          title="Nobuyomi $VERSION"
+          title="Kura $VERSION"
           # The version's section of CHANGELOG.md: from its "## <version>" heading to the next "## ".
           changes=$(awk -v v="## $VERSION" '
             $0 == v { on = 1; next }

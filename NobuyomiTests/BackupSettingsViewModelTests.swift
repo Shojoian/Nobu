@@ -65,7 +65,7 @@ final class BackupSettingsViewModelTests: XCTestCase {
 
         XCTAssertEqual(
             subject.viewModel.alert,
-            .exportFailed("Nobuyomi is still preparing your library. Try again in a moment.")
+            .exportFailed("Kura is still preparing your library. Try again in a moment.")
         )
         XCTAssertEqual(
             BackupSettingsViewModel.message(

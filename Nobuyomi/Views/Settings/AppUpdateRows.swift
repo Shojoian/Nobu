@@ -9,7 +9,7 @@ struct AppUpdateRows: View {
             Link(destination: release.page) {
                 Label("Version \(release.version) is available", systemImage: "arrow.down.app")
             }
-            Text("Update it from the source in the app you installed Nobuyomi with, such as LiveContainer, AltStore or SideStore.")
+            Text("Update it from the source in the app you installed Kura with, such as LiveContainer, AltStore or SideStore.")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
         }

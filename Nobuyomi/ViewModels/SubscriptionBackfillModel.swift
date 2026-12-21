@@ -104,7 +104,7 @@ nonisolated extension SubscriptionBackfillRefusal {
         case .unsupportedMode:
             String(localized: "This rule does not download unread chapters.", comment: "Automatic downloads: why unread chapters cannot be listed")
         case .numberOnlyReadState:
-            String(localized: "Your read marks only record chapter numbers, so Nobuyomi can't tell which exact chapters you have read. Nothing can be listed safely.", comment: "Automatic downloads: why unread chapters cannot be listed")
+            String(localized: "Your read marks only record chapter numbers, so Kura can't tell which exact chapters you have read. Nothing can be listed safely.", comment: "Automatic downloads: why unread chapters cannot be listed")
         case .catalogUnreadable:
             String(localized: "The saved chapter list can't be used. Wait for the next check.", comment: "Automatic downloads: why unread chapters cannot be listed")
         case .selectionUnreadable:

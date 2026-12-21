@@ -1,4 +1,5 @@
 import BackgroundTasks
+import CoreSpotlight
 import OSLog
 import SwiftUI
 import UserNotifications
@@ -32,7 +33,12 @@ struct NobuyomiApp: App {
                     DatabaseRecoveryView(gate: database)
                 }
             }
-            .onAppear { AppLock.shared.updateWindow() }
+            .onAppear {
+                AppLock.shared.updateWindow()
+                QuickActions.shared.install()
+            }
+            .launchLogo()
+            .onContinueUserActivity(CSSearchableItemActionType) { LibrarySpotlight.shared.open($0) }
             // Nobuyomi's type: SF Rounded throughout.
             .fontDesign(.rounded)
         }
@@ -78,7 +84,7 @@ struct NobuyomiApp: App {
         } catch {
             if (error as? BGTaskScheduler.Error)?.code == .unavailable {
                 // Not a fault of the app's: iOS won't run it in the background.
-                AppLogger.general.notice("Background updates aren't scheduled: Background App Refresh is off, or this way of installing Nobuyomi has none.")
+                AppLogger.general.notice("Background updates aren't scheduled: Background App Refresh is off, or this way of installing Kura has none.")
             } else {
                 AppLogger.general.error("Failed to schedule app refresh: \(error)")
             }
@@ -289,6 +295,7 @@ private struct DurableApplicationView: View {
         ExtensionItemCache.prune(keeping: ExtensionLibrary.shared.titles)
         await AppUpdateCheck.shared.checkIfDue()
         await ExtensionLibrary.shared.refreshIfDue()
+        await LibrarySync.shared.syncIfWanted()
     }
 
     /// Opens the welcome or What's New, once per version.

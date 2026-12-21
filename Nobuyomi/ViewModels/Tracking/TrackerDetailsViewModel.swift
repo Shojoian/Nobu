@@ -31,7 +31,7 @@ enum TrackerDetailsFailure: Equatable {
         case .unlinkPersistence:
             return String(localized: "Tracking could not be stopped locally. Please try again.")
         case .progressWouldDecrease(let providerName):
-            return String(localized: "\(providerName) progress only moves forward from Nobuyomi. Choose Repeating to start over, or change it on \(providerName).")
+            return String(localized: "\(providerName) progress only moves forward from Kura. Choose Repeating to start over, or change it on \(providerName).")
         }
     }
 }
@@ -229,8 +229,8 @@ final class TrackerDetailsViewModel: ObservableObject {
             return String(localized: "Automatic progress updates are off while this entry is \(displayLabel(for: loadedStatus)). Set it to \(currentStatusLabel) to resume them.")
         case "PLANNING":
             return media.isReadingFormat
-                ? String(localized: "Nobuyomi marks this entry \(currentStatusLabel) when you start chapter 1.")
-                : String(localized: "Nobuyomi marks this entry \(currentStatusLabel) when you start episode 1.")
+                ? String(localized: "Kura marks this entry \(currentStatusLabel) when you start chapter 1.")
+                : String(localized: "Kura marks this entry \(currentStatusLabel) when you start episode 1.")
         default:
             return nil
         }

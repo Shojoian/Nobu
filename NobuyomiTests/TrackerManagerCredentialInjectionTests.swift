@@ -13,10 +13,10 @@ struct TrackerManagerCredentialInjectionTests {
         defer { subject.cleanup() }
 
         #expect(subject.manager.providers.map(\.identifier) == [
-            "anilist", "myanimelist", "mangabaka", "kitsu", "mangaupdates", "shikimori", "simkl", "bangumi",
+            "anilist", "myanimelist", "mangabaka", "kitsu", "mangaupdates", "shikimori", "simkl", "bangumi", "komga", "kavita", "suwayomi", "jellyfin",
         ])
         #expect(subject.manager.providers.map(\.name) == [
-            "AniList", "MyAnimeList", "MangaBaka", "Kitsu", "MangaUpdates", "Shikimori", "Simkl", "Bangumi",
+            "AniList", "MyAnimeList", "MangaBaka", "Kitsu", "MangaUpdates", "Shikimori", "Simkl", "Bangumi", "Komga", "Kavita", "Suwayomi", "Jellyfin",
         ])
         #expect(subject.manager.authenticatedProviders.isEmpty)
         #expect(!subject.manager.hasAuthenticatedLink(

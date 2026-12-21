@@ -46,6 +46,7 @@ struct AppearanceSettingsView: View {
                 Text("Shows the title's cover, blurred, behind its whole page instead of only the top.")
             }
             AppIconSection(viewModel: viewModel)
+            LaunchLogoSection()
         }
         .navigationTitle("Appearance")
         .navigationBarTitleDisplayMode(.inline)
