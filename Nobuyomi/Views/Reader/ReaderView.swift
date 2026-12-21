@@ -120,6 +120,7 @@ struct ReaderView: View {
         }
         .opacity(0)
         .accessibilityHidden(true)
+        .volumeButtonPages(preferences.turnsWithVolumeButtons) { turnPage(forward: $0) }
     }
 
     private func readerBody(safeAreaBottom: CGFloat) -> some View {

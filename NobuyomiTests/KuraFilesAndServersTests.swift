@@ -166,3 +166,17 @@ struct PagePreviewTests {
         #expect(PagePreviews.chapter(in: []) == nil)
     }
 }
+
+@Suite("Volume buttons in the reader")
+struct VolumeButtonTests {
+    @Test func downTurnsForwardAndUpTurnsBack() {
+        #expect(VolumeButtonWatcher.isForward(from: 0.5, to: 0.4375))
+        #expect(!VolumeButtonWatcher.isForward(from: 0.5, to: 0.5625))
+    }
+
+    @Test func theVolumeStaysOffTheEnds() {
+        #expect(VolumeButtonWatcher.usable(0) == 0.0625)
+        #expect(VolumeButtonWatcher.usable(1) == 0.9375)
+        #expect(VolumeButtonWatcher.usable(0.5) == 0.5)
+    }
+}

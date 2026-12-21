@@ -42,6 +42,8 @@ final class ReaderPreferences {
     /// Other uploads of the same chapter are passed over.
     var skipsDuplicates: Bool { didSet { defaults.set(skipsDuplicates, forKey: Keys.skipsDuplicates) } }
     var keepsScreenOn: Bool { didSet { defaults.set(keepsScreenOn, forKey: Keys.awake) } }
+    /// The volume buttons turn pages while the reader is open: down forward, up back.
+    var turnsWithVolumeButtons: Bool { didSet { defaults.set(turnsWithVolumeButtons, forKey: Keys.volumeButtons) } }
     var showsPageNumber: Bool { didSet { defaults.set(showsPageNumber, forKey: Keys.pageNumber) } }
     /// The reader's footer turns pages with a slider instead of the arrows.
     var usesPageSlider: Bool { didSet { defaults.set(usesPageSlider, forKey: Keys.pageSlider) } }
@@ -75,6 +77,7 @@ final class ReaderPreferences {
         static let dimming = "nobu_reader_dimming"
         static let warmth = "nobu_reader_warmth"
         static let background = "kura_reader_background"
+        static let volumeButtons = "kura.reader.volumeButtons"
     }
 
     init(defaults: UserDefaults = .standard) {
@@ -91,6 +94,7 @@ final class ReaderPreferences {
         skipsRead = defaults.bool(forKey: Keys.skipsRead)
         skipsDuplicates = defaults.bool(forKey: Keys.skipsDuplicates)
         keepsScreenOn = defaults.object(forKey: Keys.awake) as? Bool ?? true
+        turnsWithVolumeButtons = defaults.bool(forKey: Keys.volumeButtons)
         showsPageNumber = defaults.bool(forKey: Keys.pageNumber)
         usesPageSlider = defaults.bool(forKey: Keys.pageSlider)
         colorFilter = defaults.string(forKey: Keys.filter).flatMap(ColorFilter.init(rawValue:)) ?? .none
@@ -314,12 +318,13 @@ struct ReaderDisplaySections: View {
             }
             Toggle("Rotate Wide Pages", isOn: $preferences.rotatesWidePages)
             Toggle("Keep Screen On", isOn: $preferences.keepsScreenOn)
+            Toggle("Volume Buttons Turn Pages", isOn: $preferences.turnsWithVolumeButtons)
             Toggle("Always Show Page Number", isOn: $preferences.showsPageNumber)
             Toggle("Page Slider Instead of Arrows", isOn: $preferences.usesPageSlider)
         } header: {
             Text("Pages")
         } footer: {
-            Text("Two pages and rotating work in the right to left and left to right modes; in webtoons taps scroll. Cropping and rotating apply to pages loaded after you change them.")
+            Text("Two pages and rotating work in the right to left and left to right modes; in webtoons taps scroll. Cropping and rotating apply to pages loaded after you change them. With Volume Buttons Turn Pages, volume down goes forward and volume up goes back, and the volume stays where it was.")
         }
         Section {
             Toggle("Split Wide Pages", isOn: $preferences.splitsWidePages)
