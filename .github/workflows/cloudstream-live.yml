@@ -1,0 +1,65 @@
+# Builds the extension host from a feature branch and runs CloudStream plugins through its CLI, with
+# the repository in .github/probe/cloudstream.txt, then keeps the report in
+# .github/probe/cloudstream-report.md. Lives only on the tools/extension-formats branch.
+name: CloudStream live test
+
+on:
+  push:
+    branches: [tools/extension-formats]
+    paths: ['.github/probe/cloudstream.txt', '.github/probe/cloudstream-live.sh', '.github/workflows/cloudstream-live.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: tools
+      - name: Read the settings
+        id: cfg
+        run: |
+          echo "repo=$(sed -n 's/^repo=//p' tools/.github/probe/cloudstream.txt)" >> "$GITHUB_OUTPUT"
+          echo "ref=$(sed -n 's/^ref=//p' tools/.github/probe/cloudstream.txt)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.cfg.outputs.ref }}
+          path: Nobuyomi
+          submodules: true
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Build the host
+        working-directory: Nobuyomi/ExtensionHost
+        run: |
+          set -o pipefail
+          ./gradlew :host:installDist --no-daemon --console=plain > ../../build.log 2>&1 || {
+            grep -E "^e: |error:|FAILED|What went wrong" -A3 ../../build.log | head -80 > ../../build-errors.txt; exit 1; }
+      - name: Run the plugins
+        run: |
+          tools/.github/probe/cloudstream-live.sh "$PWD/Nobuyomi/ExtensionHost/host/build/install/nobuyomi-host/bin/nobuyomi-host" \
+            "${{ steps.cfg.outputs.repo }}" > live.md 2>&1 || true
+      - name: Keep the report on this branch
+        if: always()
+        run: |
+          cd tools
+          {
+            echo "# CloudStream live test"
+            echo
+            echo "Branch: ${{ steps.cfg.outputs.ref }} at $(git -C ../Nobuyomi rev-parse --short HEAD), $(date -u)"
+            echo
+            if [ -f ../build-errors.txt ]; then echo '## Build errors'; echo '```'; cat ../build-errors.txt; echo '```'; fi
+            [ -f ../live.md ] && cat ../live.md
+          } > .github/probe/cloudstream-report.md
+          git config user.name Shojoian
+          git config user.email volter719@gmail.com
+          git add .github/probe/cloudstream-report.md
+          git commit -m "CloudStream live report [skip ci]" || exit 0
+          git pull --rebase -q origin tools/extension-formats || true
+          git push origin HEAD:tools/extension-formats

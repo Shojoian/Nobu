@@ -1,0 +1,2 @@
+repo=https://raw.githubusercontent.com/recloudstream/extensions/master/repo.json
+ref=feature/cloudstream
