@@ -79,12 +79,14 @@ nonisolated enum AidokuCalls {
     ) throws -> AidokuMangaPage {
         switch method {
         case "latest":
-            guard let listing = record.latestListing else { throw AidokuSource.Failure.unsupported("latest") }
-            return try source.list(listing, page: page)
+            if let listing = record.latestListing { return try source.list(listing, page: page) }
+            guard let section = record.latestHomeSection else { throw AidokuSource.Failure.unsupported("latest") }
+            return try homeList(section, page: page, source: source)
         case "popular":
             if let listing = record.popularListing, source.exports.contains("get_manga_list") {
                 return try source.list(listing, page: page)
             }
+            if let section = record.popularHomeSection { return try homeList(section, page: page, source: source) }
             return try source.search(query: nil, page: page, filters: [])
         default:
             let definitions = filterDefinitions(folder)
@@ -96,6 +98,17 @@ nonisolated enum AidokuCalls {
             let query = (params["query"] ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
             return try source.search(query: query.isEmpty ? nil : query, page: page, filters: values)
         }
+    }
+
+    /// A section of the source's home page: the listing it opens, page by page, or else its titles.
+    private static func homeList(_ title: String, page: Int, source: AidokuSource) throws -> AidokuMangaPage {
+        guard let section = try source.home()?.first(where: { $0.title == title }) else {
+            return AidokuMangaPage(entries: [], hasNextPage: false)
+        }
+        if let listing = section.listing, source.exports.contains("get_manga_list") {
+            return try source.list(listing, page: page)
+        }
+        return AidokuMangaPage(entries: page == 1 ? section.entries : [], hasNextPage: false)
     }
 
     /// The title's (or a chapter's) page on the site.

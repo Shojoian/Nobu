@@ -20,7 +20,8 @@ these notes.
   sources install, browse, search with their filters and read like any other source, with their own
   settings. They are WebAssembly, run on the device by WasmKit, and read pages with SwiftSoup. Sources
   that run JavaScript get JavaScriptCore and a hidden web view, and sources for sites that cut their
-  pages into pieces put them back together before they show.
+  pages into pieces put them back together before they show. A source with a home page and no
+  popular or latest list fills Popular and Latest from its home page's sections of those names.
 - Paste a link to a title on a source's site into Search, and Kura opens that title from the
   installed sources for that site.
 - Install from a File, in Extensions, installs an extension's `.apk` file, or an Aidoku source's `.aix` file, from Files. No repository

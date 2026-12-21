@@ -95,6 +95,74 @@ struct AidokuPostcardTests {
     }
 }
 
+@Suite("Aidoku home pages")
+struct AidokuHomeTests {
+    @Test func aHomePageKeepsItsTitlesAndListings() throws {
+        var writer = PostcardWriter()
+        let first = AidokuTitle(key: "/m/1", title: "One")
+        let second = AidokuTitle(key: "/m/2", title: "Two")
+        writer.varint(4) // four sections
+        // Popular: a scroller with a title link, a web link and its listing.
+        writer.optional("Popular") { $0.string($1) }
+        writer.optional(String?.none) { $0.string($1) }
+        writer.varint(2)
+        writer.varint(2)
+        writer.string("One")
+        writer.optional(String?.none) { $0.string($1) }
+        writer.optional("https://example.org/c.jpg") { $0.string($1) }
+        writer.varint(1)
+        writer.varint(2)
+        first.encode(into: &writer)
+        writer.string("Site")
+        writer.optional(String?.none) { $0.string($1) }
+        writer.optional(String?.none) { $0.string($1) }
+        writer.varint(1)
+        writer.varint(0)
+        writer.string("https://example.org")
+        writer.varint(1)
+        AidokuListing(id: "popular", name: "Popular", kind: 0).encode(into: &writer)
+        // A banner with nothing in it.
+        writer.optional(String?.none) { $0.string($1) }
+        writer.optional(String?.none) { $0.string($1) }
+        writer.varint(0)
+        writer.varint(0)
+        writer.optional(Float?.none) { $0.float($1) }
+        writer.optional(Int32?.none) { $0.int($1) }
+        writer.optional(Int32?.none) { $0.int($1) }
+        // Latest Updates: titles with their newest chapter.
+        writer.optional("Latest Updates") { $0.string($1) }
+        writer.optional("Today") { $0.string($1) }
+        writer.varint(4)
+        writer.optional(Int32(10)) { $0.int($1) }
+        writer.varint(1)
+        second.encode(into: &writer)
+        AidokuChapter(key: "/c/9").encode(into: &writer)
+        writer.optional(AidokuListing?.none) { $1.encode(into: &$0) }
+        // Genres: filter shortcuts.
+        writer.optional("Genres") { $0.string($1) }
+        writer.optional(String?.none) { $0.string($1) }
+        writer.varint(5)
+        writer.varint(1)
+        writer.string("Action")
+        writer.varint(1)
+        writer.varint(1)
+        AidokuFilterValue.select(id: "genre", value: "action").encode(into: &writer)
+
+        var reader = PostcardReader(writer.bytes)
+        let sections = try AidokuHome.decode(&reader)
+        #expect(sections.map(\.title) == ["Popular", nil, "Latest Updates", "Genres"])
+        #expect(sections[0].entries.map(\.key) == ["/m/1"])
+        #expect(sections[0].listing?.id == "popular")
+        #expect(sections[2].entries.map(\.key) == ["/m/2"])
+        #expect(sections[2].listing == nil)
+        #expect(sections[3].entries.isEmpty)
+        let titles = sections.filter { !$0.entries.isEmpty || $0.listing != nil }.compactMap(\.title)
+        #expect(AidokuHome.section(titles, matching: AidokuHome.latestWords) == "Latest Updates")
+        #expect(AidokuHome.section(titles, matching: AidokuHome.popularWords) == "Popular")
+        #expect(AidokuHome.section(nil, matching: AidokuHome.popularWords) == nil)
+    }
+}
+
 @Suite("Aidoku sources in the app")
 struct AidokuConvertTests {
     @Test func statusesBecomeMihonsNumbers() {

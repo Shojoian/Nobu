@@ -175,6 +175,12 @@ nonisolated final class AidokuSource: AidokuMemory, @unchecked Sendable {
         return try call("get_search_manga_list", [queryID, Int32(clamping: page), filtersID]) { try AidokuMangaPage.decode(&$0) }
     }
 
+    /// The source's home page, when it has one (`get_home`).
+    func home() throws -> [AidokuHomeSection]? {
+        guard exports.contains("get_home") else { return nil }
+        return try call("get_home", []) { try AidokuHome.decode(&$0) }
+    }
+
     func list(_ listing: AidokuListing, page: Int) throws -> AidokuMangaPage {
         guard exports.contains("get_manga_list") else { throw Failure.unsupported("get_manga_list") }
         let listingID = encoded { listing.encode(into: &$0) }

@@ -31,6 +31,8 @@ nonisolated final class AidokuRuntime: @unchecked Sendable {
         let iconURL: String?
         let listings: [AidokuListing]
         var fromFile: Bool?
+        /// The titles of the sections of the source's home page that list titles, when it has one.
+        var homeSections: [String]?
 
         var packageName: String { AidokuRuntime.prefix + id }
 
@@ -47,6 +49,10 @@ nonisolated final class AidokuRuntime: @unchecked Sendable {
         var popularListing: AidokuListing? {
             listings.first { "\($0.id) \($0.name)".lowercased().contains("popular") }
         }
+
+        /// The home page section for Latest or Popular, for sources without such a listing.
+        var latestHomeSection: String? { AidokuHome.section(homeSections, matching: AidokuHome.latestWords) }
+        var popularHomeSection: String? { AidokuHome.section(homeSections, matching: AidokuHome.popularWords) }
     }
 
     private let folder: URL
@@ -264,6 +270,11 @@ nonisolated final class AidokuRuntime: @unchecked Sendable {
         let listings = try await check.run { source in
             try JSONEncoder().encode(source.dynamicListings() ?? manifest.listings ?? [])
         }
+        // Its home page's sections, for Latest and Popular when it has no such listings. A home page
+        // that doesn't load now just leaves those to its search.
+        let homeSections = try? await check.run { source in
+            try source.home()?.filter { !$0.entries.isEmpty || $0.listing != nil }.compactMap(\.title)
+        }
         check.stop()
 
         let packageName = Self.prefix + manifest.info.id
@@ -291,7 +302,8 @@ nonisolated final class AidokuRuntime: @unchecked Sendable {
             repoURL: repoURL,
             iconURL: iconURL,
             listings: (try? JSONDecoder().decode([AidokuListing].self, from: listings)) ?? [],
-            fromFile: fromFile ? true : nil
+            fromFile: fromFile ? true : nil,
+            homeSections: homeSections
         )
         lock.withLock { records[packageName] = record }
         save()
@@ -342,7 +354,7 @@ nonisolated final class AidokuRuntime: @unchecked Sendable {
                 lang: record.lang,
                 kind: .manga,
                 packageName: record.packageName,
-                supportsLatest: record.latestListing != nil,
+                supportsLatest: record.latestListing != nil || record.latestHomeSection != nil,
                 baseUrl: record.baseURL,
                 headers: record.baseURL.map { ["Referer": $0.hasSuffix("/") ? $0 : $0 + "/"] } ?? [:],
                 novel: false,
