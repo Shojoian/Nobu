@@ -5,7 +5,8 @@
 //
 // The upstream build also targets Android and generates BuildConfig with the buildkonfig plugin;
 // neither is needed here, so this build uses only the JVM target and a stand-in BuildConfig
-// (src/commonMain). Dependency versions follow upstream's gradle/libs.versions.toml at the
+// (src/commonMain), and replaces the JVM WebViewResolver with one that opens the host's web view
+// (src/jvmMain). Dependency versions follow upstream's gradle/libs.versions.toml at the
 // vendored commit, except Rhino, which the host already ships in a newer, compatible version.
 
 plugins {
@@ -51,12 +52,15 @@ kotlin {
             kotlin.srcDir(upstream.resolve("jvmCommonMain/kotlin"))
             dependencies {
                 implementation(kotlin("reflect"))
-                implementation("com.github.teamnewpipe:NewPipeExtractor:v0.26.3")
+                // Exposed: the host gives NewPipe its downloader, as CloudStream's app does.
+                api("com.github.teamnewpipe:NewPipeExtractor:v0.26.3")
             }
         }
         jvmMain {
             dependsOn(jvmCommonMain)
             kotlin.srcDir(upstream.resolve("jvmMain/kotlin"))
+            // Upstream's JVM WebViewResolver has no web view; src/jvmMain has one that uses the host's.
+            kotlin.exclude("**/WebViewResolver.jvm.kt")
         }
     }
 }

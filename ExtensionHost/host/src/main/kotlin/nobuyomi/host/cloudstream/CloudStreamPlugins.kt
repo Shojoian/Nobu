@@ -177,13 +177,16 @@ object CloudStreamPlugins {
     /**
      * Gives CloudStream's shared `app` client the host's network stack: its cookies, DNS over HTTPS,
      * Cloudflare handling and, on iOS, Apple's TLS, and the web view's user agent, which Cloudflare's
-     * clearance is tied to.
+     * clearance is tied to. NewPipe, for YouTube, gets a downloader over the same client, and
+     * WebViewResolver the host's web view.
      */
     private fun useHostNetwork() {
         if (networkReady) return
         val client = com.lagradost.cloudstream3.app
         client.baseClient = network.client
         client.defaultHeaders = client.defaultHeaders + ("user-agent" to network.defaultUserAgentProvider())
+        runCatching { org.schabi.newpipe.extractor.NewPipe.init(HostNewPipeDownloader(network.client)) }
+        HostWebViewResolver.install()
         networkReady = true
     }
 
