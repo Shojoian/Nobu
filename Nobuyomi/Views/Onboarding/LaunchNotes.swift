@@ -55,6 +55,28 @@ nonisolated enum LaunchNotes {
     /// Every release with notes, newest first.
     static var all: [ReleaseNotes] {
         [
+            ReleaseNotes(version: "0.10.1", notes: [
+                ReleaseNote(
+                    symbol: "hand.tap",
+                    title: String(localized: "Feel your taps", comment: "What's New: 0.10.1 change title"),
+                    detail: String(localized: "A light tap when you save a title, mark chapters or episodes, start a download or select titles. Turn it off in Settings > Appearance.", comment: "What's New: 0.10.1 change")
+                ),
+                ReleaseNote(
+                    symbol: "clock.arrow.circlepath",
+                    title: String(localized: "Recent searches", comment: "What's New: 0.10.1 change title"),
+                    detail: String(localized: "Search keeps your last searches, ready to run again with a tap.", comment: "What's New: 0.10.1 change")
+                ),
+                ReleaseNote(
+                    symbol: "photo",
+                    title: String(localized: "Covers up close", comment: "What's New: 0.10.1 change title"),
+                    detail: String(localized: "Tap a title's cover to see it large, and pinch to zoom.", comment: "What's New: 0.10.1 change")
+                ),
+                ReleaseNote(
+                    symbol: "checkmark.circle",
+                    title: String(localized: "Smaller things", comment: "What's New: 0.10.1 change title"),
+                    detail: String(localized: "Go to Next Unread in long lists, category counts, check marks when selecting, Mark All as Read for a day of Updates, tidier Search results, and clearer icons in More.", comment: "What's New: 0.10.1 change")
+                )
+            ]),
             ReleaseNotes(version: "0.10.0", notes: [
                 ReleaseNote(
                     symbol: "sparkles",

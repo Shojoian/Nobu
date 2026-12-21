@@ -63,7 +63,7 @@ struct SettingsView: View {
 
                 Section(header: Text("Data")) {
                     NavigationLink(destination: DownloadsSettingsView()) {
-                        NobuSettingsLabel(title: "Downloads", systemImage: "arrow.down", color: .green)
+                        NobuSettingsLabel(title: "Downloads", systemImage: "arrow.down.to.line", color: .green)
                     }
                     NavigationLink(destination: viewFactory.makeSettingsDestination(for: .storage)) {
                         NobuSettingsLabel(title: "Storage", systemImage: "internaldrive.fill", color: .gray)
@@ -72,10 +72,10 @@ struct SettingsView: View {
                         NobuSettingsLabel(title: "Network", systemImage: "wifi", color: .blue)
                     }
                     NavigationLink(destination: viewFactory.makeSettingsDestination(for: .trackers)) {
-                        NobuSettingsLabel(title: "Trackers", systemImage: "arrow.triangle.2.circlepath", color: .pink)
+                        NobuSettingsLabel(title: "Trackers", systemImage: "chart.line.uptrend.xyaxis", color: .pink)
                     }
                     NavigationLink(destination: viewFactory.makeSettingsDestination(for: .backup)) {
-                        NobuSettingsLabel(title: "Backup & Restore", systemImage: "clock.arrow.circlepath", color: .cyan)
+                        NobuSettingsLabel(title: "Backup & Restore", systemImage: "archivebox.fill", color: .cyan)
                     }
                     NavigationLink(destination: SyncSettingsView()) {
                         NobuSettingsLabel(title: "Sync Between Devices", systemImage: "arrow.triangle.2.circlepath.icloud", color: .indigo)
@@ -90,7 +90,7 @@ struct SettingsView: View {
 
                 Section(header: Text("Community")) {
                     Link(destination: CommunityLink.newGitHubIssue) {
-                        NobuSettingsLabel(title: "Get Help or Report a Bug", systemImage: "questionmark", color: .purple)
+                        NobuSettingsLabel(title: "Get Help or Report a Bug", systemImage: "questionmark.bubble.fill", color: .purple)
                     }
                 }
 

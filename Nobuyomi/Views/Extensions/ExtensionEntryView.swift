@@ -54,6 +54,8 @@ struct ExtensionEntryView: View {
     /// The cover, blurred, behind the whole page instead of only the header (Settings > Appearance).
     @AppStorage("nobu_title_cover_background") private var coverBackground = false
     @State private var duplicate: SavedTitle?
+    /// The chapter or episode the list scrolls to (Go to Next Unread).
+    @State private var scrollTarget: String?
 
     /// Opens this chapter or episode once the list has loaded (resuming from History).
     private let resumeItemURL: String?
@@ -210,36 +212,43 @@ struct ExtensionEntryView: View {
     }
 
     private var page: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
-                header
-                actions
-                    .padding(.horizontal, 16)
-                    .padding(.top, 14)
-                about
-                    .padding(.horizontal, 16)
-                    .padding(.top, 16)
-                MergedSourcesSection(source: source, entryURL: entry.url, items: items, readerFactory: readerFactory)
-                    .padding(.horizontal, 16)
-                    .padding(.top, 16)
-                if !source.isLocal {
-                    PagePreviewsSection(source: source, items: items)
-                        .padding(.top, 18)
-                    SimilarTitlesSection(title: shown.title, isAnime: isAnime, readerFactory: readerFactory)
-                        .padding(.top, 18)
-                }
-                if hasSeasons {
-                    SeasonsSection(source: source, seasons: seasons, isLoading: loading, readerFactory: readerFactory)
-                        .padding(.top, 22)
-                } else {
-                    itemsHeader
+        ScrollViewReader { proxy in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    header
+                    actions
                         .padding(.horizontal, 16)
-                        .padding(.top, 22)
-                        .padding(.bottom, 6)
+                        .padding(.top, 14)
+                    about
+                        .padding(.horizontal, 16)
+                        .padding(.top, 16)
+                    MergedSourcesSection(source: source, entryURL: entry.url, items: items, readerFactory: readerFactory)
+                        .padding(.horizontal, 16)
+                        .padding(.top, 16)
+                    if !source.isLocal {
+                        PagePreviewsSection(source: source, items: items)
+                            .padding(.top, 18)
+                        SimilarTitlesSection(title: shown.title, isAnime: isAnime, readerFactory: readerFactory)
+                            .padding(.top, 18)
+                    }
+                    if hasSeasons {
+                        SeasonsSection(source: source, seasons: seasons, isLoading: loading, readerFactory: readerFactory)
+                            .padding(.top, 22)
+                    } else {
+                        itemsHeader
+                            .padding(.horizontal, 16)
+                            .padding(.top, 22)
+                            .padding(.bottom, 6)
+                    }
+                    itemsList
                 }
-                itemsList
+                .padding(.bottom, 32)
             }
-            .padding(.bottom, 32)
+            .onChange(of: scrollTarget) { _, target in
+                guard let target else { return }
+                withAnimation(.easeInOut) { proxy.scrollTo(target, anchor: .center) }
+                scrollTarget = nil
+            }
         }
         .background { pageBackground }
         .navigationTitle(shown.title)
@@ -282,59 +291,7 @@ struct ExtensionEntryView: View {
     }
 
     private var header: some View {
-        ZStack(alignment: .bottomLeading) {
-            // The cover, blurred, behind the title (behind the whole page with that setting on).
-            if coverBackground {
-                Color.clear.frame(height: 260)
-            } else {
-                CoverImage(url: shown.thumbnailUrl, source: source, entryURL: entry.url)
-                    .frame(height: 260)
-                    .frame(maxWidth: .infinity)
-                    .blur(radius: 28)
-                    .opacity(0.55)
-                    .overlay(
-                        LinearGradient(
-                            colors: [Color(.systemBackground).opacity(0.1), Color(.systemBackground)],
-                            startPoint: .top,
-                            endPoint: .bottom
-                        )
-                    )
-                    .clipped()
-            }
-
-            HStack(alignment: .bottom, spacing: 16) {
-                CoverImage(url: shown.thumbnailUrl, source: source, entryURL: entry.url)
-                    .frame(width: 118, height: 177)
-                    .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-                    .shadow(color: .black.opacity(0.3), radius: 10, y: 6)
-
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(shown.title)
-                        .font(.title3.weight(.bold))
-                        .lineLimit(4)
-                        .textSelection(.enabled)
-                    if let author = shown.author, !author.isEmpty {
-                        Label(author, systemImage: isAnime ? "film" : "person")
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                            .lineLimit(1)
-                    }
-                    if let status = Self.statusLabel(shown.status) {
-                        Label(status, systemImage: "clock")
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                    }
-                    HStack(spacing: 6) {
-                        Text(source.name)
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(.secondary)
-                        LanguageBadge(language: source.lang)
-                    }
-                }
-                Spacer(minLength: 0)
-            }
-            .padding(.horizontal, 16)
-        }
+        EntryHeader(source: source, shown: shown, entryURL: entry.url, coverBackground: coverBackground)
     }
 
     // MARK: - Actions
@@ -347,7 +304,14 @@ struct ExtensionEntryView: View {
                 } label: {
                     HStack(spacing: 8) {
                         Image(systemName: isAnime ? "play.fill" : "book.fill")
-                        if hasProgress { Text("Continue \(first.name)") } else if isAnime { Text("Watch \(first.name)") } else { Text("Read \(first.name)") }
+                        if hasProgress || position(of: first) != nil { Text("Continue \(first.name)") } else if isAnime { Text("Watch \(first.name)") } else { Text("Read \(first.name)") }
+                        // Where it stopped inside the chapter or episode, as its row shows it.
+                        if let stopped = position(of: first) {
+                            Text(verbatim: "· \(stopped)")
+                                .monospacedDigit()
+                                .opacity(0.8)
+                                .layoutPriority(1)
+                        }
                     }
                     .font(.body.weight(.bold))
                     .lineLimit(1)
@@ -420,6 +384,7 @@ struct ExtensionEntryView: View {
     private func toggleSaved() {
         if isSaved {
             library.toggle(source, shown)
+            Haptics.removal()
         } else if let saved = library.duplicate(of: shown.title, source: source) {
             duplicate = saved
         } else {
@@ -429,6 +394,7 @@ struct ExtensionEntryView: View {
 
     private func addToLibrary() {
         library.toggle(source, shown)
+        Haptics.success()
         // Settings > Library > Choose List on Save.
         if !library.categories.isEmpty, ExtensionServices.settings?.alwaysShowCategoryPicker == true {
             showingCategories = true
@@ -515,11 +481,19 @@ struct ExtensionEntryView: View {
 
     // MARK: - Read marks and bookmarks
 
-    private func mark(_ marked: [ExtensionItem], read: Bool) {
+    private func mark(_ marked: [ExtensionItem], read: Bool, feedback: Bool = true) {
+        if feedback, !marked.isEmpty { read ? Haptics.success() : Haptics.removal() }
         Task {
             await ExtensionReadState.setRead(read, source, entry.url, marked)
             progressRevision += 1
         }
+    }
+
+    /// Queues chapters or episodes for download, with a light tap.
+    private func queueDownloads(_ queued: [ExtensionItem]) {
+        guard !queued.isEmpty else { return }
+        downloads.enqueue(source, entry: shown, items: queued)
+        Haptics.tap()
     }
 
     /// Everything before `item` in reading order.
@@ -533,7 +507,7 @@ struct ExtensionEntryView: View {
     private func markReadFromTracker(_ progress: Int?) {
         progressRevision += 1
         guard ExtensionServices.settings?.autoSyncTrackersToLocal == true, let progress else { return }
-        mark(items.filter { $0.number >= 0 && $0.number <= Float(progress) }, read: true)
+        mark(items.filter { $0.number >= 0 && $0.number <= Float(progress) }, read: true, feedback: false)
     }
 
     /// The player closed: it may hand a vertical video on to the feed.
@@ -598,7 +572,7 @@ struct ExtensionEntryView: View {
                 }
             } else {
                 Button {
-                    downloads.enqueue(source, entry: shown, items: [item])
+                    queueDownloads([item])
                 } label: {
                     Label("Download", systemImage: "arrow.down.circle")
                 }
@@ -642,7 +616,7 @@ struct ExtensionEntryView: View {
             }
             if !source.isLocal {
                 selectionButton("arrow.down.circle", label: "Download") {
-                    downloads.enqueue(source, entry: shown, items: ItemOrder(field: .number, descending: false).sorted(selectedItems))
+                    queueDownloads(ItemOrder(field: .number, descending: false).sorted(selectedItems))
                     endSelecting()
                 }
                 selectionButton("trash", label: "Delete Downloads") {
@@ -758,27 +732,27 @@ struct ExtensionEntryView: View {
                 if !source.isLocal {
                     Menu {
                         Button {
-                            downloads.enqueue(source, entry: shown, items: Array(unreadInOrder.prefix(1)))
+                            queueDownloads(Array(unreadInOrder.prefix(1)))
                         } label: {
                             Label("Next Unread", systemImage: "1.circle")
                         }
                         Button {
-                            downloads.enqueue(source, entry: shown, items: Array(unreadInOrder.prefix(5)))
+                            queueDownloads(Array(unreadInOrder.prefix(5)))
                         } label: {
                             Label("Next 5 Unread", systemImage: "5.circle")
                         }
                         Button {
-                            downloads.enqueue(source, entry: shown, items: Array(unreadInOrder.prefix(10)))
+                            queueDownloads(Array(unreadInOrder.prefix(10)))
                         } label: {
                             Label("Next 10 Unread", systemImage: "10.circle")
                         }
                         Button {
-                            downloads.enqueue(source, entry: shown, items: unreadInOrder)
+                            queueDownloads(unreadInOrder)
                         } label: {
                             Label("All Unread", systemImage: "circle.dashed")
                         }
                         Button {
-                            downloads.enqueue(source, entry: shown, items: ItemOrder(field: .number, descending: false).sorted(visibleItems))
+                            queueDownloads(ItemOrder(field: .number, descending: false).sorted(visibleItems))
                         } label: {
                             Label("All", systemImage: "square.stack")
                         }
@@ -794,6 +768,16 @@ struct ExtensionEntryView: View {
                         NobuPillIcon(systemImage: "arrow.down.circle")
                     }
                     .accessibilityLabel(Text("Download"))
+                }
+                // In a long list, a jump to the first chapter or episode not read yet.
+                if visibleItems.count > 12, let next = unreadInOrder.first, visibleItems.contains(where: { $0.id == next.id }) {
+                    Button {
+                        scrollTarget = next.id
+                        Haptics.selection()
+                    } label: {
+                        NobuPillIcon(systemImage: "scope")
+                    }
+                    .accessibilityLabel(Text("Go to Next Unread"))
                 }
                 Button {
                     showingOptions = true
@@ -857,6 +841,7 @@ struct ExtensionEntryView: View {
                     Button {
                         if isSelecting {
                             selection.formSymmetricDifference([item.id])
+                            Haptics.selection()
                         } else {
                             open(item)
                         }
@@ -877,13 +862,14 @@ struct ExtensionEntryView: View {
                     if !isSelecting, !source.isLocal {
                         DownloadButton(
                             state: downloads.state(source, item),
-                            onDownload: { downloads.enqueue(source, entry: shown, items: [item]) },
+                            onDownload: { queueDownloads([item]) },
                             onCancel: { downloads.cancel(ExtensionDownloads.key(source, item.url)) },
                             onDelete: { downloads.delete(ExtensionDownloads.key(source, item.url)) }
                         )
                         .padding(.trailing, 10)
                     }
                 }
+                .id(item.id)
                 if item.id != lastID { Divider().padding(.leading, 16) }
             }
         }

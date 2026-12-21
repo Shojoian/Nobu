@@ -242,6 +242,17 @@ struct ExtensionLibraryView: View {
         return sorted.filter { $0.name != loose } + sorted.filter { $0.name == loose }
     }
 
+    /// How many Library cards each category holds, by its id, the default category included.
+    private var categoryCounts: [String: Int] {
+        var counts: [String: Int] = [:]
+        for title in ExtensionLibrary.cards(library.titles) where kind.admits(title.source) {
+            let ids = title.categories ?? []
+            if ids.isEmpty { counts[Self.defaultCategory, default: 0] += 1 }
+            for id in ids { counts[id, default: 0] += 1 }
+        }
+        return counts
+    }
+
     /// The default category holds titles in none.
     private static let defaultCategory = "default"
 
@@ -300,7 +311,10 @@ struct ExtensionLibraryView: View {
             }
             .scrollDismissesKeyboard(.immediately)
             .nobuTabRoot(Text("Library"))
-            .refreshable { await library.refresh(only: category == Self.defaultCategory ? nil : category) }
+            .refreshable {
+                await library.refresh(only: category == Self.defaultCategory ? nil : category)
+                Haptics.success()
+            }
             .safeAreaInset(edge: .bottom) {
                 if isSelecting { selectionBar }
             }
@@ -338,6 +352,7 @@ struct ExtensionLibraryView: View {
             ) {
                 Button("Remove", role: .destructive) {
                     for title in selectedTitles { library.remove(title.source, entryURL: title.entry.url) }
+                    Haptics.removal()
                     endSelecting()
                 }
             }
@@ -400,7 +415,8 @@ struct ExtensionLibraryView: View {
 
     /// The kind, as a menu, then the categories. Tapping the category shown again shows them all.
     private var chipBar: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
+        let counts = categoryCounts
+        return ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
                 Menu {
                     Picker("Kind", selection: $kind) {
@@ -417,22 +433,23 @@ struct ExtensionLibraryView: View {
                 .accessibilityLabel(Text("Kind"))
                 .accessibilityValue(Text(kind.title))
                 if !library.categories.isEmpty, library.titles.contains(where: { $0.categories?.isEmpty ?? true }) {
-                    categoryChip(String(localized: "Default"), id: Self.defaultCategory)
+                    categoryChip(String(localized: "Default"), id: Self.defaultCategory, count: counts[Self.defaultCategory] ?? 0)
                 }
                 ForEach(library.categories.filter { !$0.isHidden }) { category in
-                    categoryChip(category.name, id: category.id)
+                    categoryChip(category.name, id: category.id, count: counts[category.id] ?? 0)
                 }
             }
             .padding(.horizontal, 16)
         }
     }
 
-    private func categoryChip(_ name: String, id: String) -> some View {
+    private func categoryChip(_ name: String, id: String, count: Int) -> some View {
         let isShown = category == id
         return Button {
             category = isShown ? nil : id
+            Haptics.selection()
         } label: {
-            NobuChip(title: name, isOn: isShown)
+            NobuChip(title: name, isOn: isShown, count: count)
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isShown ? .isSelected : [])
@@ -456,6 +473,14 @@ struct ExtensionLibraryView: View {
                             ContinueCard(record: record)
                         }
                         .buttonStyle(.plain)
+                        .contextMenu {
+                            Button(role: .destructive) {
+                                withAnimation { history.remove(record) }
+                                Haptics.removal()
+                            } label: {
+                                Label("Remove from History", systemImage: "minus.circle")
+                            }
+                        }
                     }
                 }
                 .padding(.horizontal, 16)
@@ -527,6 +552,7 @@ struct ExtensionLibraryView: View {
         if isSelecting {
             Button {
                 selection.formSymmetricDifference([title.id])
+                Haptics.selection()
             } label: {
                 label()
             }
@@ -568,6 +594,12 @@ struct ExtensionLibraryView: View {
             Label(title.pinned == true ? "Unpin" : "Pin to Top", systemImage: title.pinned == true ? "pin.slash" : "pin")
         }
         Button {
+            UIPasteboard.general.string = title.entry.title
+            Haptics.tap()
+        } label: {
+            Label("Copy Title", systemImage: "doc.on.doc")
+        }
+        Button {
             mark([title], read: true)
         } label: {
             Label("Mark All as Read", systemImage: "checkmark.circle.fill")
@@ -579,6 +611,7 @@ struct ExtensionLibraryView: View {
         }
         Button(role: .destructive) {
             library.remove(title.source, entryURL: title.entry.url)
+            Haptics.removal()
         } label: {
             Label("Remove from Library", systemImage: "heart.slash")
         }
@@ -682,6 +715,7 @@ struct ExtensionLibraryView: View {
     }
 
     private func mark(_ marked: [SavedTitle], read: Bool) {
+        read ? Haptics.success() : Haptics.removal()
         Task {
             for title in marked {
                 let items = ExtensionItemCache.load(title.source, entryURL: title.entry.url) ?? []
@@ -691,6 +725,7 @@ struct ExtensionLibraryView: View {
     }
 
     private func downloadUnread(_ chosen: [SavedTitle], limit: Int?) {
+        Haptics.tap()
         for title in chosen {
             let items = ExtensionItemCache.load(title.source, entryURL: title.entry.url) ?? []
             let filter = ItemFilter.load(source: title.source, entryURL: title.entry.url)
@@ -723,6 +758,9 @@ private struct LibraryCover: View {
                         RoundedRectangle(cornerRadius: 12, style: .continuous)
                             .strokeBorder(Color.nobuAccent, lineWidth: isSelected ? 4 : 0)
                     }
+                }
+                .overlay(alignment: .bottomTrailing) {
+                    if let isSelected { SelectionMark(isSelected: isSelected).padding(8) }
                 }
             if display == .comfortable {
                 Text(title.entry.title)
@@ -773,45 +811,6 @@ private struct LibraryListRow: View {
         .padding(.horizontal, 16)
         .padding(.vertical, 8)
         .contentShape(Rectangle())
-    }
-}
-
-/// A title to pick up again: its cover, wide, and where reading or watching stopped.
-private struct ContinueCard: View {
-    let record: HistoryRecord
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            CoverImage(url: record.entry.thumbnailUrl, source: record.source, entryURL: record.entry.url)
-                .frame(width: 244, height: 137)
-                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-                .overlay(alignment: .bottomLeading) {
-                    Image(systemName: record.source.kind == .anime ? "play.fill" : "book.fill")
-                        .font(.system(size: 14, weight: .bold))
-                        .foregroundStyle(.white)
-                        .frame(width: 34, height: 34)
-                        .background(.black.opacity(0.55), in: Circle())
-                        .padding(10)
-                }
-                .padding(.bottom, 6)
-            Text(record.entry.title)
-                .font(.subheadline.weight(.semibold))
-                .lineLimit(1)
-            Text(verbatim: detail)
-                .font(.footnote)
-                .foregroundStyle(.secondary)
-                .lineLimit(1)
-        }
-        .frame(width: 244, alignment: .leading)
-        .contentShape(Rectangle())
-    }
-
-    /// The chapter or episode, and for an episode the time it stopped at.
-    private var detail: String {
-        guard record.source.kind == .anime,
-              let seconds = ExtensionReadState.position(record.source, record.entry.url, record.item),
-              seconds > 0 else { return record.item.name }
-        return "\(record.item.name) · \(Duration.seconds(seconds).formatted(.time(pattern: .minuteSecond)))"
     }
 }
 

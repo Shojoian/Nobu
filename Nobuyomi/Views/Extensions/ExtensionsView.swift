@@ -415,6 +415,8 @@ struct ExtensionIcon: View {
             }
         }
         .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
+        // A hairline edge, so white icons don't melt into the row behind them.
+        .overlay(RoundedRectangle(cornerRadius: 9, style: .continuous).strokeBorder(Color.primary.opacity(0.08), lineWidth: 0.5))
     }
 }
 

@@ -65,12 +65,15 @@ struct PlayerGestureView: UIViewRepresentable {
         }
 
         @objc func doubleTapped(_ recognizer: UITapGestureRecognizer) {
+            Haptics.tap()
             handlers.doubleTap(fraction(of: recognizer))
         }
 
         @objc func held(_ recognizer: UILongPressGestureRecognizer) {
             switch recognizer.state {
-            case .began: handlers.holdBegan()
+            case .began:
+                Haptics.tap()
+                handlers.holdBegan()
             case .ended, .cancelled, .failed: handlers.holdEnded()
             default: break
             }

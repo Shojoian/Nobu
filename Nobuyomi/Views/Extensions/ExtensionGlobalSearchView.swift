@@ -15,6 +15,8 @@ struct ExtensionGlobalSearchView: View {
     @State private var store = ExtensionStore.shared
     @State private var query = ""
     @State private var kind: ExtensionKind?
+    /// Sources that found nothing or failed are folded into one line until it is opened.
+    @State private var showingEmptySources = false
 
     var body: some View {
         NavigationStack {
@@ -29,7 +31,14 @@ struct ExtensionGlobalSearchView: View {
                     .padding(.horizontal, 16)
 
                     if model.query.isEmpty {
-                        emptyState
+                        if RecentSearches.shared.terms.isEmpty {
+                            emptyState
+                        } else {
+                            RecentSearchesSection { term in
+                                query = term
+                                run(term)
+                            }
+                        }
                     } else {
                         if model.isSearching {
                             HStack(spacing: 8) {
@@ -40,9 +49,10 @@ struct ExtensionGlobalSearchView: View {
                             }
                             .padding(.horizontal, 16)
                         }
-                        ForEach(model.orderedResults) { result in
+                        ForEach(model.orderedResults.filter { !$0.entries.isEmpty || $0.isLoading }) { result in
                             SourceResultsRow(result: result, readerFactory: readerFactory)
                         }
+                        emptySources
                     }
                 }
                 .padding(.vertical, 12)
@@ -57,7 +67,7 @@ struct ExtensionGlobalSearchView: View {
                 }
             }
             .searchable(text: $query, prompt: Text("Search all your extensions"))
-            .onSubmit(of: .search) { model.search(query, kind: kind) }
+            .onSubmit(of: .search) { run(query) }
             .onChange(of: kind) { newKind in
                 if !model.query.isEmpty { model.search(model.query, kind: newKind) }
             }
@@ -69,6 +79,41 @@ struct ExtensionGlobalSearchView: View {
                 }
             }
         }
+    }
+
+    /// One line for the sources that answered with nothing or an error; tapping it lists them.
+    @ViewBuilder
+    private var emptySources: some View {
+        let empty = model.orderedResults.filter { $0.entries.isEmpty && !$0.isLoading }
+        if !empty.isEmpty {
+            Button {
+                withAnimation(.snappy) { showingEmptySources.toggle() }
+            } label: {
+                HStack(spacing: 6) {
+                    if empty.count == 1 { Text("1 source found nothing") } else { Text("\(empty.count) sources found nothing") }
+                    Spacer()
+                    Image(systemName: "chevron.down")
+                        .rotationEffect(.degrees(showingEmptySources ? 180 : 0))
+                }
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(.secondary)
+                .padding(.horizontal, 16)
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            if showingEmptySources {
+                ForEach(empty) { result in
+                    SourceResultsRow(result: result, readerFactory: readerFactory)
+                }
+            }
+        }
+    }
+
+    /// Searches every source, and keeps the words for the Recent list.
+    private func run(_ text: String) {
+        RecentSearches.shared.add(text)
+        model.search(text, kind: kind)
     }
 
     private var emptyState: some View {
