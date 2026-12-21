@@ -3,6 +3,8 @@ import org.jetbrains.kotlin.gradle.tasks.KotlinJvmCompile
 
 plugins {
     alias(libs.plugins.kotlin.jvm) apply false
+    // CloudStream's library is Kotlin Multiplatform; it is built for the JVM only (see cloudstream/).
+    alias(libs.plugins.kotlin.multiplatform) apply false
     alias(libs.plugins.kotlin.serialization) apply false
     // AndroidCompat's build script applies ktlint; declare it so it resolves. We don't run its
     // format-on-compile hook (Suwayomi's root build adds that), so vendor sources stay untouched.

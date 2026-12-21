@@ -1,6 +1,10 @@
 // Nobuyomi extension host: runs Mihon/Tachiyomi manga extensions and Aniyomi anime extensions on a
 // plain JVM, so the same JAR can later run inside the iOS app's embedded (interpreter-only) JVM.
 //
+// CloudStream (recloudstream/cloudstream) is vendored the same way under vendor/cloudstream: its
+// `library` module, which CloudStream extensions are built against, is compiled from source (see
+// cloudstream/build.gradle.kts) so CloudStream extensions can run here too.
+//
 // Suwayomi-Server is vendored as a git submodule under vendor/suwayomi and is compiled from source
 // without modification: its AndroidCompat layer is included as-is, and selected server files are
 // synced into the host module (see host/build.gradle.kts).
@@ -16,6 +20,11 @@ pluginManagement {
 val suwayomiDir = file("vendor/suwayomi")
 check(suwayomiDir.resolve("AndroidCompat").isDirectory) {
     "vendor/suwayomi is missing. Run: git submodule update --init"
+}
+
+val cloudstreamDir = file("vendor/cloudstream")
+check(cloudstreamDir.resolve("library/src/commonMain").isDirectory) {
+    "vendor/cloudstream is missing. Run: git submodule update --init"
 }
 
 dependencyResolutionManagement {
@@ -45,5 +54,8 @@ include(":AndroidCompat")
 project(":AndroidCompat").projectDir = suwayomiDir.resolve("AndroidCompat")
 include(":AndroidCompat:Config")
 project(":AndroidCompat:Config").projectDir = suwayomiDir.resolve("AndroidCompat/Config")
+
+// CloudStream's extension library (GPL-3.0), compiled from the vendored source for the JVM.
+include(":cloudstream")
 
 include(":host")
