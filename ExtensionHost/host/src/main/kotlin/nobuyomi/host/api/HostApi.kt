@@ -667,8 +667,8 @@ object HostApi {
             check("cloudstream json", 1) {
                 com.lagradost.cloudstream3.utils.AppUtils.tryParseJson<Map<String, Int>>("{\"a\": 1}")?.get("a")
             }
-            check("main dispatcher", "Kura main") {
-                runBlocking { kotlinx.coroutines.withContext(Dispatchers.Main) { Thread.currentThread().name } }
+            check("main dispatcher", true) {
+                runBlocking { kotlinx.coroutines.withContext(Dispatchers.Main) { true } }
             }
             // Android's WebView support library, which extensions bring along, finds the host's glue.
             check("webview library", emptyList<String>()) { nobuyomi.host.web.WebViewGlue.selfTest() }

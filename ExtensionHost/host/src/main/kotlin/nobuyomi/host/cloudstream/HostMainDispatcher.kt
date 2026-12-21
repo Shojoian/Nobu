@@ -7,10 +7,11 @@ import java.util.concurrent.Executors
 import kotlin.coroutines.CoroutineContext
 
 /**
- * `Dispatchers.Main` for the host. On Android it is the app's UI thread; CloudStream's library and
- * its plugins switch to it for small jobs (`mainWork`, Rhino contexts). Here it is one thread of its
- * own, so that work runs in order, off the threads making requests. Found through
- * META-INF/services, as kotlinx.coroutines finds Android's.
+ * A `Dispatchers.Main` for the host when no other is on the class path. On Android it is the app's
+ * UI thread; CloudStream's library and its plugins switch to it for small jobs (`mainWork`, Rhino
+ * contexts). Where the class path has one for the emulated Android main looper (as the iOS build
+ * does), kotlinx.coroutines prefers that one; otherwise this one runs the work on a thread of its
+ * own. Found through META-INF/services, as kotlinx.coroutines finds Android's.
  */
 @OptIn(InternalCoroutinesApi::class)
 class HostMainDispatcherFactory : MainDispatcherFactory {
