@@ -86,7 +86,13 @@ nonisolated enum AidokuCalls {
             if let listing = record.popularListing, source.exports.contains("get_manga_list") {
                 return try source.list(listing, page: page)
             }
-            if let section = record.popularHomeSection { return try homeList(section, page: page, source: source) }
+            // A home page section that opens a listing pages through it; one that only shows a few titles
+            // stands in for a search for everything only where that search finds nothing.
+            if let section = record.popularHomeSection, let home = try source.home()?.first(where: { $0.title == section }) {
+                if let listing = home.listing, source.exports.contains("get_manga_list") { return try source.list(listing, page: page) }
+                let everything = try source.search(query: nil, page: page, filters: [])
+                return everything.entries.isEmpty && page == 1 ? AidokuMangaPage(entries: home.entries, hasNextPage: false) : everything
+            }
             return try source.search(query: nil, page: page, filters: [])
         default:
             let definitions = filterDefinitions(folder)
