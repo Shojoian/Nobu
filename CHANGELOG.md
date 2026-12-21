@@ -21,6 +21,8 @@ these notes.
   settings. They are WebAssembly, run on the device by WasmKit, and read pages with SwiftSoup. Sources
   that run JavaScript get JavaScriptCore and a hidden web view, and sources for sites that cut their
   pages into pieces put them back together before they show.
+- Paste a link to a title on a source's site into Search, and Kura opens that title from the
+  installed sources for that site.
 - Install from a File, in Extensions, installs an extension's `.apk` file, or an Aidoku source's `.aix` file, from Files. No repository
   vouches for it, so Kura asks before the first install, as for a repository without a signing key.
   Its row says it came from a file.
@@ -79,6 +81,8 @@ these notes.
 
 ### Reading
 
+- Volume Buttons Turn Pages, in Reader Settings: volume down goes forward and volume up goes back,
+  and the volume stays where it was.
 - Page Previews on Title Pages, in Settings > Reading and Watching, shows the first pages of a
   manga's first chapter on its page. It's off at first, since it loads those pages each time.
 - Webtoon for Long Pages, in Settings > Reading and Watching: a series with no mode of its own,

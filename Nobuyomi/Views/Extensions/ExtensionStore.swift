@@ -501,6 +501,25 @@ final class ExtensionStore {
         return try await sourceCall("details", entryParams(source, entry))
     }
 
+    /// The title a link on a source's site opens: through the source itself where it reads links
+    /// (Aidoku sources), otherwise by asking the source for the details at the link's path, as
+    /// sources keep a title's address relative to their site. Nil when the link isn't a title there.
+    func linked(_ source: ExtensionSource, link: URL) async throws -> ExtensionEntry? {
+        guard !source.isLocal, !source.isStremio, SourceLinks.matches(link, base: source.baseUrl) else { return nil }
+        if AidokuRuntime.handles(["source": source.id]) {
+            let found: ExtensionEntry? = try await sourceCall("deepLink", ["source": source.id, "link": link.absoluteString])
+            return found
+        }
+        guard let path = SourceLinks.path(link) else { return nil }
+        let asked = ExtensionEntry(
+            url: path, title: "", thumbnailUrl: nil, author: nil, artist: nil, description: nil,
+            genres: [], status: 0, initialized: false, memo: nil
+        )
+        let found = try await details(source, entry: asked)
+        guard !found.title.isEmpty else { return nil }
+        return found.url.isEmpty ? SourceLinks.entry(found, url: path) : found
+    }
+
     func items(_ source: ExtensionSource, entry: ExtensionEntry) async throws -> [ExtensionItem] {
         if source.isLocal { return LocalLibrary.items(source, entry: entry) }
         if source.isStremio { return try await StremioAddons.items(source, entry: entry) }

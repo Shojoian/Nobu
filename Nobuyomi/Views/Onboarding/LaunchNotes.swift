@@ -72,6 +72,11 @@ nonisolated enum LaunchNotes {
                     detail: String(localized: "Track reading on Komga, Kavita or Suwayomi, and watching on Jellyfin, in Settings > Trackers.", comment: "What's New: 0.10.0 change")
                 ),
                 ReleaseNote(
+                    symbol: "link",
+                    title: String(localized: "Open a link from Search", comment: "What's New: 0.10.0 change title"),
+                    detail: String(localized: "Paste a link to a title on a source's site into Search to open it. The volume buttons can turn pages too.", comment: "What's New: 0.10.0 change")
+                ),
+                ReleaseNote(
                     symbol: "scroll",
                     title: String(localized: "Webtoon for long pages", comment: "What's New: 0.10.0 change title"),
                     detail: String(localized: "A series whose first pages are much taller than wide switches to Webtoon by itself.", comment: "What's New: 0.10.0 change")

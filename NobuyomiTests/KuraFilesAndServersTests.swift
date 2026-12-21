@@ -180,3 +180,23 @@ struct VolumeButtonTests {
         #expect(VolumeButtonWatcher.usable(0.5) == 0.5)
     }
 }
+
+@Suite("Links pasted into Search")
+struct SourceLinkTests {
+    @Test func onlyAWebAddressIsALink() {
+        #expect(SourceLinks.link(" https://example.org/manga/one-piece ") != nil)
+        #expect(SourceLinks.link("one piece") == nil)
+        #expect(SourceLinks.link("ftp://example.org/x") == nil)
+        #expect(SourceLinks.link("https://example.org/a b") == nil)
+    }
+
+    @Test func aLinkMatchesItsSiteAndItsParts() throws {
+        let link = try #require(URL(string: "https://m.example.org/manga/1?lang=en#top"))
+        #expect(SourceLinks.matches(link, base: "https://www.example.org"))
+        #expect(SourceLinks.matches(link, base: "https://example.org/"))
+        #expect(!SourceLinks.matches(link, base: "https://example.com"))
+        #expect(!SourceLinks.matches(link, base: nil))
+        #expect(SourceLinks.path(link) == "/manga/1?lang=en")
+        #expect(SourceLinks.path(try #require(URL(string: "https://example.org/"))) == nil)
+    }
+}

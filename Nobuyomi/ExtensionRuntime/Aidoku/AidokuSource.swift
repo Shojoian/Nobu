@@ -238,4 +238,14 @@ nonisolated final class AidokuSource: AidokuMemory, @unchecked Sendable {
         guard case let .image(processed)? = host.item(try reader.int()) else { return nil }
         return AidokuCanvas.png(processed)
     }
+
+    /// The key of the title a link on the source's site opens (`handle_deep_link`), if it is one.
+    func deepLink(_ url: String) throws -> String? {
+        guard exports.contains("handle_deep_link") else { return nil }
+        defer { host.reset() }
+        let urlID = encoded { $0.string(url) }
+        var reader = PostcardReader(try result(try invoke("handle_deep_link", [urlID])))
+        let found = try reader.optional { try $0.optional { try $0.string() } }
+        return found ?? nil
+    }
 }

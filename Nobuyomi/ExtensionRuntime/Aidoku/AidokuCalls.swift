@@ -22,6 +22,13 @@ nonisolated enum AidokuCalls {
             if manga.title.isEmpty { manga.title = params["title"] ?? "" }
             if manga.key.isEmpty { manga.key = params["url"] ?? "" }
             return (try encoder.encode(AidokuConvert.entry(manga, initialized: true)), false)
+        case "deepLink":
+            guard let key = try source.deepLink(params["link"] ?? ""), !key.isEmpty else {
+                return (try encoder.encode(ExtensionEntry?.none), true)
+            }
+            var manga = try source.update(AidokuTitle(key: key, title: ""), details: true, chapters: false)
+            if manga.key.isEmpty { manga.key = key }
+            return (try encoder.encode(AidokuConvert.entry(manga, initialized: true)), false)
         case "chapters":
             let asked = AidokuConvert.manga(from: params)
             let manga = try source.update(asked, details: false, chapters: true)

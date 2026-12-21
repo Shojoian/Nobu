@@ -181,9 +181,13 @@ final class GlobalSearchModel {
 
         let store = ExtensionStore.shared
         let languages = ContentLanguagePreferences.shared
-        let sources = store.sources
+        let searchable = store.sources
             .filter { (kind == nil || $0.kind == kind) && languages.isEnabled($0.lang) }
             .sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
+        // A link to a title on a source's site opens that title from the sources for that site.
+        let link = SourceLinks.link(trimmed)
+        let linkedSources = link.map { link in store.sources.filter { SourceLinks.matches(link, base: $0.baseUrl) } } ?? []
+        let sources = linkedSources.isEmpty ? searchable : linkedSources
         results = sources.map { SourceResult(source: $0) }
         isSearching = !sources.isEmpty
 
@@ -193,9 +197,13 @@ final class GlobalSearchModel {
                 var entries: [ExtensionEntry] = []
                 var failure: String?
                 do {
-                    entries = try await store.browse(
-                        source, mode: .search, query: trimmed, page: 1, passesChallenges: false
-                    ).entries
+                    if let link, !linkedSources.isEmpty {
+                        entries = try await store.linked(source, link: link).map { [$0] } ?? []
+                    } else {
+                        entries = try await store.browse(
+                            source, mode: .search, query: trimmed, page: 1, passesChallenges: false
+                        ).entries
+                    }
                 } catch is CancellationError {
                     return
                 } catch {
