@@ -4,8 +4,8 @@
 
 ```
 index type dict; top keys ['name', 'sources']
-213 entries; first entry: {"id": "ar.aasq", "name": "3asq", "version": 3, "iconURL": "icons/ar.aasq-v3.png", "downloadURL": "sources/ar.aasq-v3.aix", "languages": ["ar"], "contentRating": 0, "baseURL": "https://3asq.online", "minAppVersion": "0.8.3"}
-package sources/ar.aasq-v3.aix: ['Payload/main.wasm', 'Payload/icon.png', 'Payload/source.json', 'Payload/filters.json']
+214 entries; first entry: {"id": "ar.aasq", "name": "3asq", "version": 3, "iconURL": "icons/ar.aasq-v3.png", "downloadURL": "sources/ar.aasq-v3.aix", "languages": ["ar"], "contentRating": 0, "baseURL": "https://3asq.online", "minAppVersion": "0.8.3"}
+package sources/ar.aasq-v3.aix: ['Payload/source.json', 'Payload/filters.json', 'Payload/icon.png', 'Payload/main.wasm']
 source.json: {
 	"info": {
 		"id": "ar.aasq",
@@ -54,7 +54,7 @@ Payload/filters.json: [
 		"canExclude": false,
 		"options": ["مستمرة", "مكتملة", "مُلغَاة", "متوقفة", "لم تُنشَر بعد"],
 		"ids": ["on-going", "end", "canceled", "on-hold", "upco
-package sources/en.aquamanga-v2.aix: ['Payload/main.wasm', 'Payload/icon.png', 'Payload/source.json', 'Payload/filters.json']
+package sources/en.aquamanga-v2.aix: ['Payload/source.json', 'Payload/filters.json', 'Payload/icon.png', 'Payload/main.wasm']
 source.json: {
 	"info": {
 		"id": "en.aquamanga",
@@ -111,7 +111,7 @@ Payload/filters.json: [
 			"Action",
 			"Adaptation",
 			"Adv
-package sources/en.armageddon-v6.aix: ['Payload/main.wasm', 'Payload/icon.png', 'Payload/source.json', 'Payload/filters.json']
+package sources/en.armageddon-v6.aix: ['Payload/source.json', 'Payload/filters.json', 'Payload/icon.png', 'Payload/main.wasm']
 source.json: {
 	"info": {
 		"id": "en.armageddon",
@@ -165,25 +165,7 @@ Payload/filters.json: [
 			"Romance",
 			"School Lif",
 			"Scho
-package sources/en.artlapsa-v1.aix: ['Payload/main.wasm', 'Payload/icon.png', 'Payload/settings.json', 'Payload/source.json', 'Payload/filters.json']
-Payload/settings.json: [
-	{
-		"type": "group",
-		"title": "Chapters",
-		"items": [
-			{
-				"type": "switch",
-				"key": "showLocked",
-				"title": "Show Locked Chapters",
-				"default": false,
-				"refreshes": [
-					"content"
-				]
-			}
-		]
-	}
-]
-
+package sources/en.artlapsa-v1.aix: ['Payload/source.json', 'Payload/filters.json', 'Payload/icon.png', 'Payload/main.wasm', 'Payload/settings.json']
 source.json: {
 	"info": {
 		"id": "en.artlapsa",
@@ -247,7 +229,25 @@ Payload/filters.json: [
 			"Anthology"
 		],
 	
-package sources/en.asmotoon-v1.aix: ['Payload/main.wasm', 'Payload/icon.png', 'Payload/source.json', 'Payload/filters.json']
+Payload/settings.json: [
+	{
+		"type": "group",
+		"title": "Chapters",
+		"items": [
+			{
+				"type": "switch",
+				"key": "showLocked",
+				"title": "Show Locked Chapters",
+				"default": false,
+				"refreshes": [
+					"content"
+				]
+			}
+		]
+	}
+]
+
+package sources/en.asmotoon-v1.aix: ['Payload/source.json', 'Payload/filters.json', 'Payload/icon.png', 'Payload/main.wasm']
 source.json: {
 	"info": {
 		"id": "en.asmotoon",
@@ -315,36 +315,7 @@ Payload/filters.json: [
 			"",
 			"ongoing",
 			"c
-package sources/en.asurascans-v20.aix: ['Payload/main.wasm', 'Payload/icon.png', 'Payload/settings.json', 'Payload/source.json', 'Payload/filters.json']
-Payload/settings.json: [
-	{
-		"type": "group",
-		"title": "SETTINGS",
-		"items": [
-			{
-				"type": "switch",
-				"key": "showLocked",
-				"title": "Show Locked Chapters",
-				"default": true
-			}
-		]
-	},
-	{
-		"type": "group",
-		"items": [
-			{
-				"type": "login",
-				"key": "login",
-				"notification": "login",
-				"method": "web",
-				"title": "LOGIN",
-				"url": "https://asurascans.com/login",
-				"refreshes": ["listings"]
-			}
-		]
-	}
-]
-
+package sources/en.asurascans-v20.aix: ['Payload/source.json', 'Payload/filters.json', 'Payload/icon.png', 'Payload/main.wasm', 'Payload/settings.json']
 source.json: {
 	"info": {
 		"id": "en.asurascans",
@@ -394,7 +365,36 @@ Payload/filters.json: [
 		"isGenre": true,
 		"canExclude": false,
 		"opt
-package sources/en.athreascans-v2.aix: ['Payload/main.wasm', 'Payload/icon.png', 'Payload/source.json', 'Payload/filters.json']
+Payload/settings.json: [
+	{
+		"type": "group",
+		"title": "SETTINGS",
+		"items": [
+			{
+				"type": "switch",
+				"key": "showLocked",
+				"title": "Show Locked Chapters",
+				"default": true
+			}
+		]
+	},
+	{
+		"type": "group",
+		"items": [
+			{
+				"type": "login",
+				"key": "login",
+				"notification": "login",
+				"method": "web",
+				"title": "LOGIN",
+				"url": "https://asurascans.com/login",
+				"refreshes": ["listings"]
+			}
+		]
+	}
+]
+
+package sources/en.athreascans-v2.aix: ['Payload/source.json', 'Payload/filters.json', 'Payload/icon.png', 'Payload/main.wasm']
 source.json: {
 	"info": {
 		"id": "en.athreascans",
@@ -447,32 +447,7 @@ Payload/filters.json: [
 			"Slice of Life",
 			"Smut",
 			"Supernatura
-package sources/en.atsumaru-v2.aix: ['Payload/main.wasm', 'Payload/icon.png', 'Payload/settings.json', 'Payload/source.json', 'Payload/filters.json']
-Payload/settings.json: [
-	{
-		"type": "group",
-		"title": "Content",
-		"footer": "Applies to the home page, listings and search; the Content Type and Content Rating filters override them for one search. Titles the site leaves unrated are rated from their genres: Hentai as Pornographic, Adult and Smut as Erotica.",
-		"items": [
-			{
-				"type": "multi-select",
-				"key": "contentTypes",
-				"title": "Content Types",
-				"values": [
-					"Manga",
-					"Manwha",
-					"Manhua",
-					"OEL",
-					"Other",
-					"Novel"
-				],
-				"titles": [
-					"Manga",
-					"Manhwa",
-					"Manhua",
-					"OEL",
-					"Other",
-					"Novel"
+package sources/en.atsumaru-v2.aix: ['Payload/source.json', 'Payload/filters.json', 'Payload/icon.png', 'Payload/main.wasm', 'Payload/settings.json']
 source.json: {
 	"info": {
 		"id": "en.atsumaru",
@@ -551,27 +526,32 @@ Payload/filters.json: [
 			"Drama",
 			"Fantasy",
 			"Girls 
-package sources/en.batcave-v3.aix: ['Payload/main.wasm', 'Payload/icon.png', 'Payload/settings.json', 'Payload/source.json', 'Payload/filters.json']
 Payload/settings.json: [
 	{
 		"type": "group",
-		"title": "Verify Access",
+		"title": "Content",
+		"footer": "Applies to the home page, listings and search; the Content Type and Content Rating filters override them for one search. Titles the site leaves unrated are rated from their genres: Hentai as Pornographic, Adult and Smut as Erotica.",
 		"items": [
 			{
-				"type": "login",
-				"method": "web",
-				"url": "https://batcave.biz/",
-				"key": "verify",
-				"title": "Verify BatCave Access",
-				"logoutTitle": "Re-Verify BatCave Access",
-				"notification": "verify",
-				"refreshes": ["content"]
-			}
-		],
-		"footer": "Open this if BatCave fails to load."
-	}
-]
-
+				"type": "multi-select",
+				"key": "contentTypes",
+				"title": "Content Types",
+				"values": [
+					"Manga",
+					"Manwha",
+					"Manhua",
+					"OEL",
+					"Other",
+					"Novel"
+				],
+				"titles": [
+					"Manga",
+					"Manhwa",
+					"Manhua",
+					"OEL",
+					"Other",
+					"Novel"
+package sources/en.batcave-v3.aix: ['Payload/source.json', 'Payload/filters.json', 'Payload/icon.png', 'Payload/main.wasm', 'Payload/settings.json']
 source.json: {
 	"info": {
 		"id": "en.batcave",
@@ -627,22 +607,27 @@ Payload/filters.json: [
 			"Movies & TV",
 			"Music",
 		
-package sources/en.bunmanga-v1.aix: ['Payload/main.wasm', 'Payload/icon.png', 'Payload/settings.json', 'Payload/source.json', 'Payload/filters.json']
 Payload/settings.json: [
 	{
 		"type": "group",
+		"title": "Verify Access",
 		"items": [
 			{
-				"type": "switch",
-				"key": "showLocked",
-				"title": "Show Locked Chapters",
-				"default": false,
+				"type": "login",
+				"method": "web",
+				"url": "https://batcave.biz/",
+				"key": "verify",
+				"title": "Verify BatCave Access",
+				"logoutTitle": "Re-Verify BatCave Access",
+				"notification": "verify",
 				"refreshes": ["content"]
 			}
-		]
+		],
+		"footer": "Open this if BatCave fails to load."
 	}
 ]
 
+package sources/en.bunmanga-v1.aix: ['Payload/source.json', 'Payload/filters.json', 'Payload/icon.png', 'Payload/main.wasm', 'Payload/settings.json']
 source.json: {
 	"info": {
 		"id": "en.bunmanga",
@@ -701,48 +686,22 @@ Payload/filters.json: [
 		"options": [
 			"All",
 			
-package sources/en.chikari-v5.aix: ['Payload/main.wasm', 'Payload/icon.png', 'Payload/settings.json', 'Payload/source.json', 'Payload/filters.json']
 Payload/settings.json: [
 	{
 		"type": "group",
-		"title": "Content",
 		"items": [
 			{
-				"type": "multi-select",
-				"key": "types",
-				"title": "Types",
-				"titles": [
-					"Manga",
-					"Manhwa",
-					"Manhua",
-					"OEL",
-					"Novel"
-				],
-				"values": [
-					"manga",
-					"manhwa",
-					"manhua",
-					"oel",
-					"novel"
-				],
-				"default": [],
-				"refreshes": [
-					"content"
-				]
-			},
-			{
-				"type": "multi-select",
-				"key": "status",
-				"title": "Status",
-				"titles": [
-					"Releasing",
-					"Completed",
-					"Hiatus",
-					"Cancelled"
-				],
-				"values": [
-					"releasing",
-					"completed
+				"type": "switch",
+				"key": "showLocked",
+				"title": "Show Locked Chapters",
+				"default": false,
+				"refreshes": ["content"]
+			}
+		]
+	}
+]
+
+package sources/en.chikari-v5.aix: ['Payload/source.json', 'Payload/filters.json', 'Payload/icon.png', 'Payload/main.wasm', 'Payload/settings.json']
 source.json: {
 	"info": {
 		"id": "en.chikari",
@@ -834,25 +793,48 @@ Payload/filters.json: [
 		"options": [
 			"Manga",
 			"Man
-package sources/en.cocomic-v1.aix: ['Payload/main.wasm', 'Payload/icon.png', 'Payload/settings.json', 'Payload/source.json', 'Payload/filters.json']
 Payload/settings.json: [
 	{
 		"type": "group",
-		"title": "Chapters",
+		"title": "Content",
 		"items": [
 			{
-				"type": "switch",
-				"key": "showLocked",
-				"title": "Show Locked Chapters",
-				"default": false,
+				"type": "multi-select",
+				"key": "types",
+				"title": "Types",
+				"titles": [
+					"Manga",
+					"Manhwa",
+					"Manhua",
+					"OEL",
+					"Novel"
+				],
+				"values": [
+					"manga",
+					"manhwa",
+					"manhua",
+					"oel",
+					"novel"
+				],
+				"default": [],
 				"refreshes": [
 					"content"
 				]
-			}
-		]
-	}
-]
-
+			},
+			{
+				"type": "multi-select",
+				"key": "status",
+				"title": "Status",
+				"titles": [
+					"Releasing",
+					"Completed",
+					"Hiatus",
+					"Cancelled"
+				],
+				"values": [
+					"releasing",
+					"completed
+package sources/en.cocomic-v1.aix: ['Payload/source.json', 'Payload/filters.json', 'Payload/icon.png', 'Payload/main.wasm', 'Payload/settings.json']
 source.json: {
 	"info": {
 		"id": "en.cocomic",
@@ -907,6 +889,24 @@ Payload/filters.json: [
 			"Only adult content"
 		],
 		"ids": [
+
+Payload/settings.json: [
+	{
+		"type": "group",
+		"title": "Chapters",
+		"items": [
+			{
+				"type": "switch",
+				"key": "showLocked",
+				"title": "Show Locked Chapters",
+				"default": false,
+				"refreshes": [
+					"content"
+				]
+			}
+		]
+	}
+]
 
 imports: defaults.get:f, defaults.set:f, env.abort:f, env.print:f, env.send_partial_result:f, html.attr:f, html.base_uri:f, html.child_nodes:f, html.children:f, html.data:f, html.get:f, html.has_class:f, html.html:f, html.id:f, html.kind:f, html.own_text:f, html.parent:f, html.parse_fragment:f, html.select:f, html.select_first:f, html.size:f, html.tag_name:f, html.text:f, net.data_len:f, net.get_header:f, net.get_status_code:f, net.html:f, net.init:f, net.read_data:f, net.send:f, net.send_all:f, net.set_body:f, net.set_header:f, net.set_rate_limit:f, net.set_url:f, std.buffer_len:f, std.current_date:f, std.destroy:f, std.parse_date:f, std.read_buffer:f
 exports: free_result:0, get_filters:0, get_home:0, get_image_request:0, get_listings:0, get_manga_list:0, get_manga_update:0, get_page_list:0, get_search_manga_list:0, get_settings:0, handle_deep_link:0, handle_key_migration:0, handle_notification:0, handle_web_login:0, memory:2, start:0
