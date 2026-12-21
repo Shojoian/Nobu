@@ -663,6 +663,13 @@ object HostApi {
             check("certificates", true) { File(certificates()).readText().contains("BEGIN CERTIFICATE") }
             check("dns message", listOf("192.0.2.7")) { SecureDns.selfTest() }
             check("html", "two") { org.jsoup.Jsoup.parse("<p>one<p class=a>two").selectFirst("p.a")?.text() }
+            // CloudStream's library: its JSON mapper (Jackson with Kotlin reflection), and Dispatchers.Main.
+            check("cloudstream json", 1) {
+                com.lagradost.cloudstream3.utils.AppUtils.tryParseJson<Map<String, Int>>("{\"a\": 1}")?.get("a")
+            }
+            check("main dispatcher", "Kura main") {
+                runBlocking { kotlinx.coroutines.withContext(Dispatchers.Main) { Thread.currentThread().name } }
+            }
             // Android's WebView support library, which extensions bring along, finds the host's glue.
             check("webview library", emptyList<String>()) { nobuyomi.host.web.WebViewGlue.selfTest() }
             // The network may be unavailable where this runs, so it is reported but doesn't fail the test.

@@ -72,6 +72,36 @@ Novel extensions are manga extensions with `fetchPageText` (see `NovelSources.kt
 Extensions may answer `details` with only what changed. The app keeps what they leave out, such as the
 cover.
 
+## CloudStream extensions
+
+CloudStream repositories are added like any other: a `repo.json` with plugin lists, a plugin list,
+a `cloudstreamrepo://` link or a short code. Their plugins are listed as anime extensions
+(`cloudstream.<internal name>`), and each provider a plugin registers is an anime source
+(`cloudstream/CloudStreamSource.kt`):
+
+- **Popular and latest** are two of the provider's home page sections, picked by name; with an empty
+  search, the Section filter opens any of them. A provider without a home page can only search.
+- **Episodes**: a movie or live stream is one episode, a series lists every season's episodes, and
+  dubbed ones are marked.
+- **Videos** are the links the provider finds, with their subtitles. Torrent and magnet links, and
+  links protected with DRM, are left out. Plugins for torrents aren't listed at all.
+
+A plugin runs on CloudStream's own library, built from the submodule in `vendor/cloudstream` for the
+JVM (`cloudstream/build.gradle.kts`), with these parts from the host: the `app` client on the host's
+network stack, `Dispatchers.Main` on a thread of its own, NewPipe's downloader for YouTube, and
+WebViewResolver on the host's web view. The parts of CloudStream's Android app that plugins call
+most are stand-ins in the host: the `Plugin` class they extend, `CloudStreamApp` (and its old name
+`AcraApplication`) with `DataStore` for their settings, `CommonActivity`'s toasts, and empty AndroidX
+fragment classes, which plugins name for settings screens that Kura doesn't show.
+
+The repository's JVM build of a plugin (its `jarUrl`) is used when there is one; otherwise the
+`.cs3` file's dex is converted with dex2jar, as for APKs (`install ... dex2jar=true` forces that).
+Both are checked against the plugin list's hashes. CloudStream repositories don't sign plugins, so,
+as for a repository without a key, the first install from a repository needs `trust=true`.
+
+Plugins that use parts of CloudStream's Android app other than `Plugin` (its settings screens,
+downloads, account syncing) fail at that call with a message that says so.
+
 ## Where the code comes from
 
 | Part | Source | License |
@@ -79,6 +109,7 @@ cover.
 | Android emulation (`AndroidCompat`) | Suwayomi-Server, git submodule, unmodified | MPL-2.0 |
 | Manga extension API, network stack | Suwayomi-Server `eu.kanade.tachiyomi`, synced at build time, unmodified | Apache-2.0 |
 | Anime extension API (`animesource`) | Aniyomi, copied from Nekoyomi's `source-api` with 3 small edits | Apache-2.0 |
+| CloudStream's extension library (`com.lagradost`) | recloudstream/cloudstream `library`, git submodule, compiled unmodified for the JVM | GPL-3.0 |
 | Host (`nobuyomi.host`) and stand-ins | This project | MPL-2.0 |
 
 `host/build.gradle.kts` lists exactly which Suwayomi files are compiled. The few Suwayomi server

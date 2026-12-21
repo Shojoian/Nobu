@@ -3,6 +3,19 @@
 Each version is a release on the [Releases](https://github.com/Shojoian/Nobu/releases) page, with
 these notes.
 
+## Unreleased
+
+### Extensions
+
+- CloudStream extensions: add a CloudStream repository in Extensions, as you add any other (its
+  `repo.json` address, a `cloudstreamrepo://` link or its short code), and its movie, series and anime
+  sources install, browse, search and play like any other anime source. Popular and Latest come from
+  each source's home page, and the Section filter, with an empty search, opens its other home page
+  sections. Series list every season's episodes, and dubbed episodes are marked. Videos come with the
+  subtitles the source finds. A `.cs3` file installs from Files too.
+- Kura doesn't do torrents: CloudStream extensions for torrents aren't listed, and torrent links are
+  left out of the videos.
+
 ## 0.10.1
 
 ### Everyday use

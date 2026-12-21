@@ -13,8 +13,9 @@
 
 Kura is a native SwiftUI app for reading manga and novels and watching anime. It is a reader and
 player only: it comes with **no extensions, no repositories and no content**. You add the repositories
-you choose, with Kotlin extensions for manga and anime, JavaScript and TypeScript extensions in four
-formats or WebAssembly sources made for Aidoku, or put your own files on the device.
+you choose, with Kotlin extensions for manga and anime, CloudStream extensions for movies, series and
+anime, JavaScript and TypeScript extensions in four formats or WebAssembly sources made for Aidoku, or
+put your own files on the device.
 
 Extensions run **on the device**, so no server is needed. Kura carries a small Java runtime
 (OpenJDK's iOS port, interpreter only) and an extension host that loads each Kotlin extension; see
@@ -51,11 +52,14 @@ reads, and it hosts no content.
   novels, with their own settings.
 * Aidoku source lists too: their manga sources install, browse, search with their filters and read
   like any other, with their own settings, JavaScript included.
+* CloudStream repositories too: each provider is an anime source with its home page sections, search,
+  episodes and videos with subtitles. Torrent plugins and links are left out.
 * Popular, latest and search, with each source's own search filters, and searches you save as chips.
 * A Feed of the newest titles from the sources and saved searches you choose.
 * One search across every extension, and **Global**, which shows which of your extensions have a title.
 * Each extension's own settings, language filters, pinned sources, and updates one by one or all at once.
-* Install an extension from an `.apk` file, or an Aidoku source from an `.aix` file, in Files, turn a repository off without removing it, let
+* Install an extension from an `.apk` file, an Aidoku source from an `.aix` file, or a CloudStream
+  extension from a `.cs3` file, in Files, turn a repository off without removing it, let
   extensions update by themselves, and keep one extension out of History with its own incognito.
 * Moving titles to other extensions, one or many, with read marks, bookmarks, categories and trackers.
 * Anime with seasons, and novel extensions in the text reader.
@@ -182,7 +186,8 @@ more for JavaScript and TypeScript extensions.
 
 Kura is licensed under the [Mozilla Public License 2.0](LICENSE). It includes code under
 MPL-2.0, Apache-2.0, MIT, BSD and ISC from other open-source projects, whose license notices are kept
-with that code (the extension host's sources are listed in [ExtensionHost/README.md](ExtensionHost/README.md),
+with that code, and CloudStream's extension library, under GPL-3.0, which the extension host builds from
+its source (the extension host's sources are listed in [ExtensionHost/README.md](ExtensionHost/README.md),
 and the module runtime's libraries in [ModuleRuntime/README.md](ModuleRuntime/README.md)).
 Builds also link mpv and FFmpeg, under the LGPL; [Packages/MPV](Packages/MPV/README.md) says from where,
 and how to relink with other builds of them.
