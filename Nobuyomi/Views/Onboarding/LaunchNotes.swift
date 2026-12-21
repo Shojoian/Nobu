@@ -74,7 +74,7 @@ nonisolated enum LaunchNotes {
                 ReleaseNote(
                     symbol: "checkmark.circle",
                     title: String(localized: "Smaller things", comment: "What's New: 0.10.1 change title"),
-                    detail: String(localized: "Category counts, check marks when selecting, Mark All as Read for a day of Updates, and clearer icons in More.", comment: "What's New: 0.10.1 change")
+                    detail: String(localized: "Go to Next Unread in long lists, category counts, check marks when selecting, Mark All as Read for a day of Updates, tidier Search results, and clearer icons in More.", comment: "What's New: 0.10.1 change")
                 )
             ]),
             ReleaseNotes(version: "0.10.0", notes: [

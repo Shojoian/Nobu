@@ -76,7 +76,7 @@ struct ExtensionDownloadsView: View {
                 }
 
                 ForEach(groups) { group in
-                    Section(group.title) {
+                    Section {
                         ForEach(group.items) { item in
                             Button {
                                 open(item)
@@ -103,6 +103,14 @@ struct ExtensionDownloadsView: View {
                                     Label("Delete", systemImage: "trash")
                                 }
                             }
+                        }
+                    } header: {
+                        // The title, and how much room its downloads take.
+                        HStack {
+                            Text(verbatim: group.title)
+                            Spacer()
+                            Text(ByteCountFormatter.string(fromByteCount: group.items.reduce(0) { $0 + $1.bytes }, countStyle: .file))
+                                .monospacedDigit()
                         }
                     }
                 }

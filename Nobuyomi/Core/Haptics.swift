@@ -45,7 +45,7 @@ struct HapticsSection: View {
         Section {
             Toggle("Haptic Feedback", isOn: $isOn)
         } footer: {
-            Text("A light tap when you save a title, mark chapters or episodes, start a download or select titles.")
+            Text("A light tap when you save a title, mark chapters or episodes, start a download, select titles, or double-tap or hold in the player.")
         }
     }
 }

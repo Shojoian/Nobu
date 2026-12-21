@@ -19,6 +19,14 @@ these notes.
 - Selecting titles in the Library shows a check mark on each cover, as in Photos.
 - Hold a card in Library's Continue row to remove it from History.
 - Each day in Updates has Mark All as Read.
+- A long chapter or episode list has Go to Next Unread, next to Sort and Filter, which scrolls to the
+  first one you haven't read or watched.
+- Search folds the sources that found nothing into one line at the end. Tap it to see them and any
+  errors.
+- Copy Title, when you hold a title in the Library, copies its name.
+- Downloads shows how much room each title's downloads take.
+- The player taps lightly when you double-tap to skip or hold to speed up, and the Library taps
+  when pulling down to check for new chapters finishes.
 
 ### Look
 

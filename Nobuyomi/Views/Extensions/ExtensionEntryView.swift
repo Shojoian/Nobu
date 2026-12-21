@@ -54,6 +54,8 @@ struct ExtensionEntryView: View {
     /// The cover, blurred, behind the whole page instead of only the header (Settings > Appearance).
     @AppStorage("nobu_title_cover_background") private var coverBackground = false
     @State private var duplicate: SavedTitle?
+    /// The chapter or episode the list scrolls to (Go to Next Unread).
+    @State private var scrollTarget: String?
 
     /// Opens this chapter or episode once the list has loaded (resuming from History).
     private let resumeItemURL: String?
@@ -210,36 +212,43 @@ struct ExtensionEntryView: View {
     }
 
     private var page: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
-                header
-                actions
-                    .padding(.horizontal, 16)
-                    .padding(.top, 14)
-                about
-                    .padding(.horizontal, 16)
-                    .padding(.top, 16)
-                MergedSourcesSection(source: source, entryURL: entry.url, items: items, readerFactory: readerFactory)
-                    .padding(.horizontal, 16)
-                    .padding(.top, 16)
-                if !source.isLocal {
-                    PagePreviewsSection(source: source, items: items)
-                        .padding(.top, 18)
-                    SimilarTitlesSection(title: shown.title, isAnime: isAnime, readerFactory: readerFactory)
-                        .padding(.top, 18)
-                }
-                if hasSeasons {
-                    SeasonsSection(source: source, seasons: seasons, isLoading: loading, readerFactory: readerFactory)
-                        .padding(.top, 22)
-                } else {
-                    itemsHeader
+        ScrollViewReader { proxy in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    header
+                    actions
                         .padding(.horizontal, 16)
-                        .padding(.top, 22)
-                        .padding(.bottom, 6)
+                        .padding(.top, 14)
+                    about
+                        .padding(.horizontal, 16)
+                        .padding(.top, 16)
+                    MergedSourcesSection(source: source, entryURL: entry.url, items: items, readerFactory: readerFactory)
+                        .padding(.horizontal, 16)
+                        .padding(.top, 16)
+                    if !source.isLocal {
+                        PagePreviewsSection(source: source, items: items)
+                            .padding(.top, 18)
+                        SimilarTitlesSection(title: shown.title, isAnime: isAnime, readerFactory: readerFactory)
+                            .padding(.top, 18)
+                    }
+                    if hasSeasons {
+                        SeasonsSection(source: source, seasons: seasons, isLoading: loading, readerFactory: readerFactory)
+                            .padding(.top, 22)
+                    } else {
+                        itemsHeader
+                            .padding(.horizontal, 16)
+                            .padding(.top, 22)
+                            .padding(.bottom, 6)
+                    }
+                    itemsList
                 }
-                itemsList
+                .padding(.bottom, 32)
             }
-            .padding(.bottom, 32)
+            .onChange(of: scrollTarget) { _, target in
+                guard let target else { return }
+                withAnimation(.easeInOut) { proxy.scrollTo(target, anchor: .center) }
+                scrollTarget = nil
+            }
         }
         .background { pageBackground }
         .navigationTitle(shown.title)
@@ -760,6 +769,16 @@ struct ExtensionEntryView: View {
                     }
                     .accessibilityLabel(Text("Download"))
                 }
+                // In a long list, a jump to the first chapter or episode not read yet.
+                if visibleItems.count > 12, let next = unreadInOrder.first, visibleItems.contains(where: { $0.id == next.id }) {
+                    Button {
+                        scrollTarget = next.id
+                        Haptics.selection()
+                    } label: {
+                        NobuPillIcon(systemImage: "scope")
+                    }
+                    .accessibilityLabel(Text("Go to Next Unread"))
+                }
                 Button {
                     showingOptions = true
                 } label: {
@@ -850,6 +869,7 @@ struct ExtensionEntryView: View {
                         .padding(.trailing, 10)
                     }
                 }
+                .id(item.id)
                 if item.id != lastID { Divider().padding(.leading, 16) }
             }
         }
