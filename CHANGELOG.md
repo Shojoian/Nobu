@@ -3,6 +3,33 @@
 Each version is a release on the [Releases](https://github.com/Shojoian/Nobu/releases) page, with
 these notes.
 
+## 0.10.1
+
+### Everyday use
+
+- Haptic feedback: a light tap when you save or remove a title, mark chapters or episodes as read
+  or unread, start a download or select titles. Haptic Feedback, in Settings > Appearance, turns it
+  off.
+- Search keeps your last 12 searches under the empty field. Tap one to search again, hold one to
+  remove it, or clear them all. Incognito Mode keeps none, and pasted links aren't kept.
+- Tap a title's cover on its page to see it large. Pinch or double-tap to zoom.
+- The Continue button on a title's page says where you stopped inside the chapter or episode, such
+  as the page or the time.
+- Library's category chips show how many titles each holds.
+- Selecting titles in the Library shows a check mark on each cover, as in Photos.
+- Hold a card in Library's Continue row to remove it from History.
+- Each day in Updates has Mark All as Read.
+
+### Look
+
+- More's rows each have their own icon: Downloads, Trackers, Backup & Restore and Get Help or
+  Report a Bug got new ones, so none repeats another or a tab's.
+- A chapter or episode waiting to download shows a pulsing download icon instead of a clock, and the
+  heart and other buttons on a title's page bounce when they change.
+- Extension icons have a thin edge, so white icons stand out from the row.
+- The app icon pictures in Appearance come from copies kept in the app, so they show even where the
+  system doesn't hand them out.
+
 ## 0.10.0
 
 ### Kura

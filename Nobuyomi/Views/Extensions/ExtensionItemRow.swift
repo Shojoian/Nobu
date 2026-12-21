@@ -102,8 +102,9 @@ struct DownloadButton: View {
                 .accessibilityLabel(Text("Download"))
             case .queued:
                 Button(action: onCancel) {
-                    Image(systemName: "clock")
+                    Image(systemName: "arrow.down.circle.dotted")
                         .foregroundStyle(.secondary)
+                        .symbolEffect(.pulse, options: .repeating)
                 }
                 .accessibilityLabel(Text("Queued, tap to cancel"))
             case .downloading(let progress):

@@ -29,7 +29,14 @@ struct ExtensionGlobalSearchView: View {
                     .padding(.horizontal, 16)
 
                     if model.query.isEmpty {
-                        emptyState
+                        if RecentSearches.shared.terms.isEmpty {
+                            emptyState
+                        } else {
+                            RecentSearchesSection { term in
+                                query = term
+                                run(term)
+                            }
+                        }
                     } else {
                         if model.isSearching {
                             HStack(spacing: 8) {
@@ -57,7 +64,7 @@ struct ExtensionGlobalSearchView: View {
                 }
             }
             .searchable(text: $query, prompt: Text("Search all your extensions"))
-            .onSubmit(of: .search) { model.search(query, kind: kind) }
+            .onSubmit(of: .search) { run(query) }
             .onChange(of: kind) { newKind in
                 if !model.query.isEmpty { model.search(model.query, kind: newKind) }
             }
@@ -69,6 +76,12 @@ struct ExtensionGlobalSearchView: View {
                 }
             }
         }
+    }
+
+    /// Searches every source, and keeps the words for the Recent list.
+    private func run(_ text: String) {
+        RecentSearches.shared.add(text)
+        model.search(text, kind: kind)
     }
 
     private var emptyState: some View {

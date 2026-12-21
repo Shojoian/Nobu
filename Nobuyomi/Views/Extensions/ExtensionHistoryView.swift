@@ -217,7 +217,15 @@ private struct UpdateRows: View {
                     row(record)
                 }
             } header: {
-                Text(ExtensionHistoryView.dayTitle(group.day))
+                HStack {
+                    Text(ExtensionHistoryView.dayTitle(group.day))
+                    Spacer()
+                    if group.values.contains(where: { !isRead($0) }) {
+                        Button("Mark All as Read") { markRead(group.values) }
+                            .font(.footnote.weight(.semibold))
+                            .textCase(nil)
+                    }
+                }
             }
         }
     }
@@ -245,6 +253,7 @@ private struct UpdateRows: View {
         .swipeActions(edge: .leading) {
             Button {
                 downloads.enqueue(record.source, entry: record.entry, items: [record.item])
+                Haptics.tap()
             } label: {
                 Label("Download", systemImage: "arrow.down.circle")
             }
@@ -252,6 +261,7 @@ private struct UpdateRows: View {
         }
         .swipeActions(edge: .trailing) {
             Button {
+                isRead ? Haptics.removal() : Haptics.success()
                 Task {
                     await ExtensionReadState.setRead(!isRead, record.source, record.entry.url, [record.item])
                     revision += 1
@@ -260,6 +270,19 @@ private struct UpdateRows: View {
                 Label(isRead ? "Mark as Unread" : "Mark as Read", systemImage: isRead ? "circle" : "checkmark.circle")
             }
             .tint(.blue)
+        }
+    }
+
+    /// Marks a day's new chapters and episodes as read, title by title.
+    private func markRead(_ records: [UpdateRecord]) {
+        Haptics.success()
+        let byTitle = Dictionary(grouping: records) { ExtensionLibrary.key($0.source, $0.entry.url) }
+        Task {
+            for group in byTitle.values {
+                guard let first = group.first else { continue }
+                await ExtensionReadState.setRead(true, first.source, first.entry.url, group.map(\.item))
+            }
+            revision += 1
         }
     }
 

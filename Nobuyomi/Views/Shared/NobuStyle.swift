@@ -203,6 +203,8 @@ struct NobuChip: View {
     var isOn = false
     /// Shows a chevron: the chip opens a menu.
     var opensMenu = false
+    /// How many things the chip holds, after its title.
+    var count: Int?
 
     var body: some View {
         HStack(spacing: 5) {
@@ -211,6 +213,11 @@ struct NobuChip: View {
                     .imageScale(.small)
             }
             Text(title)
+            if let count {
+                Text(verbatim: "\(count)")
+                    .monospacedDigit()
+                    .opacity(0.65)
+            }
             if opensMenu {
                 Image(systemName: "chevron.down")
                     .font(.caption2.weight(.bold))
@@ -270,6 +277,8 @@ struct NobuActionTile: View {
                     .font(.title3.weight(.semibold))
                     .frame(height: 24)
                     .contentTransition(.symbolEffect(.replace))
+                    // A small bounce when the symbol changes, as when a title is saved.
+                    .symbolEffect(.bounce, value: systemImage)
                 Text(title)
                     .font(.caption.weight(.semibold))
                     .lineLimit(1)

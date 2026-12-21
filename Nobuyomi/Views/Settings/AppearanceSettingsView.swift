@@ -47,6 +47,7 @@ struct AppearanceSettingsView: View {
             }
             AppIconSection(viewModel: viewModel)
             LaunchLogoSection()
+            HapticsSection()
         }
         .navigationTitle("Appearance")
         .navigationBarTitleDisplayMode(.inline)
@@ -130,7 +131,9 @@ private struct IconPreview: View {
         .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
     }
 
+    /// A copy of each icon is kept as a plain image (`Preview<name>`) because the system doesn't
+    /// always hand out alternate icons' pictures; the bundle's icon files come next.
     private static func image(named name: String) -> UIImage? {
-        UIImage(named: name + "60x60") ?? UIImage(named: name)
+        UIImage(named: "Preview" + name) ?? UIImage(named: name + "60x60") ?? UIImage(named: name)
     }
 }
