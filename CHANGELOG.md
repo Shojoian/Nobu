@@ -41,6 +41,18 @@ these notes.
   amount next to Preload Images (also in Settings > Network). It starts Off, as before. Neighbor
   chapters still wait for Wi-Fi, and Low Data Mode still stops all preloading.
 
+### Player
+
+- Player buttons that run mpv commands, like Aniyomi's custom buttons: in Settings > Reading and
+  Watching > Shaders and mpv Settings > Player Buttons, give a button a title and the lines to run on
+  a tap, on a long press and when a video opens. The starred button shows in the player, and the
+  others are in its menu, while a video plays with mpv. Example buttons turn debanding and Anime4K on
+  and off.
+- An `input.conf` in Files > Kura > Player makes buttons too: bindings titled with `#!`, and ones that
+  change the shaders, as Anime4K's does. `~~/shaders/` is the Player > Shaders folder.
+- mpv on iPhone and iPad is built without Lua and JavaScript, so mpv scripts can't run. Lines from
+  Aniyomi's buttons work when each is one plain call; a line that needs Lua is named instead of run.
+
 ### Tracking
 
 - Progress made elsewhere comes back: when a saved title opens, each tracker that follows it is
