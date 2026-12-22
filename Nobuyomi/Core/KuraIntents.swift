@@ -80,7 +80,7 @@ nonisolated struct LibraryTitleQuery: EntityStringQuery {
 }
 
 /// Opens one of Kura's screens.
-nonisolated struct OpenScreenIntent: AppIntent {
+struct OpenScreenIntent: AppIntent {
     static var title: LocalizedStringResource { "Open a Screen" }
     static var description: IntentDescription { IntentDescription("Opens Kura on the Library, Updates, Browse, History or Search All Extensions.") }
     static var openAppWhenRun: Bool { true }
@@ -127,7 +127,7 @@ nonisolated struct ContinueReadingIntent: AppIntent {
 }
 
 /// Opens a title from the Library.
-nonisolated struct OpenTitleIntent: AppIntent {
+struct OpenTitleIntent: AppIntent {
     static var title: LocalizedStringResource { "Open a Title" }
     static var description: IntentDescription { IntentDescription("Opens a title from your Library.") }
     static var openAppWhenRun: Bool { true }
