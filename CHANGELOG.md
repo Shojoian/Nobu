@@ -15,6 +15,34 @@ these notes.
   subtitles the source finds. A `.cs3` file installs from Files too.
 - Kura doesn't do torrents: CloudStream extensions for torrents aren't listed, and torrent links are
   left out of the videos.
+- Aidoku novel sources: a source whose chapters are text opens them in the novel reader, and is
+  listed with the novel sources.
+
+### Library
+
+- Group By, in the Library's options, also groups by tag and by tracker. A title with several tags,
+  or followed by several trackers, shows in each of their sections.
+- Hold a tag on a title's page to search every extension for it, or to copy it. A tap still
+  searches the title's own source.
+
+### Tracking
+
+- Progress made elsewhere comes back: when a saved title opens, each tracker that follows it is
+  asked how far you are, and the chapters or episodes up to there are marked read. It follows Sync
+  Trackers to Local Library, in Settings > Trackers, and asks each title at most every ten minutes.
+
+### Statistics
+
+- A daily goal: pick how many minutes a day you want to read and watch, and Statistics shows today's
+  progress toward it, the streak of days that reached it, and how many of the last 30 did.
+
+### Siri, Shortcuts and Handoff
+
+- Shortcuts and Siri can continue the title you read or watched last, open a title from your Library,
+  or open the Library, Updates, Browse, History or Search All Extensions. Say "Continue reading in
+  Kura", or find Kura's actions in the Shortcuts app.
+- Handoff: a Library title open on your iPhone shows on your iPad, and the other way round, when both
+  use the same Apple Account. The title has to be in both Libraries, as it is when they sync.
 
 ## 0.10.1
 
