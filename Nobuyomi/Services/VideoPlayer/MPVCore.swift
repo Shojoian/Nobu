@@ -141,18 +141,18 @@ nonisolated final class MPVCore: @unchecked Sendable {
 
     /// Runs a line of mpv commands as input.conf writes them, and returns mpv's error, or nil when it worked.
     func commandLine(_ text: String) async -> String? {
-        await withCheckedContinuation { continuation in
+        await withCheckedContinuation { (continuation: CheckedContinuation<String?, Never>) in
             queue.async { [self] in
                 guard let handle else { return continuation.resume(returning: Self.message(-1)) }
                 let status = mpv_command_string(handle, text)
-                continuation.resume(returning: status < 0 ? Self.message(status) as String? : nil)
+                continuation.resume(returning: status < 0 ? Self.message(status) : nil)
             }
         }
     }
 
     /// `text` with mpv's `${property}` parts filled in.
     func expandText(_ text: String) async -> String? {
-        await withCheckedContinuation { continuation in
+        await withCheckedContinuation { (continuation: CheckedContinuation<String?, Never>) in
             queue.async { [self] in
                 guard let handle else { return continuation.resume(returning: nil) }
                 var pointers: [UnsafePointer<CChar>?] = ["expand-text", text].map { UnsafePointer(strdup($0)) }
