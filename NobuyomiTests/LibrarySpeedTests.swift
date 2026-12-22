@@ -102,33 +102,14 @@ struct LibrarySpeedTests {
         #expect(covers == [chosen.id: "cover.jpg"])
     }
 
-    @Test func aRunOfSavesIsOneWriteOfTheLastValue() throws {
+    @Test func backgroundWritesLandInOrder() throws {
         let name = "kura-test-\(UUID().uuidString).json"
         let file = ExtensionDataFile.directory.appendingPathComponent(name)
         defer { try? FileManager.default.removeItem(at: file) }
-        let writer = DebouncedDataFile<[Int]>(name, delay: .seconds(60))
-        writer.save([1])
-        writer.save([1, 2])
-        writer.save([1, 2, 3])
-        #expect(writer.hasPendingWrite)
-        ExtensionDataFile.waitForWrites()
-        #expect(!FileManager.default.fileExists(atPath: file.path), "Nothing is written before the delay or a flush.")
-        writer.flush()
-        ExtensionDataFile.waitForWrites()
-        #expect(!writer.hasPendingWrite)
-        #expect(ExtensionDataFile.load([Int].self, from: name) == [1, 2, 3])
-    }
-
-    @Test func aSaveIsWrittenByItselfAfterTheDelay() async throws {
-        let name = "kura-test-\(UUID().uuidString).json"
-        let file = ExtensionDataFile.directory.appendingPathComponent(name)
-        defer { try? FileManager.default.removeItem(at: file) }
-        let writer = DebouncedDataFile<[String]>(name, delay: .milliseconds(50))
-        writer.save(["a"])
-        for _ in 0..<100 where writer.hasPendingWrite {
-            try await Task.sleep(for: .milliseconds(20))
+        for count in 1...20 {
+            ExtensionDataFile.saveInBackground(Array(1...count), to: name)
         }
         ExtensionDataFile.waitForWrites()
-        #expect(ExtensionDataFile.load([String].self, from: name) == ["a"])
+        #expect(ExtensionDataFile.load([Int].self, from: name) == Array(1...20))
     }
 }

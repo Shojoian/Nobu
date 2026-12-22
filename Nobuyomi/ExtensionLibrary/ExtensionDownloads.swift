@@ -111,7 +111,8 @@ final class ExtensionDownloads {
     /// The keys of each title's downloads, by Library key; built when first needed after a change. Library
     /// covers ask for their title's count, which went through every download before.
     @ObservationIgnored private var keysByTitle: [String: [String]]?
-    private let writer: DebouncedDataFile<[String: DownloadedItem]>
+    /// The write waiting for `ExtensionDataFile.saveDelay` to pass.
+    @ObservationIgnored private var pendingSave: Task<Void, Never>?
     private(set) var queue: [Job] = []
     /// Waiting for a network the person allows downloads on (Settings > Network).
     private(set) var isWaitingForNetwork = false
@@ -128,7 +129,6 @@ final class ExtensionDownloads {
 
     private init() {
         completed = ExtensionDataFile.load([String: DownloadedItem].self, from: Self.file) ?? [:]
-        writer = DebouncedDataFile(Self.file)
         finishedKeys = Set(UserDefaults.standard.stringArray(forKey: Self.finishedKey) ?? [])
         let waiting = ExtensionDataFile.load([QueuedDownload].self, from: Self.queueFile) ?? []
         queue = waiting.map { Job(source: $0.source, entry: $0.entry, item: $0.item) }.filter { completed[$0.id] == nil }
@@ -332,7 +332,7 @@ final class ExtensionDownloads {
 
     /// The app went to the background: asks iOS for a little time to finish what is going on.
     func enteredBackground() {
-        writer.flush()
+        flushSaves()
         guard !active.isEmpty, backgroundTime == .invalid else { return }
         backgroundTime = UIApplication.shared.beginBackgroundTask(withName: "Downloads") { [weak self] in
             self?.endBackgroundTime()
@@ -548,7 +548,20 @@ final class ExtensionDownloads {
     }
 
     private func save() {
-        writer.save(completed)
+        guard pendingSave == nil else { return }
+        pendingSave = Task { [weak self] in
+            try? await Task.sleep(for: ExtensionDataFile.saveDelay)
+            guard !Task.isCancelled else { return }
+            self?.flushSaves()
+        }
+    }
+
+    /// Writes the download index now if a change is waiting.
+    private func flushSaves() {
+        guard let pending = pendingSave else { return }
+        pending.cancel()
+        pendingSave = nil
+        ExtensionDataFile.saveInBackground(completed, to: Self.file)
     }
 
     private func saveQueue() {

@@ -31,6 +31,10 @@ nonisolated enum ExtensionDataFile {
         writes.async { save(value, to: name) }
     }
 
+    /// How long a file waits after a change before it is written, so a run of changes (a Library check goes
+    /// through every title) is one write instead of one each.
+    static let saveDelay: Duration = .milliseconds(400)
+
     /// Returns once the background writes asked for so far are on disk.
     static func waitForWrites() {
         writes.sync {}
@@ -39,42 +43,6 @@ nonisolated enum ExtensionDataFile {
     /// A short, file-safe name for a key.
     static func hash(_ key: String) -> String {
         SHA256.hash(data: Data(key.utf8)).prefix(12).map { String(format: "%02x", $0) }.joined()
-    }
-}
-
-/// Writes a JSON file a moment after the last change, in the background, so a run of changes (a Library
-/// check goes through every title) is one write instead of one each.
-@MainActor
-final class DebouncedDataFile<Value: Encodable & Sendable> {
-    private let name: String
-    private let delay: Duration
-    private var latest: Value?
-    private var pending: Task<Void, Never>?
-
-    init(_ name: String, delay: Duration = .milliseconds(400)) {
-        self.name = name
-        self.delay = delay
-    }
-
-    var hasPendingWrite: Bool { latest != nil }
-
-    func save(_ value: Value) {
-        latest = value
-        guard pending == nil else { return }
-        pending = Task { [weak self, delay] in
-            try? await Task.sleep(for: delay)
-            guard !Task.isCancelled else { return }
-            self?.flush()
-        }
-    }
-
-    /// Writes the last value now, as when the app goes to the background.
-    func flush() {
-        pending?.cancel()
-        pending = nil
-        guard let value = latest else { return }
-        latest = nil
-        ExtensionDataFile.saveInBackground(value, to: name)
     }
 }
 
@@ -138,7 +106,8 @@ final class ExtensionLibrary {
     private(set) var customCovers: [String: String] = [:]
     /// Where each title is in `titles`, by key; built when first needed after a change.
     @ObservationIgnored private var positions: [String: Int]?
-    private let writer: DebouncedDataFile<[SavedTitle]>
+    /// The write waiting for `ExtensionDataFile.saveDelay` to pass.
+    @ObservationIgnored private var pendingSave: Task<Void, Never>?
     private(set) var categories: [ExtensionCategory]
     private(set) var isRefreshing = false
     private(set) var refreshedCount = 0
@@ -164,7 +133,6 @@ final class ExtensionLibrary {
         titles = saved
         categories = ExtensionDataFile.load([ExtensionCategory].self, from: Self.categoriesFile) ?? []
         customCovers = Self.customCovers(in: saved)
-        writer = DebouncedDataFile(Self.file)
         ExtensionCovers.keep(titles.compactMap { title in title.entry.thumbnailUrl.map { (title.source.id, $0) } })
     }
 
@@ -643,12 +611,20 @@ final class ExtensionLibrary {
     // MARK: - Saving
 
     private func save() {
-        writer.save(titles)
+        guard pendingSave == nil else { return }
+        pendingSave = Task { [weak self] in
+            try? await Task.sleep(for: ExtensionDataFile.saveDelay)
+            guard !Task.isCancelled else { return }
+            self?.flushSaves()
+        }
     }
 
     /// Writes the Library now if a change is waiting, as when Kura goes to the background.
     func flushSaves() {
-        writer.flush()
+        guard let pending = pendingSave else { return }
+        pending.cancel()
+        pendingSave = nil
+        ExtensionDataFile.saveInBackground(titles, to: Self.file)
     }
 
     private func saveCategories() {
