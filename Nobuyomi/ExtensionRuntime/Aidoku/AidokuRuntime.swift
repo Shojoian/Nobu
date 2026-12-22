@@ -33,6 +33,14 @@ nonisolated final class AidokuRuntime: @unchecked Sendable {
         var fromFile: Bool?
         /// The titles of the sections of the source's home page that list titles, when it has one.
         var homeSections: [String]?
+        /// Whether its chapters are text, once a chapter showed it.
+        var novel: Bool?
+
+        /// A novel source: one whose chapters were text, or, until a chapter shows it, one whose
+        /// name says novels.
+        var isNovel: Bool {
+            novel ?? "\(id) \(name)".lowercased().contains("novel")
+        }
 
         var packageName: String { AidokuRuntime.prefix + id }
 
@@ -357,7 +365,7 @@ nonisolated final class AidokuRuntime: @unchecked Sendable {
                 supportsLatest: record.latestListing != nil || record.latestHomeSection != nil,
                 baseUrl: record.baseURL,
                 headers: record.baseURL.map { ["Referer": $0.hasSuffix("/") ? $0 : $0 + "/"] } ?? [:],
-                novel: false,
+                novel: record.isNovel,
                 searchOnly: false
             )
         }
@@ -386,20 +394,35 @@ nonisolated final class AidokuRuntime: @unchecked Sendable {
         guard let record = self.record(params["source"]) else { throw Failure.notInstalled(params["source"] ?? "") }
         let folder = sourceFolder(record.id)
         let agent = userAgent
-        return try await worker(for: record).run { source in
-            source.host.userAgent = agent
-            source.host.challenge = nil
-            do {
-                let (data, empty) = try AidokuCalls.answer(method, params, source: source, record: record, folder: folder)
-                if empty, let challenge = source.host.challenge { throw Self.challenge(challenge) }
-                return data
-            } catch let error as ExtensionRuntime.RuntimeError {
-                throw error
-            } catch {
-                if let challenge = source.host.challenge { throw Self.challenge(challenge) }
-                throw error
+        do {
+            return try await worker(for: record).run { source in
+                source.host.userAgent = agent
+                source.host.challenge = nil
+                do {
+                    let (data, empty) = try AidokuCalls.answer(method, params, source: source, record: record, folder: folder)
+                    if empty, let challenge = source.host.challenge { throw Self.challenge(challenge) }
+                    return data
+                } catch let error as ExtensionRuntime.RuntimeError {
+                    throw error
+                } catch {
+                    if let challenge = source.host.challenge { throw Self.challenge(challenge) }
+                    throw error
+                }
             }
+        } catch is AidokuCalls.TextPages {
+            markNovel(record.packageName)
+            throw ExtensionRuntime.RuntimeError.host(
+                message: String(localized: "This source's chapters are text. Kura now opens them in the novel reader: open the chapter again."),
+                type: "AidokuException"
+            )
         }
+    }
+
+    /// Remembers that a source's chapters are text, and has the app read it as a novel source.
+    private func markNovel(_ packageName: String) {
+        lock.withLock { records[packageName]?.novel = true }
+        save()
+        Task { @MainActor in await ExtensionStore.shared.refreshInstalled() }
     }
 
     private static func challenge(_ url: URL) -> ExtensionRuntime.RuntimeError {

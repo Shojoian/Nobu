@@ -47,10 +47,18 @@ nonisolated enum AidokuCalls {
             for found in pages {
                 if let page = AidokuConvert.page(found, index: converted.count) { converted.append(page) }
             }
+            if converted.isEmpty, pages.contains(where: { $0.text != nil }) { throw TextPages() }
             if converted.isEmpty, !pages.isEmpty {
                 throw AidokuSource.Failure.message(String(localized: "This chapter's pages are a kind Kura can't show yet."))
             }
             return (try encoder.encode(converted), converted.isEmpty)
+        case "text":
+            let memo = AidokuConvert.itemMemo(from: params)
+            var manga = AidokuTitle(key: memo.manga, title: "")
+            manga.url = memo.mangaURL
+            let texts = try source.pages(manga, memo.chapter).compactMap(\.text).filter { !$0.isEmpty }
+            if texts.isEmpty { throw AidokuSource.Failure.message(String(localized: "This chapter has no text.")) }
+            return (try encoder.encode(texts.map(AidokuMarkdown.html).joined(separator: "\n<hr/>\n")), false)
         case "webUrl":
             return (try encoder.encode(webURL(params, record: record)), false)
         case "preferences":
@@ -66,6 +74,9 @@ nonisolated enum AidokuCalls {
             )
         }
     }
+
+    /// A chapter whose pages are text: its source is a novel source, read with `text`.
+    struct TextPages: Error {}
 
     private static func filterDefinitions(_ folder: URL) -> [AidokuFilterDefinition] {
         guard let data = try? Data(contentsOf: folder.appendingPathComponent("filters.json")) else { return [] }
