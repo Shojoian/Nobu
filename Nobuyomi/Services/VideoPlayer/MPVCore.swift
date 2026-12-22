@@ -145,7 +145,7 @@ nonisolated final class MPVCore: @unchecked Sendable {
             queue.async { [self] in
                 guard let handle else { return continuation.resume(returning: Self.message(-1)) }
                 let status = mpv_command_string(handle, text)
-                continuation.resume(returning: status < 0 ? Self.message(status) : nil)
+                continuation.resume(returning: status < 0 ? Self.message(status) as String? : nil)
             }
         }
     }
