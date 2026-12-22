@@ -68,6 +68,10 @@ struct ReaderView: View {
                     get: { viewModel.preloadImageCount },
                     set: { viewModel.setPreloadImageCount($0) }
                 ),
+                mobileDataPreloadCount: Binding(
+                    get: { viewModel.mobileDataPreloadImageCount },
+                    set: { viewModel.setMobileDataPreloadImageCount($0) }
+                ),
                 askBeforeSwitchingGroups: Binding(
                     get: { viewModel.askBeforeSwitchingGroups },
                     set: { viewModel.setAskBeforeSwitchingGroups($0) }
@@ -636,6 +640,7 @@ struct ReaderSettingsView: View {
     @Binding var viewer: Manga.Viewer
     let defaultViewer: Manga.Viewer
     @Binding var preloadCount: Int
+    @Binding var mobileDataPreloadCount: Int
     @Binding var askBeforeSwitchingGroups: Bool
 
     @Environment(\.dismiss) var dismiss
@@ -656,13 +661,24 @@ struct ReaderSettingsView: View {
 
                 Section(
                     header: Text("Preloading"),
-                    footer: Text("Number of images ahead of your current position to preload. Higher values use more data but reduce loading times.")
+                    footer: Text(
+                        "Pages to load ahead of the one you're reading. More pages use more data and memory, and turn without waiting. Mobile data covers cellular and personal hotspots; Low Data Mode always stops preloading.",
+                        comment: "Reader settings footer under the two page preload pickers"
+                    )
                 ) {
                     Picker("Preload Images", selection: $preloadCount) {
                         ForEach(ImagePreloadCountPreference.allCases, id: \.self) { option in
                             Text(option.localizedTitle)
                                 .tag(option.rawValue)
                         }
+                    }
+                    Picker(selection: $mobileDataPreloadCount) {
+                        ForEach(ImagePreloadCountPreference.allCases, id: \.self) { option in
+                            Text(option.localizedTitle)
+                                .tag(option.rawValue)
+                        }
+                    } label: {
+                        Text("On Mobile Data", comment: "Reader setting: pages preloaded ahead on cellular data or a hotspot")
                     }
                 }
 

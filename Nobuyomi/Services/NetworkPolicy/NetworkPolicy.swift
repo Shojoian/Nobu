@@ -9,6 +9,9 @@ nonisolated struct NetworkPolicyConfiguration: Equatable, Sendable {
     var wifiOnlyUpdates: Bool
     /// Pages preloaded ahead of the open one, 0 for none.
     var preloadImageCount: Int
+    /// Pages preloaded ahead on an expensive path (cellular, personal hotspot), 0 for none. Other speculative work
+    /// (neighbor chapters, novel chapters) still never uses an expensive path.
+    var mobileDataPreloadImageCount: Int = 0
     /// Adjacent page lists to prefetch: zero, next only, or next and previous.
     var adjacentChapterPrefetch: Int
     var novelPrefetchChapters: Bool
@@ -18,6 +21,7 @@ nonisolated struct NetworkPolicyConfiguration: Equatable, Sendable {
         downloadMode: AppPreferenceCatalog.networkDownloadMode.defaultValue,
         wifiOnlyUpdates: AppPreferenceCatalog.wifiOnlyUpdates.defaultValue,
         preloadImageCount: AppPreferenceCatalog.preloadImageCount.defaultValue.rawValue,
+        mobileDataPreloadImageCount: AppPreferenceCatalog.mobileDataPreloadImageCount.defaultValue.rawValue,
         adjacentChapterPrefetch: AppPreferenceCatalog.adjacentChapterPrefetchCount.defaultValue.rawValue,
         novelPrefetchChapters: AppPreferenceCatalog.novelPrefetchChapters.defaultValue
     )
@@ -178,7 +182,7 @@ nonisolated enum NetworkPolicy {
     static func projection(configuration: NetworkPolicyConfiguration, path: NetworkPathSnapshot) -> NetworkEffectiveProjection {
         let speculative = evaluate(.speculativePrefetch, path: path, configuration: configuration)
         let allowsSpeculative = speculative == .allow
-        let preload = allowsSpeculative ? configuration.preloadImageCount : 0
+        let preload = imagePreloadCount(speculative: speculative, configuration: configuration)
         // The image preload is the master switch of speculative manga work: a manifest prefetch of a neighbor
         // chapter is speculative work too, so zero images means no neighbors either.
         let adjacent = allowsSpeculative && configuration.preloadImageCount > 0 ? configuration.adjacentChapterPrefetch : 0
@@ -191,5 +195,16 @@ nonisolated enum NetworkPolicy {
             novelPrefetch: allowsSpeculative && configuration.novelPrefetchChapters,
             adjacentHeldByPreload: configuration.preloadImageCount == 0 && configuration.adjacentChapterPrefetch > 0
         )
+    }
+
+    /// The configured amount where speculative work may run; on an expensive, unconstrained path only the mobile
+    /// data amount, which the person chose for that path. Low Data Mode, no connection and an unknown path preload
+    /// nothing.
+    static func imagePreloadCount(speculative: NetworkDecision, configuration: NetworkPolicyConfiguration) -> Int {
+        switch speculative {
+        case .allow: configuration.preloadImageCount
+        case .wait(.meteredNetwork): configuration.mobileDataPreloadImageCount
+        case .wait: 0
+        }
     }
 }
