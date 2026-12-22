@@ -33,6 +33,12 @@ these notes.
   covers load at the size they're shown, which uses about a third of the memory.
 - Long webtoons keep at most 384 MB of loaded pages, down from about 1.2 GB on a 6 GB phone.
 
+### Reader
+
+- Pages can preload on mobile data too: Reader Settings, under Preloading, has an On Mobile Data
+  amount next to Preload Images (also in Settings > Network). It starts Off, as before. Neighbor
+  chapters still wait for Wi-Fi, and Low Data Mode still stops all preloading.
+
 ### Tracking
 
 - Progress made elsewhere comes back: when a saved title opens, each tracker that follows it is
