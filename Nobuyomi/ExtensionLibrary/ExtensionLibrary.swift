@@ -23,9 +23,58 @@ nonisolated enum ExtensionDataFile {
         try? data.write(to: directory.appendingPathComponent(name), options: .atomic)
     }
 
+    /// One queue for every background write, so writes of a file land in the order they were asked for.
+    private static let writes = DispatchQueue(label: "Na.Shojoian.Nobu.extension-data", qos: .utility)
+
+    /// Encodes and writes off the main thread. A large Library takes a while to encode.
+    static func saveInBackground<T: Encodable & Sendable>(_ value: T, to name: String) {
+        writes.async { save(value, to: name) }
+    }
+
+    /// Returns once the background writes asked for so far are on disk.
+    static func waitForWrites() {
+        writes.sync {}
+    }
+
     /// A short, file-safe name for a key.
     static func hash(_ key: String) -> String {
         SHA256.hash(data: Data(key.utf8)).prefix(12).map { String(format: "%02x", $0) }.joined()
+    }
+}
+
+/// Writes a JSON file a moment after the last change, in the background, so a run of changes (a Library
+/// check goes through every title) is one write instead of one each.
+@MainActor
+final class DebouncedDataFile<Value: Encodable & Sendable> {
+    private let name: String
+    private let delay: Duration
+    private var latest: Value?
+    private var pending: Task<Void, Never>?
+
+    init(_ name: String, delay: Duration = .milliseconds(400)) {
+        self.name = name
+        self.delay = delay
+    }
+
+    var hasPendingWrite: Bool { latest != nil }
+
+    func save(_ value: Value) {
+        latest = value
+        guard pending == nil else { return }
+        pending = Task { [weak self, delay] in
+            try? await Task.sleep(for: delay)
+            guard !Task.isCancelled else { return }
+            self?.flush()
+        }
+    }
+
+    /// Writes the last value now, as when the app goes to the background.
+    func flush() {
+        pending?.cancel()
+        pending = nil
+        guard let value = latest else { return }
+        latest = nil
+        ExtensionDataFile.saveInBackground(value, to: name)
     }
 }
 
@@ -77,7 +126,19 @@ nonisolated struct ExtensionCategory: Codable, Sendable, Identifiable, Hashable 
 final class ExtensionLibrary {
     static let shared = ExtensionLibrary()
 
-    private(set) var titles: [SavedTitle]
+    private(set) var titles: [SavedTitle] {
+        didSet {
+            positions = nil
+            let covers = Self.customCovers(in: titles)
+            if covers != customCovers { customCovers = covers }
+        }
+    }
+    /// Chosen cover files by Library key. Covers read this, not `titles`, so a cover redraws only when its
+    /// own file changes and not each time any title is counted.
+    private(set) var customCovers: [String: String] = [:]
+    /// Where each title is in `titles`, by key; built when first needed after a change.
+    @ObservationIgnored private var positions: [String: Int]?
+    private let writer: DebouncedDataFile<[SavedTitle]>
     private(set) var categories: [ExtensionCategory]
     private(set) var isRefreshing = false
     private(set) var refreshedCount = 0
@@ -101,14 +162,35 @@ final class ExtensionLibrary {
     private init() {
         titles = ExtensionDataFile.load([SavedTitle].self, from: Self.file) ?? []
         categories = ExtensionDataFile.load([ExtensionCategory].self, from: Self.categoriesFile) ?? []
+        customCovers = Self.customCovers(in: titles)
+        writer = DebouncedDataFile(Self.file)
         ExtensionCovers.keep(titles.compactMap { title in title.entry.thumbnailUrl.map { (title.source.id, $0) } })
     }
 
     nonisolated static func key(_ source: ExtensionSource, _ url: String) -> String { source.id + "|" + url }
 
     func title(_ source: ExtensionSource, _ entryURL: String) -> SavedTitle? {
-        let key = Self.key(source, entryURL)
-        return titles.first { $0.id == key }
+        let all = titles
+        guard let index = position(of: Self.key(source, entryURL)), all.indices.contains(index) else { return nil }
+        return all[index]
+    }
+
+    /// The first title with this key, found through `positions` rather than by going through them all.
+    private func position(of id: String) -> Int? {
+        if let positions { return positions[id] }
+        var built: [String: Int] = [:]
+        built.reserveCapacity(titles.count)
+        for (index, title) in titles.enumerated() where built[title.id] == nil { built[title.id] = index }
+        positions = built
+        return built[id]
+    }
+
+    nonisolated static func customCovers(in titles: [SavedTitle]) -> [String: String] {
+        var covers: [String: String] = [:]
+        for title in titles {
+            if let cover = title.customCover { covers[title.id] = cover }
+        }
+        return covers
     }
 
     func contains(_ source: ExtensionSource, _ entry: ExtensionEntry) -> Bool {
@@ -213,7 +295,7 @@ final class ExtensionLibrary {
         }
     }
 
-    private func index(id: String) -> Int? { titles.firstIndex { $0.id == id } }
+    private func index(id: String) -> Int? { position(of: id) }
 
     /// Removes a title. `offersUndo` is false where the title lives on elsewhere, as after a move.
     func remove(_ source: ExtensionSource, entryURL: String, offersUndo: Bool = true) {
@@ -295,7 +377,7 @@ final class ExtensionLibrary {
     }
 
     private func index(_ sourceID: String, _ entryURL: String) -> Int? {
-        titles.firstIndex { $0.source.id == sourceID && $0.entry.url == entryURL }
+        position(of: sourceID + "|" + entryURL)
     }
 
     // MARK: - Chapters and episodes
@@ -307,25 +389,33 @@ final class ExtensionLibrary {
         let before = ExtensionItemCache.load(source, entryURL: entry.url)
         ExtensionItemCache.save(items, source, entryURL: entry.url)
         guard let index = index(source.id, entry.url) else { return }
-        titles[index].itemCount = items.count
-        titles[index].unreadCount = Self.unread(items, source, entry.url)
-        titles[index].lastChecked = Date()
+        // Changed as one copy and put back once, so the Library redraws once.
+        var title = titles[index]
+        title.itemCount = items.count
+        title.unreadCount = Self.unread(items, source, entry.url)
+        title.lastChecked = Date()
+        var newDownloads: [ExtensionItem] = []
+        var added: [ExtensionItem] = []
         if let before, !before.isEmpty {
             let known = Set(before.map(\.url))
             let filter = ItemFilter.load(source: source, entryURL: entry.url)
-            let added = items.filter { !known.contains($0.url) && filter.admitsGroup($0) }
+            let found = items.filter { !known.contains($0.url) && filter.admitsGroup($0) }
             // A source that changed all its addresses isn't a page of new chapters.
-            if !added.isEmpty, added.count < items.count || added.count <= 3 {
-                titles[index].lastUpdated = Date()
-                ExtensionUpdates.shared.add(titles[index], items: added)
-                if titles[index].downloadsNew ?? DownloadPreferences.shared.downloadsNew {
-                    let unread = added.filter { !ExtensionReadState.isRead(source, entry.url, $0) }
-                    ExtensionDownloads.shared.enqueue(
-                        source, entry: titles[index].entry,
-                        items: ItemOrder(field: .number, descending: false).sorted(unread)
-                    )
+            if !found.isEmpty, found.count < items.count || found.count <= 3 {
+                title.lastUpdated = Date()
+                added = found
+                if title.downloadsNew ?? DownloadPreferences.shared.downloadsNew {
+                    newDownloads = found.filter { !ExtensionReadState.isRead(source, entry.url, $0) }
                 }
             }
+        }
+        titles[index] = title
+        if !added.isEmpty { ExtensionUpdates.shared.add(title, items: added) }
+        if !newDownloads.isEmpty {
+            ExtensionDownloads.shared.enqueue(
+                source, entry: title.entry,
+                items: ItemOrder(field: .number, descending: false).sorted(newDownloads)
+            )
         }
         save()
     }
@@ -388,6 +478,8 @@ final class ExtensionLibrary {
             return found
         }
         UserDefaults.standard.set(Date(), forKey: Self.lastRefreshKey)
+        // A check can run while Kura is in the background, which may end soon after it.
+        flushSaves()
         return updated
     }
 
@@ -550,7 +642,12 @@ final class ExtensionLibrary {
     // MARK: - Saving
 
     private func save() {
-        ExtensionDataFile.save(titles, to: Self.file)
+        writer.save(titles)
+    }
+
+    /// Writes the Library now if a change is waiting, as when Kura goes to the background.
+    func flushSaves() {
+        writer.flush()
     }
 
     private func saveCategories() {

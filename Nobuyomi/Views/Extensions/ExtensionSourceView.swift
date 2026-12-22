@@ -1,3 +1,4 @@
+import Nuke
 import NukeUI
 import SourceKit
 import SwiftUI
@@ -431,24 +432,39 @@ struct CoverImage: View {
     let url: String?
     let source: ExtensionSource
     var entryURL: String?
+    /// Decodes the whole image, for looking at the cover up close. Elsewhere covers are decoded no larger than
+    /// the biggest place they're shown, which takes a fraction of the memory and time of a large cover.
+    var fullSize = false
 
     @State private var library = ExtensionLibrary.shared
 
+    /// Covers in grids, lists and headers: up to 200 points wide on a 3x screen.
+    private static let thumbnail = ImageRequest.ThumbnailOptions(
+        size: CGSize(width: 600, height: 900), unit: .pixels, contentMode: .aspectFill
+    )
+
     private var address: URL? {
-        if let entryURL, let name = library.title(source, entryURL)?.customCover, let file = ExtensionCovers.customFile(name) {
+        if let entryURL, let name = library.customCovers[ExtensionLibrary.key(source, entryURL)],
+           let file = ExtensionCovers.customFile(name) {
             return ExtensionImageURL.local(file)
         }
         guard let url, !url.isEmpty else { return nil }
         return ExtensionImageURL.cover(sourceID: source.id, url: url)
     }
 
+    private var request: ImageRequest? {
+        guard let address else { return nil }
+        return fullSize ? ImageRequest(url: address) : ImageRequest(url: address, userInfo: [.thumbnailKey: Self.thumbnail])
+    }
+
     var body: some View {
+        let coverRequest = request
         Color.gray.opacity(0.25)
             .overlay {
-                LazyImage(url: address) { state in
+                LazyImage(request: coverRequest) { state in
                     if let image = state.image {
                         image.resizable().scaledToFill()
-                    } else if state.error != nil || address == nil {
+                    } else if state.error != nil || coverRequest == nil {
                         Image(systemName: source.kind == .anime ? "play.rectangle" : "book.closed")
                             .font(.title2)
                             .foregroundStyle(.secondary)
@@ -457,4 +473,5 @@ struct CoverImage: View {
             }
             .clipped()
     }
+}
 }

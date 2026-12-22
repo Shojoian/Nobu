@@ -116,7 +116,7 @@ final class LibraryPreferences {
         let downloads = ExtensionDownloads.shared
         guard genres.isSubset(of: title.entry.genres) else { return false }
         return unread?.admits((title.unreadCount ?? 0) > 0) ?? true
-            && downloaded?.admits(!downloads.downloads(for: title.source, entryURL: title.entry.url).isEmpty) ?? true
+            && downloaded?.admits(downloads.downloadCount(for: title.source, entryURL: title.entry.url) > 0) ?? true
             && started?.admits(title.isStarted) ?? true
             && bookmarked?.admits(ExtensionBookmarks.shared.count(title) > 0) ?? true
             && completed?.admits(title.isCompleted) ?? true
@@ -285,7 +285,7 @@ struct ExtensionLibraryView: View {
                         }
                     }
                     chipBar
-                    if library.isRefreshing { refreshStatus }
+                    if library.isRefreshing { LibraryRefreshStatus() }
                     if !library.isRefreshing, !library.refreshFailures.isEmpty {
                         NavigationLink {
                             RefreshFailuresView(readerFactory: readerFactory)
@@ -300,10 +300,12 @@ struct ExtensionLibraryView: View {
                         emptyState
                     } else {
                         if showsContinuing { continueShelf }
-                        if titles.isEmpty {
+                        // Filtered and sorted once for this drawing; the grid and the empty check share it.
+                        let shown = groups
+                        if shown.allSatisfy(\.titles.isEmpty) {
                             nothingMatches
                         } else {
-                            grid
+                            grid(shown)
                         }
                     }
                 }
@@ -489,16 +491,6 @@ struct ExtensionLibraryView: View {
         .padding(.top, 4)
     }
 
-    private var refreshStatus: some View {
-        HStack(spacing: 8) {
-            ProgressView()
-            Text("Checking \(library.refreshedCount) of \(library.refreshTotal) for new chapters")
-                .font(.footnote)
-                .foregroundStyle(.secondary)
-        }
-        .padding(.horizontal, 16)
-    }
-
     private var nothingMatches: some View {
         VStack(spacing: 10) {
             Text("Nothing matches.")
@@ -513,7 +505,7 @@ struct ExtensionLibraryView: View {
     }
 
     @ViewBuilder
-    private var grid: some View {
+    private func grid(_ groups: [(name: String, titles: [SavedTitle])]) -> some View {
         ForEach(groups, id: \.name) { group in
             NobuSectionTitle(group.name.isEmpty ? Text("All Titles") : Text(verbatim: group.name)) {
                 Text(group.titles.count, format: .number)
@@ -737,6 +729,22 @@ struct ExtensionLibraryView: View {
 
 }
 
+/// How far a Library check has got. Its own view, so the count going up redraws only this line and not
+/// the whole Library.
+private struct LibraryRefreshStatus: View {
+    @State private var library = ExtensionLibrary.shared
+
+    var body: some View {
+        HStack(spacing: 8) {
+            ProgressView()
+            Text("Checking \(library.refreshedCount) of \(library.refreshTotal) for new chapters")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+        }
+        .padding(.horizontal, 16)
+    }
+}
+
 private struct LibraryCover: View {
     let title: SavedTitle
     let display: LibraryPreferences.Display
@@ -829,7 +837,7 @@ private struct LibraryBadges: View {
                 badge(Text("\(unread)"), color: .nobuAccent)
             }
             if preferences.showsDownloaded {
-                let count = downloads.downloads(for: title.source, entryURL: title.entry.url).count
+                let count = downloads.downloadCount(for: title.source, entryURL: title.entry.url)
                 if count > 0 { badge(Text("\(count)"), color: .green) }
             }
             if preferences.showsLanguage, !title.source.lang.isEmpty {
