@@ -302,7 +302,7 @@ struct ExtensionLibraryView: View {
                         if showsContinuing { continueShelf }
                         // Filtered and sorted once for this drawing; the grid and the empty check share it.
                         let shown = groups
-                        if shown.allSatisfy(\.titles.isEmpty) {
+                        if shown.allSatisfy({ $0.titles.isEmpty }) {
                             nothingMatches
                         } else {
                             grid(shown)
