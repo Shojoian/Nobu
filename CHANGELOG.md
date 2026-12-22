@@ -3,6 +3,19 @@
 Each version is a release on the [Releases](https://github.com/Shojoian/Nobu/releases) page, with
 these notes.
 
+## Unreleased
+
+### Downloads
+
+- Download progress shows as a Live Activity on the Lock Screen and in the Dynamic Island while
+  chapters and episodes download: the title, the chapter or episode, how many are left, and when the
+  queue is paused or waiting for a network. Tap it to open Downloads. When the queue is done it says
+  how many downloaded and failed, and goes away after a few minutes. Show on Lock Screen, in Settings
+  > Downloads, turns it off.
+- Kura now has a widget extension, which holds the Live Activity. With a free Apple account,
+  AltStore and SideStore count it as one more of your 3 apps, and installs that run Kura inside
+  another app may not show it.
+
 ## 0.10.1
 
 ### Everyday use

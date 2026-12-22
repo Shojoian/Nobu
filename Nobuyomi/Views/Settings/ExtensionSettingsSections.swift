@@ -3,6 +3,7 @@ import SwiftUI
 /// Settings > Downloads: downloading and deleting by itself, and the space downloads take.
 struct DownloadsSettingsView: View {
     @State private var preferences = DownloadPreferences.shared
+    @AppStorage(DownloadActivity.enabledKey) private var showsLiveActivity = true
 
     var body: some View {
         Form {
@@ -25,6 +26,12 @@ struct DownloadsSettingsView: View {
                 }
             } footer: {
                 Text("Videos go on downloading while Kura is closed. Manga pages need it open, or just closed.")
+            }
+            Section {
+                Toggle("Show on Lock Screen", isOn: $showsLiveActivity)
+                    .onChange(of: showsLiveActivity) { DownloadActivity.shared.refresh() }
+            } footer: {
+                Text("Download progress shows on the Lock Screen and in the Dynamic Island while chapters and episodes download.")
             }
             Section {
                 Toggle("Delete After Reading", isOn: $preferences.deletesAfterReading)
