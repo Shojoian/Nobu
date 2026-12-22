@@ -29,6 +29,8 @@ final class LibraryPreferences {
         case status
         case language
         case series
+        case tag
+        case tracker
 
         var title: LocalizedStringKey {
             switch self {
@@ -37,11 +39,49 @@ final class LibraryPreferences {
             case .status: "Status"
             case .language: "Language"
             case .series: "Series"
+            case .tag: "Tag"
+            case .tracker: "Tracker"
             }
         }
 
         /// The section of titles in no series, last when grouping by series.
         static var noSeries: String { String(localized: "Not in a Series") }
+
+        /// The section of titles without tags, last when grouping by tag.
+        static var noTags: String { String(localized: "No Tags") }
+
+        /// The section of titles no tracker follows, last when grouping by tracker.
+        static var notTracked: String { String(localized: "Not Tracked") }
+
+        /// The section that comes last, after the named ones, if this grouping has one.
+        var leftover: String? {
+            switch self {
+            case .series: Self.noSeries
+            case .tag: Self.noTags
+            case .tracker: Self.notTracked
+            default: nil
+            }
+        }
+
+        /// Every section a title belongs in: one, except by tag or tracker, where a title is in each of its tags
+        /// or each tracker that follows it.
+        @MainActor
+        func names(of title: SavedTitle) -> [String] {
+            switch self {
+            case .tag:
+                let tags = Set(title.entry.genres.map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty })
+                return tags.isEmpty ? [Self.noTags] : Array(tags)
+            case .tracker:
+                guard let trackers = ExtensionServices.trackers else { return [Self.notTracked] }
+                let media = ExtensionReadState.media(title.source, title.entry.url)
+                let names = trackers.authenticatedProviders
+                    .filter { trackers.trackerId(for: media, providerId: $0.identifier) != nil }
+                    .map(\.name)
+                return names.isEmpty ? [Self.notTracked] : names
+            default:
+                return [name(of: title)]
+            }
+        }
 
         func name(of title: SavedTitle) -> String {
             switch self {
@@ -50,6 +90,8 @@ final class LibraryPreferences {
             case .status: ExtensionEntryView.statusLabel(title.entry.status) ?? String(localized: "Unknown")
             case .language: ContentLanguagePreferences.displayName(title.source.lang)
             case .series: LibrarySeries.shared.series(of: title.id) ?? Self.noSeries
+            case .tag: title.entry.genres.first ?? Self.noTags
+            case .tracker: Self.notTracked
             }
         }
     }
@@ -234,11 +276,15 @@ struct ExtensionLibraryView: View {
     private var groups: [(name: String, titles: [SavedTitle])] {
         guard preferences.grouping != .nothing else { return [("", titles)] }
         let grouping = preferences.grouping
-        let sorted = Dictionary(grouping: titles) { grouping.name(of: $0) }
+        // A title can be in more than one section (by tag or tracker); each keeps the Library's order.
+        var sections: [String: [SavedTitle]] = [:]
+        for title in titles {
+            for name in grouping.names(of: title) { sections[name, default: []].append(title) }
+        }
+        let sorted = sections
             .map { (name: $0.key, titles: $0.value) }
             .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
-        guard grouping == .series else { return sorted }
-        let loose = LibraryPreferences.Grouping.noSeries
+        guard let loose = grouping.leftover else { return sorted }
         return sorted.filter { $0.name != loose } + sorted.filter { $0.name == loose }
     }
 

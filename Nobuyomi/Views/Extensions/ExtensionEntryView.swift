@@ -689,22 +689,7 @@ struct ExtensionEntryView: View {
                 .buttonStyle(.plain)
             }
             if !shown.genres.isEmpty {
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 6) {
-                        ForEach(shown.genres, id: \.self) { genre in
-                            NavigationLink {
-                                ExtensionSourceView(source: source, readerFactory: readerFactory, initialQuery: genre)
-                            } label: {
-                                Text(genre)
-                                    .font(.caption.weight(.medium))
-                                    .padding(.horizontal, 10)
-                                    .padding(.vertical, 5)
-                                    .background(Color(.secondarySystemFill), in: Capsule())
-                            }
-                            .buttonStyle(.plain)
-                        }
-                    }
-                }
+                TagChips(tags: shown.genres, source: source, readerFactory: readerFactory)
             }
         }
     }
