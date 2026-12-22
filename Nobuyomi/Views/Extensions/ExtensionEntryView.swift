@@ -979,6 +979,7 @@ struct ExtensionEntryView: View {
                 challenge = CloudflareChallengeButton.url(from: error)
             }
         }
+        if isSaved, let done = await TrackerPull.progress(source, entryURL: entry.url) { markReadFromTracker(done) }
         if let fetched = await detailsTask.value {
             details = fetched
             library.update(source, entry: fetched)
