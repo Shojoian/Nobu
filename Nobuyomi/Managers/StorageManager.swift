@@ -48,6 +48,8 @@ public class StorageManager: ObservableObject {
     }
 
     private func setupNukePipeline(pluginManager: PluginManager) {
+        // Covers and pages that no source cache takes. Bounded like those, not by Nuke's fifth of the device.
+        ImageCache.shared.costLimit = PluginImagePipelineController.memoryBudget()
         let capacityBytes = Int(diskCacheLimitGB * 1024 * 1024 * 1024)
         do {
             let cache = try DataCache(name: "Na.Shojoian.Nobu.datacache")

@@ -55,6 +55,7 @@ struct NobuyomiApp: App {
             case .background:
                 bootstrap.setCompletionForeground(false)
                 ExtensionDownloads.shared.enteredBackground()
+                ExtensionLibrary.shared.flushSaves()
                 Task { await Self.scheduleAppRefresh(bootstrap: bootstrap) }
             case .active:
                 bootstrap.setCompletionForeground(true)

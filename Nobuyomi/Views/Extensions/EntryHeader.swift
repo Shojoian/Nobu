@@ -94,7 +94,7 @@ private struct CoverViewer: View {
 
     var body: some View {
         NavigationStack {
-            CoverImage(url: shown.thumbnailUrl, source: source, entryURL: entryURL)
+            CoverImage(url: shown.thumbnailUrl, source: source, entryURL: entryURL, fullSize: true)
                 .aspectRatio(2 / 3, contentMode: .fit)
                 .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                 .scaleEffect(zoom)
