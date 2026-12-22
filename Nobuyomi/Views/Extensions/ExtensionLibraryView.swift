@@ -321,12 +321,7 @@ struct ExtensionLibraryView: View {
             .sheet(isPresented: $showingDownloads) {
                 ExtensionDownloadsView(readerFactory: readerFactory)
             }
-            // A tap on the downloads Live Activity opens Downloads.
-            .onChange(of: DownloadsLink.shared.isPending, initial: true) { _, isPending in
-                guard isPending else { return }
-                DownloadsLink.shared.isPending = false
-                showingDownloads = true
-            }
+            .opensDownloadsFromLiveActivity($showingDownloads)
             .sheet(isPresented: $showingOptions) {
                 LibraryOptionsSheet()
                     .presentationDetents([.medium, .large])

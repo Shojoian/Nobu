@@ -301,3 +301,14 @@ final class DownloadsLink {
 
     var isPending = false
 }
+
+extension View {
+    /// Shows Downloads when the person taps the downloads Live Activity.
+    func opensDownloadsFromLiveActivity(_ isShowing: Binding<Bool>) -> some View {
+        onChange(of: DownloadsLink.shared.isPending, initial: true) { _, isPending in
+            guard isPending else { return }
+            DownloadsLink.shared.isPending = false
+            isShowing.wrappedValue = true
+        }
+    }
+}
