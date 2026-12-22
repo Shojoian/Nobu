@@ -160,9 +160,10 @@ final class ExtensionLibrary {
     private static let categoriesFile = "categories.json"
 
     private init() {
-        titles = ExtensionDataFile.load([SavedTitle].self, from: Self.file) ?? []
+        let saved = ExtensionDataFile.load([SavedTitle].self, from: Self.file) ?? []
+        titles = saved
         categories = ExtensionDataFile.load([ExtensionCategory].self, from: Self.categoriesFile) ?? []
-        customCovers = Self.customCovers(in: titles)
+        customCovers = Self.customCovers(in: saved)
         writer = DebouncedDataFile(Self.file)
         ExtensionCovers.keep(titles.compactMap { title in title.entry.thumbnailUrl.map { (title.source.id, $0) } })
     }
