@@ -20,9 +20,9 @@ extension MPVPlaybackSurface: MPVButtonTarget {}
 final class PlayerScriptButtons {
     /// What the player does for a button besides mpv's commands.
     struct Handlers {
-        var message: @MainActor (String) -> Void
-        var controls: @MainActor (MPVButtonAction.Change) -> Void
-        var nextEpisode: (@MainActor () -> Void)?
+        var message: (String) -> Void
+        var controls: (MPVButtonAction.Change) -> Void
+        var nextEpisode: (() -> Void)?
     }
 
     private(set) var buttons: [MPVButton] = []
