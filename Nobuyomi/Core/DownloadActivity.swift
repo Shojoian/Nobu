@@ -137,7 +137,8 @@ final class DownloadActivity {
         let existing = Activity<DownloadActivityAttributes>.activities
         activity = existing.first
         for extra in existing.dropFirst() {
-            Task { await extra.end(nil, dismissalPolicy: .immediate) }
+            let id = extra.id
+            Task { await Self.end(id, nil, after: nil) }
         }
         // iOS starts a Live Activity only while Kura is open: try again when it comes back.
         _ = NotificationCenter.default.addObserver(
@@ -258,7 +259,8 @@ final class DownloadActivity {
         pending = nil
         sent = content
         sentAt = Date()
-        Task { await activity.update(ActivityContent(state: content, staleDate: nil)) }
+        let id = activity.id
+        Task { await Self.update(id, content) }
     }
 
     /// Ends the Live Activity: a finished queue stays on the Lock Screen for a few minutes.
@@ -269,9 +271,24 @@ final class DownloadActivity {
         sent = nil
         guard let activity else { return }
         self.activity = nil
-        let policy: ActivityUIDismissalPolicy = immediately ? .immediate : .after(Date().addingTimeInterval(5 * 60))
-        let final = content.map { ActivityContent(state: $0, staleDate: nil) }
-        Task { await activity.end(final, dismissalPolicy: policy) }
+        let dismissal: Date? = immediately ? nil : Date().addingTimeInterval(5 * 60)
+        let id = activity.id
+        Task { await Self.end(id, content, after: dismissal) }
+    }
+
+    // ActivityKit's Activity isn't Sendable, so these look it up again by its id where they run.
+
+    nonisolated private static func update(_ id: String, _ content: DownloadActivityAttributes.ContentState) async {
+        guard let activity = Activity<DownloadActivityAttributes>.activities.first(where: { $0.id == id }) else { return }
+        await activity.update(ActivityContent(state: content, staleDate: nil))
+    }
+
+    nonisolated private static func end(
+        _ id: String, _ content: DownloadActivityAttributes.ContentState?, after dismissal: Date?
+    ) async {
+        let policy: ActivityUIDismissalPolicy = dismissal.map { .after($0) } ?? .immediate
+        guard let activity = Activity<DownloadActivityAttributes>.activities.first(where: { $0.id == id }) else { return }
+        await activity.end(content.map { ActivityContent(state: $0, staleDate: nil) }, dismissalPolicy: policy)
     }
 
     /// The accent color picked in Settings > Appearance, as the Lock Screen's dark look draws it.
