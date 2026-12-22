@@ -155,7 +155,8 @@ nonisolated final class MPVCore: @unchecked Sendable {
         await withCheckedContinuation { (continuation: CheckedContinuation<String?, Never>) in
             queue.async { [self] in
                 guard let handle else { return continuation.resume(returning: nil) }
-                var pointers: [UnsafePointer<CChar>?] = ["expand-text", text].map { UnsafePointer(strdup($0)) }
+                let words: [String] = ["expand-text", text]
+                var pointers: [UnsafePointer<CChar>?] = words.map { UnsafePointer(strdup($0)) }
                 pointers.append(nil)
                 defer {
                     for pointer in pointers { free(UnsafeMutablePointer(mutating: pointer)) }
