@@ -7,7 +7,7 @@ enum ExtensionFileTypes {
         // Android extensions, Aidoku sources and CloudStream extensions.
         [
             UTType(filenameExtension: "apk"), UTType("com.android.package-archive"),
-            UTType(filenameExtension: "aix"), UTType(filenameExtension: "cs3"),
+            UTType(filenameExtension: "aix"), UTType(filenameExtension: "cs3")
         ].compactMap { $0 }
     }
 }
