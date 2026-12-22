@@ -25,6 +25,14 @@ these notes.
 - Hold a tag on a title's page to search every extension for it, or to copy it. A tap still
   searches the title's own source.
 
+### Speed
+
+- The Library saves once after a burst of changes, in the background, instead of after every change,
+  so checking for new chapters no longer writes it once per title.
+- Download counts on covers come much faster, covers redraw less often during a check, and large
+  covers load at the size they're shown, which uses about a third of the memory.
+- Long webtoons keep at most 384 MB of loaded pages, down from about 1.2 GB on a 6 GB phone.
+
 ### Tracking
 
 - Progress made elsewhere comes back: when a saved title opens, each tracker that follows it is
