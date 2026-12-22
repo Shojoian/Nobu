@@ -4329,6 +4329,91 @@
     },
     "Your read marks only record chapter numbers, so Kura can't tell which exact chapters you have read. Nothing can be listed safely." : {
       "comment" : "Automatic downloads: why unread chapters cannot be listed"
+    },
+    "%lld downloaded" : {
+      "comment" : "Downloads Live Activity, once the queue is done: how many downloaded.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld downloaded"
+          }
+        }
+      }
+    },
+    "%lld downloaded, %lld failed" : {
+      "comment" : "Downloads Live Activity, once the queue is done.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld downloaded, %2$lld failed"
+          }
+        }
+      }
+    },
+    "%lld of %lld" : {
+      "comment" : "Downloads Live Activity: the chapter or episode downloading, out of how many are in the queue.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld of %2$lld"
+          }
+        }
+      }
+    },
+    "Download progress shows on the Lock Screen and in the Dynamic Island while chapters and episodes download." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Download progress shows on the Lock Screen and in the Dynamic Island while chapters and episodes download."
+          }
+        }
+      }
+    },
+    "Downloads finished" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Downloads finished"
+          }
+        }
+      }
+    },
+    "Downloads stopped" : {
+      "comment" : "Downloads Live Activity: the queue ended with nothing downloaded.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Downloads stopped"
+          }
+        }
+      }
+    },
+    "Show on Lock Screen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show on Lock Screen"
+          }
+        }
+      }
+    },
+    "Waiting for a network" : {
+      "comment" : "Downloads Live Activity: no network that downloads may use.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waiting for a network"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

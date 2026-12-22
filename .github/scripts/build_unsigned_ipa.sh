@@ -118,6 +118,19 @@ if [[ -d "$PACKAGED_APP/Frameworks" ]] && [[ -z "$(ls -A "$PACKAGED_APP/Framewor
   rmdir "$PACKAGED_APP/Frameworks"
 fi
 
+# The widget extension holds the downloads Live Activity; the app has to say it shows one.
+WIDGETS="$PACKAGED_APP/PlugIns/KuraWidgets.appex"
+if [[ ! -f "$WIDGETS/Info.plist" ]]; then
+  echo "The app doesn't contain its widget extension, PlugIns/KuraWidgets.appex." >&2
+  exit 1
+fi
+if [[ "$(/usr/libexec/PlistBuddy -c 'Print :NSSupportsLiveActivities' "$PACKAGED_APP/Info.plist" 2>/dev/null)" != "true" ]]; then
+  echo "The app's Info.plist doesn't turn on Live Activities (NSSupportsLiveActivities)." >&2
+  exit 1
+fi
+printf 'Widget extension: %s, %s\n' "$(du -sh "$WIDGETS" | cut -f1)" \
+  "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$WIDGETS/Info.plist")"
+
 # Ensure the public artifact contains neither a provisioning profile nor stale
 # signatures. Alternative stores can then apply the user's own signature.
 find "$PACKAGED_APP" -name embedded.mobileprovision -delete

@@ -29,7 +29,10 @@ dependencyResolutionManagement {
         mavenCentral()
         google()
         // Same repositories Suwayomi's root build declares for all of its projects.
-        maven("https://github.com/Suwayomi/Suwayomi-Server/raw/android-jar/")
+        // Android's stubs, at the android-jar branch's commit of Nov 21 2026. The branch republishes
+        // the same 1.0.0 version as AndroidCompat grows (Dec 22 2026 took MotionEvent out), so the
+        // pinned AndroidCompat in vendor/suwayomi needs the stubs from its own time.
+        maven("https://github.com/Suwayomi/Suwayomi-Server/raw/8d4db0594605e6567a39e4537564d9b5e7e90b7e/")
         maven("https://jitpack.io")
         maven("https://jogamp.org/deployment/maven")
         maven("https://packages.jetbrains.team/maven/p/ij/intellij-dependencies")

@@ -321,6 +321,7 @@ struct ExtensionLibraryView: View {
             .sheet(isPresented: $showingDownloads) {
                 ExtensionDownloadsView(readerFactory: readerFactory)
             }
+            .opensDownloadsFromLiveActivity($showingDownloads)
             .sheet(isPresented: $showingOptions) {
                 LibraryOptionsSheet()
                     .presentationDetents([.medium, .large])
