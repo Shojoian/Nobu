@@ -24,6 +24,8 @@ these notes.
   or followed by several trackers, shows in each of their sections.
 - Hold a tag on a title's page to search every extension for it, or to copy it. A tap still
   searches the title's own source.
+- Tags on a Discover title's page can be tapped too: a tap searches every extension for the tag,
+  and holding one also offers to copy it.
 
 ### Speed
 

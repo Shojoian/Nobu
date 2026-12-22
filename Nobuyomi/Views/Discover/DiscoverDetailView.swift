@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 import NukeUI
 import Nuke
 import SourceKit
@@ -17,6 +18,13 @@ struct DiscoverDetailView: View {
     private let viewFactory: AppViewFactory
     @State private var isDescriptionExpanded = false
     @State private var showNavTitle = false
+    /// A tag that was tapped: every extension is searched for it.
+    @State private var searchedTag: SearchedTag?
+
+    private struct SearchedTag: Identifiable {
+        let query: String
+        var id: String { query }
+    }
 
     init(viewModel: DiscoverDetailViewModel, viewFactory: AppViewFactory) {
         self._viewModel = StateObject(wrappedValue: viewModel)
@@ -234,13 +242,38 @@ struct DiscoverDetailView: View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
                 ForEach(tags, id: \.self) { tag in
-                    Text(tag)
-                        .font(.caption).lineLimit(1)
-                        .padding(.horizontal, 10).padding(.vertical, 5)
-                        .background(Color(.tertiarySystemFill)).cornerRadius(14)
+                    Button {
+                        searchedTag = SearchedTag(query: tag)
+                    } label: {
+                        Text(tag)
+                            .font(.caption).lineLimit(1)
+                            .padding(.horizontal, 10).padding(.vertical, 5)
+                            .background(Color(.tertiarySystemFill)).cornerRadius(14)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityHint(Text("Searches every extension for this tag"))
+                    .contextMenu {
+                        Button {
+                            searchedTag = SearchedTag(query: tag)
+                        } label: {
+                            Label("Search All Extensions", systemImage: "magnifyingglass")
+                        }
+                        Button {
+                            UIPasteboard.general.string = tag
+                        } label: {
+                            Label("Copy Tag", systemImage: "doc.on.doc")
+                        }
+                    }
                 }
             }
             .padding(.horizontal, 16)
+        }
+        .sheet(item: $searchedTag) { request in
+            ExtensionGlobalSearchView(
+                readerFactory: viewFactory.mediaDetailViewFactory?.readerViewFactory,
+                showsDone: true,
+                initialQuery: request.query
+            )
         }
     }
 
