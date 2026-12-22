@@ -54,7 +54,7 @@ struct ReadingGoalSection: View {
                             .monospacedDigit()
                     }
                     ProgressView(value: min(today.total / (Double(goal) * 60), 1))
-                        .tint(ReadingGoal.met(today, goal: goal) ? .green : .accentColor)
+                        .tint(ReadingGoal.met(today, goal: goal) ? Color.green : Color.nobuAccent)
                 }
                 .accessibilityElement(children: .combine)
                 LabeledContent("Streak", value: String(localized: "\(ReadingGoal.streak(in: recent, goal: goal)) days"))
