@@ -39,6 +39,7 @@ struct NobuyomiApp: App {
             }
             .launchLogo()
             .onContinueUserActivity(CSSearchableItemActionType) { LibrarySpotlight.shared.open($0) }
+            .onContinueUserActivity(TitleHandoff.activityType) { TitleHandoff.open($0) }
             // Nobuyomi's type: SF Rounded throughout.
             .fontDesign(.rounded)
         }

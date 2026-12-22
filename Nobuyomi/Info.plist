@@ -64,6 +64,10 @@
 	</array>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Kura connects to servers on your network that you add, such as Komga, Kavita or a WebDAV folder for sync.</string>
+	<key>NSUserActivityTypes</key>
+	<array>
+		<string>Na.Shojoian.Nobu.title</string>
+	</array>
 	<key>NSAppTransportSecurity</key>
 	<dict>
 		<key>NSAllowsArbitraryLoads</key>

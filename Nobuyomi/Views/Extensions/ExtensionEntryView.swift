@@ -111,6 +111,7 @@ struct ExtensionEntryView: View {
 
     var body: some View {
         page
+            .titleHandoff(id: ExtensionLibrary.key(source, entry.url), name: entry.title, isSaved: isSaved)
             .photosPicker(isPresented: $showingCoverPicker, selection: $pickedCover, matching: .images)
             .onChange(of: pickedCover) { newValue in
                 guard let newValue else { return }
