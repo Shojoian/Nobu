@@ -100,7 +100,7 @@ struct ReadingAndWatchingSettingsView: View {
             Section {
                 NavigationLink("Shaders and mpv Settings") { PlayerEngineSettingsView() }
             } footer: {
-                Text("For the second video engine: shaders such as Anime4K, and your own mpv.conf.")
+                Text("For the second video engine: shaders such as Anime4K, your own mpv.conf, and player buttons that run mpv commands.")
             }
         }
         .navigationTitle("Reading and Watching")
