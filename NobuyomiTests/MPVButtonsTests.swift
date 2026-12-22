@@ -23,9 +23,9 @@ struct MPVButtonsTests {
         # a note with no title
         """
         let buttons = MPVButtons.buttons(fromInputConf: text)
-        #expect(buttons.map(\.title) == ["Anime4K: Mode A (HQ)", "GLSL shaders cleared", "Video › Deband", "Speed › 2x"])
-        #expect(buttons.allSatisfy(\.fromInputConf))
-        #expect(Set(buttons.map(\.id)).count == buttons.count)
+        #expect(buttons.map { $0.title } == ["Anime4K: Mode A (HQ)", "GLSL shaders cleared", "Video › Deband", "Speed › 2x"])
+        #expect(buttons.allSatisfy { $0.fromInputConf })
+        #expect(Set(buttons.map { $0.id }).count == buttons.count)
         #expect(buttons[2].press == "cycle deband")
         #expect(buttons[3].press == "set speed 2")
     }
@@ -103,9 +103,9 @@ struct MPVButtonsTests {
          {"title": "  ", "press": "quit"}]
         """#
         let buttons = MPVButtons.decode(Data(json.utf8))
-        #expect(buttons.map(\.title) == ["Deband", "Mode A"])
-        #expect(buttons.filter(\.isPrimary).count == 1)
-        #expect(Set(buttons.map(\.id)).count == 2)
+        #expect(buttons.map { $0.title } == ["Deband", "Mode A"])
+        #expect(buttons.filter { $0.isPrimary }.count == 1)
+        #expect(Set(buttons.map { $0.id }).count == 2)
         let again = MPVButtons.decode(try MPVButtons.encode(buttons))
         #expect(again == buttons)
     }
