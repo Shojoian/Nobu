@@ -323,6 +323,18 @@ final class MPVPlaybackSurface: PlaybackControlling {
         core?.set("sid", "no")
     }
 
+    /// Runs a line of mpv commands from a player button. Returns mpv's error, or nil when it worked.
+    func runCommandLine(_ text: String) async -> String? {
+        guard let core else { return String(localized: "The player isn't ready.") }
+        return await core.commandLine(text)
+    }
+
+    /// Text from a player button, with mpv's `${property}` parts filled in.
+    func expandText(_ text: String) async -> String {
+        guard text.contains("${"), let core else { return text }
+        return await core.expandText(text) ?? text
+    }
+
     /// One of mpv's properties, such as "vo-configured".
     func property(_ name: String) async -> String? {
         await core?.string(name)

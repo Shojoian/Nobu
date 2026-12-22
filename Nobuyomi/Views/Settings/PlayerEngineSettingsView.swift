@@ -42,6 +42,16 @@ struct PlayerEngineSettingsView: View {
             }
 
             Section {
+                NavigationLink {
+                    PlayerButtonsSettingsView()
+                } label: {
+                    Label("Player Buttons", systemImage: "wand.and.stars")
+                }
+            } footer: {
+                Text("Buttons in the player that run mpv commands, such as turning Anime4K on and off. They can come from an input.conf too.")
+            }
+
+            Section {
                 TextEditor(text: $config)
                     .font(.system(.footnote, design: .monospaced))
                     .frame(minHeight: 160)

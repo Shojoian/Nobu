@@ -139,6 +139,37 @@ nonisolated final class MPVCore: @unchecked Sendable {
         }
     }
 
+    /// Runs a line of mpv commands as input.conf writes them, and returns mpv's error, or nil when it worked.
+    func commandLine(_ text: String) async -> String? {
+        await withCheckedContinuation { (continuation: CheckedContinuation<String?, Never>) in
+            queue.async { [self] in
+                guard let handle else { return continuation.resume(returning: Self.message(-1)) }
+                let status = mpv_command_string(handle, text)
+                continuation.resume(returning: status < 0 ? Self.message(status) : nil)
+            }
+        }
+    }
+
+    /// `text` with mpv's `${property}` parts filled in.
+    func expandText(_ text: String) async -> String? {
+        await withCheckedContinuation { (continuation: CheckedContinuation<String?, Never>) in
+            queue.async { [self] in
+                guard let handle else { return continuation.resume(returning: nil) }
+                let words: [String] = ["expand-text", text]
+                var pointers: [UnsafePointer<CChar>?] = words.map { UnsafePointer(strdup($0)) }
+                pointers.append(nil)
+                defer {
+                    for pointer in pointers { free(UnsafeMutablePointer(mutating: pointer)) }
+                }
+                var node = mpv_node()
+                guard mpv_command_ret(handle, &pointers, &node) >= 0 else { return continuation.resume(returning: nil) }
+                defer { mpv_free_node_contents(&node) }
+                guard node.format == MPV_FORMAT_STRING, let string = node.u.string else { return continuation.resume(returning: nil) }
+                continuation.resume(returning: String(cString: string))
+            }
+        }
+    }
+
     @discardableResult
     private func run(_ arguments: [String]) -> Int32 {
         guard let handle else { return -1 }
