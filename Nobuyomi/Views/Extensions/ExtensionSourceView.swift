@@ -474,4 +474,3 @@ struct CoverImage: View {
             .clipped()
     }
 }
-}
