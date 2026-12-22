@@ -119,6 +119,7 @@ nonisolated public enum AppPreferenceKeys {
     public static let novelIsPaging = "Nobuyomi.NovelIsPaging"
     public static let novelPrefetchChapters = "Nobuyomi.NovelPrefetchChapters"
     public static let preloadImageCount = "Nobuyomi.PreloadImageCount"
+    public static let mobileDataPreloadImageCount = "Kura.MobileDataPreloadImageCount"
     public static let askBeforeSwitchingGroups = "Nobuyomi.AskBeforeSwitchingGroups"
     public static let incognitoMode = "Nobuyomi.IncognitoMode"
     public static let autoSyncTrackersToLocal = "Nobuyomi.AutoSyncTrackersToLocal"
@@ -151,6 +152,10 @@ nonisolated public enum AppPreferenceCatalog {
     public static let novelIsPaging = boolean(AppPreferenceKeys.novelIsPaging, defaultValue: false)
     public static let novelPrefetchChapters = boolean(AppPreferenceKeys.novelPrefetchChapters, defaultValue: true)
     public static let preloadImageCount = AppPreferenceKey<ImagePreloadCountPreference>(name: AppPreferenceKeys.preloadImageCount, defaultValue: .five) { _ in true }
+    /// Pages preloaded ahead on cellular data or a personal hotspot. Off by default, as before this setting existed.
+    public static let mobileDataPreloadImageCount = AppPreferenceKey<ImagePreloadCountPreference>(
+        name: AppPreferenceKeys.mobileDataPreloadImageCount, defaultValue: .none
+    ) { _ in true }
     public static let askBeforeSwitchingGroups = boolean(AppPreferenceKeys.askBeforeSwitchingGroups, defaultValue: false)
     public static let incognitoMode = boolean(AppPreferenceKeys.incognitoMode, defaultValue: false)
     public static let autoSyncTrackersToLocal = boolean(AppPreferenceKeys.autoSyncTrackersToLocal, defaultValue: true)
@@ -201,6 +206,7 @@ nonisolated public enum AppPreferenceCatalogEntry: String, CaseIterable, Sendabl
     case novelIsPaging = "Nobuyomi.NovelIsPaging"
     case novelPrefetchChapters = "Nobuyomi.NovelPrefetchChapters"
     case preloadImageCount = "Nobuyomi.PreloadImageCount"
+    case mobileDataPreloadImageCount = "Kura.MobileDataPreloadImageCount"
     case askBeforeSwitchingGroups = "Nobuyomi.AskBeforeSwitchingGroups"
     case incognitoMode = "Nobuyomi.IncognitoMode"
     case autoSyncTrackersToLocal = "Nobuyomi.AutoSyncTrackersToLocal"
@@ -218,7 +224,7 @@ nonisolated public enum AppPreferenceCatalogEntry: String, CaseIterable, Sendabl
              .novelIsPaging, .novelPrefetchChapters, .incognitoMode,
              .autoSyncTrackersToLocal, .askBeforeSwitchingGroups, .subscriptionAttentionNotifications:
             return .booleanNSNumber
-        case .libraryLayoutStyle, .updateInterval, .preloadImageCount, .adjacentChapterPrefetchCount,
+        case .libraryLayoutStyle, .updateInterval, .preloadImageCount, .mobileDataPreloadImageCount, .adjacentChapterPrefetchCount,
              .automaticDownloadQueueLimit, .automaticDownloadQuotaGiB:
             return .integerNSNumber
         case .novelFontSize, .novelLineSpacing, .diskCacheLimitGB:
@@ -243,6 +249,7 @@ nonisolated public enum AppPreferenceCatalogEntry: String, CaseIterable, Sendabl
         case .novelFontSize: encode(18.0)
         case .novelLineSpacing: encode(8.0)
         case .preloadImageCount: encode(5)
+        case .mobileDataPreloadImageCount: encode(0)
         case .networkDownloadMode: encode(NetworkDownloadMode.unmeteredOnly.rawValue)
         case .adjacentChapterPrefetchCount: encode(AdjacentChapterPrefetchPreference.two.rawValue)
         case .automaticDownloadQueueLimit: encode(AppPreferenceCatalog.automaticDownloadQueueLimit.defaultValue)
@@ -258,7 +265,8 @@ nonisolated public enum AppPreferenceCatalogEntry: String, CaseIterable, Sendabl
     public var hasLegacyDefaultsSource: Bool {
         switch self {
         case .networkDownloadMode, .adjacentChapterPrefetchCount, .askBeforeSwitchingGroups,
-             .automaticDownloadQueueLimit, .automaticDownloadQuotaGiB, .subscriptionAttentionNotifications: false
+             .automaticDownloadQueueLimit, .automaticDownloadQuotaGiB, .subscriptionAttentionNotifications,
+             .mobileDataPreloadImageCount: false
         default: true
         }
     }
@@ -268,7 +276,8 @@ nonisolated public enum AppPreferenceCatalogEntry: String, CaseIterable, Sendabl
     public var isOptionalInBackupCatalog: Bool {
         switch self {
         case .networkDownloadMode, .adjacentChapterPrefetchCount, .askBeforeSwitchingGroups,
-             .automaticDownloadQueueLimit, .automaticDownloadQuotaGiB, .subscriptionAttentionNotifications: true
+             .automaticDownloadQueueLimit, .automaticDownloadQuotaGiB, .subscriptionAttentionNotifications,
+             .mobileDataPreloadImageCount: true
         default: false
         }
     }
@@ -327,7 +336,7 @@ nonisolated public enum AppPreferenceCatalogEntry: String, CaseIterable, Sendabl
             return (value as? Int).map { [0, 1].contains($0) } ?? false
         case .updateInterval:
             return (value as? Int).map { [1, 2, 4, 6, 12, 24].contains($0) } ?? false
-        case .preloadImageCount:
+        case .preloadImageCount, .mobileDataPreloadImageCount:
             return (value as? Int).map { [0, 3, 5, 10, 15, 20].contains($0) } ?? false
         case .discordRPCURL:
             guard let string = value as? String, let url = URL(string: string), let scheme = url.scheme?.lowercased() else { return false }

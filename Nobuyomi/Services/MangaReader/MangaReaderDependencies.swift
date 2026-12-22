@@ -105,6 +105,9 @@ protocol MangaReaderSettingsAccessing: ReaderContinuationSettingsAccessing {
     var mangaReaderNetworkChanges: AnyPublisher<Void, Never> { get }
     var mangaReaderPrefetchEpoch: NetworkPrefetchEpoch { get }
     func setMangaReaderPreloadImageCount(_ value: Int) async throws
+    /// Pages preloaded ahead on cellular data or a hotspot, 0 for none.
+    var mangaReaderMobileDataPreloadImageCount: Int { get }
+    func setMangaReaderMobileDataPreloadImageCount(_ value: Int) async throws
 }
 
 extension MangaReaderSettingsAccessing {
@@ -112,6 +115,8 @@ extension MangaReaderSettingsAccessing {
     var mangaReaderAdjacentPrefetchCount: Int { mangaReaderPreloadImageCount == 0 ? 0 : 2 }
     var mangaReaderNetworkChanges: AnyPublisher<Void, Never> { Empty().eraseToAnyPublisher() }
     var mangaReaderPrefetchEpoch: NetworkPrefetchEpoch { .init(speculativeRevision: 0, pathGeneration: 0) }
+    var mangaReaderMobileDataPreloadImageCount: Int { 0 }
+    func setMangaReaderMobileDataPreloadImageCount(_ value: Int) async throws {}
 }
 
 extension AppSettingsStore: MangaReaderSettingsAccessing {
@@ -132,6 +137,15 @@ extension AppSettingsStore: MangaReaderSettingsAccessing {
     func setMangaReaderPreloadImageCount(_ value: Int) async throws {
         guard let preference = ImagePreloadCountPreference(rawValue: value) else { return }
         try await set(preference, for: AppPreferenceCatalog.preloadImageCount)
+    }
+
+    var mangaReaderMobileDataPreloadImageCount: Int {
+        mobileDataPreloadImageCount.rawValue
+    }
+
+    func setMangaReaderMobileDataPreloadImageCount(_ value: Int) async throws {
+        guard let preference = ImagePreloadCountPreference(rawValue: value) else { return }
+        try await set(preference, for: AppPreferenceCatalog.mobileDataPreloadImageCount)
     }
 }
 

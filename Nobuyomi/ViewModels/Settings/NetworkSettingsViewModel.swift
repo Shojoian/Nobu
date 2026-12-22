@@ -6,6 +6,7 @@ final class NetworkSettingsViewModel: ObservableObject {
     @Published private(set) var wifiOnlyUpdates: Bool
     @Published private(set) var downloadMode: NetworkDownloadMode
     @Published private(set) var preloadImageCount: ImagePreloadCountPreference
+    @Published private(set) var mobileDataPreloadImageCount: ImagePreloadCountPreference
     @Published private(set) var adjacentPrefetch: AdjacentChapterPrefetchPreference
     @Published private(set) var novelPrefetch: Bool
     @Published private(set) var isClearingSiteData = false
@@ -20,11 +21,13 @@ final class NetworkSettingsViewModel: ObservableObject {
         wifiOnlyUpdates = settingsStore.wifiOnlyUpdates
         downloadMode = settingsStore.networkDownloadMode
         preloadImageCount = settingsStore.preloadImageCount
+        mobileDataPreloadImageCount = settingsStore.mobileDataPreloadImageCount
         adjacentPrefetch = settingsStore.adjacentChapterPrefetchCount
         novelPrefetch = settingsStore.novelPrefetchChapters
         settingsStore.$wifiOnlyUpdates.sink { [weak self] in self?.wifiOnlyUpdates = $0 }.store(in: &cancellables)
         settingsStore.$networkDownloadMode.sink { [weak self] in self?.downloadMode = $0 }.store(in: &cancellables)
         settingsStore.$preloadImageCount.sink { [weak self] in self?.preloadImageCount = $0 }.store(in: &cancellables)
+        settingsStore.$mobileDataPreloadImageCount.sink { [weak self] in self?.mobileDataPreloadImageCount = $0 }.store(in: &cancellables)
         settingsStore.$adjacentChapterPrefetchCount.sink { [weak self] in self?.adjacentPrefetch = $0 }.store(in: &cancellables)
         settingsStore.networkPolicy.changes.sink { @Sendable [weak self] in
             Task { @MainActor in self?.objectWillChange.send() }
@@ -40,6 +43,9 @@ final class NetworkSettingsViewModel: ObservableObject {
     func setWifiOnlyUpdates(_ value: Bool) async { await save { try await self.settingsStore.set(value, for: AppPreferenceCatalog.wifiOnlyUpdates) } }
     func setDownloadMode(_ value: NetworkDownloadMode) async { await save { try await self.settingsStore.set(value, for: AppPreferenceCatalog.networkDownloadMode) } }
     func setPreload(_ value: ImagePreloadCountPreference) async { await save { try await self.settingsStore.set(value, for: AppPreferenceCatalog.preloadImageCount) } }
+    func setMobileDataPreload(_ value: ImagePreloadCountPreference) async {
+        await save { try await self.settingsStore.set(value, for: AppPreferenceCatalog.mobileDataPreloadImageCount) }
+    }
     func setAdjacent(_ value: AdjacentChapterPrefetchPreference) async { await save { try await self.settingsStore.set(value, for: AppPreferenceCatalog.adjacentChapterPrefetchCount) } }
     func setNovelPrefetch(_ value: Bool) async { await save { try await self.settingsStore.set(value, for: AppPreferenceCatalog.novelPrefetchChapters) } }
     func resetNetworkPreferences() async { await save { try await self.settingsStore.resetNetworkPreferences() } }
