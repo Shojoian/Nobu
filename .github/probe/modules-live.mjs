@@ -13,7 +13,17 @@ const repos = settings.filter((l) => l.startsWith('repo=')).map((l) => l.slice(5
 const perFile = Number((settings.find((l) => l.startsWith('perfile=')) || 'perfile=3').slice(8));
 
 const UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1';
-const fetchImpl = (url, init = {}) => fetch(url, { ...init, signal: AbortSignal.timeout(40000) });
+// While `capture` is a list, every answer is noted in it (for the diagnosis pass below).
+let capture = null;
+const fetchImpl = async (url, init = {}) => {
+  const response = await fetch(url, { ...init, signal: AbortSignal.timeout(40000) });
+  if (capture) {
+    const text = await response.clone().text().catch(() => '');
+    const title = (/<title[^>]*>([^<]*)/i.exec(text) || [])[1] || '';
+    capture.push(`${init.method || 'GET'} ${String(url).slice(0, 120)} -> ${response.status} ${response.headers.get('content-type') || ''} ${text.length}b${title ? ` "${title.trim().slice(0, 60)}"` : ''} ${title ? '' : JSON.stringify(text.slice(0, 80))}`);
+  }
+  return response;
+};
 const rt = await createRuntime({ dataDir: fs.mkdtempSync(path.join(os.tmpdir(), 'modules-live-')), fetchImpl, logs: [] });
 await rt.call('setUserAgent', { userAgent: UA });
 
@@ -104,6 +114,23 @@ await Promise.all(Array.from({ length: 6 }, async () => {
   }
 }));
 results.sort((a, b) => a.ext.name.localeCompare(b.ext.name));
+
+// Diagnosis: run again, one at a time, each step that found nothing or failed inside the source,
+// and keep what the sites answered.
+const diagnoses = [];
+for (const { ext, steps } of results) {
+  const empty = steps.find((s) => s.ok && /^0 /.test(s.note || ''));
+  const broken = steps.find((s) => !s.ok && /Runtime Error|RangeError|FormatException|Cast failed/.test(s.error || ''));
+  const target = broken || empty;
+  if (!target || !['popular', 'search', 'pages', 'videos', 'chapters', 'episodes'].includes(target.name)) continue;
+  capture = [];
+  const id = ext.packageName;
+  const params = { source: id, page: '1', query: 'love' };
+  if (['pages', 'videos'].includes(target.name)) continue; // Needs the chapter; the requests of the first pass are enough.
+  const again = await rt.raw(target.name, params, 60000);
+  diagnoses.push(`### ${ext.name}: ${target.name}\n\n${again.error ? `Error: ${short(again.error)}` : `Answer: ${short(JSON.stringify(again.result))}`}\n\n\`\`\`\n${capture.join('\n')}\n\`\`\``);
+  capture = null;
+}
 for (const { repoUrl, ext, steps } of results) {
   total++;
   const last = steps[steps.length - 1];
@@ -116,3 +143,4 @@ for (const { repoUrl, ext, steps } of results) {
 }
 console.log(`${full} of ${total} sources went all the way (install to pages, text or videos).\n`);
 console.log(lines.join('\n'));
+if (diagnoses.length) console.log(`\n## What the sites answered\n\n${diagnoses.join('\n\n')}`);
