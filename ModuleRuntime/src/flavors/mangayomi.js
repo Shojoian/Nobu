@@ -440,7 +440,11 @@ export function load({ record, code, storePath, scope }) {
     },
 
     webUrl(params) { return absolute(params.url); },
-    imageRequest(params) { return convert.imageRequest(params.url, params.imageUrl); },
+    imageRequest(params) {
+      // Mangayomi loads page images with the source's own headers (often a Referer the image host checks).
+      const request = convert.imageRequest(params.url, params.imageUrl);
+      return { url: request.url, headers: { ...headers(request.url), ...request.headers } };
+    },
     coverRequest(url) { return { url: absolute(url), headers: headers(url) }; },
   };
 }

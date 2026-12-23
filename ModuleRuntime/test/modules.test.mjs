@@ -101,6 +101,8 @@ test('Mangayomi Dart sources: install, browse, search with filters, details, cha
 
   const pages = await rt.call('pages', { source: source.id, url: '/title/one/1' });
   assert.deepEqual(pages.map((p) => p.imageUrl), ['https://site.example/pages/1.jpg', 'https://site.example/pages/2.jpg']);
+  const image = await rt.call('imageRequest', { source: source.id, url: pages[0].url, imageUrl: pages[0].imageUrl });
+  assert.equal(image.headers.Referer, 'https://site.example', 'images carry the source headers');
   const [hoster] = await rt.call('videos', { source: source.id, url: '/watch/one' });
   assert.deepEqual(hoster.videos.map((v) => v.quality), ['1080p'], 'magnet links are left out');
 
