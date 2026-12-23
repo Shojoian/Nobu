@@ -346,6 +346,8 @@ private struct DurableApplicationView: View {
             // The accent color picked in Settings > Appearance.
             .tint(Color.nobuAccent)
             .onOpenURL { url in
+                // A tap on the downloads Live Activity.
+                if DownloadActivity.open(url) { return }
                 appScope.router.handleRepositoryDeepLink(url)
             }
             .sheet(item: $launchScreen, onDismiss: { LaunchNotes.markSeen(AppVersion.marketing) }) { screen in
@@ -355,6 +357,8 @@ private struct DurableApplicationView: View {
                 chooseLaunchScreen()
                 LocalLibrary.prepare()
                 ExtensionDownloads.shared.deleteFinished()
+                // Download progress on the Lock Screen and in the Dynamic Island.
+                DownloadActivity.shared.start()
                 Task { await Self.extensionUpkeep() }
                 await trackerCredentialLifecycle.appDidLaunch()
                 #if DEBUG

@@ -41,6 +41,15 @@ Rule sheet: how much space stored downloads use. The placeholder is a size such 
 /* Discord status: library size */
 "%lld Series in %lld Categories" = "%1$lld Series in %2$lld Categories";
 
+/* Downloads Live Activity, once the queue is done: how many downloaded. */
+"%lld downloaded" = "%lld downloaded";
+
+/* Downloads Live Activity, once the queue is done. */
+"%lld downloaded, %lld failed" = "%1$lld downloaded, %2$lld failed";
+
+/* Downloads Live Activity: the chapter or episode downloading, out of how many are in the queue. */
+"%lld of %lld" = "%1$lld of %2$lld";
+
 /* Automatic downloads review: a chapter whose position is unclear */
 "A chapter Kura can't place in the reading order." = "A chapter Kura can't place in the reading order.";
 
@@ -675,6 +684,8 @@ Storage settings: open the editor for custom download presets, such as Next 3 Ch
 /* Backup restore report: the component holding the user's custom download presets. */
 "Download presets" = "Download presets";
 
+"Download progress shows on the Lock Screen and in the Dynamic Island while chapters and episodes download." = "Download progress shows on the Lock Screen and in the Dynamic Island while chapters and episodes download.";
+
 /* Storage settings failed to read offline inventory totals */
 "Download storage couldn't be measured. Try opening Storage again." = "Download storage couldn't be measured. Try opening Storage again.";
 
@@ -722,8 +733,13 @@ Storage settings offline downloads section */
 /* Footer under the Download all editions choice. */
 "Downloads every upload, including several translations of the same chapter." = "Downloads every upload, including several translations of the same chapter.";
 
+"Downloads finished" = "Downloads finished";
+
 /* Library: a series was removed from the Library, but its saved chapters could not be deleted. */
 "Downloads not deleted" = "Downloads not deleted";
+
+/* Downloads Live Activity: the queue ended with nothing downloaded. */
+"Downloads stopped" = "Downloads stopped";
 
 /* Downloads storage usage when free space could not be read */
 "Downloads use %@" = "Downloads use %@";
@@ -2189,6 +2205,8 @@ Downloads queue: retry a failed or paused job */
 
 "Show more" = "Show more";
 
+"Show on Lock Screen" = "Show on Lock Screen";
+
 "Show the list picker when saving a new series." = "Show the list picker when saving a new series.";
 
 /* Notice above a saved series shown from this device's saved copy because its source is not installed, is incompatible, or failed to load. The details refresh once the source works again. */
@@ -3079,6 +3097,9 @@ Rule sheet: the space automatic downloads may fill. The placeholder is a size su
 /* Chapter download status
 Effective network policy refusal */
 "Waiting for a connection" = "Waiting for a connection";
+
+/* Downloads Live Activity: no network that downloads may use. */
+"Waiting for a network" = "Waiting for a network";
 
 /* A request is waiting until the network path is known. */
 "Waiting for a network connection." = "Waiting for a network connection.";
