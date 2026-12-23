@@ -1,16 +1,19 @@
 // Adapted from Mangayomi (lib/eval/model/m_bridge.dart, Apache License 2.0,
 // https://github.com/mangayomi-forked/mangayomi-f). Changes: the built-in video
-// host readers, toasts and Flutter parts are gone; unpacking and AES run on the
+// host readers, toasts and Flutter parts are gone, and AES runs on the
 // JavaScript helpers of Kura's module runtime (see ../host.dart).
 import 'dart:convert';
 
 import 'package:html/dom.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart';
+import 'package:js_packer/js_packer.dart';
 import 'package:xpath_selector_html_parser/xpath_selector_html_parser.dart';
 
 import '../host.dart';
+import '../util/deobfuscator.dart';
 import '../util/http_response_extensions.dart';
+import '../util/js_unpacker.dart';
 import '../util/manga_status.dart';
 import '../util/reg_exp_matcher.dart';
 import '../util/string_extensions.dart';
@@ -108,11 +111,23 @@ class MBridge {
   ///Unpack a JS code
 
   ///Unpack a JS code
-  static String? unpackJs(String code) => hostSync('unpackJs', [code]) as String? ?? '';
+  static String? unpackJs(String code) {
+    try {
+      final jsPacker = JSPacker(code);
+      return jsPacker.unpack() ?? "";
+    } catch (_) {
+      return "";
+    }
+  }
 
   ///Unpack a JS code
-  static String? unpackJsAndCombine(String code) =>
-      hostSync('unpackJsAndCombine', [code]) as String? ?? '';
+  static String? unpackJsAndCombine(String code) {
+    try {
+      return JsUnpacker.unpackAndCombine(code) ?? "";
+    } catch (_) {
+      return "";
+    }
+  }
 
   ///GetMapValue
   static String getMapValue(String source, String attr, bool encode) {
@@ -553,8 +568,9 @@ class MBridge {
     return DateTime.now().millisecondsSinceEpoch.toString();
   }
 
-  static String deobfuscateJsPassword(String inputString) =>
-      hostSync('deobfuscateJsPassword', [inputString]) as String? ?? inputString;
+  static String deobfuscateJsPassword(String inputString) {
+    return Deobfuscator.deobfuscateJsPassword(inputString);
+  }
 
   static String encryptAESCryptoJS(String plainText, String passphrase) =>
       hostSync('encryptAESCryptoJS', [plainText, passphrase]) as String? ?? '';
