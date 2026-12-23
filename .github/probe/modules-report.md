@@ -1,6 +1,6 @@
 # Modules live test
 
-Branch: feature/paperback-mangayomi at 99716bc, Wed Dec 23 11:47:58 UTC 2026
+Branch: feature/paperback-mangayomi at 55c767c, Wed Dec 23 11:58:17 UTC 2026
 
 3 of 52 sources went all the way (install to pages, text or videos).
 
@@ -12,7 +12,7 @@ Branch: feature/paperback-mangayomi at 99716bc, Wed Dec 23 11:47:58 UTC 2026
 | Anime-Sama (Dart) | raw.githubusercontent.com/mangayomi-forked/mangayomi-extensions/main | up to popular | install ok; popular ok (0 titles); search FAILED: Runtime Error: Cast failed with 'as' : the value does not match the target type (List) |
 | AnimePahe (Dart) | raw.githubusercontent.com/mangayomi-forked/mangayomi-extensions/main | up to install | install ok; popular FAILED: The site asks for a browser check first.; search FAILED: The site asks for a browser check first. |
 | AnimeSaturn (Dart) | raw.githubusercontent.com/mangayomi-forked/mangayomi-extensions/main | up to search | install ok; popular ok (0 titles); search ok (0 for "love") |
-| AnimesUltra (Dart) | raw.githubusercontent.com/mangayomi-forked/mangayomi-extensions/main | up to search | install ok; popular FAILED: Network request failed: other side closed; search ok (0 for "love") |
+| AnimesUltra (Dart) | raw.githubusercontent.com/mangayomi-forked/mangayomi-extensions/main | up to search | install ok; popular ok (0 titles); search ok (0 for "love") |
 | AnimesVision (Dart) | raw.githubusercontent.com/mangayomi-forked/mangayomi-extensions/main | up to install | install ok; popular FAILED: Network request failed: unable to get local issuer certificate; search FAILED: Network request failed: unable to get local issuer certificate |
 | AnimeToast (Dart) | raw.githubusercontent.com/mangayomi-forked/mangayomi-extensions/main | up to install | install ok; popular FAILED: The site asks for a browser check first.; search FAILED: The site asks for a browser check first. |
 | AnimeWorld India (Dart) | raw.githubusercontent.com/mangayomi-forked/mangayomi-extensions/main | up to install | install ok; popular FAILED: Network request failed: Connect Timeout Error (attempted address: anime-world.in:443, timeout: 10000ms); search FAILED: Network request failed: Connect Timeout Error (attempted address: anime-world.in:443, timeout: 10000ms) |
@@ -39,7 +39,7 @@ Branch: feature/paperback-mangayomi at 99716bc, Wed Dec 23 11:47:58 UTC 2026
 | Lelmanga (Dart) | raw.githubusercontent.com/mangayomi-forked/mangayomi-extensions/main | up to install | install ok; popular FAILED: The site asks for a browser check first.; search FAILED: The site asks for a browser check first. |
 | Mangabat (Dart) | raw.githubusercontent.com/mangayomi-forked/mangayomi-extensions/main | up to chapters | install ok; popular ok (0 titles); search ok (20 for "love"); details ok; chapters ok (0) |
 | MangaDex (paperback) | thenetsky.github.io/community-extensions/0.8 | up to search | install ok; popular FAILED: Unexpected token 'B', "Bot challe"... is not valid JSON; search ok (0 for "love") |
-| MangaHere (Dart) | raw.githubusercontent.com/mangayomi-forked/mangayomi-extensions/main | up to pages | install ok; popular ok (70 titles); search ok (12 for "Onepunch-Man"); details ok; chapters ok (425); pages ok (20 pages); image FAILED: HTTP 403 text/html; charset=UTF-8 |
+| MangaHere (Dart) | raw.githubusercontent.com/mangayomi-forked/mangayomi-extensions/main | up to chapters | install ok; popular ok (70 titles); search ok (12 for "Onepunch-Man"); details ok; chapters ok (425); pages FAILED: Runtime Error: Native error during bridged method call 'substring' on String: RangeError (end): Invalid value: Not in inclusive range 9..106 |
 | Mangakakalot (Dart) | raw.githubusercontent.com/mangayomi-forked/mangayomi-extensions/main | up to install | install ok; popular FAILED: The site asks for a browser check first.; search FAILED: The site asks for a browser check first. |
 | Manganato (Dart) | raw.githubusercontent.com/mangayomi-forked/mangayomi-extensions/main | up to install | install ok; popular FAILED: The site asks for a browser check first.; search FAILED: The site asks for a browser check first. |
 | MangaPark (Dart) | raw.githubusercontent.com/mangayomi-forked/mangayomi-extensions/main | up to nothing | install FAILED: SourceCodeException: Parsing errors: Line 12, Column 42: Can't have modifier 'final' here. |
@@ -66,7 +66,7 @@ Branch: feature/paperback-mangayomi at 99716bc, Wed Dec 23 11:47:58 UTC 2026
 Answer: {"entries":[],"hasNextPage":false}
 
 ```
-GET https://9animetv.to/filter?sort=all&page=1 -> 522 text/html; charset=UTF-8 7222b "9animetv.to | 522: Connection timed out" 
+GET https://9animetv.to/filter?sort=all&page=1 -> 522 text/html; charset=UTF-8 7221b "9animetv.to | 522: Connection timed out" 
 ```
 
 ### Anime-Sama: search
@@ -82,15 +82,15 @@ Error: Runtime Error: Cast failed with 'as' : the value does not match the targe
 Answer: {"entries":[],"hasNextPage":false}
 
 ```
-GET https://www.animesaturn.cx/animeincorso?page=1 -> 403 text/html; charset=UTF-8 7144b "Access denied | www.animesaturn.cx used Cloudflare to restri" 
+GET https://www.animesaturn.cx/animeincorso?page=1 -> 403 text/html; charset=UTF-8 7143b "Access denied | www.animesaturn.cx used Cloudflare to restri" 
 ```
 
-### AnimesUltra: search
+### AnimesUltra: popular
 
 Answer: {"entries":[],"hasNextPage":false}
 
 ```
-GET https://w2.animesultra.net/index.php?do=search&subaction=search&story=love -> 200 text/html; charset=utf-8 527b "Loading..." 
+GET https://w2.animesultra.net -> 200 text/html; charset=utf-8 480b "Loading..." 
 ```
 
 ### AniZone: popular
@@ -130,7 +130,7 @@ Error: Runtime Error: Too many positional arguments. Expected at most 0, got 1.
 Answer: {"entries":[],"hasNextPage":false}
 
 ```
-GET https://hianime.to/most-popular?page=1 -> 522 text/html; charset=UTF-8 7216b "hianime.to | 522: Connection timed out" 
+GET https://hianime.to/most-popular?page=1 -> 522 text/html; charset=UTF-8 7215b "hianime.to | 522: Connection timed out" 
 ```
 
 ### Kaido.to: popular
@@ -138,7 +138,7 @@ GET https://hianime.to/most-popular?page=1 -> 522 text/html; charset=UTF-8 7216b
 Answer: {"entries":[],"hasNextPage":false}
 
 ```
-GET https://kaido.to/most-popular?page=1 -> 522 text/html; charset=UTF-8 7204b "kaido.to | 522: Connection timed out" 
+GET https://kaido.to/most-popular?page=1 -> 522 text/html; charset=UTF-8 7203b "kaido.to | 522: Connection timed out" 
 ```
 
 ### Komga: popular
@@ -194,7 +194,7 @@ GET https://nimegami.id/page/1 -> 404 text/html; charset=utf-8 38737b "Nimegami 
 Answer: {"entries":[],"hasNextPage":false}
 
 ```
-GET https://www.okanime.xyz -> 525 text/html; charset=UTF-8 7744b "okanime.xyz | 525: SSL handshake failed" 
+GET https://www.okanime.xyz -> 525 text/html; charset=UTF-8 7743b "okanime.xyz | 525: SSL handshake failed" 
 ```
 
 ### OtakuDesu: popular
@@ -202,7 +202,7 @@ GET https://www.okanime.xyz -> 525 text/html; charset=UTF-8 7744b "okanime.xyz |
 Answer: {"entries":[],"hasNextPage":false}
 
 ```
-GET https://otakudesu.cloud/complete-anime/page/1 -> 523 text/html; charset=UTF-8 7196b "otakudesu.cloud | 523: Origin is unreachable" 
+GET https://otakudesu.cloud/complete-anime/page/1 -> 523 text/html; charset=UTF-8 7195b "otakudesu.cloud | 523: Origin is unreachable" 
 ```
 
 ### OtakuFr: popular
@@ -210,7 +210,7 @@ GET https://otakudesu.cloud/complete-anime/page/1 -> 523 text/html; charset=UTF-
 Answer: {"entries":[],"hasNextPage":false}
 
 ```
-GET https://otakufr.cc/en-cours/page/1 -> 522 text/html; charset=UTF-8 7216b "otakufr.cc | 522: Connection timed out" 
+GET https://otakufr.cc/en-cours/page/1 -> 522 text/html; charset=UTF-8 7215b "otakufr.cc | 522: Connection timed out" 
 ```
 
 ### SFlix: popular
@@ -218,7 +218,7 @@ GET https://otakufr.cc/en-cours/page/1 -> 522 text/html; charset=UTF-8 7216b "ot
 Answer: {"entries":[],"hasNextPage":false}
 
 ```
-GET https://sflix.to/movie?page=1 -> 522 text/html; charset=UTF-8 7204b "sflix.to | 522: Connection timed out" 
+GET https://sflix.to/movie?page=1 -> 522 text/html; charset=UTF-8 7203b "sflix.to | 522: Connection timed out" 
 ```
 
 ### Vumeto: popular
