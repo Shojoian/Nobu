@@ -87,11 +87,21 @@ nonisolated struct NetworkRequestAuthority: Sendable {
     }
 
     /// The image-specific limit is the pure policy's effective preload projection, not another settings check.
+    /// A preloaded image may use an expensive path when the person chose a mobile data preload amount; every other
+    /// refusal stands.
     func checkImageAdmission() throws {
-        try check()
-        guard intent == .speculativePrefetch else { return }
+        guard intent == .speculativePrefetch else {
+            try check()
+            return
+        }
         let policy = contexts.policy
-        guard policy.projection(path: policy.observedPath ?? .unknown).imagePreloadCount > 0 else {
+        let preloads = policy.projection(path: policy.observedPath ?? .unknown).imagePreloadCount > 0
+        do {
+            try check()
+        } catch HostNetworkPolicyOutcome.deferred(.expensivePath) where preloads {
+            // Admitted by the mobile data preload amount.
+        }
+        guard preloads else {
             throw HostNetworkPolicyOutcome.deferred(.policyChanged)
         }
     }

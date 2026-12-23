@@ -122,6 +122,7 @@ nonisolated final class NetworkPolicyCenter: @unchecked Sendable {
             guard newConfiguration != previous else { return (nil, false) }
             configuration = newConfiguration
             if newConfiguration.preloadImageCount != previous.preloadImageCount
+                || newConfiguration.mobileDataPreloadImageCount != previous.mobileDataPreloadImageCount
                 || newConfiguration.adjacentChapterPrefetch != previous.adjacentChapterPrefetch
                 || newConfiguration.novelPrefetchChapters != previous.novelPrefetchChapters {
                 currentSpeculativeRevision += 1

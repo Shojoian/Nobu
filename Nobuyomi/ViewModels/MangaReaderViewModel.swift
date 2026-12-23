@@ -30,6 +30,7 @@ final class MangaReaderViewModel: ObservableObject {
     var pageShapes: [CGFloat] = []
     var pageShapeDecided = false
     @Published private(set) var preloadImageCount: Int
+    @Published private(set) var mobileDataPreloadImageCount: Int
     @Published private(set) var groupSwitchConsent: ReaderGroupSwitchConsent<Manga.Chapter>?
     var askBeforeSwitchingGroups: Bool { dependencies.settings.askBeforeSwitchingGroups }
 
@@ -151,6 +152,7 @@ final class MangaReaderViewModel: ObservableObject {
         imagePrefetcher = dependencies.makeImagePrefetcher(pluginID)
         imageSession = imagePrefetcher.imageSession
         preloadImageCount = dependencies.settings.mangaReaderPreloadImageCount
+        mobileDataPreloadImageCount = dependencies.settings.mangaReaderMobileDataPreloadImageCount
         mediaIdentity = MediaIdentity(pluginId: pluginID, canonicalMediaId: entry.key, mediaKind: entry.kind)
         overrideViewer = dependencies.progress.savedViewer(media: mediaIdentity) ?? .Default
         publishContinuousSnapshot()
@@ -411,11 +413,36 @@ final class MangaReaderViewModel: ObservableObject {
         settingsWriteTask = task
     }
 
+    /// Stores the mobile data preload amount, then re-plans the window, which may now be open on this path.
+    func setMobileDataPreloadImageCount(_ value: Int) {
+        guard ImagePreloadCountPreference(rawValue: value) != nil else { return }
+        mobileDataPreloadImageCount = value
+        let settings = dependencies.settings
+        let session = sessionID
+        let preceding = settingsWriteTask
+        let task = Task { @MainActor [weak self, settings] in
+            await preceding?.value
+            guard let self, self.isActive, self.sessionID == session,
+                  !Task.isCancelled else { return }
+            do {
+                try await settings.setMangaReaderMobileDataPreloadImageCount(value)
+            } catch {
+                // Like the other reader settings, a failed write keeps the stored value without an alert.
+            }
+            guard self.isActive, self.sessionID == session,
+                  !Task.isCancelled else { return }
+            self.reconcileCurrentImagePrefetch()
+        }
+        settingsWriteTask = task
+    }
+
     /// Reconciles the speculative image window with the committed setting and current visible position.
     func reconcileCurrentImagePrefetch() {
         guard isActive, presentationMode.isLive else { return }
         let configuredCount = dependencies.settings.mangaReaderPreloadImageCount
         if preloadImageCount != configuredCount { preloadImageCount = configuredCount }
+        let mobileDataCount = dependencies.settings.mangaReaderMobileDataPreloadImageCount
+        if mobileDataPreloadImageCount != mobileDataCount { mobileDataPreloadImageCount = mobileDataCount }
         guard loadPhase == .content else {
             imagePrefetcher.stopPrefetching()
             return

@@ -1,3 +1,6 @@
 [submodule "ExtensionHost/vendor/suwayomi"]
 	path = ExtensionHost/vendor/suwayomi
 	url = https://github.com/Suwayomi/Suwayomi-Server.git
+[submodule "ExtensionHost/vendor/cloudstream"]
+	path = ExtensionHost/vendor/cloudstream
+	url = https://github.com/recloudstream/cloudstream.git

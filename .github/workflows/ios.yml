@@ -329,10 +329,12 @@ jobs:
           # app looks up JNI_CreateJavaVM; the VM looks up its natives), so they mustn't be stripped.
           s="$jvm/static"
           {
-            # Every static library the runtime ships: the VM, the JDK's natives and libffi.
-            printf 'OTHER_LDFLAGS = $(inherited)'
+            # Every static library the runtime ships: the VM, the JDK's natives and libffi. Only the
+            # app links them (WRAPPER_EXTENSION is "app"), not the widget extension (".appex").
+            printf 'KURA_RUNTIME_LDFLAGS_app ='
             for f in "$s"/*.a; do printf ' -force_load %s' "$f"; done
             printf ' -Wl,-export_dynamic -lz -lc++ -framework Security -framework SystemConfiguration -framework JavaScriptCore\n'
+            echo 'OTHER_LDFLAGS = $(inherited) $(KURA_RUNTIME_LDFLAGS_$(WRAPPER_EXTENSION))'
             echo 'STRIP_STYLE = non-global'
             echo 'DEAD_CODE_STRIPPING = NO'
           } > "$RUNNER_TEMP/runtime.xcconfig"

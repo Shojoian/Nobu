@@ -15,9 +15,10 @@ import * as mangayomi from './flavors/mangayomi.js';
 import * as lnreader from './flavors/lnreader.js';
 import * as sora from './flavors/sora.js';
 import * as seanime from './flavors/seanime.js';
+import * as paperback from './flavors/paperback.js';
 
-export const FLAVORS = { mangayomi, lnreader, sora, seanime };
-const LABELS = { mangayomi: 'JavaScript sources', lnreader: 'Novel plugins', sora: 'Modules', seanime: 'Providers' };
+export const FLAVORS = { mangayomi, lnreader, sora, seanime, paperback };
+const LABELS = { mangayomi: 'Mangayomi sources', lnreader: 'Novel plugins', sora: 'Modules', seanime: 'Providers', paperback: 'Paperback extensions' };
 const PREFIX = 'js:';
 
 export class ModuleError extends Error {
@@ -51,16 +52,25 @@ export class Manager {
 
   /** The modules a repository address lists, or a ModuleError when it isn't a module repository. */
   async repo(url) {
-    const text = await this.download(url);
-    let data;
+    let data = null;
+    let from = url;
+    let failure = null;
     try {
-      data = JSON.parse(text.replace(/^﻿/, ''));
-    } catch {
-      throw new ModuleError("This address isn't a module repository.", 'NotModuleRepository', url);
+      ({ data, from } = await this.repoData(url));
+    } catch (error) {
+      failure = error;
     }
-    const flavor = Object.keys(FLAVORS).find((name) => FLAVORS[name].isIndex(data));
+    let flavor = Object.keys(FLAVORS).find((name) => FLAVORS[name].isIndex(data));
+    // A Paperback repository is often given by its folder; its list is versioning.json there.
+    if (!flavor && !/\.json(?:[?#]|$)/i.test(url)) {
+      try {
+        ({ data, from } = await this.repoData(`${paperback.repositoryBase(url)}/versioning.json`));
+        flavor = paperback.isIndex(data) ? 'paperback' : null;
+      } catch { /* not one either */ }
+    }
+    if (!flavor && failure) throw failure;
     if (!flavor) throw new ModuleError("This address isn't a module repository.", 'NotModuleRepository', url);
-    const entries = FLAVORS[flavor].fromIndex(data, url).map((entry) => ({ ...entry, repoUrl: url }));
+    const entries = FLAVORS[flavor].fromIndex(data, from).map((entry) => ({ ...entry, repoUrl: url }));
     this.repos.set(url, entries);
     let host = url;
     try { host = new URL(url).host; } catch { /* the address as it is */ }
@@ -71,6 +81,16 @@ export class Manager {
       signingKey: null,
       extensions: entries.map((entry) => this.repoExtension(entry)),
     };
+  }
+
+  /** A repository address's JSON, or null when it isn't JSON. */
+  async repoData(url) {
+    const text = await this.download(url);
+    try {
+      return { data: JSON.parse(text.replace(/^\uFEFF/, '')), from: url };
+    } catch {
+      return { data: null, from: url };
+    }
   }
 
   repoExtension(entry) {

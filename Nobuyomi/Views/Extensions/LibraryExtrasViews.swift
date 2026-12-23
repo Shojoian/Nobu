@@ -332,6 +332,7 @@ struct StatisticsView: View {
             } footer: {
                 Text("Counted from version 0.6.0 on. The chart shows minutes a day over the last two weeks.")
             }
+            ReadingGoalSection()
             Section("Downloads") {
                 LabeledContent("Items", value: downloads.completed.count.formatted())
                 LabeledContent("Space", value: ByteCountFormatter.string(fromByteCount: downloads.totalBytes, countStyle: .file))

@@ -19,6 +19,8 @@ data class SourceDto(
     val headers: Map<String, String> = emptyMap(),
     /** Its chapters are text ([HostApi]'s `text`), not images. */
     val novel: Boolean = false,
+    /** It has no popular or latest list, only search (a CloudStream provider without a home page). */
+    val searchOnly: Boolean = false,
 )
 
 /** A manga or anime as listed in browse/search. `url` is the source-relative key used in later calls. */

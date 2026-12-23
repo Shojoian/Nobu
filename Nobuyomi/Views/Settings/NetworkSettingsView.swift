@@ -25,6 +25,11 @@ struct NetworkSettingsView: View {
                 )) {
                     ForEach(ImagePreloadCountPreference.allCases, id: \.self) { count in Text(count.localizedTitle).tag(count) }
                 }
+                Picker(String(localized: "Image Preload on Mobile Data", comment: "Number of reader images preloaded on cellular or a hotspot"), selection: Binding(
+                    get: { viewModel.mobileDataPreloadImageCount }, set: { value in Task { await viewModel.setMobileDataPreload(value) } }
+                )) {
+                    ForEach(ImagePreloadCountPreference.allCases, id: \.self) { count in Text(count.localizedTitle).tag(count) }
+                }
                 Picker(String(localized: "Adjacent Chapters", comment: "Number of neighbor manga chapter manifests to prefetch"), selection: Binding(
                     get: { viewModel.adjacentPrefetch }, set: { value in Task { await viewModel.setAdjacent(value) } }
                 )) {
@@ -34,6 +39,13 @@ struct NetworkSettingsView: View {
                     get: { viewModel.novelPrefetch }, set: { value in Task { await viewModel.setNovelPrefetch(value) } }
                 ))
                 Text(viewModel.effective.speculative.localizedReason).font(.footnote).foregroundStyle(.secondary)
+                if viewModel.effective.speculative == .wait(.meteredNetwork), viewModel.effective.imagePreloadCount > 0 {
+                    Text(
+                        "Images preload on mobile data. Neighbor chapters wait for Wi-Fi.",
+                        comment: "Footnote: the mobile data image preload is on, other prefetching waits for an unmetered network"
+                    )
+                    .font(.footnote).foregroundStyle(.secondary)
+                }
                 if viewModel.effective.adjacentHeldByPreload {
                     Text("Adjacent prefetch is off while Image Preload is off.", comment: "Explains effective restriction without changing configured adjacent amount")
                 }

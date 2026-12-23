@@ -113,21 +113,23 @@ nonisolated struct AidokuMangaPage: Sendable {
     }
 }
 
-/// One page of a chapter. Only image addresses are read here: pages drawn by the source (a canvas),
-/// text pages and pages inside a zip are left out.
+/// One page of a chapter: an image address, or a novel's text (Markdown). Pages drawn by the source
+/// (a canvas) and pages inside a zip are left out.
 nonisolated struct AidokuPage: Sendable {
     let url: String?
     let context: [String: String]?
+    var text: String?
 
     static func decode(_ reader: inout PostcardReader) throws -> AidokuPage {
         var url: String?
         var context: [String: String]?
+        var text: String?
         switch try reader.varint() {
         case 0:
             url = try reader.string()
             context = try reader.optional { try $0.map() }
         case 1:
-            _ = try reader.string()
+            text = try reader.string()
         case 2:
             _ = try reader.int()
         case 3:
@@ -139,7 +141,7 @@ nonisolated struct AidokuPage: Sendable {
         _ = try reader.optional { try $0.string() } // thumbnail
         _ = try reader.bool() // has_description
         _ = try reader.optional { try $0.string() } // description
-        return AidokuPage(url: url, context: context)
+        return AidokuPage(url: url, context: context, text: text)
     }
 }
 

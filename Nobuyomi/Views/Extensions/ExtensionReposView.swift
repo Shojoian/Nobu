@@ -4,8 +4,11 @@ import UniformTypeIdentifiers
 /// The files Install from a File takes: Android extension packages.
 enum ExtensionFileTypes {
     static var allowed: [UTType] {
-        // Android extensions, and Aidoku sources.
-        [UTType(filenameExtension: "apk"), UTType("com.android.package-archive"), UTType(filenameExtension: "aix")].compactMap { $0 }
+        // Android extensions, Aidoku sources and CloudStream extensions.
+        [
+            UTType(filenameExtension: "apk"), UTType("com.android.package-archive"),
+            UTType(filenameExtension: "aix"), UTType(filenameExtension: "cs3")
+        ].compactMap { $0 }
     }
 }
 

@@ -32,6 +32,37 @@ jobs:
       - name: Check project files for a development team ID
         run: .github/scripts/check_development_team.sh
 
+  module-runtime:
+    name: Module runtime
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - uses: dart-lang/setup-dart@v1
+        with:
+          sdk: 3.14.5
+
+      - name: Install the runtime's libraries
+        working-directory: ModuleRuntime
+        run: npm ci
+
+      - name: Rebuild the runtime and check the app's copies are current
+        run: |
+          (cd ModuleRuntime && npm run build)
+          (cd ModuleRuntime/dart && node build.mjs)
+          git diff --stat --exit-code -- Nobuyomi/ExtensionRuntime/ModuleRuntime.js.txt Nobuyomi/ExtensionRuntime/MangayomiDart.js.txt
+
+      - name: Test the runtime as the app runs it
+        working-directory: ModuleRuntime
+        run: NOBU_BUNDLE=../Nobuyomi/ExtensionRuntime/ModuleRuntime.js.txt npm test
+
   build-and-test:
     name: Build and unit test
     runs-on: macos-26

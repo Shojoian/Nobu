@@ -67,7 +67,7 @@ nonisolated private final class PluginImageCacheDelegate: ImagePipelineDelegate,
         self.sourceMemory = sourceMemory
         self.diagnostics = diagnostics
         if let epoch, PluginImageCacheEpoch.isValidEpoch(epoch) {
-            pluginMemory = ImageCache()
+            pluginMemory = ImageCache(costLimit: PluginImagePipelineController.memoryBudget())
             pluginDisk = dataCache.map { PluginEpochDataCache(underlying: $0, epoch: epoch) }
         } else {
             // Missing/corrupt metadata must never select an old or unpartitioned plugin cache.
@@ -116,9 +116,18 @@ nonisolated final class PluginImagePipelineController: @unchecked Sendable {
 
     /// A fresh bounded source cache that admits any single image smaller than its total budget.
     static func makeSourceMemoryCache() -> ImageCache {
-        let cache = ImageCache()
+        let cache = ImageCache(costLimit: memoryBudget())
         cache.entryCostLimit = 1.0
         return cache
+    }
+
+    /// How many bytes of decoded images one memory cache keeps: a tenth of the device's memory, between 128 and
+    /// 384 MB. Nuke's own default is a fifth, 1.2 GB on a 6 GB phone, which a long webtoon fills page by page
+    /// beside the extension host until iOS closes the app. Pages that fall out are decoded again from the disk
+    /// cache, without downloading them again.
+    static func memoryBudget(physicalMemory: UInt64 = ProcessInfo.processInfo.physicalMemory) -> Int {
+        let megabyte: UInt64 = 1024 * 1024
+        return Int(min(max(physicalMemory / 10, 128 * megabyte), 384 * megabyte))
     }
 
     init(

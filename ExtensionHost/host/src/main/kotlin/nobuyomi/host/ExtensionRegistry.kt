@@ -34,7 +34,19 @@ data class InstalledExtension(
 )
 
 /** Where the installed JAR came from. */
-enum class ExtensionBinary { DEX2JAR, PREBUILT_JAR }
+enum class ExtensionBinary {
+    DEX2JAR,
+    PREBUILT_JAR,
+
+    /** A CloudStream plugin: the repository's JVM build of it. */
+    CLOUDSTREAM_JAR,
+
+    /** A CloudStream plugin: its `.cs3` (dex) file, converted with dex2jar. */
+    CLOUDSTREAM_DEX2JAR,
+    ;
+
+    val isCloudStream: Boolean get() = this == CLOUDSTREAM_JAR || this == CLOUDSTREAM_DEX2JAR
+}
 
 /** A source built from an installed extension. One extension can provide many (e.g. one per language). */
 sealed interface LoadedSource {
@@ -162,6 +174,7 @@ object ExtensionRegistry {
      */
     fun installFile(file: File, trustUnknownSigner: Boolean = false): InstalledExtension {
         if (!file.isFile) throw ExtensionInstallException("${file.name} isn't there anymore.")
+        if (file.extension.equals("cs3", ignoreCase = true)) return installCloudStreamFile(file, trustUnknownSigner)
         val apk = File(root, "picked-${System.nanoTime()}.apk")
         file.copyTo(apk, overwrite = true)
         try {
@@ -181,6 +194,85 @@ object ExtensionRegistry {
         } finally {
             apk.delete()
         }
+    }
+
+    /**
+     * Installs a CloudStream plugin from the repository at [repoUrl]. CloudStream repositories don't
+     * sign their plugins, so, as for an extension repository without a key, the person trusts the
+     * first install; later versions from the same repository install without asking again.
+     */
+    fun installCloudStream(
+        repoUrl: String,
+        plugin: nobuyomi.host.cloudstream.SitePlugin,
+        trustUnknownSigner: Boolean = false,
+        forceDex2jar: Boolean = false,
+    ): InstalledExtension {
+        if (plugin.isTorrent) throw ExtensionInstallException("${plugin.name} is for torrents, and Kura doesn't do torrents.")
+        val pkg = nobuyomi.host.cloudstream.CloudStreamRepos.packageFor(plugin.internalName)
+        // Stands for the repository: CloudStream plugins have no signer of their own.
+        val signer = "repo:" + java.security.MessageDigest.getInstance("SHA-256").digest(repoUrl.trim().toByteArray())
+            .joinToString("") { "%02x".format(it) }
+        if (trustUnknownSigner) {
+            trust(pkg, signer)
+        } else if (trustedSigner(pkg) != signer) {
+            throw UntrustedSignerException(
+                "${plugin.name} comes from a CloudStream repository, and those don't sign their extensions, so who made it " +
+                    "can't be checked. Install it only if you trust this repository.",
+            )
+        }
+        uninstall(pkg)
+        val made = nobuyomi.host.cloudstream.CloudStreamPlugins.install(plugin, jarFile(pkg), forceDex2jar)
+        val installed = InstalledExtension(
+            packageName = pkg,
+            name = plugin.name,
+            kind = ExtensionKind.ANIME,
+            versionName = plugin.version.toString(),
+            versionCode = plugin.version.toLong(),
+            libVersion = 0.0,
+            sourceClassNames = listOf(made.pluginClassName),
+            signerSha256 = null,
+            repoBaseUrl = repoUrl,
+            nsfw = plugin.nsfw,
+            binary = if (made.fromJvmBuild) ExtensionBinary.CLOUDSTREAM_JAR else ExtensionBinary.CLOUDSTREAM_DEX2JAR,
+        )
+        infoFile(pkg).writeText(json.encodeToString(installed))
+        return installed
+    }
+
+    /**
+     * Installs a CloudStream `.cs3` file the person picked. Nothing vouches for it, so it is trusted
+     * once, by its plugin name, as an unsigned APK from a file is.
+     */
+    private fun installCloudStreamFile(file: File, trustUnknownSigner: Boolean): InstalledExtension {
+        val manifest = nobuyomi.host.cloudstream.CloudStreamPlugins.manifest(file, file.nameWithoutExtension)
+        val name = manifest.name?.takeIf { it.isNotBlank() } ?: file.nameWithoutExtension
+        val pkg = nobuyomi.host.cloudstream.CloudStreamRepos.packageFor(name)
+        val signer = "file"
+        if (trustUnknownSigner) {
+            trust(pkg, signer)
+        } else if (trustedSigner(pkg) != signer) {
+            throw UntrustedSignerException(
+                "$name is a CloudStream extension from a file, so who made it can't be checked. Install it only if you trust where you got it.",
+            )
+        }
+        uninstall(pkg)
+        val made = nobuyomi.host.cloudstream.CloudStreamPlugins.installFile(file, jarFile(pkg))
+        val installed = InstalledExtension(
+            packageName = pkg,
+            name = name,
+            kind = ExtensionKind.ANIME,
+            versionName = (manifest.version ?: 0).toString(),
+            versionCode = (manifest.version ?: 0).toLong(),
+            libVersion = 0.0,
+            sourceClassNames = listOf(made.pluginClassName),
+            signerSha256 = null,
+            repoBaseUrl = null,
+            nsfw = false,
+            binary = ExtensionBinary.CLOUDSTREAM_DEX2JAR,
+            fromFile = true,
+        )
+        infoFile(pkg).writeText(json.encodeToString(installed))
+        return installed
     }
 
     /** Refuses an unknown signer unless the person trusts it now, and remembers one they trust. */
@@ -265,6 +357,7 @@ object ExtensionRegistry {
 
     fun uninstall(pkg: String) {
         loaded.remove(pkg)
+        nobuyomi.host.cloudstream.CloudStreamPlugins.unload(pkg)
         classLoaders.remove(pkg)?.close()
         jarFile(pkg).delete()
         infoFile(pkg).delete()
@@ -275,6 +368,13 @@ object ExtensionRegistry {
         loaded.getOrPut(pkg) {
             val info = installedOrNull(pkg) ?: throw ExtensionInstallException("$pkg isn't installed.")
             val loader = classLoaders.getOrPut(pkg) { ChildFirstURLClassLoader(arrayOf(jarFile(pkg).toURI().toURL())) }
+
+            if (info.binary.isCloudStream) {
+                val className = info.sourceClassNames.firstOrNull() ?: throw ExtensionInstallException("${info.name} names no plugin class.")
+                val providers = nobuyomi.host.cloudstream.CloudStreamPlugins.load(pkg, className, loader, jarFile(pkg))
+                if (providers.isEmpty()) throw ExtensionInstallException("${info.name} didn't add any sources.")
+                return@getOrPut providers.map { LoadedSource.Anime(nobuyomi.host.cloudstream.CloudStreamSource(it, pkg), pkg) }
+            }
 
             info.sourceClassNames.flatMap { className ->
                 val instance = Class.forName(className, false, loader).getDeclaredConstructor().newInstance()

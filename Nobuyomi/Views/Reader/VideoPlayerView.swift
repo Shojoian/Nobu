@@ -49,6 +49,8 @@ struct VideoPlayerView: View {
     @State var portrait = false
     @State private var panelTab: PlayerPanelTab = .episodes
     @State private var showingComments = false
+    /// Buttons that run mpv commands, from Settings and input.conf.
+    @State var scriptButtons = PlayerScriptButtons()
 
     @Environment(\.dismiss) private var dismiss
 
@@ -513,6 +515,9 @@ struct VideoPlayerView: View {
         if let pictureInPicture = (playing as? MPVPlaybackSurface)?.pictureInPicture {
             chrome.attachEnginePictureInPicture { pictureInPicture.toggle() }
         }
+        if let engine = playing as? MPVPlaybackSurface {
+            Task { await scriptButtons.start(on: engine, handlers: scriptButtonHandlers()) }
+        }
         #endif
         setFillsScreen(chrome.fillsScreen)
         applySubtitleStyle()
@@ -648,6 +653,21 @@ struct VideoPlayerView: View {
     }
 
     /// Hides the controls after a few seconds of playback without interaction.
+    func scriptButtonHandlers() -> PlayerScriptButtons.Handlers {
+        PlayerScriptButtons.Handlers(
+            message: { viewModel.show($0) },
+            controls: { change in
+                switch change {
+                case .hide: controlsVisible = false
+                case .show: controlsVisible = true
+                case .toggle: controlsVisible.toggle()
+                }
+                if controlsVisible { scheduleHide() }
+            },
+            nextEpisode: onNextEpisode
+        )
+    }
+
     func scheduleHide() {
         hideTask?.cancel()
         guard controlsVisible else { return }

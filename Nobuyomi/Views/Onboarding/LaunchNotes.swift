@@ -55,6 +55,28 @@ nonisolated enum LaunchNotes {
     /// Every release with notes, newest first.
     static var all: [ReleaseNotes] {
         [
+            ReleaseNotes(version: "0.11.0", notes: [
+                ReleaseNote(
+                    symbol: "puzzlepiece.extension",
+                    title: String(localized: "More kinds of sources", comment: "What's New: 0.11.0 change title"),
+                    detail: String(localized: "Add CloudStream, Paperback or Mangayomi repositories in Extensions, and their sources browse, search and open like any other.", comment: "What's New: 0.11.0 change")
+                ),
+                ReleaseNote(
+                    symbol: "slider.horizontal.3",
+                    title: String(localized: "Player buttons", comment: "What's New: 0.11.0 change title"),
+                    detail: String(localized: "Buttons that run mpv commands, set up in Settings or with an input.conf in Files > Kura > Player.", comment: "What's New: 0.11.0 change")
+                ),
+                ReleaseNote(
+                    symbol: "arrow.down.circle",
+                    title: String(localized: "Downloads on the Lock Screen", comment: "What's New: 0.11.0 change title"),
+                    detail: String(localized: "Download progress shows as a Live Activity on the Lock Screen and in the Dynamic Island.", comment: "What's New: 0.11.0 change")
+                ),
+                ReleaseNote(
+                    symbol: "checkmark.circle",
+                    title: String(localized: "Smaller things", comment: "What's New: 0.11.0 change title"),
+                    detail: String(localized: "Group the Library by tag or tracker, a daily reading and watching goal, Shortcuts and Handoff, and faster, lighter long webtoons.", comment: "What's New: 0.11.0 change")
+                )
+            ]),
             ReleaseNotes(version: "0.10.1", notes: [
                 ReleaseNote(
                     symbol: "hand.tap",

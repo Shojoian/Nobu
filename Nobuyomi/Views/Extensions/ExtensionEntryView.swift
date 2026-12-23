@@ -111,6 +111,7 @@ struct ExtensionEntryView: View {
 
     var body: some View {
         page
+            .titleHandoff(id: ExtensionLibrary.key(source, entry.url), name: entry.title, isSaved: isSaved)
             .photosPicker(isPresented: $showingCoverPicker, selection: $pickedCover, matching: .images)
             .onChange(of: pickedCover) { newValue in
                 guard let newValue else { return }
@@ -689,22 +690,7 @@ struct ExtensionEntryView: View {
                 .buttonStyle(.plain)
             }
             if !shown.genres.isEmpty {
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 6) {
-                        ForEach(shown.genres, id: \.self) { genre in
-                            NavigationLink {
-                                ExtensionSourceView(source: source, readerFactory: readerFactory, initialQuery: genre)
-                            } label: {
-                                Text(genre)
-                                    .font(.caption.weight(.medium))
-                                    .padding(.horizontal, 10)
-                                    .padding(.vertical, 5)
-                                    .background(Color(.secondarySystemFill), in: Capsule())
-                            }
-                            .buttonStyle(.plain)
-                        }
-                    }
-                }
+                TagChips(tags: shown.genres, source: source, readerFactory: readerFactory)
             }
         }
     }
@@ -993,6 +979,7 @@ struct ExtensionEntryView: View {
                 challenge = CloudflareChallengeButton.url(from: error)
             }
         }
+        if isSaved, let done = await TrackerPull.progress(source, entryURL: entry.url) { markReadFromTracker(done) }
         if let fetched = await detailsTask.value {
             details = fetched
             library.update(source, entry: fetched)

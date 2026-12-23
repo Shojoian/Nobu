@@ -57,6 +57,8 @@ import nobuyomi.host.LoadedSource
 import nobuyomi.host.NativeServices
 import nobuyomi.host.NovelSources
 import nobuyomi.host.RepoIndex
+import nobuyomi.host.cloudstream.CloudStreamRepos
+import nobuyomi.host.cloudstream.CloudStreamSource
 import nobuyomi.host.net.SecureDns
 import nobuyomi.host.web.HostWebViews
 import eu.kanade.tachiyomi.network.interceptor.CloudflareChallengeException
@@ -121,6 +123,9 @@ object HostApi {
             ?: runCatching { p?.source()?.packageName }.getOrNull()
         val ext = pkg?.let { ExtensionRegistry.installedOrNull(it) }
             ?: return "The extension needs something this version of Nobuyomi doesn't have ($what)."
+        if (ext.binary.isCloudStream) {
+            return "${ext.name} needs a part of the CloudStream app that Kura doesn't have ($what)."
+        }
         val tested = if (ext.kind == ExtensionKind.ANIME) ExtensionRegistry.ANIME_LIB_VERSIONS else ExtensionRegistry.MANGA_LIB_VERSIONS
         fun Double.shown() = toString().removeSuffix(".0")
         return if (ExtensionRegistry.untested(ext.kind, ext.libVersion)) {
@@ -145,9 +150,16 @@ object HostApi {
         when (method) {
             "repo" -> encode(RepoIndex(network.client, json).load(p.string("url")))
             "installed" -> encode(ExtensionRegistry.installed())
-            "install" -> {
-                val repo = RepoIndex(network.client, json).load(p.string("repo"))
+            "install" -> if (CloudStreamRepos.isCloudStream(p.string("package"))) {
+                val repoUrl = p.string("repo")
+                val plugin = CloudStreamRepos(network.client, json).plugin(repoUrl, p.string("package"))
+                    ?: error("${p.string("package")} isn't in that repository anymore.")
+                encode(
+                    ExtensionRegistry.installCloudStream(repoUrl, plugin, trustUnknownSigner = p.boolean("trust"), forceDex2jar = p.boolean("dex2jar")),
+                )
+            } else {
                 val pkg = p.string("package")
+                val repo = RepoIndex(network.client, json).load(p.string("repo"))
                 val ext = repo.extensions.firstOrNull { it.packageName == pkg }
                     ?: error("$pkg isn't in ${repo.name}.")
                 encode(
@@ -266,8 +278,10 @@ object HostApi {
                     kind = nobuyomi.host.ExtensionKind.ANIME,
                     packageName = loaded.packageName,
                     supportsLatest = (loaded.source as? AnimeCatalogueSource)?.supportsLatest ?: false,
-                    baseUrl = (loaded.source as? AnimeHttpSource)?.let { runCatching { it.baseUrl }.getOrNull() },
+                    baseUrl = (loaded.source as? AnimeHttpSource)?.let { runCatching { it.baseUrl }.getOrNull() }
+                        ?: (loaded.source as? CloudStreamSource)?.baseUrl,
                     headers = imageHeaders(loaded),
+                    searchOnly = (loaded.source as? CloudStreamSource)?.searchOnly ?: false,
                 )
             }
         }
@@ -433,8 +447,16 @@ object HostApi {
             when (loaded) {
                 is LoadedSource.Manga -> (loaded.source as? HttpSource)?.headers
                 is LoadedSource.Anime -> (loaded.source as? AnimeHttpSource)?.headers
+                    ?: (loaded.source as? CloudStreamSource)?.let { cloudStreamHeaders(it) }
             }?.toMap()
         }.getOrNull().orEmpty()
+
+    /** What CloudStream's app sends for a provider's posters: its site as the referer, and the web view's user agent. */
+    private fun cloudStreamHeaders(source: CloudStreamSource): Headers =
+        Headers.Builder()
+            .add("User-Agent", network.defaultUserAgentProvider())
+            .apply { source.baseUrl.takeIf { it.startsWith("http") }?.let { add("Referer", it.trimEnd('/') + "/") } }
+            .build()
 
     /** Downloads a cover with the extension's client and headers, as Mihon does. */
     private fun cover(loaded: LoadedSource, url: String): ImageDto {
@@ -449,10 +471,17 @@ object HostApi {
                 base = source.baseUrl
             }
             is LoadedSource.Anime -> {
-                val source = loaded.source as? AnimeHttpSource ?: error("${loaded.name} has no covers.")
-                client = source.client
-                headers = source.headers
-                base = source.baseUrl
+                val cloudStream = loaded.source as? CloudStreamSource
+                if (cloudStream != null) {
+                    client = network.client
+                    headers = cloudStreamHeaders(cloudStream)
+                    base = cloudStream.baseUrl
+                } else {
+                    val source = loaded.source as? AnimeHttpSource ?: error("${loaded.name} has no covers.")
+                    client = source.client
+                    headers = source.headers
+                    base = source.baseUrl
+                }
             }
         }
         val address = url.toHttpUrlOrNull() ?: base.toHttpUrl().resolve(url) ?: error("Not an address: $url")
@@ -479,6 +508,12 @@ object HostApi {
                 url to source.baseUrl
             }
             is LoadedSource.Anime -> {
+                (loaded.source as? CloudStreamSource)?.let { cloudStream ->
+                    // A title's key is its page; an episode's is the provider's own data, a page only sometimes.
+                    val key = p.string("url")
+                    if (key.startsWith("http://") || key.startsWith("https://")) return key
+                    error("${loaded.name} has no page for this episode.")
+                }
                 val source = loaded.source as? AnimeHttpSource ?: error("${loaded.name} has no site.")
                 val url = if (isItem) source.getEpisodeUrl(p.episode()) else source.getAnimeUrl(anime(p.string("url"), title()))
                 url to source.baseUrl
@@ -628,6 +663,13 @@ object HostApi {
             check("certificates", true) { File(certificates()).readText().contains("BEGIN CERTIFICATE") }
             check("dns message", listOf("192.0.2.7")) { SecureDns.selfTest() }
             check("html", "two") { org.jsoup.Jsoup.parse("<p>one<p class=a>two").selectFirst("p.a")?.text() }
+            // CloudStream's library: its JSON mapper (Jackson with Kotlin reflection), and Dispatchers.Main.
+            check("cloudstream json", 1) {
+                com.lagradost.cloudstream3.utils.AppUtils.tryParseJson<Map<String, Int>>("{\"a\": 1}")?.get("a")
+            }
+            check("main dispatcher", true) {
+                runBlocking { kotlinx.coroutines.withContext(Dispatchers.Main) { true } }
+            }
             // Android's WebView support library, which extensions bring along, finds the host's glue.
             check("webview library", emptyList<String>()) { nobuyomi.host.web.WebViewGlue.selfTest() }
             // The network may be unavailable where this runs, so it is reported but doesn't fail the test.

@@ -32,7 +32,7 @@ struct TrackerSettingsView: View {
 
             Section(
                 header: Text("Preferences"),
-                footer: Text("When updating or tracking a series, automatically mark all previous chapters or episodes as read/watched in your local library.")
+                footer: Text("When updating or tracking a series, and when a saved title opens, mark the chapters or episodes your trackers say you finished as read in your local library.")
             ) {
                 Toggle(
                     "Sync Trackers to Local Library",

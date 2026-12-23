@@ -66,6 +66,7 @@ public final class AppSettingsStore: ObservableObject {
     @Published public private(set) var novelIsPaging = AppPreferenceCatalog.novelIsPaging.defaultValue
     @Published public private(set) var novelPrefetchChapters = AppPreferenceCatalog.novelPrefetchChapters.defaultValue
     @Published public private(set) var preloadImageCount = AppPreferenceCatalog.preloadImageCount.defaultValue
+    @Published public private(set) var mobileDataPreloadImageCount = AppPreferenceCatalog.mobileDataPreloadImageCount.defaultValue
     @Published public private(set) var askBeforeSwitchingGroups = AppPreferenceCatalog.askBeforeSwitchingGroups.defaultValue
     public private(set) var readerContinuationSettingsRevision: UInt64 = 0
     @Published public private(set) var incognitoMode = AppPreferenceCatalog.incognitoMode.defaultValue
@@ -135,8 +136,8 @@ public final class AppSettingsStore: ObservableObject {
     }
 
     /// Writes the default of every network and prefetch preference in one transaction and publishes them only
-    /// after the write is acknowledged: the download mode, Wi-Fi-only automatic updates, the image preload,
-    /// the adjacent-chapter prefetch amount and the novel prefetch toggle. No other preference, and no
+    /// after the write is acknowledged: the download mode, Wi-Fi-only automatic updates, the image preload (on Wi-Fi
+    /// and on mobile data), the adjacent-chapter prefetch amount and the novel prefetch toggle. No other preference, and no
     /// credential, site data or read state, is touched. A failed write changes nothing that is published.
     public func resetNetworkPreferences() async throws {
         try await enqueue { [self] in
@@ -152,6 +153,7 @@ public final class AppSettingsStore: ObservableObject {
         AppPreferenceKeys.networkDownloadMode,
         AppPreferenceKeys.wifiOnlyUpdates,
         AppPreferenceKeys.preloadImageCount,
+        AppPreferenceKeys.mobileDataPreloadImageCount,
         AppPreferenceKeys.adjacentChapterPrefetchCount,
         AppPreferenceKeys.novelPrefetchChapters
     ]
@@ -161,6 +163,10 @@ public final class AppSettingsStore: ObservableObject {
             try AppPreference(key: AppPreferenceCatalog.networkDownloadMode, value: AppPreferenceCatalog.networkDownloadMode.defaultValue),
             try AppPreference(key: AppPreferenceCatalog.wifiOnlyUpdates, value: AppPreferenceCatalog.wifiOnlyUpdates.defaultValue),
             try AppPreference(key: AppPreferenceCatalog.preloadImageCount, value: AppPreferenceCatalog.preloadImageCount.defaultValue),
+            try AppPreference(
+                key: AppPreferenceCatalog.mobileDataPreloadImageCount,
+                value: AppPreferenceCatalog.mobileDataPreloadImageCount.defaultValue
+            ),
             try AppPreference(
                 key: AppPreferenceCatalog.adjacentChapterPrefetchCount,
                 value: AppPreferenceCatalog.adjacentChapterPrefetchCount.defaultValue
@@ -226,6 +232,7 @@ public final class AppSettingsStore: ObservableObject {
         novelIsPaging = snapshot.novelIsPaging
         novelPrefetchChapters = snapshot.novelPrefetchChapters
         preloadImageCount = snapshot.preloadImageCount
+        mobileDataPreloadImageCount = snapshot.mobileDataPreloadImageCount
         if askBeforeSwitchingGroups != snapshot.askBeforeSwitchingGroups {
             readerContinuationSettingsRevision &+= 1
         }
@@ -300,6 +307,7 @@ private struct AppSettingsSnapshot: Sendable {
     let novelIsPaging: Bool
     let novelPrefetchChapters: Bool
     let preloadImageCount: ImagePreloadCountPreference
+    let mobileDataPreloadImageCount: ImagePreloadCountPreference
     let askBeforeSwitchingGroups: Bool
     let incognitoMode: Bool
     let autoSyncTrackersToLocal: Bool
@@ -315,6 +323,7 @@ private struct AppSettingsSnapshot: Sendable {
             downloadMode: networkDownloadMode,
             wifiOnlyUpdates: wifiOnlyUpdates,
             preloadImageCount: preloadImageCount.rawValue,
+            mobileDataPreloadImageCount: mobileDataPreloadImageCount.rawValue,
             adjacentChapterPrefetch: adjacentChapterPrefetchCount.rawValue,
             novelPrefetchChapters: novelPrefetchChapters
         )
@@ -359,6 +368,7 @@ private struct AppSettingsSnapshot: Sendable {
                 novelIsPaging: value(AppPreferenceCatalog.novelIsPaging),
                 novelPrefetchChapters: value(AppPreferenceCatalog.novelPrefetchChapters),
                 preloadImageCount: value(AppPreferenceCatalog.preloadImageCount),
+                mobileDataPreloadImageCount: value(AppPreferenceCatalog.mobileDataPreloadImageCount),
                 askBeforeSwitchingGroups: value(AppPreferenceCatalog.askBeforeSwitchingGroups),
                 incognitoMode: value(AppPreferenceCatalog.incognitoMode),
                 autoSyncTrackersToLocal: value(AppPreferenceCatalog.autoSyncTrackersToLocal),

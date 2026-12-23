@@ -3,6 +3,96 @@
 Each version is a release on the [Releases](https://github.com/Shojoian/Nobu/releases) page, with
 these notes.
 
+## 0.11.0
+
+### Extensions
+
+- CloudStream extensions: add a CloudStream repository in Extensions, as you add any other (its
+  `repo.json` address, a `cloudstreamrepo://` link or its short code), and its movie, series and anime
+  sources install, browse, search and play like any other anime source. Popular and Latest come from
+  each source's home page, and the Section filter, with an empty search, opens its other home page
+  sections. Series list every season's episodes, and dubbed episodes are marked. Videos come with the
+  subtitles the source finds. A `.cs3` file installs from Files too.
+- Kura doesn't do torrents: CloudStream extensions for torrents aren't listed, and torrent links are
+  left out of the videos.
+- Aidoku novel sources: a source whose chapters are text opens them in the novel reader, and is
+  listed with the novel sources.
+- Paperback extensions: add a Paperback repository in Extensions (its address, or its
+  `versioning.json`), and its sources install, browse, search and read like any other manga source.
+  Both kinds work: Paperback 0.8 sources, whose tags become search filters and whose switches,
+  choices and text fields show in the source's settings, and Paperback 0.9 extensions, without their
+  settings for now. Popular and Latest come from each source's home page sections.
+- Mangayomi's Dart sources: a Mangayomi repository now lists its sources written in Dart too, next
+  to the JavaScript ones, and they browse, search, read and play the same way. They run in a Dart
+  interpreter that loads the first time one is used. A source that calls one of Mangayomi's own
+  video host readers gets no videos from it, and still offers the servers it reads itself.
+- Torrent-only Mangayomi sources aren't listed, and magnet and torrent links are left out of videos.
+
+### Library
+
+- Group By, in the Library's options, also groups by tag and by tracker. A title with several tags,
+  or followed by several trackers, shows in each of their sections.
+- Hold a tag on a title's page to search every extension for it, or to copy it. A tap still
+  searches the title's own source.
+- Tags on a Discover title's page can be tapped too: a tap searches every extension for the tag,
+  and holding one also offers to copy it.
+
+### Speed
+
+- The Library saves once after a burst of changes, in the background, instead of after every change,
+  so checking for new chapters no longer writes it once per title.
+- Download counts on covers come much faster, covers redraw less often during a check, and large
+  covers load at the size they're shown, which uses about a third of the memory.
+- Long webtoons keep at most 384 MB of loaded pages, down from about 1.2 GB on a 6 GB phone.
+
+### Reader
+
+- Pages can preload on mobile data too: Reader Settings, under Preloading, has an On Mobile Data
+  amount next to Preload Images (also in Settings > Network). It starts Off, as before. Neighbor
+  chapters still wait for Wi-Fi, and Low Data Mode still stops all preloading.
+
+### Player
+
+- Player buttons that run mpv commands, like Aniyomi's custom buttons: in Settings > Reading and
+  Watching > Shaders and mpv Settings > Player Buttons, give a button a title and the lines to run on
+  a tap, on a long press and when a video opens. The starred button shows in the player, and the
+  others are in its menu, while a video plays with mpv. Example buttons turn debanding and Anime4K on
+  and off.
+- An `input.conf` in Files > Kura > Player makes buttons too: bindings titled with `#!`, and ones that
+  change the shaders, as Anime4K's does. `~~/shaders/` is the Player > Shaders folder.
+- mpv on iPhone and iPad is built without Lua and JavaScript, so mpv scripts can't run. Lines from
+  Aniyomi's buttons work when each is one plain call; a line that needs Lua is named instead of run.
+
+### Tracking
+
+- Progress made elsewhere comes back: when a saved title opens, each tracker that follows it is
+  asked how far you are, and the chapters or episodes up to there are marked read. It follows Sync
+  Trackers to Local Library, in Settings > Trackers, and asks each title at most every ten minutes.
+
+### Statistics
+
+- A daily goal: pick how many minutes a day you want to read and watch, and Statistics shows today's
+  progress toward it, the streak of days that reached it, and how many of the last 30 did.
+
+### Siri, Shortcuts and Handoff
+
+- Shortcuts and Siri can continue the title you read or watched last, open a title from your Library,
+  or open the Library, Updates, Browse, History or Search All Extensions. Say "Continue reading in
+  Kura", or find Kura's actions in the Shortcuts app.
+- Handoff: a Library title open on your iPhone shows on your iPad, and the other way round, when both
+  use the same Apple Account. The title has to be in both Libraries, as it is when they sync.
+
+### Downloads
+
+- Download progress shows as a Live Activity on the Lock Screen and in the Dynamic Island while
+  chapters and episodes download: the title, the chapter or episode, how many are left, and when the
+  queue is paused or waiting for a network. Tap it to open Downloads. When the queue is done it says
+  how many downloaded and failed, and goes away after a few minutes. Show on Lock Screen, in Settings
+  > Downloads, turns it off.
+- Kura now has a widget extension, which holds the Live Activity. With a free Apple account,
+  AltStore and SideStore count it as one more of your 3 apps, and installs that run Kura inside
+  another app may not show it.
+
 ## 0.10.1
 
 ### Everyday use

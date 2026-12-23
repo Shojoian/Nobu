@@ -142,6 +142,7 @@ extension VideoPlayerView {
                 OrientationLock.toggle()
             }
             Spacer()
+            scriptButtonPills(compact: compact)
             pillButton("forward.fill", title: "+\(preferences.skipLength)s", label: "Skip Forward", compact: compact) {
                 playerChrome.skip(by: Double(preferences.skipLength))
                 scheduleHide()

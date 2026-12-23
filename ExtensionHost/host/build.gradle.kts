@@ -40,6 +40,9 @@ dependencies {
     implementation(projects.androidCompat)
     implementation(projects.androidCompat.config)
 
+    // CloudStream's extension library, for CloudStream extensions (see ../cloudstream).
+    implementation(projects.cloudstream)
+
     // Same library set Suwayomi's server compiles these files against.
     implementation(libs.bundles.shared)
     implementation(libs.bundles.okhttp)

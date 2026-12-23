@@ -1,8 +1,8 @@
 import Foundation
 import JavaScriptCore
 
-/// Runs JavaScript extensions: Mangayomi sources, LNReader plugins, Sora modules and Seanime
-/// providers. Their sources have ids starting with `js:` and answer the same calls, with the same
+/// Runs JavaScript extensions: Mangayomi sources (JavaScript and Dart), LNReader plugins, Sora
+/// modules, Seanime providers and Paperback extensions. Their sources have ids starting with `js:` and answer the same calls, with the same
 /// results, as the extension host's.
 ///
 /// The runtime is `ModuleRuntime.js.txt`, built from `ModuleRuntime/` in the repository. It runs in
@@ -250,6 +250,7 @@ nonisolated final class ModuleRuntime: @unchecked Sendable {
             return String(data: data, encoding: encoding)
         }
         let done: @convention(block) (Int, String) -> Void = { [unowned self] id, json in self.finish(id, Data(json.utf8)) }
+        let resource: @convention(block) (String) -> String? = { name in Self.resource(name) }
         let native = JSValue(newObjectIn: context)!
         let functions: [(String, AnyObject)] = [
             ("request", unsafeBitCast(request, to: AnyObject.self)),
@@ -261,12 +262,23 @@ nonisolated final class ModuleRuntime: @unchecked Sendable {
             ("remove", unsafeBitCast(remove, to: AnyObject.self)),
             ("list", unsafeBitCast(list, to: AnyObject.self)),
             ("decode", unsafeBitCast(decode, to: AnyObject.self)),
-            ("done", unsafeBitCast(done, to: AnyObject.self))
+            ("done", unsafeBitCast(done, to: AnyObject.self)),
+            ("resource", unsafeBitCast(resource, to: AnyObject.self))
         ]
         for (name, function) in functions {
             native.setObject(function, forKeyedSubscript: name as NSString)
         }
         return native
+    }
+
+    /// Scripts the runtime loads only when a module needs them: `MangayomiDart` runs Mangayomi's
+    /// Dart sources (built from `ModuleRuntime/dart`).
+    private static let resources: Set<String> = ["MangayomiDart"]
+
+    private static func resource(_ name: String) -> String? {
+        guard resources.contains(name),
+              let url = Bundle.main.url(forResource: "\(name).js", withExtension: "txt") else { return nil }
+        return try? String(contentsOf: url, encoding: .utf8)
     }
 
     /// A path inside the runtime's folder; nil for one that leaves it.

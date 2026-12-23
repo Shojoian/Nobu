@@ -24,6 +24,9 @@
 		4F2B0A0D2F90000000000003 /* WasmKit in Frameworks */ = {isa = PBXBuildFile; productRef = 4F2B0A0D2F90000000000002 /* WasmKit */; };
 		4F2B0A0D2F90000000000005 /* WasmParser in Frameworks */ = {isa = PBXBuildFile; productRef = 4F2B0A0D2F90000000000004 /* WasmParser */; };
 		4F2B0A0D2F90000000000013 /* SwiftSoup in Frameworks */ = {isa = PBXBuildFile; productRef = 4F2B0A0D2F90000000000012 /* SwiftSoup */; };
+		5A1C0E0D2FB0000000000003 /* KuraActivity in Frameworks */ = {isa = PBXBuildFile; productRef = 5A1C0E0D2FB0000000000012 /* KuraActivity */; };
+		5A1C0E0D2FB0000000000004 /* KuraActivity in Frameworks */ = {isa = PBXBuildFile; productRef = 5A1C0E0D2FB0000000000013 /* KuraActivity */; };
+		5A1C0E0D2FB0000000000005 /* KuraWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 5A1C0E0D2FB0000000000002 /* KuraWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -41,13 +44,35 @@
 			remoteGlobalIDString = 3A43D87E2F57E4BD008E061E;
 			remoteInfo = Nobuyomi;
 		};
+		5A1C0E0D2FB0000000000006 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 3A43D8772F57E4BD008E061E /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 5A1C0E0D2FB0000000000001;
+			remoteInfo = KuraWidgets;
+		};
 /* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		5A1C0E0D2FB0000000000007 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				5A1C0E0D2FB0000000000005 /* KuraWidgets.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		3A43D87F2F57E4BD008E061E /* Nobuyomi.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Nobuyomi.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		3A43D88C2F57E4BF008E061E /* NobuyomiTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = NobuyomiTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		3A43D8962F57E4BF008E061E /* NobuyomiUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = NobuyomiUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		3C0A72002FF1000000000001 /* Version.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Version.xcconfig; sourceTree = "<group>"; };
+		5A1C0E0D2FB0000000000002 /* KuraWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = KuraWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -57,6 +82,13 @@
 				Info.plist,
 			);
 			target = 3A43D87E2F57E4BD008E061E /* Nobuyomi */;
+		};
+		5A1C0E0D2FB0000000000008 /* Exceptions for "KuraWidgets" folder in "KuraWidgets" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = 5A1C0E0D2FB0000000000001 /* KuraWidgets */;
 		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
@@ -77,6 +109,14 @@
 		3A43D8992F57E4BF008E061E /* NobuyomiUITests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = NobuyomiUITests;
+			sourceTree = "<group>";
+		};
+		5A1C0E0D2FB0000000000009 /* KuraWidgets */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				5A1C0E0D2FB0000000000008 /* Exceptions for "KuraWidgets" folder in "KuraWidgets" target */,
+			);
+			path = KuraWidgets;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -102,6 +142,7 @@
 				3D0A11E02FF2000000000001 /* anilist in Frameworks */,
 				3D0A11E02FF2000000000004 /* mal in Frameworks */,
 				3D0A11E02FF2000000000007 /* MangaBakaSDK in Frameworks */,
+				5A1C0E0D2FB0000000000003 /* KuraActivity in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -120,6 +161,14 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		5A1C0E0D2FB000000000000A /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				5A1C0E0D2FB0000000000004 /* KuraActivity in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -130,6 +179,7 @@
 				3A43D8812F57E4BD008E061E /* Nobuyomi */,
 				3A43D88F2F57E4BF008E061E /* NobuyomiTests */,
 				3A43D8992F57E4BF008E061E /* NobuyomiUITests */,
+				5A1C0E0D2FB0000000000009 /* KuraWidgets */,
 				3A43D8802F57E4BD008E061E /* Products */,
 			);
 			sourceTree = "<group>";
@@ -148,6 +198,7 @@
 				3A43D87F2F57E4BD008E061E /* Nobuyomi.app */,
 				3A43D88C2F57E4BF008E061E /* NobuyomiTests.xctest */,
 				3A43D8962F57E4BF008E061E /* NobuyomiUITests.xctest */,
+				5A1C0E0D2FB0000000000002 /* KuraWidgets.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -162,12 +213,14 @@
 				3A43D87B2F57E4BD008E061E /* Sources */,
 				3A43D87C2F57E4BD008E061E /* Frameworks */,
 				3A43D87D2F57E4BD008E061E /* Resources */,
+				5A1C0E0D2FB0000000000007 /* Embed Foundation Extensions */,
 				3A1C0C0D2FA0000000000001 /* Install translations */,
 			);
 			buildRules = (
 			);
 			dependencies = (
 				3AC825752F5FF9900054AD29 /* PBXTargetDependency */,
+				5A1C0E0D2FB0000000000010 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				3A43D8812F57E4BD008E061E /* Nobuyomi */,
@@ -190,6 +243,7 @@
 				3D0A11E02FF2000000000002 /* anilist */,
 				3D0A11E02FF2000000000005 /* mal */,
 				3D0A11E02FF2000000000008 /* MangaBakaSDK */,
+				5A1C0E0D2FB0000000000012 /* KuraActivity */,
 			);
 			productName = Nobuyomi;
 			productReference = 3A43D87F2F57E4BD008E061E /* Nobuyomi.app */;
@@ -242,6 +296,29 @@
 			productReference = 3A43D8962F57E4BF008E061E /* NobuyomiUITests.xctest */;
 			productType = "com.apple.product-type.bundle.ui-testing";
 		};
+		5A1C0E0D2FB0000000000001 /* KuraWidgets */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 5A1C0E0D2FB000000000000D /* Build configuration list for PBXNativeTarget "KuraWidgets" */;
+			buildPhases = (
+				5A1C0E0D2FB000000000000C /* Sources */,
+				5A1C0E0D2FB000000000000A /* Frameworks */,
+				5A1C0E0D2FB000000000000B /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				5A1C0E0D2FB0000000000009 /* KuraWidgets */,
+			);
+			name = KuraWidgets;
+			packageProductDependencies = (
+				5A1C0E0D2FB0000000000013 /* KuraActivity */,
+			);
+			productName = KuraWidgets;
+			productReference = 5A1C0E0D2FB0000000000002 /* KuraWidgets.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -262,6 +339,9 @@
 					3A43D8952F57E4BF008E061E = {
 						CreatedOnToolsVersion = 26.2;
 						TestTargetID = 3A43D87E2F57E4BD008E061E;
+					};
+					5A1C0E0D2FB0000000000001 = {
+						CreatedOnToolsVersion = 26.2;
 					};
 				};
 			};
@@ -288,6 +368,7 @@
 				4F2B0A0D2F90000000000001 /* XCRemoteSwiftPackageReference "WasmKit" */,
 				4F2B0A0D2F90000000000011 /* XCRemoteSwiftPackageReference "SwiftSoup" */,
 				4F2B0A0D2F90000000000021 /* XCRemoteSwiftPackageReference "swift-system" */,
+				5A1C0E0D2FB0000000000011 /* XCLocalSwiftPackageReference "Packages/KuraActivity" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 3A43D8802F57E4BD008E061E /* Products */;
@@ -297,6 +378,7 @@
 				3A43D87E2F57E4BD008E061E /* Nobuyomi */,
 				3A43D88B2F57E4BF008E061E /* NobuyomiTests */,
 				3A43D8952F57E4BF008E061E /* NobuyomiUITests */,
+				5A1C0E0D2FB0000000000001 /* KuraWidgets */,
 			);
 		};
 /* End PBXProject section */
@@ -317,6 +399,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		3A43D8942F57E4BF008E061E /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5A1C0E0D2FB000000000000B /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -371,6 +460,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		5A1C0E0D2FB000000000000C /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -387,6 +483,11 @@
 		3AC825752F5FF9900054AD29 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			productRef = 3AC825742F5FF9900054AD29 /* SwiftLintBuildToolPlugin */;
+		};
+		5A1C0E0D2FB0000000000010 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 5A1C0E0D2FB0000000000001 /* KuraWidgets */;
+			targetProxy = 5A1C0E0D2FB0000000000006 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -529,6 +630,7 @@
 				INFOPLIST_FILE = Nobuyomi/Info.plist;
 				SWIFT_OBJC_BRIDGING_HEADER = "Nobuyomi/ExtensionRuntime/Nobuyomi-Bridging-Header.h";
 				INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace = YES;
+				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -565,6 +667,7 @@
 				INFOPLIST_FILE = Nobuyomi/Info.plist;
 				SWIFT_OBJC_BRIDGING_HEADER = "Nobuyomi/ExtensionRuntime/Nobuyomi-Bridging-Header.h";
 				INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace = YES;
+				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -664,6 +767,58 @@
 			};
 			name = Release;
 		};
+		5A1C0E0D2FB000000000000E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = KuraWidgets/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Kura;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = Na.Shojoian.Nobu.Widgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		5A1C0E0D2FB000000000000F /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = KuraWidgets/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Kura;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = Na.Shojoian.Nobu.Widgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -703,6 +858,15 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
+		5A1C0E0D2FB000000000000D /* Build configuration list for PBXNativeTarget "KuraWidgets" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				5A1C0E0D2FB000000000000E /* Debug */,
+				5A1C0E0D2FB000000000000F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
@@ -729,6 +893,10 @@
 		3D0A11E02FF2000000000009 /* XCLocalSwiftPackageReference "Packages/MangaBaka" */ = {
 			isa = XCLocalSwiftPackageReference;
 			relativePath = Packages/MangaBaka;
+		};
+		5A1C0E0D2FB0000000000011 /* XCLocalSwiftPackageReference "Packages/KuraActivity" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/KuraActivity;
 		};
 /* End XCLocalSwiftPackageReference section */
 
@@ -875,6 +1043,16 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 4F2B0A0D2F90000000000011 /* XCRemoteSwiftPackageReference "SwiftSoup" */;
 			productName = SwiftSoup;
+		};
+		5A1C0E0D2FB0000000000012 /* KuraActivity */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 5A1C0E0D2FB0000000000011 /* XCLocalSwiftPackageReference "Packages/KuraActivity" */;
+			productName = KuraActivity;
+		};
+		5A1C0E0D2FB0000000000013 /* KuraActivity */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 5A1C0E0D2FB0000000000011 /* XCLocalSwiftPackageReference "Packages/KuraActivity" */;
+			productName = KuraActivity;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

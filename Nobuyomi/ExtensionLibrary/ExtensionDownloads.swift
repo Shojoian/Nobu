@@ -105,7 +105,14 @@ final class ExtensionDownloads {
         }
     }
 
-    private(set) var completed: [String: DownloadedItem]
+    private(set) var completed: [String: DownloadedItem] {
+        didSet { keysByTitle = nil }
+    }
+    /// The keys of each title's downloads, by Library key; built when first needed after a change. Library
+    /// covers ask for their title's count, which went through every download before.
+    @ObservationIgnored private var keysByTitle: [String: [String]]?
+    /// The write waiting for `ExtensionDataFile.saveDelay` to pass.
+    @ObservationIgnored private var pendingSave: Task<Void, Never>?
     private(set) var queue: [Job] = []
     /// Waiting for a network the person allows downloads on (Settings > Network).
     private(set) var isWaitingForNetwork = false
@@ -142,9 +149,31 @@ final class ExtensionDownloads {
 
     /// Saved chapters and episodes of one title, in the order they were listed.
     func downloads(for source: ExtensionSource, entryURL: String) -> [DownloadedItem] {
-        completed.values
-            .filter { $0.source.id == source.id && $0.entry.url == entryURL }
+        let all = completed
+        return (titleKeys()[ExtensionLibrary.key(source, entryURL)] ?? [])
+            .compactMap { all[$0] }
             .sorted { $0.item.number < $1.item.number }
+    }
+
+    /// How many chapters or episodes of one title are saved.
+    func downloadCount(for source: ExtensionSource, entryURL: String) -> Int {
+        // Read so a view that shows the count redraws when downloads change.
+        _ = completed
+        return titleKeys()[ExtensionLibrary.key(source, entryURL)]?.count ?? 0
+    }
+
+    private func titleKeys() -> [String: [String]] {
+        if let keysByTitle { return keysByTitle }
+        let built = Self.titleKeyIndex(completed)
+        keysByTitle = built
+        return built
+    }
+
+    /// The keys of `completed` grouped by their title's Library key.
+    nonisolated static func titleKeyIndex(_ completed: [String: DownloadedItem]) -> [String: [String]] {
+        var built: [String: [String]] = [:]
+        for (key, item) in completed { built[ExtensionLibrary.key(item.source, item.entry.url), default: []].append(key) }
+        return built
     }
 
     var totalBytes: Int64 { completed.values.reduce(0) { $0 + $1.bytes } }
@@ -303,6 +332,7 @@ final class ExtensionDownloads {
 
     /// The app went to the background: asks iOS for a little time to finish what is going on.
     func enteredBackground() {
+        flushSaves()
         guard !active.isEmpty, backgroundTime == .invalid else { return }
         backgroundTime = UIApplication.shared.beginBackgroundTask(withName: "Downloads") { [weak self] in
             self?.endBackgroundTime()
@@ -518,7 +548,20 @@ final class ExtensionDownloads {
     }
 
     private func save() {
-        ExtensionDataFile.save(completed, to: Self.file)
+        guard pendingSave == nil else { return }
+        pendingSave = Task { [weak self] in
+            try? await Task.sleep(for: ExtensionDataFile.saveDelay)
+            guard !Task.isCancelled else { return }
+            self?.flushSaves()
+        }
+    }
+
+    /// Writes the download index now if a change is waiting.
+    private func flushSaves() {
+        guard let pending = pendingSave else { return }
+        pending.cancel()
+        pendingSave = nil
+        ExtensionDataFile.saveInBackground(completed, to: Self.file)
     }
 
     private func saveQueue() {

@@ -42,10 +42,16 @@ data class Repo(
  *
  * The protobuf `index.pb` (`index_v2`) isn't parsed: repos that publish it also
  * publish the same data as `index.json`, which is what Nekoyomi reads too.
+ *
+ * CloudStream repositories (a repo.json with plugin lists, or a plugin list) are read by
+ * CloudStreamRepos, and their plugins listed the same way.
  */
 class RepoIndex(private val client: OkHttpClient, private val json: Json) {
 
     fun load(anyIndexUrl: String): Repo {
+        // A CloudStream repository (repo.json with plugin lists) or plugin list.
+        nobuyomi.host.cloudstream.CloudStreamRepos(client, json).loadOrNull(anyIndexUrl)?.let { return it }
+
         val base = repoBase(anyIndexUrl)
         val meta = runCatching { json.decodeFromString<RepoJson>(fetch("$base/repo.json")) }.getOrNull()
 
