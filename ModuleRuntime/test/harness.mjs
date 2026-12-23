@@ -88,6 +88,12 @@ export async function createRuntime({ dataDir, fetchImpl, logs = [] }) {
     list(relative) {
       try { return JSON.stringify(fs.readdirSync(file(relative))); } catch { return '[]'; }
     },
+    /** The app's bundled scripts the runtime loads when it needs them (MangayomiDart.js.txt). */
+    resource(name) {
+      if (!/^[A-Za-z]+$/.test(String(name))) return null;
+      const dir = process.env.NOBU_RESOURCES || path.join(here, '..', '..', 'Nobuyomi', 'ExtensionRuntime');
+      try { return fs.readFileSync(path.join(dir, `${name}.js.txt`), 'utf8'); } catch { return null; }
+    },
     decode(base64, label) {
       try { return new TextDecoder(label).decode(Buffer.from(base64, 'base64')); } catch { return null; }
     },

@@ -22,9 +22,8 @@ test('an address that is not a module repository is refused', async () => {
 test('Mangayomi sources: repository, install, browse, details, chapters, pages, settings', async () => {
   const { rt, requests } = await runtime();
   const repo = await rt.call('repo', { url: 'https://repo.example/mangayomi/index.json' });
-  assert.equal(repo.extensions.length, 1, 'compiled (non-JavaScript) sources are left out');
+  assert.deepEqual(repo.extensions.map((e) => e.packageName), ['js:mangayomi:1001', 'js:mangayomi:1002'], 'Dart sources are listed, torrent ones are not');
   const ext = repo.extensions[0];
-  assert.equal(ext.packageName, 'js:mangayomi:1001');
   assert.equal(ext.kind, 'MANGA');
   const installed = await rt.call('install', { repo: repo.baseUrl, package: ext.packageName });
   assert.equal(installed.versionName, '0.0.1');
@@ -67,6 +66,112 @@ test('Mangayomi sources: repository, install, browse, details, chapters, pages, 
   prefs = await rt.call('setPreference', { source: source.id, key: 'quality', value: 'low' });
   assert.equal(prefs[0].value, 'low');
   assert.equal(await rt.call('webUrl', { source: source.id, url: '/title/one' }), 'https://site.example/title/one');
+});
+
+test('Mangayomi Dart sources: install, browse, search with filters, details, chapters, pages, videos, settings', async () => {
+  const { rt, requests } = await runtime();
+  const repo = await rt.call('repo', { url: 'https://repo.example/mangayomi/index.json' });
+  const installed = await rt.call('install', { repo: repo.baseUrl, package: 'js:mangayomi:1002' });
+  assert.equal(installed.versionName, '0.0.2');
+  const source = (await rt.call('sources')).find((s) => s.id === 'js:mangayomi:1002');
+  assert.equal(source.supportsLatest, false);
+  assert.deepEqual(source.headers, { Referer: 'https://site.example' });
+
+  const popular = await rt.call('popular', { source: source.id, page: '1' });
+  assert.deepEqual(popular.entries.map((e) => e.title), ['Title One', 'Title Two']);
+  assert.equal(popular.entries[0].thumbnailUrl, 'https://site.example/covers/one.jpg');
+  assert.equal(popular.hasNextPage, true);
+
+  const filters = await rt.call('filters', { source: source.id });
+  assert.equal(filters[0].type, 'sort');
+  assert.equal(filters[0].index, 1);
+  const searched = await rt.call('search', { source: source.id, query: 'one', page: '1' });
+  assert.equal(searched.entries.length, 2);
+
+  const details = await rt.call('details', { source: source.id, url: '/title/one' });
+  assert.equal(details.title, 'Title One');
+  assert.equal(details.author, 'Someone');
+  assert.deepEqual(details.genres, ['Action', 'Drama']);
+  assert.equal(details.status, 1, 'ongoing');
+  const before = requests.length;
+  const chapters = await rt.call('chapters', { source: source.id, url: '/title/one' });
+  assert.equal(requests.length, before, 'details and chapters share one page load');
+  assert.deepEqual(chapters.map((c) => c.name), ['Chapter 2', 'Chapter 1']);
+  assert.equal(chapters[1].dateUpload, new Date(2026, 0, 1).getTime());
+
+  const pages = await rt.call('pages', { source: source.id, url: '/title/one/1' });
+  assert.deepEqual(pages.map((p) => p.imageUrl), ['https://site.example/pages/1.jpg', 'https://site.example/pages/2.jpg']);
+  const image = await rt.call('imageRequest', { source: source.id, url: pages[0].url, imageUrl: pages[0].imageUrl });
+  assert.equal(image.headers.Referer, 'https://site.example', 'images carry the source headers');
+  const [hoster] = await rt.call('videos', { source: source.id, url: '/watch/one' });
+  assert.deepEqual(hoster.videos.map((v) => v.quality), ['1080p'], 'magnet links are left out');
+
+  let prefs = await rt.call('preferences', { source: source.id });
+  assert.equal(prefs[0].value, 'high');
+  prefs = await rt.call('setPreference', { source: source.id, key: 'quality', value: 'low' });
+  assert.equal(prefs[0].value, 'low');
+});
+
+test('Paperback 0.8 sources: a repository folder, home sections, paging, tag search, chapters, pages, settings', async () => {
+  const { rt } = await runtime();
+  const repo = await rt.call('repo', { url: 'https://repo.example/paperback/0.8/' });
+  assert.deepEqual(repo.extensions.map((e) => e.packageName), ['js:paperback:TestPaperback']);
+  assert.equal(repo.extensions[0].iconUrl, 'https://repo.example/paperback/0.8/TestPaperback/includes/icon.png');
+  await rt.call('install', { repo: repo.baseUrl, package: 'js:paperback:TestPaperback' });
+  const source = (await rt.call('sources'))[0];
+
+  const popular = await rt.call('popular', { source: source.id, page: '1' });
+  assert.deepEqual(popular.entries.map((e) => e.url), ['one', 'two']);
+  assert.equal(popular.hasNextPage, true);
+  const second = await rt.call('popular', { source: source.id, page: '2' });
+  assert.deepEqual(second.entries.map((e) => e.url), ['three']);
+  assert.equal(second.hasNextPage, false);
+
+  const filters = await rt.call('filters', { source: source.id });
+  assert.equal(filters[0].type, 'group');
+  assert.deepEqual(filters[0].children.map((c) => c.name), ['Action', 'Drama']);
+  filters[0].children[1].checked = true;
+  const searched = await rt.call('search', { source: source.id, query: 'one', page: '1', filters: JSON.stringify(filters) });
+  assert.deepEqual(searched.entries.map((e) => e.title), ['Title One']);
+
+  const details = await rt.call('details', { source: source.id, url: 'one' });
+  assert.equal(details.title, 'Title One');
+  assert.equal(details.status, 1, 'ongoing');
+  assert.deepEqual(details.genres, ['Action', 'Drama']);
+  const chapters = await rt.call('chapters', { source: source.id, url: 'one' });
+  assert.deepEqual(chapters.map((c) => c.number), [2, 1]);
+  const pages = await rt.call('pages', { source: source.id, url: chapters[1].url });
+  assert.deepEqual(pages.map((p) => p.imageUrl), ['https://site.example/pages/1.jpg', 'https://site.example/pages/2.jpg']);
+  assert.deepEqual(pages[0].headers, { referer: 'https://site.example/' }, "the source's interceptor gives image headers");
+  assert.equal(await rt.call('webUrl', { source: source.id, url: 'one' }), 'https://site.example/title/one');
+
+  let prefs = await rt.call('preferences', { source: source.id });
+  assert.deepEqual(prefs.map((p) => [p.key, p.type, p.checked]), [['covers', 'switch', true]]);
+  prefs = await rt.call('setPreference', { source: source.id, key: 'covers', value: 'false' });
+  assert.equal(prefs[0].checked, false);
+});
+
+test('Paperback 0.9 extensions: discover sections, search, details, chapters, pages', async () => {
+  const { rt } = await runtime();
+  const repo = await rt.call('repo', { url: 'https://repo.example/paperback/0.9/versioning.json' });
+  assert.deepEqual(repo.extensions.map((e) => e.packageName), ['js:paperback:TestNine']);
+  await rt.call('install', { repo: repo.baseUrl, package: 'js:paperback:TestNine' });
+  const source = (await rt.call('sources'))[0];
+  const popular = await rt.call('popular', { source: source.id, page: '1' });
+  assert.deepEqual(popular.entries.map((e) => e.title), ['Title One', 'Title Two']);
+  assert.equal(popular.hasNextPage, true);
+  const second = await rt.call('popular', { source: source.id, page: '2' });
+  assert.deepEqual(second.entries.map((e) => e.url), ['three']);
+  const searched = await rt.call('search', { source: source.id, query: 'one', page: '1' });
+  assert.deepEqual(searched.entries.map((e) => e.url), ['one']);
+  const details = await rt.call('details', { source: source.id, url: 'one' });
+  assert.equal(details.title, 'Title One');
+  const chapters = await rt.call('chapters', { source: source.id, url: 'one' });
+  assert.deepEqual(chapters.map((c) => c.number), [2, 1]);
+  const pages = await rt.call('pages', { source: source.id, url: chapters[1].url });
+  assert.deepEqual(pages.map((p) => p.imageUrl), ['https://site.example/pages/1.jpg', 'https://site.example/pages/2.jpg']);
+  assert.deepEqual(pages[0].headers, { referer: 'https://site.example/' });
+  assert.equal(await rt.call('webUrl', { source: source.id, url: 'one' }), 'https://site.example/title/one');
 });
 
 test('installed modules survive a restart', async () => {

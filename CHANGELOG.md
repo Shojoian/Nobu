@@ -17,6 +17,16 @@ these notes.
   left out of the videos.
 - Aidoku novel sources: a source whose chapters are text opens them in the novel reader, and is
   listed with the novel sources.
+- Paperback extensions: add a Paperback repository in Extensions (its address, or its
+  `versioning.json`), and its sources install, browse, search and read like any other manga source.
+  Both kinds work: Paperback 0.8 sources, whose tags become search filters and whose switches,
+  choices and text fields show in the source's settings, and Paperback 0.9 extensions, without their
+  settings for now. Popular and Latest come from each source's home page sections.
+- Mangayomi's Dart sources: a Mangayomi repository now lists its sources written in Dart too, next
+  to the JavaScript ones, and they browse, search, read and play the same way. They run in a Dart
+  interpreter that loads the first time one is used. A source that calls one of Mangayomi's own
+  video host readers gets no videos from it, and still offers the servers it reads itself.
+- Torrent-only Mangayomi sources aren't listed, and magnet and torrent links are left out of videos.
 
 ### Library
 

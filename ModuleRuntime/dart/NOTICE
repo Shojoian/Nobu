@@ -1,0 +1,20 @@
+Parts of this package are adapted from Mangayomi
+(https://github.com/mangayomi-forked/mangayomi-f, packages/mangayomi-core), which is licensed under
+the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0).
+
+Adapted files (Kura's changes are described at the top of each, and in README.md):
+  lib/src/bridge/*.dart            from lib/eval/dart/bridge/
+  lib/src/model/*.dart             from lib/eval/model/
+  lib/src/util/dom_extensions.dart, string_extensions.dart, reg_exp_matcher.dart
+                                   from lib/utils/
+  lib/src/util/js_unpacker.dart, deobfuscator.dart
+                                   from lib/utils/cryptoaes/
+  lib/src/util/video.dart, page.dart, manga_status.dart
+                                   from lib/models/
+  lib/src/util/http_response_extensions.dart
+                                   from lib/eval/http_response_extensions.dart
+  lib/src/runner.dart              after lib/eval/dart/service.dart
+
+third_party/pseudom is pseudom 1.0.1 (MIT, https://github.com/hubble459/pseudom), with the changes
+listed in its README.md. d4rt (MIT, https://github.com/kodjodevf/d4rt) is changed at build time by
+patches/d4rt.mjs.

@@ -7,7 +7,7 @@
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
-    "test": "node --test test/"
+    "test": "node --test test/modules.test.mjs"
   },
   "dependencies": {
     "@noble/ciphers": "2.4.0",
