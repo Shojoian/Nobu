@@ -4,7 +4,7 @@
 
 ```
 index type dict; top keys ['name', 'sources']
-214 entries; first entry: {"id": "ar.aasq", "name": "3asq", "version": 3, "iconURL": "icons/ar.aasq-v3.png", "downloadURL": "sources/ar.aasq-v3.aix", "languages": ["ar"], "contentRating": 0, "baseURL": "https://3asq.online", "minAppVersion": "0.8.3"}
+217 entries; first entry: {"id": "ar.aasq", "name": "3asq", "version": 3, "iconURL": "icons/ar.aasq-v3.png", "downloadURL": "sources/ar.aasq-v3.aix", "languages": ["ar"], "contentRating": 0, "baseURL": "https://3asq.online", "minAppVersion": "0.8.3"}
 package sources/ar.aasq-v3.aix: ['Payload/source.json', 'Payload/filters.json', 'Payload/icon.png', 'Payload/main.wasm']
 source.json: {
 	"info": {
@@ -551,12 +551,12 @@ Payload/settings.json: [
 					"OEL",
 					"Other",
 					"Novel"
-package sources/en.batcave-v3.aix: ['Payload/source.json', 'Payload/filters.json', 'Payload/icon.png', 'Payload/main.wasm', 'Payload/settings.json']
+package sources/en.batcave-v4.aix: ['Payload/source.json', 'Payload/filters.json', 'Payload/icon.png', 'Payload/main.wasm', 'Payload/settings.json']
 source.json: {
 	"info": {
 		"id": "en.batcave",
 		"name": "BatCave",
-		"version": 3,
+		"version": 4,
 		"url": "https://batcave.biz",
 		"contentRating": 0,
 		"languages": ["en"],
