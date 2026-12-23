@@ -1,0 +1,10 @@
+# The branch whose module runtime the Modules live test runs, and the repositories it tries.
+ref=feature/paperback-mangayomi
+repo=https://raw.githubusercontent.com/mangayomi-forked/mangayomi-extensions/main/index.json
+repo=https://raw.githubusercontent.com/mangayomi-forked/mangayomi-extensions/main/anime_index.json
+repo=https://raw.githubusercontent.com/mangayomi-forked/mangayomi-extensions/main/novel_index.json
+repo=https://thenetsky.github.io/community-extensions/0.8
+repo=https://paperback-ios.github.io/extensions-default/0.8
+repo=https://paperback-ios.github.io/extensions-default/0.9
+# Per Mangayomi source file (multisrc ones serve many sites), how many of its sites to try.
+perfile=3

@@ -1,0 +1,58 @@
+# Runs Mangayomi Dart sources and Paperback extensions through the module runtime of a feature
+# branch, with the repositories in .github/probe/modules.txt, then keeps the report in
+# .github/probe/modules-report.md. Lives only on the tools/extension-formats branch.
+name: Modules live test
+
+on:
+  push:
+    branches: [tools/extension-formats]
+    paths: ['.github/probe/modules.txt', '.github/probe/modules-live.mjs', '.github/workflows/modules-live.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: tools
+      - name: Read the settings
+        id: cfg
+        run: echo "ref=$(sed -n 's/^ref=//p' tools/.github/probe/modules.txt)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.cfg.outputs.ref }}
+          path: Nobuyomi
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install the runtime's libraries
+        working-directory: Nobuyomi/ModuleRuntime
+        run: npm ci
+      - name: Run the sources
+        env:
+          NOBU_BUNDLE: ${{ github.workspace }}/Nobuyomi/Nobuyomi/ExtensionRuntime/ModuleRuntime.js.txt
+        run: node tools/.github/probe/modules-live.mjs Nobuyomi/ModuleRuntime tools/.github/probe/modules.txt > live.md 2> live-errors.txt || true
+      - name: Keep the report on this branch
+        if: always()
+        run: |
+          cd tools
+          {
+            echo "# Modules live test"
+            echo
+            echo "Branch: ${{ steps.cfg.outputs.ref }} at $(git -C ../Nobuyomi rev-parse --short HEAD), $(date -u)"
+            echo
+            [ -f ../live.md ] && cat ../live.md
+            if [ -s ../live-errors.txt ]; then echo; echo '## Errors'; echo '```'; tail -40 ../live-errors.txt; echo '```'; fi
+          } > .github/probe/modules-report.md
+          git config user.name Shojoian
+          git config user.email volter719@gmail.com
+          git add .github/probe/modules-report.md
+          git commit -m "Modules live report [skip ci]" || exit 0
+          git pull --rebase -q origin tools/extension-formats || true
+          git push origin HEAD:tools/extension-formats
