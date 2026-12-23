@@ -1,5 +1,7 @@
 // A made-up site and module repositories for the tests. Nothing here is fetched from the network.
 
+import { formatFiles } from './formats.mjs';
+
 const html = (body) => `<!doctype html><html><head><title>Test</title></head><body>${body}</body></html>`;
 
 const pages = {
@@ -159,7 +161,8 @@ class Provider {
 const files = {
   'https://repo.example/mangayomi/index.json': JSON.stringify([
     { name: 'Test Source', id: 1001, baseUrl: 'https://site.example', lang: 'en', typeSource: 'single', iconUrl: '', isNsfw: false, version: '0.0.1', isManga: true, itemType: 0, isFullData: false, appMinVerReq: '0.5.0', sourceCodeLanguage: 1, sourceCodeUrl: 'https://repo.example/mangayomi/source.js' },
-    { name: 'Compiled Source', id: 1002, baseUrl: 'https://site.example', lang: 'en', version: '0.0.1', itemType: 0, sourceCodeLanguage: 0, sourceCodeUrl: 'https://repo.example/mangayomi/source.dart' },
+    { name: 'Dart Source', id: 1002, baseUrl: 'https://site.example', lang: 'en', version: '0.0.2', itemType: 0, dateFormat: 'yyyy-MM-dd', dateFormatLocale: 'en', sourceCodeLanguage: 0, sourceCodeUrl: 'https://repo.example/mangayomi/source.dart' },
+    { name: 'Nyaa', id: 1003, baseUrl: 'https://nyaa.example', lang: 'all', version: '0.0.1', itemType: 1, sourceCodeLanguage: 0, sourceCodeUrl: 'https://repo.example/mangayomi/nyaa.dart' },
   ]),
   'https://repo.example/mangayomi/source.js': mangayomiSource,
   'https://repo.example/lnreader/plugins.json': JSON.stringify([{ id: 'testnovels', name: 'Test Novels', site: 'https://site.example/', lang: 'English', version: '1.0.0', url: 'https://repo.example/lnreader/test.js', iconUrl: '' }]),
@@ -168,6 +171,7 @@ const files = {
   'https://repo.example/sora/module.js': soraScript,
   'https://repo.example/seanime/provider.json': JSON.stringify({ id: 'test-provider', name: 'Test Provider', description: '', manifestURI: 'https://repo.example/seanime/provider.json', version: '1.0.0', author: 'Tester', type: 'onlinestream-provider', language: 'typescript', lang: 'en', payload: seanimeProvider, userConfig: { version: 1, fields: [{ name: 'region', label: 'Region', type: 'text', default: 'us' }] } }),
   'https://repo.example/not-modules.json': JSON.stringify({ hello: 'world' }),
+  ...formatFiles,
 };
 
 /** A fetch that answers from the pages above, and counts what was asked. */

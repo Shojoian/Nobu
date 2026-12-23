@@ -1,7 +1,8 @@
-// Mangayomi's JavaScript sources: `class DefaultExtension extends MProvider` with getPopular,
+// Mangayomi's sources. JavaScript ones: `class DefaultExtension extends MProvider` with getPopular,
 // getLatestUpdates, search, getDetail, getPageList, getVideoList, getHtmlContent, getFilterList
 // and getSourcePreferences. Their globals: Client, Document, Element, SharedPreferences and a few
-// helpers (see helpers.js).
+// helpers (see helpers.js). Dart ones (`sourceCodeLanguage` 0) run in the Dart runtime
+// (mangayomi-dart.js) and answer the same methods with the same results.
 
 import * as convert from '../convert.js';
 import { MDocument, MElement } from '../dom.js';
@@ -9,6 +10,7 @@ import { httpRequest } from '../web/fetch.js';
 import { console } from '../web/globals.js';
 import { ModuleStore, parsePreferenceValue, preference } from '../store.js';
 import * as helpers from '../helpers.js';
+import { dartExtension } from './mangayomi-dart.js';
 
 export const ITEM_TYPES = { 0: 'manga', 1: 'anime', 2: 'novel' };
 
@@ -185,6 +187,24 @@ function applyAppFilters(filters, chosen) {
 
 // ---- The module ----
 
+/** Whether an index entry is one of Mangayomi's Dart sources. */
+export const isDart = (item) => Number(item && item.sourceCodeLanguage) === 0;
+
+function javascriptExtension(code, globals, source) {
+  const all = { ...globals };
+  for (const name of missingExtractors(code, new Set(Object.keys(all)))) {
+    all[name] = async () => {
+      console.warn(`${source.name}: a video host this source reads with ${name} isn't supported.`);
+      return [];
+    };
+  }
+  const names = Object.keys(all);
+  const factory = new Function(...names, `${code}\n;return typeof DefaultExtension === 'undefined' ? null : DefaultExtension;`);
+  const Extension = factory(...names.map((name) => all[name]));
+  if (!Extension) throw new Error('The source has no DefaultExtension class.');
+  return new Extension();
+}
+
 export function load({ record, code, storePath, scope }) {
   const meta = record.manifest;
   const store = new ModuleStore(storePath);
@@ -261,17 +281,15 @@ export function load({ record, code, storePath, scope }) {
     parseEpubChapter: unsupported('parseEpubChapter'),
   };
 
-  for (const name of missingExtractors(code, new Set(Object.keys(globals)))) {
-    globals[name] = async () => {
-      console.warn(`${source.name}: a video host this source reads with ${name} isn't supported.`);
-      return [];
-    };
-  }
-  const names = Object.keys(globals);
-  const factory = new Function(...names, `${code}\n;return typeof DefaultExtension === 'undefined' ? null : DefaultExtension;`);
-  const Extension = factory(...names.map((name) => globals[name]));
-  if (!Extension) throw new Error('The source has no DefaultExtension class.');
-  const extension = new Extension();
+  const extension = isDart(meta)
+    ? dartExtension({
+      code,
+      source,
+      store,
+      scope,
+      preference: (key) => new SharedPreferences().get(key),
+    })
+    : javascriptExtension(code, globals, source);
 
   const safe = (call, fallback) => {
     try {
@@ -384,7 +402,7 @@ export function load({ record, code, storePath, scope }) {
     async videos(params) {
       const list = (await extension.getVideoList(params.url)) || [];
       const videos = list
-        .filter((v) => v && v.url)
+        .filter((v) => v && v.url && !isTorrent(v.url) && !isTorrent(v.originalUrl))
         .map((v) => convert.video({
           url: v.url,
           quality: v.quality,
@@ -427,10 +445,23 @@ export function load({ record, code, storePath, scope }) {
   };
 }
 
-/** Repository entries from a Mangayomi index (JavaScript sources only: Dart ones can't run here). */
+/** Torrent and magnet links, which Kura leaves out. */
+export function isTorrent(url) {
+  const text = String(url ?? '').trim().toLowerCase();
+  return text.startsWith('magnet:') || /\.torrent(?:[?#]|$)/.test(text);
+}
+
+/** Sources whose videos are torrents only (torrent search sites), which Kura doesn't list. */
+const TORRENT_SOURCES = /(?:^|[^a-z])(?:nyaa|animetosho|subsplease|tokyotosho|anidex|torrent)/i;
+
+function torrentSource(item) {
+  return TORRENT_SOURCES.test(String(item.name ?? '')) || TORRENT_SOURCES.test(String(item.sourceCodeUrl ?? '').split('/').slice(-2).join('/'));
+}
+
+/** Repository entries from a Mangayomi index: its JavaScript and Dart sources, without torrent ones. */
 export function fromIndex(list) {
   return list
-    .filter((item) => item && item.sourceCodeUrl && Number(item.sourceCodeLanguage ?? 1) === 1)
+    .filter((item) => item && item.sourceCodeUrl && [0, 1].includes(Number(item.sourceCodeLanguage ?? 1)) && !torrentSource(item))
     .map((item) => {
       const itemType = item.itemType ?? (item.isManga === false ? 1 : 0);
       return {

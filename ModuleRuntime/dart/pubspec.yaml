@@ -1,0 +1,22 @@
+name: nobu_mangayomi_dart
+description: Runs Mangayomi's Dart sources in Kura's module runtime (built to JavaScript with dart2js).
+publish_to: none
+version: 1.0.0
+
+environment:
+  sdk: ^3.11.0
+
+dependencies:
+  d4rt: 0.2.6
+  html: 0.15.6
+  http: ^1.6.0
+  intl: ^0.20.2
+  pseudom: ^1.0.1
+  xpath_selector_html_parser: ^3.0.1
+
+dependency_overrides:
+  # The versions Mangayomi runs its Dart sources with, so they parse the same way here.
+  analyzer: 14.7.0
+  _fe_analyzer_shared: 111.0.0
+  pseudom:
+    path: third_party/pseudom
