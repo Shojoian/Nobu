@@ -150,6 +150,11 @@ object HostApi {
         when (method) {
             "repo" -> encode(RepoIndex(network.client, json).load(p.string("url")))
             "installed" -> encode(ExtensionRegistry.installed())
+            // iOS is short of memory: collect, so the heap shrinks and the app isn't closed.
+            "trimMemory" -> {
+                System.gc()
+                encode(true)
+            }
             "install" -> if (CloudStreamRepos.isCloudStream(p.string("package"))) {
                 val repoUrl = p.string("repo")
                 val plugin = CloudStreamRepos(network.client, json).plugin(repoUrl, p.string("package"))

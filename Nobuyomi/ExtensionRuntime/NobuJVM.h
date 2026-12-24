@@ -19,7 +19,9 @@ bool nobu_jvm_is_bundled(void);
 /// Creates the VM and starts the extension host. Call once, on a thread with a large stack (the
 /// interpreter recurses deeply). `class_path` is the host JARs joined with ':'. Returns a JSON
 /// string (`{"ok":true}` or `{"error":...}`) to release with nobu_jvm_free.
-char *nobu_jvm_start(const char *class_path, const char *data_dir, const char *tmp_dir, int max_heap_mb);
+/// `error_file` is where the VM writes its report if it fails.
+char *nobu_jvm_start(const char *class_path, const char *data_dir, const char *tmp_dir, const char *error_file,
+                     int max_heap_mb);
 
 /// Calls NativeBridge.call(method, params) on the calling thread, attaching it to the VM if needed.
 /// Use threads with large stacks. Returns the JSON result, to release with nobu_jvm_free.

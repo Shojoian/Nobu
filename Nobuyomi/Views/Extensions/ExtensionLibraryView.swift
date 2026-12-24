@@ -77,7 +77,10 @@ final class LibraryPreferences {
                 let names = trackers.authenticatedProviders
                     .filter { trackers.trackerId(for: media, providerId: $0.identifier) != nil }
                     .map(\.name)
-                return names.isEmpty ? [Self.notTracked] : names
+                // Once each: two trackers with one name would put the title in a section twice.
+                var seen = Set<String>()
+                let unique = names.filter { seen.insert($0).inserted }
+                return unique.isEmpty ? [Self.notTracked] : unique
             default:
                 return [name(of: title)]
             }

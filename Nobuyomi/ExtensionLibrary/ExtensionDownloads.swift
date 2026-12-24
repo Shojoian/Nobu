@@ -355,7 +355,8 @@ final class ExtensionDownloads {
 
     private func setProgress(_ id: String, _ progress: Double) {
         if let index = queue.firstIndex(where: { $0.id == id }) {
-            queue[index].progress = min(max(progress, 0), 1)
+            // A video's length can be unknown, which makes its progress NaN.
+            queue[index].progress = progress.isFinite ? min(max(progress, 0), 1) : 0
         }
     }
 

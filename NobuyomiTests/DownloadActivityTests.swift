@@ -23,6 +23,15 @@ struct DownloadActivityTests {
         #expect(abs(status.progress - 1.5 / 4) < 0.0001)
     }
 
+    @Test func aVideoOfUnknownLengthKeepsTheProgressANumber() {
+        let status = DownloadActivityStatus.make(
+            jobs: [job("a", progress: .nan, video: true), job("b", progress: .infinity)],
+            done: 1, failed: 0, isPaused: false, isWaitingForNetwork: false
+        )
+        #expect(status.progress.isFinite)
+        #expect(status.content.progress.isFinite)
+    }
+
     @Test func theOneWithProgressComesBeforeTheTopOfTheQueue() {
         let status = DownloadActivityStatus.make(
             jobs: [job("a"), job("b", progress: 0.2)],

@@ -36,6 +36,11 @@ static JSStringRef js_from_java(JNIEnv *env, jstring s) {
     if (!s) return JSStringCreateWithUTF8CString("");
     jsize length = (*env)->GetStringLength(env, s);
     const jchar *chars = (*env)->GetStringChars(env, s, NULL);
+    // NULL when the VM is out of memory: an empty string rather than a crash.
+    if (!chars) {
+        (*env)->ExceptionClear(env);
+        return JSStringCreateWithUTF8CString("");
+    }
     JSStringRef result = JSStringCreateWithCharacters((const JSChar *)chars, (size_t)length);
     (*env)->ReleaseStringChars(env, s, chars);
     return result;
@@ -73,6 +78,13 @@ static JSValueRef call_java(JSContextRef context, JSObjectRef function, JSObject
     jint binding = (jint)JSValueToNumber(context, arguments[0], NULL);
     JSStringRef name = JSValueToStringCopy(context, arguments[1], NULL);
     JSStringRef args = JSValueToStringCopy(context, arguments[2], NULL);
+    // NULL when toString throws or the script is out of stack.
+    if (!name || !args) {
+        if (name) JSStringRelease(name);
+        if (args) JSStringRelease(args);
+        (*env)->PopLocalFrame(env, NULL);
+        return JSValueMakeUndefined(context);
+    }
     jstring java_name = (*env)->NewString(env, (const jchar *)JSStringGetCharactersPtr(name), (jsize)JSStringGetLength(name));
     jstring java_args = (*env)->NewString(env, (const jchar *)JSStringGetCharactersPtr(args), (jsize)JSStringGetLength(args));
     JSStringRelease(name);
@@ -155,12 +167,12 @@ static void JNICALL js_destroy(JNIEnv *env, jclass cls, jlong handle) {
 // ---- web views ----
 
 static void JNICALL web_view(JNIEnv *env, jclass cls, jstring command, jstring params) {
-    if (!web_handler) return;
+    if (!web_handler || !command || !params) return;
     const char *c = (*env)->GetStringUTFChars(env, command, NULL);
     const char *p = (*env)->GetStringUTFChars(env, params, NULL);
-    web_handler(c, p);
-    (*env)->ReleaseStringUTFChars(env, command, c);
-    (*env)->ReleaseStringUTFChars(env, params, p);
+    if (c && p) web_handler(c, p);
+    if (c) (*env)->ReleaseStringUTFChars(env, command, c);
+    if (p) (*env)->ReleaseStringUTFChars(env, params, p);
 }
 
 // ---- TLS ----
@@ -169,13 +181,14 @@ static void JNICALL web_view(JNIEnv *env, jclass cls, jstring command, jstring p
 #define TLS_READ_CHUNK (64 * 1024)
 
 static jstring JNICALL tls_open(JNIEnv *env, jclass cls, jstring address, jint port, jstring server_name, jstring alpn, jint timeout) {
+    if (!address || !server_name || !alpn) return (*env)->NewStringUTF(env, "!missing address");
     const char *a = (*env)->GetStringUTFChars(env, address, NULL);
     const char *n = (*env)->GetStringUTFChars(env, server_name, NULL);
     const char *p = (*env)->GetStringUTFChars(env, alpn, NULL);
-    char *answer = tls_open_handler(a, (int)port, n, p, (int)timeout);
-    (*env)->ReleaseStringUTFChars(env, address, a);
-    (*env)->ReleaseStringUTFChars(env, server_name, n);
-    (*env)->ReleaseStringUTFChars(env, alpn, p);
+    char *answer = a && n && p ? tls_open_handler(a, (int)port, n, p, (int)timeout) : NULL;
+    if (a) (*env)->ReleaseStringUTFChars(env, address, a);
+    if (n) (*env)->ReleaseStringUTFChars(env, server_name, n);
+    if (p) (*env)->ReleaseStringUTFChars(env, alpn, p);
     jstring result = (*env)->NewStringUTF(env, answer ? answer : "!no answer");
     free(answer);
     return result;

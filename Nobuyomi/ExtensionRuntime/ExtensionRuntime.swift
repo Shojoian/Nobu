@@ -39,7 +39,9 @@ nonisolated final class ExtensionRuntime: @unchecked Sendable {
     /// Extension calls run on these threads. Some parse pages with deep recursion, which in the
     /// interpreter-only JVM needs up to 32 MB; the memory is only used as the stack grows.
     private static let workerStackSize = 64 << 20
-    private static let maxHeapMB: Int32 = 768
+    /// The most the VM's heap grows to. iOS closes an app that passes its memory limit, and the VM
+    /// shares that limit with the reader's images, the player and the JavaScript runtimes.
+    private static let maxHeapMB: Int32 = 512
 
     private let lock = NSLock()
     private var jobs: [@Sendable () -> Void] = []
@@ -62,6 +64,22 @@ nonisolated final class ExtensionRuntime: @unchecked Sendable {
         eventThread.stackSize = Self.workerStackSize
         eventThread.qualityOfService = .userInitiated
         eventThread.start()
+        // UIApplication.didReceiveMemoryWarningNotification, by name: this file stays off the main actor.
+        _ = NotificationCenter.default.addObserver(
+            forName: Notification.Name("UIApplicationDidReceiveMemoryWarningNotification"), object: nil, queue: nil
+        ) { [weak self] _ in
+            self?.trimMemory()
+        }
+    }
+
+    /// iOS is short of memory: the VM collects and gives back what it doesn't use. Does nothing while the VM
+    /// isn't running, so a warning never starts it.
+    func trimMemory() {
+        let isRunning = lock.withLock { startTask != nil }
+        guard isRunning, isBundled else { return }
+        Task {
+            _ = try? await self.call("trimMemory", as: Bool.self)
+        }
     }
 
     // MARK: - Calls
@@ -162,10 +180,16 @@ nonisolated final class ExtensionRuntime: @unchecked Sendable {
         HostTls.install()
         nobu_install_image_services()
         let classPath = jars.joined(separator: ":")
+        let errorFile = Self.errorReportURL.path
         let data = await run {
-            Self.take(nobu_jvm_start(classPath, dataDirectory.path, tmpDirectory.path, Self.maxHeapMB))
+            Self.take(nobu_jvm_start(classPath, dataDirectory.path, tmpDirectory.path, errorFile, Self.maxHeapMB))
         }
         _ = try Self.decode(StartResult.self, from: data)
+    }
+
+    /// The report the VM writes if it fails, in Documents so it shows in the Files app under Kura.
+    static var errorReportURL: URL {
+        URL.documentsDirectory.appendingPathComponent("Extension Runtime Error.log")
     }
 
     private nonisolated struct StartResult: Decodable {

@@ -154,7 +154,8 @@ static char *take_string(JNIEnv *env, jstring s) {
     return copy ? copy : error_json("OutOfMemory", "Couldn't read the extension host's answer");
 }
 
-char *nobu_jvm_start(const char *class_path, const char *data_dir, const char *tmp_dir, int max_heap_mb) {
+char *nobu_jvm_start(const char *class_path, const char *data_dir, const char *tmp_dir, const char *error_file,
+                     int max_heap_mb) {
     pthread_mutex_lock(&start_lock);
     char *result = NULL;
     if (vm) {
@@ -173,13 +174,27 @@ char *nobu_jvm_start(const char *class_path, const char *data_dir, const char *t
     char tmp[2048], heap[64], errors[2048];
     snprintf(tmp, sizeof(tmp), "-Djava.io.tmpdir=%s", tmp_dir);
     snprintf(heap, sizeof(heap), "-Xmx%dm", max_heap_mb);
-    snprintf(errors, sizeof(errors), "-XX:ErrorFile=%s/hs_err.log", data_dir);
+    // Where the VM writes its report when it fails: in Documents, so the Files app can share it.
+    snprintf(errors, sizeof(errors), "-XX:ErrorFile=%s", error_file);
 
     JavaVMOption options[] = {
         { .optionString = cp },
         { .optionString = tmp },
         { .optionString = heap },
         { .optionString = errors },
+        // A phone has no swap: iOS closes an app that grows past its memory limit, which the Simulator
+        // never does. Keep the VM small, give memory back after a collection, and reserve less address
+        // space than the desktop defaults (a 1 GB class space and a 240 MB code cache) ask for.
+        { .optionString = "-XX:+UseSerialGC" },
+        { .optionString = "-Xms32m" },
+        { .optionString = "-XX:MinHeapFreeRatio=10" },
+        { .optionString = "-XX:MaxHeapFreeRatio=30" },
+        { .optionString = "-XX:MaxMetaspaceSize=256m" },
+        { .optionString = "-XX:CompressedClassSpaceSize=128m" },
+        { .optionString = "-XX:ReservedCodeCacheSize=16m" },
+        { .optionString = "-XX:MaxDirectMemorySize=64m" },
+        { .optionString = "-XX:-UsePerfData" },
+        { .optionString = "-Djdk.nio.maxCachedBufferSize=262144" },
         // Threads the JVM starts (network, video lookups). The interpreter uses more stack per call
         // than a desktop JVM; 2 MB overflowed on some extensions' deep parsing.
         { .optionString = "-Xss4m" },
