@@ -3,6 +3,7 @@
 
 #include <dlfcn.h>
 #include <pthread.h>
+#include <signal.h>
 #include <stdio.h>
 #include <stdbool.h>
 #include <stdint.h>
@@ -21,6 +22,49 @@ static pthread_mutex_t start_lock = PTHREAD_MUTEX_INITIALIZER;
 static CreateJavaVM create_java_vm(void) {
     // Present only when the VM's static libraries are linked in (with -export_dynamic).
     return (CreateJavaVM)dlsym(RTLD_DEFAULT, "JNI_CreateJavaVM");
+}
+
+// ---- signals ----
+//
+// Once the VM is up, its handlers for SIGSEGV, SIGBUS, SIGILL, SIGFPE (and SIGTRAP where it takes one) run
+// for every thread in the app. A signal that another thread or process sent with kill or pthread_kill is
+// no fault, but the VM's handler takes one arriving on a thread it doesn't know (the main thread, idle) for
+// a crash and calls abort(): the app closes at random moments. These handlers pass real faults on to the
+// VM's and leave sent ones alone.
+
+static const int guarded_signals[] = { SIGSEGV, SIGBUS, SIGILL, SIGFPE, SIGTRAP };
+static struct sigaction vm_actions[NSIG];
+
+static void pass_faults_to_vm(int sig, siginfo_t *info, void *context) {
+    if (info && (info->si_code == SI_USER || info->si_code == SI_QUEUE)) return;
+    struct sigaction *vm_action = &vm_actions[sig];
+    if (vm_action->sa_flags & SA_SIGINFO) {
+        vm_action->sa_sigaction(sig, info, context);
+    } else if (vm_action->sa_handler == SIG_IGN) {
+        return;
+    } else if (vm_action->sa_handler == SIG_DFL) {
+        signal(sig, SIG_DFL);
+        raise(sig);
+    } else {
+        vm_action->sa_handler(sig);
+    }
+}
+
+static void guard_sent_signals(void) {
+    for (size_t i = 0; i < sizeof(guarded_signals) / sizeof(guarded_signals[0]); i++) {
+        int sig = guarded_signals[i];
+        struct sigaction current;
+        if (sigaction(sig, NULL, &current) != 0) continue;
+        bool installed = (current.sa_flags & SA_SIGINFO)
+            ? current.sa_sigaction != NULL && current.sa_sigaction != pass_faults_to_vm
+            : current.sa_handler != SIG_DFL && current.sa_handler != SIG_IGN;
+        if (!installed) continue;
+        vm_actions[sig] = current;
+        struct sigaction guard = current;
+        guard.sa_sigaction = pass_faults_to_vm;
+        guard.sa_flags = current.sa_flags | SA_SIGINFO;
+        sigaction(sig, &guard, NULL);
+    }
 }
 
 bool nobu_jvm_is_bundled(void) {
@@ -218,6 +262,7 @@ char *nobu_jvm_start(const char *class_path, const char *data_dir, const char *t
         goto done;
     }
 
+    guard_sent_signals();
     nobu_register_host_services(env);
     jclass local = (*env)->FindClass(env, "nobuyomi/host/NativeBridge");
     if (!local) { result = exception_json(env, "FindClass"); goto done; }

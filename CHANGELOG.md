@@ -7,7 +7,10 @@ these notes.
 
 ### Fixes
 
-- Kura closed by itself on phones while doing everyday things. The extension runtime now keeps to a
+- Kura closed by itself on phones at random moments, even while idle. The extension runtime's crash
+  handler took signals that other parts of the app or the system sent for crashes, and stopped the app;
+  it now passes on only real faults.
+- The extension runtime now keeps to a
   smaller amount of memory, gives memory back when iOS runs short, and reserves far less address space
   when it starts, so iOS is much less likely to close the app for using too much.
 - If the extension runtime ever does stop the app, it writes a report to Kura's folder in the Files
