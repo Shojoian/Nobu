@@ -48,7 +48,7 @@ nonisolated struct DownloadActivityStatus: Equatable, Sendable {
         guard let current = waiting.first(where: { $0.progress > 0 }) ?? waiting.first else {
             return Self(phase: .finished, done: done, failed: failed, progress: 1)
         }
-        let started = waiting.reduce(0) { $0 + min(max($1.progress, 0), 1) }
+        let started = waiting.reduce(0) { $0 + ($1.progress.isFinite ? min(max($1.progress, 0), 1) : 0) }
         let total = done + waiting.count
         let phase: Phase = isPaused ? .paused : isWaitingForNetwork ? .waitingForNetwork : .downloading
         return Self(

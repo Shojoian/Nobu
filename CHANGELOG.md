@@ -3,6 +3,21 @@
 Each version is a release on the [Releases](https://github.com/Shojoian/Nobu/releases) page, with
 these notes.
 
+## 0.11.1
+
+### Fixes
+
+- Kura closed by itself on phones at random moments, even while idle. The extension runtime's crash
+  handler took signals that other parts of the app or the system sent for crashes, and stopped the app;
+  it now passes on only real faults.
+- The extension runtime now keeps to a
+  smaller amount of memory, gives memory back when iOS runs short, and reserves far less address space
+  when it starts, so iOS is much less likely to close the app for using too much.
+- If the extension runtime ever does stop the app, it writes a report to Kura's folder in the Files
+  app (Extension Runtime Error.log) that can be shared.
+- Fixed crashes in the extension runtime when a script's text couldn't be read, in Handoff of a title
+  page, with downloads of videos of unknown length, and when grouping the Library by tracker.
+
 ## 0.11.0
 
 ### Extensions

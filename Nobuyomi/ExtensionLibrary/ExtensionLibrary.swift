@@ -146,7 +146,12 @@ final class ExtensionLibrary {
 
     /// The first title with this key, found through `positions` rather than by going through them all.
     private func position(of id: String) -> Int? {
-        if let positions { return positions[id] }
+        // Checked against the titles themselves, so a stale index is never used to change the wrong title
+        // or one past the end.
+        if let positions, let index = positions[id], titles.indices.contains(index), titles[index].id == id {
+            return index
+        }
+        if let positions, positions[id] == nil, positions.count == titles.count { return nil }
         var built: [String: Int] = [:]
         built.reserveCapacity(titles.count)
         for (index, title) in titles.enumerated() where built[title.id] == nil { built[title.id] = index }
