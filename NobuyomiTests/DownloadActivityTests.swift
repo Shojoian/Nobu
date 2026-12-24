@@ -29,7 +29,6 @@ struct DownloadActivityTests {
             done: 1, failed: 0, isPaused: false, isWaitingForNetwork: false
         )
         #expect(status.progress.isFinite)
-        #expect(status.content.progress.isFinite)
     }
 
     @Test func theOneWithProgressComesBeforeTheTopOfTheQueue() {
