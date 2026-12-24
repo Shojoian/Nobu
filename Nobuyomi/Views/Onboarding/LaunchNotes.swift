@@ -55,6 +55,13 @@ nonisolated enum LaunchNotes {
     /// Every release with notes, newest first.
     static var all: [ReleaseNotes] {
         [
+            ReleaseNotes(version: "0.11.1", notes: [
+                ReleaseNote(
+                    symbol: "checkmark.shield",
+                    title: String(localized: "Fewer crashes", comment: "What's New: 0.11.1 change title"),
+                    detail: String(localized: "Kura no longer closes by itself at random moments, and its extension runtime uses less memory.", comment: "What's New: 0.11.1 change")
+                )
+            ]),
             ReleaseNotes(version: "0.11.0", notes: [
                 ReleaseNote(
                     symbol: "puzzlepiece.extension",
