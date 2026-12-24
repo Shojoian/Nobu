@@ -8,6 +8,9 @@
 #include <limits.h>
 #include <mach-o/dyld.h>
 #include <pthread.h>
+#include <signal.h>
+#include <stdbool.h>
+#include <unistd.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -35,6 +38,67 @@ static int check_exception(JNIEnv *env, const char *where) {
     fprintf(stderr, "Java exception in %s:\n", where);
     (*env)->ExceptionDescribe(env);
     return 1;
+}
+
+// The app's guard (NobuJVM.c): signals sent with kill or pthread_kill don't reach the VM's crash
+// handlers. Here each one is also written to stderr, so the log says which signal came and from where.
+static const int guarded_signals[] = { SIGSEGV, SIGBUS, SIGILL, SIGFPE, SIGTRAP };
+static struct sigaction vm_actions[NSIG];
+
+static void write_number(long n) {
+    char digits[24];
+    int i = (int)sizeof(digits);
+    bool negative = n < 0;
+    unsigned long value = negative ? (unsigned long)(-n) : (unsigned long)n;
+    do { digits[--i] = (char)('0' + value % 10); value /= 10; } while (value && i > 1);
+    if (negative) digits[--i] = '-';
+    write(2, digits + i, sizeof(digits) - (size_t)i);
+}
+
+static void log_signal(int sig, siginfo_t *info, const char *what) {
+    write(2, "signal ", 7);
+    write_number(sig);
+    write(2, " code ", 6);
+    write_number(info ? info->si_code : 0);
+    write(2, " from pid ", 10);
+    write_number(info ? info->si_pid : 0);
+    write(2, what, strlen(what));
+}
+
+static void pass_faults_to_vm(int sig, siginfo_t *info, void *context) {
+    if (info && (info->si_code == SI_USER || info->si_code == SI_QUEUE)) {
+        log_signal(sig, info, ": sent, not a fault; left alone\n");
+        return;
+    }
+    log_signal(sig, info, ": a fault; passed to the VM\n");
+    struct sigaction *vm_action = &vm_actions[sig];
+    if (vm_action->sa_flags & SA_SIGINFO) {
+        vm_action->sa_sigaction(sig, info, context);
+    } else if (vm_action->sa_handler == SIG_IGN) {
+        return;
+    } else if (vm_action->sa_handler == SIG_DFL) {
+        signal(sig, SIG_DFL);
+        raise(sig);
+    } else {
+        vm_action->sa_handler(sig);
+    }
+}
+
+static void guard_sent_signals(void) {
+    for (size_t i = 0; i < sizeof(guarded_signals) / sizeof(guarded_signals[0]); i++) {
+        int sig = guarded_signals[i];
+        struct sigaction current;
+        if (sigaction(sig, NULL, &current) != 0) continue;
+        bool installed = (current.sa_flags & SA_SIGINFO)
+            ? current.sa_sigaction != NULL && current.sa_sigaction != pass_faults_to_vm
+            : current.sa_handler != SIG_DFL && current.sa_handler != SIG_IGN;
+        if (!installed) continue;
+        vm_actions[sig] = current;
+        struct sigaction guard = current;
+        guard.sa_sigaction = pass_faults_to_vm;
+        guard.sa_flags = current.sa_flags | SA_SIGINFO;
+        sigaction(sig, &guard, NULL);
+    }
 }
 
 struct run { int argc; char **argv; int status; };
@@ -104,6 +168,7 @@ static void *run_vm(void *arg) {
     jint rc = JNI_CreateJavaVM(&vm, (void **)&env, &args);
     if (rc != JNI_OK) { fprintf(stderr, "JNI_CreateJavaVM failed: %d\n", rc); r->status = 3; return NULL; }
     fprintf(stderr, "JVM created in %lld ms\n", now_ms() - t);
+    guard_sent_signals();
 
     nobu_register_host_services(env);
     jclass bridge = (*env)->FindClass(env, "nobuyomi/host/NativeBridge");
