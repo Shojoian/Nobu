@@ -3,7 +3,7 @@
 Each version is a release on the [Releases](https://github.com/Shojoian/Nobu/releases) page, with
 these notes.
 
-## Unreleased
+## 0.11.2
 
 ### Fixes
 

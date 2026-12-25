@@ -55,6 +55,13 @@ nonisolated enum LaunchNotes {
     /// Every release with notes, newest first.
     static var all: [ReleaseNotes] {
         [
+            ReleaseNotes(version: "0.11.2", notes: [
+                ReleaseNote(
+                    symbol: "checkmark.shield",
+                    title: String(localized: "No more closing on videos", comment: "What's New: 0.11.2 change title"),
+                    detail: String(localized: "Kura no longer closes when a video starts, changes stream or goes to Picture in Picture.", comment: "What's New: 0.11.2 change")
+                )
+            ]),
             ReleaseNotes(version: "0.11.1", notes: [
                 ReleaseNote(
                     symbol: "checkmark.shield",
