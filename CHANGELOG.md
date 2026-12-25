@@ -3,6 +3,16 @@
 Each version is a release on the [Releases](https://github.com/Shojoian/Nobu/releases) page, with
 these notes.
 
+## Unreleased
+
+### Fixes
+
+- Kura still closed by itself on phones, often when a video started, switched streams or went to
+  Picture in Picture. The extension runtime's handlers stopped the app on any signal they received,
+  the commonest being the one iOS sends when a network connection closes; 0.11.1's guard couldn't tell
+  such signals apart on iOS. Kura now handles these signals itself: a closed connection is no longer a
+  crash, and a real crash is reported where it happened.
+
 ## 0.11.1
 
 ### Fixes

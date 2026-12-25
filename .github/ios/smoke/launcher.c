@@ -15,6 +15,7 @@
 #include <sys/time.h>
 #include <jni.h>
 #include "NobuHostServicesJNI.h"
+#include "NobuSignalNet.h"
 
 static long long now_ms(void) {
     struct timeval tv;
@@ -104,6 +105,14 @@ static void *run_vm(void *arg) {
     jint rc = JNI_CreateJavaVM(&vm, (void **)&env, &args);
     if (rc != JNI_OK) { fprintf(stderr, "JNI_CreateJavaVM failed: %d\n", rc); r->status = 3; return NULL; }
     fprintf(stderr, "JVM created in %lld ms\n", now_ms() - t);
+    // The app's handlers in place of the VM's, as NobuJVM.c installs them; each signal goes to stderr.
+    nobu_signal_net_install(2);
+    // A closed connection's SIGPIPE and a stray SIGSEGV, both sent to the whole process: with the VM's own
+    // handlers either one stopped the app (Zero can't read the interrupted instruction's address).
+    kill(getpid(), SIGPIPE);
+    kill(getpid(), SIGSEGV);
+    usleep(100 * 1000);
+    fprintf(stderr, "signals: survived a sent SIGPIPE and SIGSEGV\n");
 
     nobu_register_host_services(env);
     jclass bridge = (*env)->FindClass(env, "nobuyomi/host/NativeBridge");
