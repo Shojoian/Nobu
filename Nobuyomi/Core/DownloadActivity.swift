@@ -133,6 +133,9 @@ final class DownloadActivity {
     func start() {
         guard !isStarted else { return }
         isStarted = true
+        AppLogger.general.info(
+            "Downloads Live Activity: widget extension \(Self.hasWidgetExtension), Live Activities on \(ActivityAuthorizationInfo().areActivitiesEnabled)"
+        )
         // One left from the last time Kura ran goes on showing the queue, which picks up again.
         let existing = Activity<DownloadActivityAttributes>.activities
         activity = existing.first
@@ -174,7 +177,12 @@ final class DownloadActivity {
         let isWaiting = downloads.isWaitingForNetwork
         let completed = downloads.completed
 
-        guard Self.isEnabled, ActivityAuthorizationInfo().areActivitiesEnabled else {
+        guard Self.isEnabled else {
+            end(nil, immediately: true)
+            return
+        }
+        guard ActivityAuthorizationInfo().areActivitiesEnabled else {
+            if !jobs.isEmpty { Self.report(.turnedOff) }
             end(nil, immediately: true)
             return
         }
@@ -217,6 +225,13 @@ final class DownloadActivity {
     private func request(_ content: DownloadActivityAttributes.ContentState) {
         guard UIApplication.shared.applicationState == .active,
               Date().timeIntervalSince(failedRequestAt) > 60 else { return }
+        // iOS draws a Live Activity with the app's widget extension. A sideloaded copy can be
+        // installed without it, as when AltStore removes app extensions to fit the app.
+        guard Self.hasWidgetExtension else {
+            failedRequestAt = Date()
+            Self.report(.noWidgetExtension)
+            return
+        }
         do {
             activity = try Activity.request(
                 attributes: DownloadActivityAttributes(accent: Self.accent),
@@ -224,11 +239,69 @@ final class DownloadActivity {
             )
             sent = content
             sentAt = Date()
+            Self.report(nil)
         } catch {
-            // Such as with Live Activities off for Kura, or in an app that runs Kura inside it.
+            // Such as in an app that runs Kura inside it, which has no Live Activities of its own.
             failedRequestAt = Date()
-            AppLogger.general.notice("The downloads Live Activity didn't start: \(error.localizedDescription)")
+            Self.report(.refused(String(describing: error)), error: error)
         }
+    }
+
+    // MARK: - Problems
+
+    /// Why the Live Activity couldn't show, for Settings > Downloads and the debug log.
+    enum Problem: Equatable {
+        case turnedOff
+        case noWidgetExtension
+        /// iOS refused it, with ActivityKit's reason.
+        case refused(String)
+
+        var message: String {
+            switch self {
+            case .turnedOff:
+                String(localized: "Live Activities are off for Kura. Turn them on in iOS Settings > Kura.")
+            case .noWidgetExtension:
+                String(localized: "This copy of Kura was installed without its widget extension, which draws the Lock Screen progress. Sideloading apps leave it out when they remove app extensions to save an app slot or App ID. Installing Kura again with its extensions brings it back.")
+            case .refused(let reason):
+                String(localized: "iOS didn't show the Live Activity (\(reason)). Installs that run Kura inside another app can't show Live Activities.")
+            }
+        }
+
+        /// The reason, as the debug log shows it.
+        var logText: String {
+            switch self {
+            case .turnedOff: "Live Activities are off for Kura in iOS Settings"
+            case .noWidgetExtension: "the app has no PlugIns/KuraWidgets.appex"
+            case .refused(let reason): "iOS refused it: \(reason)"
+            }
+        }
+    }
+
+    /// Settings > Downloads shows the last problem under Show on Lock Screen, until one shows.
+    static let problemKey = "kura.downloadLiveActivityProblem"
+
+    private static var lastProblem: Problem?
+
+    private static func report(_ problem: Problem?, error: Error? = nil) {
+        guard problem != lastProblem else { return }
+        lastProblem = problem
+        if let problem {
+            UserDefaults.standard.set(problem.message, forKey: problemKey)
+            let detail = problem.logText
+            if let error {
+                AppLogger.general.notice("The downloads Live Activity didn't start: \(detail, privacy: .public) [\(error)]")
+            } else {
+                AppLogger.general.notice("The downloads Live Activity didn't start: \(detail, privacy: .public)")
+            }
+        } else {
+            UserDefaults.standard.removeObject(forKey: problemKey)
+        }
+    }
+
+    /// Whether the installed app holds its widget extension.
+    static var hasWidgetExtension: Bool {
+        guard let plugIns = Bundle.main.builtInPlugInsURL else { return false }
+        return FileManager.default.fileExists(atPath: plugIns.appendingPathComponent("KuraWidgets.appex").path)
     }
 
     /// Sends the new state, no more often than `interval` while only progress changes.

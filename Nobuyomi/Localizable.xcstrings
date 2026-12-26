@@ -4414,6 +4414,37 @@
           }
         }
       }
+    },
+    "Live Activities are off for Kura. Turn them on in iOS Settings > Kura." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Live Activities are off for Kura. Turn them on in iOS Settings > Kura."
+          }
+        }
+      }
+    },
+    "This copy of Kura was installed without its widget extension, which draws the Lock Screen progress. Sideloading apps leave it out when they remove app extensions to save an app slot or App ID. Installing Kura again with its extensions brings it back." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This copy of Kura was installed without its widget extension, which draws the Lock Screen progress. Sideloading apps leave it out when they remove app extensions to save an app slot or App ID. Installing Kura again with its extensions brings it back."
+          }
+        }
+      }
+    },
+    "iOS didn't show the Live Activity (%@). Installs that run Kura inside another app can't show Live Activities." : {
+      "comment" : "Settings > Downloads: the downloads Live Activity was refused. The placeholder is ActivityKit's reason, such as unsupportedTarget.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS didn't show the Live Activity (%@). Installs that run Kura inside another app can't show Live Activities."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

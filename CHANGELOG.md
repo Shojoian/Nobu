@@ -3,6 +3,15 @@
 Each version is a release on the [Releases](https://github.com/Shojoian/Nobu/releases) page, with
 these notes.
 
+## Unreleased
+
+### Downloads
+
+- When the downloads Live Activity can't show, Settings > Downloads says why under Show on Lock
+  Screen: Live Activities are off for Kura in iOS Settings, Kura was installed without its widget
+  extension, or iOS refused it, with iOS's reason. The debug log keeps the reason too, where it
+  used to show as private.
+
 ## 0.11.2
 
 ### Fixes
