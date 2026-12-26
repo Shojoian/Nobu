@@ -1146,6 +1146,8 @@ Rule sheet: section that shows the limits of automatic downloads */
 
 "Lists not reordered" = "Lists not reordered";
 
+"Live Activities are off for Kura. Turn them on in iOS Settings > Kura." = "Live Activities are off for Kura. Turn them on in iOS Settings > Kura.";
+
 "Load Next Page" = "Load Next Page";
 
 "Load more" = "Load more";
@@ -2724,6 +2726,8 @@ Shown when a chapter has no offline copy and no installed source can load it. Us
 /* Series details: a saved chapter cannot be replaced, because its source settings changed after it was saved or it was saved under another series. */
 "This copy can't be replaced." = "This copy can't be replaced.";
 
+"This copy of Kura was installed without its widget extension, which draws the Lock Screen progress. Sideloading apps leave it out when they remove app extensions to save an app slot or App ID. Installing Kura again with its extensions brings it back." = "This copy of Kura was installed without its widget extension, which draws the Lock Screen progress. Sideloading apps leave it out when they remove app extensions to save an app slot or App ID. Installing Kura again with its extensions brings it back.";
+
 "This episode is locked on the source." = "This episode is locked on the source.";
 
 "This extension requires Kura %@ or later." = "This extension requires Kura %@ or later.";
@@ -3240,6 +3244,9 @@ Download state: an automatic download is queued, but the space for automatic dow
 "Your tracker entry could not be updated. Please try again." = "Your tracker entry could not be updated. Please try again.";
 
 "https://example.com/repo" = "https://example.com/repo";
+
+/* Settings > Downloads: the downloads Live Activity was refused. The placeholder is ActivityKit's reason, such as unsupportedTarget. */
+"iOS didn't show the Live Activity (%@). Installs that run Kura inside another app can't show Live Activities." = "iOS didn't show the Live Activity (%@). Installs that run Kura inside another app can't show Live Activities.";
 
 "inserted %lld" = "inserted %lld";
 

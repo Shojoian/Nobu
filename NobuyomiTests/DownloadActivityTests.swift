@@ -81,4 +81,15 @@ struct DownloadActivityTests {
         DownloadsLink.shared.isPending = false
         QuickActions.shared.pending = nil
     }
+
+    @Test func theAppHoldsItsWidgetExtension() {
+        #expect(DownloadActivity.hasWidgetExtension)
+    }
+
+    @Test func aRefusalSaysIOSsReason() {
+        let problem = DownloadActivity.Problem.refused("unsupportedTarget")
+        #expect(problem.message.contains("unsupportedTarget"))
+        #expect(problem.logText.contains("unsupportedTarget"))
+        #expect(DownloadActivity.Problem.noWidgetExtension.logText.contains("KuraWidgets.appex"))
+    }
 }
