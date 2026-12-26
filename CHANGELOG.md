@@ -3,6 +3,14 @@
 Each version is a release on the [Releases](https://github.com/Shojoian/Nobu/releases) page, with
 these notes.
 
+## Unreleased
+
+### Fixes
+
+- Some downloaded episodes played without sound. When a stream keeps its audio in a track of its own and
+  doesn't mark one as the default, the download now saves an audio track with the video, and playing a
+  download picks an audio track that was saved.
+
 ## 0.11.2
 
 ### Fixes

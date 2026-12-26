@@ -699,8 +699,11 @@ nonisolated final class HLSDownloader: NSObject, AVAssetDownloadDelegate, @unche
             if let location = lock.withLock({ self.location }) { return location }
         }
         let asset = AVURLAsset(url: url, options: headers.isEmpty ? nil : ["AVURLAssetHTTPHeaderFieldsKey": headers])
+        // Left to itself, the task saves the stream's default selection, which has no sound when the stream's
+        // audio is a track of its own that it doesn't mark as the default: name one to save with the video.
+        let options = await Self.audioSelection(for: asset).map { [AVAssetDownloadTaskMediaSelectionKey: $0 as Any] }
         guard let task = running
-            ?? session.makeAssetDownloadTask(asset: asset, assetTitle: title, assetArtworkData: nil, options: nil) else {
+            ?? session.makeAssetDownloadTask(asset: asset, assetTitle: title, assetArtworkData: nil, options: options) else {
             throw URLError(.cannotCreateFile)
         }
         return try await withTaskCancellationHandler {
@@ -711,6 +714,18 @@ nonisolated final class HLSDownloader: NSObject, AVAssetDownloadDelegate, @unche
         } onCancel: {
             task.cancel()
         }
+    }
+
+    /// The stream's preferred selection (the person's languages first), with an audio track chosen in it when the
+    /// stream has audio tracks of its own and none is chosen. Nil when the stream has no audio tracks to choose.
+    static func audioSelection(for asset: AVURLAsset) async -> AVMediaSelection? {
+        guard let group = try? await asset.loadMediaSelectionGroup(for: .audible),
+              let preferred = try? await asset.load(.preferredMediaSelection) else { return nil }
+        if preferred.selectedMediaOption(in: group) != nil { return preferred }
+        guard let option = group.defaultOption ?? group.options.first(where: \.isPlayable) ?? group.options.first,
+              let selection = preferred.mutableCopy() as? AVMutableMediaSelection else { return preferred }
+        selection.select(option, in: group)
+        return selection
     }
 
     func urlSession(_ session: URLSession, assetDownloadTask: AVAssetDownloadTask, didFinishDownloadingTo location: URL) {
