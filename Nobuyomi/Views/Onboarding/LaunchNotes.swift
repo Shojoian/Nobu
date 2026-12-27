@@ -55,6 +55,13 @@ nonisolated enum LaunchNotes {
     /// Every release with notes, newest first.
     static var all: [ReleaseNotes] {
         [
+            ReleaseNotes(version: "0.11.3", notes: [
+                ReleaseNote(
+                    symbol: "speaker.wave.2",
+                    title: String(localized: "Sound in downloads", comment: "What's New: 0.11.3 change title"),
+                    detail: String(localized: "Downloaded episodes keep their sound. Download an episode again if it played silently before.", comment: "What's New: 0.11.3 change")
+                )
+            ]),
             ReleaseNotes(version: "0.11.2", notes: [
                 ReleaseNote(
                     symbol: "checkmark.shield",
