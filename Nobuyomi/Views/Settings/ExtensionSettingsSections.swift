@@ -4,6 +4,7 @@ import SwiftUI
 struct DownloadsSettingsView: View {
     @State private var preferences = DownloadPreferences.shared
     @AppStorage(DownloadActivity.enabledKey) private var showsLiveActivity = true
+    @AppStorage(DownloadActivity.problemKey) private var liveActivityProblem: String?
 
     var body: some View {
         Form {
@@ -31,7 +32,13 @@ struct DownloadsSettingsView: View {
                 Toggle("Show on Lock Screen", isOn: $showsLiveActivity)
                     .onChange(of: showsLiveActivity) { DownloadActivity.shared.refresh() }
             } footer: {
-                Text("Download progress shows on the Lock Screen and in the Dynamic Island while chapters and episodes download.")
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Download progress shows on the Lock Screen and in the Dynamic Island while chapters and episodes download.")
+                    if showsLiveActivity, let liveActivityProblem {
+                        Text(liveActivityProblem)
+                            .foregroundStyle(.orange)
+                    }
+                }
             }
             Section {
                 Toggle("Delete After Reading", isOn: $preferences.deletesAfterReading)

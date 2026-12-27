@@ -125,6 +125,7 @@ final class AVPlayerVideoPlaybackSurface: PlaybackControlling {
             let audio = try? await asset.loadMediaSelectionGroup(for: .audible)
             let subtitles = try? await asset.loadMediaSelectionGroup(for: .legible)
             guard !Task.isCancelled, let self, self.player.currentItem === item else { return }
+            if let audio { Self.selectSavedAudio(in: audio, of: item) }
             if let audio { self.groups[.audio] = audio }
             if let subtitles { self.groups[.subtitles] = subtitles }
             self.publishTracks()
@@ -145,6 +146,16 @@ final class AVPlayerVideoPlaybackSurface: PlaybackControlling {
         }
         tracks = found
         onChange?()
+    }
+
+    /// A downloaded episode has only the audio tracks saved with it. When the one chosen isn't among them (the
+    /// stream's default, or the person's language, was another), it plays without sound: choose a saved one.
+    private static func selectSavedAudio(in group: AVMediaSelectionGroup, of item: AVPlayerItem) {
+        guard let cache = (item.asset as? AVURLAsset)?.assetCache else { return }
+        let saved = cache.mediaSelectionOptions(in: group)
+        guard let first = saved.first else { return }
+        let selected = item.currentMediaSelection.selectedMediaOption(in: group)
+        if selected.map({ !saved.contains($0) }) ?? true { item.select(first, in: group) }
     }
 
     private static func options(in group: AVMediaSelectionGroup) -> [AVMediaSelectionOption] {
