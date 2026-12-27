@@ -11,6 +11,13 @@ these notes.
   doesn't mark one as the default, the download now saves an audio track with the video, and playing a
   download picks an audio track that was saved.
 
+### Downloads
+
+- When the downloads Live Activity can't show, Settings > Downloads says why under Show on Lock
+  Screen: Live Activities are off for Kura in iOS Settings, Kura was installed without its widget
+  extension, or iOS refused it, with iOS's reason. The debug log keeps the reason too, where it
+  used to show as private.
+
 ## 0.11.2
 
 ### Fixes
