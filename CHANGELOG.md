@@ -3,6 +3,13 @@
 Each version is a release on the [Releases](https://github.com/Shojoian/Nobu/releases) page, with
 these notes.
 
+## Unreleased
+
+### Fixes
+
+- With the phone on its side, the player cut off the bottom of the picture, and with it subtitles that are
+  part of the video. The whole picture shows now, and Fill Screen reaches the screen's edges (#27).
+
 ## 0.11.3
 
 ### Fixes

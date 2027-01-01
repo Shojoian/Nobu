@@ -18,13 +18,18 @@ struct PortraitPlayerLayout<Video: View, Panel: View>: View {
     @ViewBuilder var video: Video
     @ViewBuilder var panel: Panel
 
+    /// More than any safe area inset, so the clip never cuts a video that fills the screen.
+    private static var screenEdgeRoom: CGFloat { 200 }
+
     var body: some View {
         GeometryReader { geometry in
             let active = isEnabled && geometry.size.height > geometry.size.width
             VStack(spacing: 0) {
                 video
                     .frame(height: active ? (geometry.size.width * 9 / 16).rounded() : geometry.size.height)
-                    .clipped()
+                    // Filling the screen, the video reaches past this frame, under the notch and the home
+                    // indicator, so only the 16:9 frame clips it at its edges.
+                    .clipShape(Rectangle().inset(by: active ? 0 : -Self.screenEdgeRoom))
                 if active {
                     panel
                         .transition(.move(edge: .bottom).combined(with: .opacity))
