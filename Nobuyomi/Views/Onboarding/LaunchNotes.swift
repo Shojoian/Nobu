@@ -55,6 +55,13 @@ nonisolated enum LaunchNotes {
     /// Every release with notes, newest first.
     static var all: [ReleaseNotes] {
         [
+            ReleaseNotes(version: "0.11.4", notes: [
+                ReleaseNote(
+                    symbol: "iphone.landscape",
+                    title: String(localized: "The whole picture in landscape", comment: "What's New: 0.11.4 change title"),
+                    detail: String(localized: "The player no longer cuts off the bottom of the video, or subtitles that are part of it, with the phone on its side.", comment: "What's New: 0.11.4 change")
+                )
+            ]),
             ReleaseNotes(version: "0.11.3", notes: [
                 ReleaseNote(
                     symbol: "speaker.wave.2",
